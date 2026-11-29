@@ -11,7 +11,7 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 2. **Version on every change.** The header version inside the HTML (e.g. `2.5.15`) bumps on every edit: patch digit for content/position changes.
 3. **Commit message format:** `v{version} - {what changed}` — version detail plus a bullet list of changes.
 4. **Tab moves are position-only.** Reordering tabs touches nav button order only. Content edits inside tabs need separate user approval.
-5. **Tab order follows SDLC.** Primary: Overview, Folders, Design, Requirements, Implementation, Testing, Review, Release, Maintenance. Planning and Implementation groups run in flow order (requirements/design first, build order deep-to-shallow, release last).
+5. **Two-level nav (primary → sub-nav).** Primary: Overview, Folders, Design, Requirements, Implementation, Testing, Review, Release, Maintenance. Clicking a phase shows its detail tabs in the sub-nav row. Each detail tab has exactly one phase home: Design → Front End, Contract, Database, Back End; Requirements → Documentation, Security, Test Plan; Implementation → Stack, Foundation, Build Order, Contract Build, DB Build, BE Build, FE Build; Testing → Testing & Logging, CI/CD; Review → (empty, gate to add); Release → Environments, Deployment, Env Setup, Deploy; Maintenance → Monitoring, Monitor Setup.
 
 ## Structure
 
