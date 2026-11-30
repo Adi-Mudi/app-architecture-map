@@ -660,7 +660,7 @@ code {
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.41</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.42</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Universal">
         <button class="nav-tab active" data-page="overview"   role="tab">Overview</button>
@@ -3129,7 +3129,7 @@ code {
 
     <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Purpose &amp; Identity</span> <span style="color:var(--fg-muted);">PURPOSE &middot; PRIMARY KEY &middot; TIMESTAMPS &middot; SOFT DELETE</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Purpose &amp; Identity</span> <span style="color:var(--fg-muted);">PURPOSE &middot; PRIMARY KEY &middot; TIMESTAMPS &middot; SOFT DELETE &middot; CONCURRENCY</span></div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Structure</span> <span style="color:var(--fg-muted);">RELATIONSHIPS &middot; NORMALIZATION &middot; CONSTRAINTS</span></div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C · Access &amp; Storage</span> <span style="color:var(--fg-muted);">INDEXES &middot; DATA TYPES</span></div>
   </div>
@@ -3209,7 +3209,8 @@ code {
           </span></div>
         </div>
       </li>
-    </ul>
+          <li><div class="check-icon"></div><div class="check-label"><strong>10 &middot; CONCURRENCY &mdash; how do simultaneous writes stay safe?</strong><div class="sub">Default is <strong>optimistic locking</strong>: every updatable table carries a <code>version</code> column; an update runs <code>WHERE version = expected</code>; zero rows changed means a stale write and returns the conflict error from the contract. <strong>Pessimistic locking</strong> (<code>SELECT FOR UPDATE</code>) is the rare exception, only for true high-contention rows, always with a timeout. <strong>Deadlock rule:</strong> lock tables in the same order everywhere, keep transactions short, and never make a network call while holding a lock.</div></div></li>
+</ul>
   </div>
 </div>
 
@@ -4522,7 +4523,7 @@ code {
     <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Layer Structure</span> <span style="color:var(--fg-muted);">BE1.1 &ndash; BE1.5 &middot; folder tree &middot; feature rules</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Boundaries</span> <span style="color:var(--fg-muted);">BE1.6 &ndash; BE1.9 &middot; validation / errors / transactions / auth</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Boundaries</span> <span style="color:var(--fg-muted);">BE1.6 &ndash; BE1.9 &middot; BE1.13 &middot; validation / errors / transactions / auth / locking</span></div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C · Data Rule</span> <span style="color:var(--fg-muted);">BE1.10 &middot; column vs table</span></div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#BF6C0D;font-weight:700;">D · Background &amp; Cache</span> <span style="color:var(--fg-muted);">BE1.11 &middot; caching &nbsp; BE1.12 &middot; background jobs</span></div>
   </div>
@@ -4548,7 +4549,8 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.7 &middot; ERROR HANDLING &mdash; layers raise, controller maps to the contract envelope</strong><div class="sub">Lower layers raise typed errors; the controller converts them to the shared error format from the Contract tab. No layer invents its own error shape.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.8 &middot; TRANSACTIONS &mdash; the business transaction lives in the service</strong><div class="sub">A unit of work that must commit or roll back together is owned by the service. The repository executes statements; it never decides transaction boundaries.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.9 &middot; AUTHORIZATION &mdash; authenticate at the edge, verify ownership in the service</strong><div class="sub">The controller checks who is calling; the service checks whether this caller may touch this specific record. Neither check is ever skipped.</div></div></li>
-    </ul>
+          <li><div class="check-icon"></div><div class="check-label"><strong>BE1.13 &middot; RECORD LOCKING &mdash; the service owns the lock scope</strong><div class="sub">Optimistic version checks are the default: the service compares the expected version and surfaces the contract conflict error on a miss. Pessimistic locks are taken only inside a service method, never across an HTTP call, never across a call to another feature, and always with a timeout. Transactions stay short: no external requests, no queue publishes, no slow work while a lock is held.</div></div></li>
+</ul>
   </div>
 </div>
 
