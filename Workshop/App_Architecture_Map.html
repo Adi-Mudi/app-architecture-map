@@ -18,7 +18,7 @@
   --accent2-soft:#E6F5EE;
   --accent3:    #9B5FBF;      /* purple: database */
   --accent3-soft:#F3EEFB;
-  --accent4:    #BF6C0D;      /* amber: scraper */
+  --accent4:    #BF6C0D;      /* amber: background jobs */
   --accent4-soft:#FAF2E6;
   --docs-accent:    #6B4FA0;      /* purple: documentation */
   --docs-accent-soft:#EDE8F5;
@@ -399,7 +399,7 @@ p { margin-bottom: .75rem; color: var(--fg); }
 }
 .flow-arrow-label { font-size: .65rem; color: var(--fg-muted); white-space: nowrap; }
 
-/* scraper side branch */
+/* background side branch */
 .flow-side {
   display: flex;
   flex-direction: column;
@@ -660,7 +660,7 @@ code {
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.46</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.47</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Universal">
         <button class="nav-tab active" data-page="overview"   role="tab">Overview</button>
@@ -762,14 +762,14 @@ code {
           <div class="flow-arrow-label">SQL queries</div>
         </div>
 
-        <!-- DB + Scraper stacked -->
+        <!-- DB + Worker stacked -->
         <div class="flow-node" style="gap:.4rem;">
           <div class="flow-box flow-box-db">Database<br>(SQLite)</div>
           <div class="flow-label">Tables</div>
           <div style="margin-top:.4rem;display:flex;flex-direction:column;align-items:center;gap:0;">
             <div class="flow-side-label">↑ fills</div>
             <div class="flow-side-line"></div>
-            <div class="flow-box flow-box-sc" style="margin-top:.3rem;">Scraper<br>(background)</div>
+            <div class="flow-box flow-box-sc" style="margin-top:.3rem;">Worker<br>(background)</div>
           </div>
         </div>
 
@@ -844,13 +844,13 @@ code {
     </ul>
   </div>
 
-  <div class="section-divider"><span>The Scraper</span></div>
+  <div class="section-divider"><span>Background Jobs</span></div>
 
   <div class="card card-accent-amber">
     <div class="pill pill-amber">Background Job</div>
-    <h4>The scraper is a separate program</h4>
+    <h4>The background worker is a separate program</h4>
     <p>It runs on its own schedule (e.g., every night). It goes to external websites, pulls data, and <strong>writes it into the database</strong>. The app itself reads only from the database — never from live external websites. This keeps the app fast and working even when external sites are down.</p>
-    <p style="margin:0;font-size:.86rem;color:var(--fg-muted);">External websites → Scraper → Database ← Back End ← Front End</p>
+    <p style="margin:0;font-size:.86rem;color:var(--fg-muted);">External sources → Worker → Database ← Back End ← Front End</p>
   </div>
 
 
@@ -3089,7 +3089,7 @@ code {
           <strong>6 · DATA LIFETIME — How long is data kept, and what happens when it expires?</strong>
           <div class="sub">Not all data is kept forever. Decide the lifetime of each kind of data before writing the first table. Data without a retention rule accumulates indefinitely, filling storage and creating privacy and legal risk.
           <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Layer by purpose</strong></span><span>Separate raw or staging data from production data. Raw data (scraped pages, job inputs, unvalidated records) moves through a staging layer, is checked, and only the useful parts reach the production tables. Each layer gets its own lifetime: raw data may be kept for 7–30 days; normalised records are kept longer.</span>
+            <span><strong>Layer by purpose</strong></span><span>Separate raw or staging data from production data. Raw data (collected pages, job inputs, unvalidated records) moves through a staging layer, is checked, and only the useful parts reach the production tables. Each layer gets its own lifetime: raw data may be kept for 7–30 days; normalised records are kept longer.</span>
             <span><strong>Retention windows</strong></span><span>Set an explicit retention period for each category: raw content, normalised records, job history, audit logs. Write it down. "Keep forever" is a decision, not a default — make it deliberately.</span>
             <span><strong>TTL for caches and temporary rows</strong></span><span>Cached or temporary rows store a timestamp when they were created and expire automatically after a time-to-live (TTL). The TTL is chosen based on how often the underlying data changes. Expired rows are removed on a schedule, not by hand.</span>
             <span><strong>Automatic cleanup</strong></span><span>Expiry must be automated. A scheduled job or database event deletes or archives rows whose retention period has passed. Never rely on manual cleanup — it will not happen consistently.</span>
@@ -4534,7 +4534,7 @@ code {
     <ul class="check-list">
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.1 &middot; LAYER ORDER &mdash; Controller &rarr; Service &rarr; Repository, never skipped</strong><div class="sub">Every request travels the full path in order. No layer reaches past its neighbour: the controller never talks to the repository, the service never handles HTTP objects.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.2 &middot; FEATURE FOLDERS &mdash; one feature = one folder = three layers</strong><div class="sub">Each feature owns one folder holding its controller, service and repository. The folder tree in the reference section below is the shape every feature follows.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.3 &middot; WHAT COUNTS AS A FEATURE &mdash; a thing the user cares about</strong><div class="sub">Features match pages or major workflows. &ldquo;Track my bonds&rdquo; is a feature; a technical concept like a serializer is not.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.3 &middot; WHAT COUNTS AS A FEATURE &mdash; a thing the user cares about</strong><div class="sub">Features match pages or major workflows. &ldquo;Track my orders&rdquo; is a feature; a technical concept like a serializer is not.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.4 &middot; CROSS-FEATURE CALLS &mdash; through the other feature&rsquo;s service only</strong><div class="sub">A feature never touches another feature&rsquo;s controller or repository. Communication crosses feature boundaries only service to service.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.5 &middot; WHEN TO ADD A LAYER &mdash; start with three, grow only under pressure</strong><div class="sub">Add a fourth layer only when an existing layer grows too large to read in one screen. Three layers cover the vast majority of production systems.</div></div></li>
     </ul>
@@ -4664,11 +4664,11 @@ code {
     <div class="contract-block">
 <span class="c"># Back end file structure</span>
 backend/
-├── <span class="k">bonds/</span>               <span class="c"># one feature</span>
+├── <span class="k">orders/</span>               <span class="c"># one feature</span>
 │   ├── <span class="v">controller.py</span>
 │   ├── <span class="v">service.py</span>
 │   └── <span class="v">repository.py</span>
-├── <span class="k">portfolio/</span>           <span class="c"># another feature</span>
+├── <span class="k">customers/</span>           <span class="c"># another feature</span>
 │   ├── <span class="v">controller.py</span>
 │   ├── <span class="v">service.py</span>
 │   └── <span class="v">repository.py</span>
@@ -4677,7 +4677,7 @@ backend/
   </div>
 
   <h2>What counts as a "feature"?</h2>
-  <p>A feature is a thing your user cares about — not a technical concept. Features match pages or major workflows in your app. If a user would say "I want to <em>track my bonds</em>" or "<em>see my portfolio</em>", those are features.</p>
+  <p>A feature is a thing your user cares about — not a technical concept. Features match pages or major workflows in your app. If a user would say "I want to <em>track my orders</em>" or "<em>see my customers</em>", those are features.</p>
 
   <div class="rule">
     <strong>Rule</strong>
@@ -4685,24 +4685,24 @@ backend/
   </div>
 
   <h2>When to add more layers</h2>
-  <p>Always start with three layers. Add a fourth only when a specific layer grows too large to read in one screen. Industries use three layers for the vast majority of applications — including at Zerodha, Netflix, Uber. More layers = more complexity, only justified when three is genuinely not enough.</p>
+  <p>Always start with three layers. Add a fourth only when a specific layer grows too large to read in one screen. Industries use three layers for the vast majority of applications — including at Netflix, Uber, Amazon. More layers = more complexity, only justified when three is genuinely not enough.</p>
 
   <h2>Database: Table Design Rule</h2>
   <p>One table per real-world entity. To decide if something is a column or a new table, ask:</p>
 
   <div class="rule">
     <strong>Table Design Rule</strong>
-    "One bond has HOW MANY of this thing?" — If the answer is <strong>one</strong>, it is a column. If the answer is <strong>many</strong>, it is a new table with a foreign key back to the bond.
+    "One order has HOW MANY of this thing?" — If the answer is <strong>one</strong>, it is a column. If the answer is <strong>many</strong>, it is a new table with a foreign key back to the parent.
   </div>
 
   <div class="card" style="padding:0;overflow:hidden;">
     <table class="layer-table">
       <thead><tr><th>Question</th><th>Answer</th><th>Result</th></tr></thead>
       <tbody>
-        <tr><td>One bond has how many names?</td><td>One</td><td>Column: <code>name</code></td></tr>
-        <tr><td>One bond has how many prices over time?</td><td>Many</td><td>New table: <code>price_history</code></td></tr>
-        <tr><td>One bond has how many issuers?</td><td>One</td><td>Column: <code>issuer</code></td></tr>
-        <tr><td>One bond has how many transactions?</td><td>Many</td><td>New table: <code>transactions</code></td></tr>
+        <tr><td>One customer has how many names?</td><td>One</td><td>Column: <code>name</code></td></tr>
+        <tr><td>One product has how many prices over time?</td><td>Many</td><td>New table: <code>price_history</code></td></tr>
+        <tr><td>One product has how many suppliers?</td><td>One</td><td>Column: <code>supplier</code></td></tr>
+        <tr><td>One customer has how many orders?</td><td>Many</td><td>New table: <code>orders</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -4766,7 +4766,7 @@ backend/
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
       <li><div class="check-icon"></div><div class="check-label"><strong>SA1.1 &middot; ACTORS &mdash; who uses the system</strong><div class="sub">List every user type (anonymous, member, admin, partner) and what each one needs from the system. Drawn as bubbles on the context diagram.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>SA1.2 &middot; EXTERNAL SYSTEMS &mdash; what the system talks to outside</strong><div class="sub">Email provider, payment gateway, maps, SSO, scraper target sites. Each recorded with purpose and failure behaviour.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>SA1.2 &middot; EXTERNAL SYSTEMS &mdash; what the system talks to outside</strong><div class="sub">Email provider, payment gateway, maps, SSO, data-collection target sites (e.g. scraper sources). Each recorded with purpose and failure behaviour.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>SA1.3 &middot; DATA ACROSS THE BOUNDARY &mdash; what enters and leaves</strong><div class="sub">What data crosses the boundary in each direction — the trust-boundary question GDPR and security reviews ask first.</div></div></li>
     </ul>
   </div>
@@ -4807,9 +4807,9 @@ backend/
   <div class="section-divider dg-a"><span>A · Containers</span></div>
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>SA2.1 &middot; LIST EVERY CONTAINER</strong><div class="sub">Each deployable part with name, technology, responsibility and address (port or URL): Flutter web/app, FastAPI service, database, scraper worker, any cache.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>SA2.1 &middot; LIST EVERY CONTAINER</strong><div class="sub">Each deployable part with name, technology, responsibility and address (port or URL): Flutter web/app, FastAPI service, database, data-collection worker, any cache.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>SA2.2 &middot; DATA OWNERSHIP &mdash; who owns which data</strong><div class="sub">Exactly one container owns each piece of data. Others ask through the owner&rsquo;s interface — ownership is never copied.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>SA2.3 &middot; BACKGROUND WORKER CONTAINER DEFINED</strong><div class="sub">The scraper and any jobs run as their own container with resource limits — never inside the API container&rsquo;s request path.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>SA2.3 &middot; BACKGROUND WORKER CONTAINER DEFINED</strong><div class="sub">The data-collection worker and any jobs run as their own container with resource limits — never inside the API container&rsquo;s request path.</div></div></li>
     </ul>
   </div>
 </div>
@@ -4990,8 +4990,8 @@ backend/
   <div class="section-divider dg-d"><span>D · Trust the outside</span></div>
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>SEC1.11 &middot; UNTRUSTED INPUT &mdash; validate everything, parameterize everything</strong><div class="sub">Request bodies, user input and scraped data validate against the contract before use; all queries parameterized (extends SEC.6).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>SEC1.12 &middot; THIRD-PARTY &amp; SCRAPED DATA &mdash; treat as hostile</strong><div class="sub">Timeouts on every external call, validate before storing, respect the source terms; no third-party content rendered without escaping.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>SEC1.11 &middot; UNTRUSTED INPUT &mdash; validate everything, parameterize everything</strong><div class="sub">Request bodies, user input and collected data validate against the contract before use; all queries parameterized (extends SEC.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>SEC1.12 &middot; THIRD-PARTY &amp; COLLECTED DATA &mdash; treat as hostile</strong><div class="sub">Timeouts on every external call, validate before storing, respect the source terms; no third-party content rendered without escaping.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>SEC1.13 &middot; DEPENDENCIES &mdash; pinned and scanned</strong><div class="sub">Lock file committed; a high-severity vulnerability blocks the merge (extends SEC.8).</div></div></li>
     </ul>
   </div>
@@ -5093,7 +5093,7 @@ backend/
 <section id="intdesign" class="page" role="tabpanel">
 
   <h1>Integration Design</h1>
-  <p class="lead">Every seam to the outside world: third-party APIs, webhooks, message queues and the scraper. Industry rule: integrations are designed for failure first — assume the other side is slow, wrong, or down, then design the timeout, the retry, and the fallback.</p>
+  <p class="lead">Every seam to the outside world: third-party APIs, webhooks, message queues and background data collection (e.g. a scraper). Industry rule: integrations are designed for failure first — assume the other side is slow, wrong, or down, then design the timeout, the retry, and the fallback.</p>
 
   <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
     <div class="pill pill-blue">Output Files</div>
@@ -5109,7 +5109,7 @@ backend/
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups — integration design at a glance</div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">Level 1 · Foundations</span> <span style="color:var(--fg-muted);">A Third-party registry &middot; B Reliability rules &middot; C Data at the seam</span></div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 2 · Per integration</span> <span style="color:var(--fg-muted);">A Contract &middot; B Failure handling &middot; C Observability</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">Level 3 · Webhooks &amp; async</span> <span style="color:var(--fg-muted);">A Inbound webhooks &middot; B Outbound events &middot; C Scraper rules</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">Level 3 · Webhooks &amp; async</span> <span style="color:var(--fg-muted);">A Inbound webhooks &middot; B Outbound events &middot; C Collection rules</span></div>
   </div>
 
 <div class="card-row cols-3" style="margin-bottom:1.5rem;">
@@ -5128,8 +5128,8 @@ backend/
     <div class="card">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent3);margin-bottom:.4rem;">Level 3</div>
       <strong style="display:block;margin-bottom:.35rem;">Webhooks &amp; async</strong>
-      <div style="font-size:.85rem;color:var(--fg-muted);">The special seams: inbound webhooks, outbound events, and your scraper&rsquo;s rules for target sites.</div>
-      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Inbound webhooks</span> &middot; <span style="color:#0D7FBF;">B Outbound events</span> &middot; <span style="color:#9B5FBF;">C Scraper rules</span></div>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The special seams: inbound webhooks, outbound events, and rules for data-collection target sites.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Inbound webhooks</span> &middot; <span style="color:#0D7FBF;">B Outbound events</span> &middot; <span style="color:#9B5FBF;">C Collection rules</span></div>
     </div>
   </div>
 
@@ -5170,7 +5170,7 @@ backend/
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.8 &middot; VALIDATE PROVIDER RESPONSES &mdash; schema check before use</strong><div class="sub">Response shape checked against the saved contract; unexpected fields or types quarantine the payload instead of storing it.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.9 &middot; THIRD-PARTY DATA IS UNTRUSTED</strong><div class="sub">Anything from outside — API or scraped — passes the same validation and escaping rules as user input (ties to SEC1.11 / SEC1.12).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.9 &middot; THIRD-PARTY DATA IS UNTRUSTED</strong><div class="sub">Anything from outside — API or collected — passes the same validation and escaping rules as user input (ties to SEC1.11 / SEC1.12).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.10 &middot; QUOTAS &mdash; their limits and yours</strong><div class="sub">Provider rate limits recorded with headroom math; outbound calls from your side also rate-limited so a bug cannot burn the quota.</div></div></li>
     </ul>
   </div>
@@ -5224,7 +5224,7 @@ backend/
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Inbound webhooks</span> <span style="color:var(--fg-muted);">ID3.1 &ndash; ID3.3 &middot; verify, replay, fast-ack</span></div>
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Outbound events</span> <span style="color:var(--fg-muted);">ID3.4 &ndash; ID3.6 &middot; schema, delivery, ordering</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Scraper rules</span> <span style="color:var(--fg-muted);">ID3.7 &ndash; ID3.9 &middot; compliance, parsing, quarantine</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Collection rules</span> <span style="color:var(--fg-muted);">ID3.7 &ndash; ID3.9 &middot; compliance, parsing, quarantine</span></div>
   </div>
 
 <div class="group-panel gp-a">
@@ -5250,7 +5250,7 @@ backend/
 </div>
 
 <div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Scraper rules</span></div>
+  <div class="section-divider dg-c"><span>C · Collection rules</span></div>
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.7 &middot; COMPLIANCE &amp; THROTTLE</strong><div class="sub">Respect robots.txt and terms of service; polite rate limit; identifiable user agent; crawl windows if the source asks.</div></div></li>
@@ -7964,14 +7964,14 @@ backend/
         <div class="step-num">→</div>
         <div class="step-content">
           <strong>One layer at a time</strong>
-          <span>"Build the Repository for the bonds feature. It needs: [list SQL operations]. Use SQLite. Add a test. Commit."</span>
+          <span>"Build the Repository for the orders feature. It needs: [list SQL operations]. Use SQLite. Add a test. Commit."</span>
         </div>
       </li>
       <li>
         <div class="step-num">→</div>
         <div class="step-content">
           <strong>Then the next layer</strong>
-          <span>"Build the Service for the bonds feature. It calls the Repository. It applies these rules: [rules]. Add a test. Commit."</span>
+          <span>"Build the Service for the orders feature. It calls the Repository. It applies these rules: [rules]. Add a test. Commit."</span>
         </div>
       </li>
     </ul>
@@ -9283,8 +9283,8 @@ backend/
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>External calls and scraping</strong>
-          <div class="sub">Treat scraped and third-party data as untrusted. Set timeouts, validate before storing, and respect the source's terms.</div>
+          <strong>External calls and data collection</strong>
+          <div class="sub">Treat collected and third-party data as untrusted. Set timeouts, validate before storing, and respect the source's terms.</div>
         </div>
       </li>
       <li>
@@ -9340,7 +9340,7 @@ backend/
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>SEC.6 &middot; All external input is untrusted</strong>
-          <div class="sub">Request bodies, user input and scraped data are validated against the contract before use. Database queries are parameterized.</div>
+          <div class="sub">Request bodies, user input and collected data are validated against the contract before use. Database queries are parameterized.</div>
         </div>
       </li>
       <li>
@@ -9568,7 +9568,7 @@ backend/
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>TPL.5 &middot; Test data is planned</strong>
-          <div class="sub">No test depends on a live website. Scraper tests run against saved sample pages.</div>
+          <div class="sub">No test depends on a live website. Collection tests run against saved sample pages.</div>
         </div>
       </li>
       <li>
@@ -9628,7 +9628,7 @@ backend/
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>Where each part runs</strong>
-          <div class="sub">Front end, back end, database and the scraper each get a named home. Web build, mobile stores and desktop installers are separate targets.</div>
+          <div class="sub">Front end, back end, database and the background worker each get a named home. Web build, mobile stores and desktop installers are separate targets.</div>
         </div>
       </li>
       <li>
@@ -9677,7 +9677,7 @@ backend/
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>DEP.1 &middot; Every part has a named hosting target</strong>
-          <div class="sub">The plan says where the front end, back end, database and scraper run.</div>
+          <div class="sub">The plan says where the front end, back end, database and background worker run.</div>
         </div>
       </li>
       <li>
@@ -9770,7 +9770,7 @@ backend/
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>Background jobs</strong>
-          <div class="sub">Scraper failures, and also a scraper that did not run at all.</div>
+          <div class="sub">Background job failures, and also a job that did not run at all.</div>
         </div>
       </li>
       <li>
@@ -10134,7 +10134,7 @@ backend/
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>DEPB.7 &middot; The scraper deploys as its own background job</strong>
+          <strong>DEPB.7 &middot; The data-collection worker deploys as its own background job</strong>
           <div class="sub">Own schedule, own timeout, own failure alert. It does not run inside the web process.</div>
         </div>
       </li>
@@ -10199,7 +10199,7 @@ backend/
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>MONB.5 &middot; The scraper records a heartbeat</strong>
+          <strong>MONB.5 &middot; The background worker records a heartbeat</strong>
           <div class="sub">It stores its last success. An alert fires when that is too old.</div>
         </div>
       </li>
