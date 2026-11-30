@@ -660,7 +660,7 @@ code {
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.35</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.36</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Universal">
         <button class="nav-tab active" data-page="overview"   role="tab">Overview</button>
@@ -2708,7 +2708,7 @@ code {
           <div style="font-size:.8rem;color:var(--fg-muted);line-height:1.7;">a &middot; info &nbsp; b &middot; servers &nbsp; c &middot; <strong style="color:var(--fg);">paths (endpoints + operations)</strong> &nbsp; d &middot; <strong style="color:var(--fg);">components</strong> &rarr; schemas / parameters / responses / securitySchemes / examples &nbsp; e &middot; security &nbsp; f &middot; tags &nbsp; g &middot; externalDocs</div>
           <div style="font-size:.78rem;color:var(--fg-muted);margin-top:.25rem;">Process: design-first &rarr; lint &rarr; mock &rarr; codegen &rarr; contract test</div>
         </div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Level B &middot; Service-to-service</strong><div class="sub">Contracts between separate services (microservices only). Written as Protobuf/gRPC schemas or enforced by consumer-driven contract tests. A single-app project does not have this level.</div>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Level B &middot; Service-to-service</strong><div class="sub">Contracts between separate services (microservices only). Written as Protobuf/gRPC schemas or enforced by consumer-driven contract tests. Becomes mandatory the moment services are deployed separately.</div>
         <div style="margin-top:.4rem;padding-left:.9rem;border-left:2px solid var(--accent3);">
           <div style="font-size:.78rem;font-weight:700;color:var(--accent3);">Sublevels (Pact proven 4-step loop)</div>
           <div style="font-size:.8rem;color:var(--fg-muted);line-height:1.7;">a &middot; consumer writes test vs mock &nbsp; b &middot; pact file generated &nbsp; c &middot; provider verifies (+ state handlers) &nbsp; d &middot; broker stores versions + can-i-deploy gate in CI</div>
@@ -2724,7 +2724,7 @@ code {
           <div style="font-size:.8rem;color:var(--fg-muted);line-height:1.7;">a &middot; Controller &harr; Service: method call + DTO objects, no HTTP inside Service<br>b &middot; Service &harr; Repository: interface + dependency injection, Service never sees DB code<br>c &middot; Repository &harr; Database: SQL/ORM + migrations<br>d &middot; Machine guards: ArchUnit / dependency-cruiser / ESLint boundary rules block layer-skipping</div>
         </div></div></li>
     </ul>
-    <p style="font-size:.8rem;color:var(--fg-muted);margin:.75rem 0 0;">Your project = single app &rarr; industry needs <strong>Level A only</strong>. The four-level model below is this project's stricter internal discipline.</p>
+    <p style="font-size:.8rem;color:var(--fg-muted);margin:.75rem 0 0;">Real companies upgrade over time: start with <strong>Level A</strong>, add <strong>Level B</strong> when services split, add <strong>Level C</strong> when queues or webhooks appear. Learn all three now so the upgrade path is never a surprise. The four-level model below stays as this project's stricter internal discipline.</p>
   </div>
 
   <div class="section-divider"><span>Contract skeleton — what is frozen in planning</span></div>
@@ -2759,6 +2759,20 @@ code {
         <div class="check-label">
           <strong>SKL.4 &middot; Each level grows in the same document, just before the feature is built</strong>
           <div class="sub">Levels 1 to 4 are each one document for the whole app. The detail for a feature is added to the same document just before that feature is built, then checked and locked. No new contract files are created per feature.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SKL.5 &middot; The API versioning scheme is declared once</strong>
+          <div class="sub">The contract carries an explicit version in <code>info.version</code>, and the routing strategy is written down: version in the path (<code>/v1/...</code>) or in a header (<code>Accept-Version</code>). A breaking change always produces a new major version. Companies never change a live contract shape without a new version number.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SKL.6 &middot; One changelog and a deprecation window</strong>
+          <div class="sub">Every contract change gets a changelog entry: version, date, what changed, why. A removed or renamed field keeps the old version available for a stated deprecation window, with consumers notified. No silent breaking change ever reaches production.</div>
         </div>
       </li>
     </ul>
@@ -2852,6 +2866,13 @@ code {
         <div class="check-label">
           <strong>L1.12 &middot; Checks run in order: file checks first, live tests second</strong>
           <div class="sub">The checks that need no running server (validation, lint, examples, breaking-change comparison) run first as a fast gate. Tests against a running staging server come after.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>L1.13 &middot; Rate limits are declared and 429 uses the shared error format</strong>
+          <div class="sub">Operations that are rate-limited state the limit (headers such as <code>X-RateLimit-Limit</code> / <code>Retry-After</code>) and declare a <code>429</code> response using the shared error schema. Public and partner-facing APIs document rate limits as part of the contract, not as server surprises.</div>
         </div>
       </li>
     </ul>
