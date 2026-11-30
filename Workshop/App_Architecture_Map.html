@@ -660,7 +660,7 @@ code {
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.37</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.38</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Universal">
         <button class="nav-tab active" data-page="overview"   role="tab">Overview</button>
@@ -2935,6 +2935,8 @@ code {
 
   <p class="muted" style="margin-bottom:1rem;">These rules are set once, before any table is created. Every table and every developer on the project must follow them. Changing them later is expensive.</p>
 
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Conventions</span></div>
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
       <li>
@@ -2961,6 +2963,42 @@ code {
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
+          <strong>5 · DOCUMENTATION — Where is the schema documented?</strong>
+          <div class="sub">A database schema without documentation is an undocumented API. A new developer, or your future self, must be able to understand the data model without asking anyone. Keep documentation next to the migration files in version control so it stays in sync with the real schema.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Two documents together</strong></span><span>Maintain both an ER diagram (the visual map of tables and relationships) and a written table-by-table reference (purpose, columns, types, keys, constraints). The diagram shows the overview; the written reference carries the per-column detail. Neither replaces the other.</span>
+            <span><strong>Comments in the schema</strong></span><span>Add comments to tables and columns directly in the database or migration files. A comment on a column is the first place a developer looks. Use it to explain purpose, valid values, or any non-obvious rule.</span>
+            <span><strong>Explain the non-obvious</strong></span><span>Record why a column is nullable, what the allowed values for a status column are, why a particular index exists, and what a cryptic field name means. Obvious columns need no note; ambiguous ones always do.</span>
+            <span><strong>Data dictionary</strong></span><span>For any column whose meaning is not clear from its name, write a one-line entry: what it means, what values are valid, and who owns it. This is especially important for status fields, type enums, and flag columns.</span>
+            <span><strong>Change log</strong></span><span>Each migration file documents what changed, why it changed, whether the migration is reversible, and any data transformation it performed. Note when a column was added and what filled existing rows. This is the history of the database.</span>
+            <span><strong>Keep it in sync</strong></span><span>Documentation that drifts from the real schema is worse than no documentation, because it actively misleads. Update the ER diagram and reference on the same pull request as the migration file. This ties directly to the universal contract rule: the written description must always match the real thing.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>8 · CHARACTER ENCODING — What encoding does the database use?</strong>
+          <div class="sub">Character encoding is set when the database is created. It cannot be changed later without recreating the database and re-importing all data. Choose once and enforce everywhere.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Always UTF-8</strong></span><span>Create every database with UTF-8 encoding (<code>UTF8</code> in PostgreSQL, <code>utf8mb4</code> in MySQL). UTF-8 handles every language, emoji, and special character. Any other encoding will cause data loss or corruption when international characters are stored.</span>
+            <span><strong>Collation</strong></span><span>Set the collation alongside the encoding. For PostgreSQL, <code>en_US.UTF-8</code> or <code>C.UTF-8</code> are safe defaults. The collation controls how text is sorted and compared — a mismatch between the database collation and the application's sort expectations causes subtle query bugs.</span>
+            <span><strong>Connection encoding</strong></span><span>The application connection must also declare UTF-8. An ORM configured with the wrong encoding will silently corrupt characters at the boundary. Set <code>client_encoding</code> explicitly in the connection string or SQLAlchemy engine config.</span>
+            <span><strong>Write it down</strong></span><span>Record the chosen encoding and collation in <code>docs/design/database/schema-plan.md</code>. Any future migration tool or DBA will need this to avoid creating tables with a different encoding.</span>
+          </span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · Time</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
           <strong>2 · TIME ZONE — How is time stored?</strong>
           <div class="sub">All timestamps are stored in UTC, always. UTC is the world's reference time with no daylight-saving shifts. The database stores the objective moment something happened — not the local time where it happened. The app converts to the user's local time zone only when displaying it on screen.
           <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
@@ -2972,6 +3010,14 @@ code {
           </span></div>
         </div>
       </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · Protection</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3007,21 +3053,14 @@ code {
           </span></div>
         </div>
       </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>5 · DOCUMENTATION — Where is the schema documented?</strong>
-          <div class="sub">A database schema without documentation is an undocumented API. A new developer, or your future self, must be able to understand the data model without asking anyone. Keep documentation next to the migration files in version control so it stays in sync with the real schema.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Two documents together</strong></span><span>Maintain both an ER diagram (the visual map of tables and relationships) and a written table-by-table reference (purpose, columns, types, keys, constraints). The diagram shows the overview; the written reference carries the per-column detail. Neither replaces the other.</span>
-            <span><strong>Comments in the schema</strong></span><span>Add comments to tables and columns directly in the database or migration files. A comment on a column is the first place a developer looks. Use it to explain purpose, valid values, or any non-obvious rule.</span>
-            <span><strong>Explain the non-obvious</strong></span><span>Record why a column is nullable, what the allowed values for a status column are, why a particular index exists, and what a cryptic field name means. Obvious columns need no note; ambiguous ones always do.</span>
-            <span><strong>Data dictionary</strong></span><span>For any column whose meaning is not clear from its name, write a one-line entry: what it means, what values are valid, and who owns it. This is especially important for status fields, type enums, and flag columns.</span>
-            <span><strong>Change log</strong></span><span>Each migration file documents what changed, why it changed, whether the migration is reversible, and any data transformation it performed. Note when a column was added and what filled existing rows. This is the history of the database.</span>
-            <span><strong>Keep it in sync</strong></span><span>Documentation that drifts from the real schema is worse than no documentation, because it actively misleads. Update the ER diagram and reference on the same pull request as the migration file. This ties directly to the universal contract rule: the written description must always match the real thing.</span>
-          </span></div>
-        </div>
-      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-d">
+  <div class="section-divider dg-d"><span>D · Governance</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3051,21 +3090,10 @@ code {
           </span></div>
         </div>
       </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>8 · CHARACTER ENCODING — What encoding does the database use?</strong>
-          <div class="sub">Character encoding is set when the database is created. It cannot be changed later without recreating the database and re-importing all data. Choose once and enforce everywhere.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Always UTF-8</strong></span><span>Create every database with UTF-8 encoding (<code>UTF8</code> in PostgreSQL, <code>utf8mb4</code> in MySQL). UTF-8 handles every language, emoji, and special character. Any other encoding will cause data loss or corruption when international characters are stored.</span>
-            <span><strong>Collation</strong></span><span>Set the collation alongside the encoding. For PostgreSQL, <code>en_US.UTF-8</code> or <code>C.UTF-8</code> are safe defaults. The collation controls how text is sorted and compared — a mismatch between the database collation and the application's sort expectations causes subtle query bugs.</span>
-            <span><strong>Connection encoding</strong></span><span>The application connection must also declare UTF-8. An ORM configured with the wrong encoding will silently corrupt characters at the boundary. Set <code>client_encoding</code> explicitly in the connection string or SQLAlchemy engine config.</span>
-            <span><strong>Write it down</strong></span><span>Record the chosen encoding and collation in <code>docs/design/database/schema-plan.md</code>. Any future migration tool or DBA will need this to avoid creating tables with a different encoding.</span>
-          </span></div>
-        </div>
-      </li>
     </ul>
   </div>
+</div>
+
 
   <!-- LEVEL 2 -->
   <div id="db-l2" class="section-divider"><span>Level 2 — Each table (one checklist per table)</span></div>
@@ -3080,6 +3108,8 @@ code {
 
   <p class="muted" style="margin-bottom:1rem;">For every table in the database, answer these questions. The answers live in the migration file and the schema documentation.</p>
 
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Purpose &amp; Identity</span></div>
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
       <li>
@@ -3150,6 +3180,14 @@ code {
           </span></div>
         </div>
       </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · Structure</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3208,6 +3246,14 @@ code {
           </span></div>
         </div>
       </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · Access &amp; Storage</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3240,6 +3286,8 @@ code {
       </li>
     </ul>
   </div>
+</div>
+
 
   <!-- LEVEL 3 -->
   <div id="db-l3" class="section-divider"><span>Level 3 — Each column and link (detail inside a table)</span></div>
@@ -3254,6 +3302,8 @@ code {
 
   <p class="muted" style="margin-bottom:1rem;">For every column in a table, and every foreign key link, answer these questions. The answers go into the migration file as column definitions and constraints.</p>
 
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Value Rules</span></div>
   <div class="card" style="margin-bottom:.75rem;">
     <ul class="check-list">
       <li>
@@ -3326,6 +3376,32 @@ code {
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
+          <strong>8 · COLUMN NAMING — Is this column named clearly and consistently?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Use snake_case.</strong> All column names are lowercase with underscores. No camelCase, no PascalCase, no spaces. This matches PostgreSQL and SQLite conventions and avoids quoting requirements.</span>
+<span>2. <strong>Primary key: always id.</strong> Every table's surrogate PK column is named id. Never user_id on the users table, never pk_user. The table name gives the context; id is the convention.</span>
+<span>3. <strong>Foreign key: {referenced_table}_id.</strong> A FK to the users table is user_id. A FK to the orders table is order_id. When a table has two FKs to the same table, add a role prefix: shipping_address_id and billing_address_id, not address_id twice.</span>
+<span>4. <strong>Timestamps: *_at suffix.</strong> created_at, updated_at, deleted_at, published_at, confirmed_at. The _at suffix signals a moment in time (TIMESTAMPTZ). Never use created, creation_time, or timestamp alone.</span>
+<span>5. <strong>Booleans: is_* or has_* prefix.</strong> is_active, is_deleted, has_verified_email. The prefix makes the column's boolean nature readable in queries and in code. Never use a bare noun (active, deleted) for a boolean.</span>
+<span>6. <strong>Money in minor units: *_cents or *_{unit} suffix.</strong> If storing money as a BIGINT of smallest currency units, name the column amount_cents, price_pence, fee_fils. The unit is part of the contract — never store cents in a column named amount.</span>
+<span>7. <strong>Avoid abbreviations.</strong> Write quantity, not qty. Write description, not desc (desc is also a SQL keyword). Write maximum, not max, unless the abbreviation is universally understood. Ambiguous abbreviations become bugs.</span>
+<span>8. <strong>Avoid type encoding in the name.</strong> Do not name a column user_id_int or email_text. The schema shows the type; the name should convey meaning, not implementation.</span>
+<span>9. <strong>Name constraint objects too.</strong> Every PRIMARY KEY, UNIQUE, FK, and CHECK constraint should have an explicit name: pk_&lt;table&gt;, uq_&lt;table&gt;_&lt;column&gt;, fk_&lt;child&gt;_&lt;parent&gt;, chk_&lt;table&gt;_&lt;description&gt;. Auto-named constraints produce unreadable error messages and are hard to drop.</span>
+<span>10. <strong>Be consistent across tables.</strong> A concept that appears in multiple tables uses the same column name everywhere. If status means order status in one table, it should not mean something different in another. Inconsistency is technical debt that compounds.</span>
+</div></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · Keys &amp; Uniqueness</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
           <strong>4 · UNIQUE — Must this value be unique across all rows?</strong>
           <div class="sub"><div class="grid-2col">
 <span>1. <strong>Let the database enforce it.</strong> UNIQUE is a rule, not decoration. The database enforces it at write time, preventing race conditions that app code alone cannot catch.</span>
@@ -3363,6 +3439,14 @@ code {
 </div></div>
         </div>
       </li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · Performance &amp; Integrity</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3406,24 +3490,6 @@ code {
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>8 · COLUMN NAMING — Is this column named clearly and consistently?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Use snake_case.</strong> All column names are lowercase with underscores. No camelCase, no PascalCase, no spaces. This matches PostgreSQL and SQLite conventions and avoids quoting requirements.</span>
-<span>2. <strong>Primary key: always id.</strong> Every table's surrogate PK column is named id. Never user_id on the users table, never pk_user. The table name gives the context; id is the convention.</span>
-<span>3. <strong>Foreign key: {referenced_table}_id.</strong> A FK to the users table is user_id. A FK to the orders table is order_id. When a table has two FKs to the same table, add a role prefix: shipping_address_id and billing_address_id, not address_id twice.</span>
-<span>4. <strong>Timestamps: *_at suffix.</strong> created_at, updated_at, deleted_at, published_at, confirmed_at. The _at suffix signals a moment in time (TIMESTAMPTZ). Never use created, creation_time, or timestamp alone.</span>
-<span>5. <strong>Booleans: is_* or has_* prefix.</strong> is_active, is_deleted, has_verified_email. The prefix makes the column's boolean nature readable in queries and in code. Never use a bare noun (active, deleted) for a boolean.</span>
-<span>6. <strong>Money in minor units: *_cents or *_{unit} suffix.</strong> If storing money as a BIGINT of smallest currency units, name the column amount_cents, price_pence, fee_fils. The unit is part of the contract — never store cents in a column named amount.</span>
-<span>7. <strong>Avoid abbreviations.</strong> Write quantity, not qty. Write description, not desc (desc is also a SQL keyword). Write maximum, not max, unless the abbreviation is universally understood. Ambiguous abbreviations become bugs.</span>
-<span>8. <strong>Avoid type encoding in the name.</strong> Do not name a column user_id_int or email_text. The schema shows the type; the name should convey meaning, not implementation.</span>
-<span>9. <strong>Name constraint objects too.</strong> Every PRIMARY KEY, UNIQUE, FK, and CHECK constraint should have an explicit name: pk_&lt;table&gt;, uq_&lt;table&gt;_&lt;column&gt;, fk_&lt;child&gt;_&lt;parent&gt;, chk_&lt;table&gt;_&lt;description&gt;. Auto-named constraints produce unreadable error messages and are hard to drop.</span>
-<span>10. <strong>Be consistent across tables.</strong> A concept that appears in multiple tables uses the same column name everywhere. If status means order status in one table, it should not mean something different in another. Inconsistency is technical debt that compounds.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
           <strong>9 · GENERATED COLUMNS — Can this column's value be derived from other columns in the same row?</strong>
           <div class="sub"><div class="grid-2col">
 <span>1. <strong>Ask the question.</strong> Before storing a value, ask: is this value fully determined by other columns in the same row? If yes, it is a candidate for a generated (computed) column. Examples: subtotal = unit_price * quantity, full_name = first_name || ' ' || last_name, age_days = CURRENT_DATE - birth_date.</span>
@@ -3440,6 +3506,8 @@ code {
       </li>
     </ul>
   </div>
+</div>
+
 
 
 </section>
