@@ -28,3 +28,28 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 - Score answers against real industrial practice
 - Mark gaps as checkpoints; never rewrite confirmed content silently
 - Research industry practice first when asked "is this the standard?", present comparison tables, then propose upgrades for approval
+
+## Progress summary (format details)
+
+Update this block whenever a phase/tab completes. Format per row: `tab — status — structure/counts — version`.
+
+**Document format:** one HTML file; every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
+
+| Area | Status | Structure | Built at |
+|---|---|---|---|
+| Design · Front End | ✅ complete | 3 levels, A–F groups, Design Lock | v2.5.14–31 |
+| Design · Contract | ✅ complete | subgroups A–D, SKL.1–6, L1.1–13 | v2.5.33–36 |
+| Design · Database | ✅ complete | 3 levels, Q1–10, Schema Lock | v2.5.37–42 |
+| Design · Back End | ✅ complete | 3 levels BE1–BE3, panels A–D | v2.5.40–42 |
+| Design · System Architecture | ✅ complete | C4 levels SA1–3, Architecture Lock | v2.5.43 |
+| Design · Security | ✅ complete | SEC1–3, Security Lock | v2.5.44 |
+| Design · Integration | ✅ complete | ID1–3, Integration Lock | v2.5.45 |
+| Design · Deployment | ✅ complete | DP1–3, Deployment Lock | v2.5.48 |
+| Design · Non-functional | ✅ complete | NF1–3, NFR Lock | v2.5.49 |
+| Design · Observability | ✅ complete | OB1–3, Observability Lock | v2.5.50 |
+| Requirements · Documentation | ✅ complete | 3-level nav; Handoff (156k, 4A §1–13 + 4B), HC.1–13, DM.1–23, RTM.1–2, GL.1–10, issues+gate, UD.1–6 | v2.5.51–64 |
+| Requirements · Security | ✅ complete | 9 topics + SEC.1–13 (ASVS, sessions, abuse, approval) | v2.5.65 |
+| Requirements · Test Plan | ⚠️ exists, unaudited | 4.8k, 14 items | pre-history |
+| Requirements · 4 type tabs | ❌ empty stubs | funcreq, nonfuncreq, intreq, descon | not started |
+| Implementation / Testing / Review / Release / Maintenance phases | ⚠️ original content, not yet audited vs industry | — | pre-history |
+| Generic cleanup | ✅ done | bond-app details removed, scraper genericized | v2.5.47 |
