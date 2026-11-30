@@ -660,7 +660,7 @@ code {
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.47</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.48</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Universal">
         <button class="nav-tab active" data-page="overview"   role="tab">Overview</button>
@@ -5273,8 +5273,202 @@ backend/
   </section>
 
 <section id="depdesign" class="page" role="tabpanel">
+
   <h1>Deployment Design</h1>
-</section>
+  <p class="lead">How builds reach users safely: environments, promotion, strategy, migrations and rollback. Industry rule from release engineering: the artifact that passed tests is the exact artifact that ships — never rebuild for production.</p>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">Output Files</div>
+    <h4>Output Files — what this design stage produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">File format of the design output — to be decided in discussion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">How many files, and their naming rule — to be decided in discussion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub">Folder where design outputs live — to be decided in discussion.</div></div></li>
+    </ul>
+  </div>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups — deployment design at a glance</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">Level 1 · Foundations</span> <span style="color:var(--fg-muted);">A Environments &middot; B Release method &middot; C Infrastructure</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 2 · Per release</span> <span style="color:var(--fg-muted);">A Before deploy &middot; B During &middot; C After</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">Level 3 · Config &amp; data</span> <span style="color:var(--fg-muted);">A Config rules &middot; B Migrations &middot; C Zero-downtime</span></div>
+  </div>
+
+<div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Foundations</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Decided once: which environments exist, how a build is promoted, the deploy strategy, and where it all runs.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Environments</span> &middot; <span style="color:#0D7FBF;">B Release method</span> &middot; <span style="color:#9B5FBF;">C Infrastructure</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Per release</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One checklist per deploy: what is verified before, during and after the switch, including mobile staged rollout.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Before deploy</span> &middot; <span style="color:#0D7FBF;">B During</span> &middot; <span style="color:#9B5FBF;">C After</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent3);margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Config &amp; data</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The parts that break deploys most: configuration per environment, database migrations, and zero-downtime rules.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Config rules</span> &middot; <span style="color:#0D7FBF;">B Migrations</span> &middot; <span style="color:#9B5FBF;">C Zero-downtime</span></div>
+    </div>
+  </div>
+
+  <div id="dp-l1" class="section-divider"><span>Level 1 — Deployment foundations (decided once)</span></div>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Environments</span> <span style="color:var(--fg-muted);">DP1.1 &ndash; DP1.3 &middot; local, staging, production</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Release method</span> <span style="color:var(--fg-muted);">DP1.4 &ndash; DP1.7 &middot; artifact, strategy, flags, rollback</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Infrastructure</span> <span style="color:var(--fg-muted);">DP1.8 &ndash; DP1.10 &middot; hosting, domains, assets</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Environments</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.1 &middot; THREE ENVIRONMENTS, NAMED ONCE</strong><div class="sub">Local (developer machine), Staging (production-shaped test), Production (real users). Everything else is a copy of one of these three — no shadow environments.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.2 &middot; WHAT DATA LIVES IN EACH</strong><div class="sub">Production data never enters staging unmasked. Staging uses synthetic or anonymized data. Local uses fixtures.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.3 &middot; WHO DEPLOYS WHERE</strong><div class="sub">Developers may deploy to staging freely; production requires the release checklist and a named approver.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · Release method</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.4 &middot; BUILD ONCE, PROMOTE THE SAME ARTIFACT</strong><div class="sub">The exact bytes that passed tests are the bytes that ship. Rebuilding for production is forbidden — it can produce different behaviour.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.5 &middot; DEPLOYMENT STRATEGY CHOSEN (ADR)</strong><div class="sub">Pick one and write it down: <strong>rolling</strong> (replace instances gradually), <strong>blue-green</strong> (two environments, instant switch), or <strong>canary</strong> (small % of users first, expand on healthy signals). Stored as an architecture decision record.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.6 &middot; FEATURE FLAGS LIFECYCLE</strong><div class="sub">Flags gate risky releases. Every flag has an owner and a removal date; stale flags are deleted in the same sprint they expire — never left as permanent branches in code.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.7 &middot; ROLLBACK METHOD DEFINED PER STRATEGY</strong><div class="sub">How the previous version comes back: redeploy previous artifact, flip traffic back, or roll the store release. Written before the first deploy, not during the incident.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · Infrastructure</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.8 &middot; WHERE IT RUNS</strong><div class="sub">Server/provider, region, and process manager or container platform — recorded once; changes go through an ADR.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.9 &middot; DOMAINS &amp; TLS</strong><div class="sub">Domain list, certificate source and renewal method. HTTPS termination point named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP1.10 &middot; STATIC ASSETS</strong><div class="sub">Where built assets live (CDN or origin) and their cache policy — hash-fingerprinted filenames so a new deploy never serves stale files.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div id="dp-l2" class="section-divider"><span>Level 2 — Per release (one checklist per deploy)</span></div>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Before deploy</span> <span style="color:var(--fg-muted);">DP2.1 &ndash; DP2.4 &middot; version, migrations, smoke list, approver</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B During</span> <span style="color:var(--fg-muted);">DP2.5 &ndash; DP2.7 &middot; strategy, health, watch window</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C After</span> <span style="color:var(--fg-muted);">DP2.8 &ndash; DP2.11 &middot; verify, mobile rollout, triggers, record</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Before deploy</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.1 &middot; VERSION + CHANGELOG</strong><div class="sub">Release number and changelog entry exist. What changed is readable by someone who was not there.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.2 &middot; MIGRATIONS TESTED, BACKUP TAKEN</strong><div class="sub">Forward and rollback scripts run on a production-shaped copy; a fresh backup exists as the restore point (ties to Database Schema Lock).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.3 &middot; SMOKE LIST DEFINED</strong><div class="sub">The 3–5 clicks that prove the release works: login, core flow, one write. Named before the deploy so anyone can run it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.4 &middot; APPROVER NAMED</strong><div class="sub">One person owns the Go decision (ties to Release tab Go/No-Go). Self-approval of production is not allowed.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · During</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.5 &middot; STRATEGY EXECUTED AS WRITTEN</strong><div class="sub">Rolling, blue-green or canary runs exactly as DP1.5 decided — no improvising the rollout shape at deploy time.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.6 &middot; HEALTH CHECKS GREEN BEFORE TRAFFIC</strong><div class="sub">Readiness endpoint answers before the instance joins rotation. A not-ready instance receives no users.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.7 &middot; WATCH WINDOW OPEN</strong><div class="sub">Named person watches error rate and latency for the agreed window (e.g. 30 minutes). Nobody walks away right after clicking deploy.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · After</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.8 &middot; SMOKE LIST RUN ON PRODUCTION</strong><div class="sub">The pre-declared smoke checks pass on the real environment, not just staging.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.9 &middot; MOBILE STAGED ROLLOUT</strong><div class="sub">App-store releases start at a small staged percentage (e.g. 10%), hold for a review window, then expand. Kill-switch and forced-update policy written; store review delay is planned, not discovered.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.10 &middot; ROLLBACK TRIGGER ARMED</strong><div class="sub">The concrete numbers that force a rollback are known in advance: error-rate spike, latency breach, smoke failure — and someone is authorized to pull it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP2.11 &middot; RELEASE RECORD WRITTEN</strong><div class="sub">Date, version, strategy, approver, outcome, incident links — the audit trail (ties to Release tab REL.6).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div id="dp-l3" class="section-divider"><span>Level 3 — Config &amp; data</span></div>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Config rules</span> <span style="color:var(--fg-muted);">DP3.1 &ndash; DP3.3 &middot; env vars, secrets, parity</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Migrations</span> <span style="color:var(--fg-muted);">DP3.4 &ndash; DP3.6 &middot; forward, rollback, order</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Zero-downtime</span> <span style="color:var(--fg-muted);">DP3.7 &ndash; DP3.10 &middot; compat, health, drain, flags</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Config rules</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.1 &middot; CONFIG IN ENVIRONMENT VARIABLES</strong><div class="sub">Same code runs everywhere; only environment variables differ (12-factor). No environment name checks inside business logic.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.2 &middot; SECRETS IN A SECRETS MANAGER</strong><div class="sub">Never in the image, never in git. Production secrets are mounted or injected at start-up; rotation plan exists (ties to SEC1.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.3 &middot; ENVIRONMENT PARITY</strong><div class="sub">Staging mirrors production topology. &ldquo;Works on my machine&rdquo; failures are caught in staging, not by users.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · Migrations</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.4 &middot; FORWARD MIGRATION IS REPEATABLE</strong><div class="sub">Runs clean on an empty database and on a copy of production data. Applied once, recorded in a migrations ledger.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.5 &middot; ROLLBACK SCRIPT EXISTS</strong><div class="sub">Every migration has its reverse. If the reverse does not exist (data-destructive change), the backup from DP2.2 is the rollback — stated explicitly.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.6 &middot; ORDER: MIGRATE BEFORE CODE, NEVER TOGETHER</strong><div class="sub">Old code must run against the new schema during the deploy window — so schema changes are backward compatible (add columns first, remove them in a later release).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · Zero-downtime</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.7 &middot; BACKWARD-COMPATIBLE CONTRACTS</strong><div class="sub">The API keeps working for the previous app version during rollout; removals wait for the deprecation window (ties to Contract SKL.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.8 &middot; HEALTH ENDPOINTS</strong><div class="sub">Liveness and readiness endpoints exist and are wired to the platform so broken instances are taken out automatically.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.9 &middot; CONNECTION DRAINING</strong><div class="sub">On shutdown, in-flight requests finish (or are retried elsewhere) before the process dies — no cut-off mid-response.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DP3.10 &middot; FEATURE FLAGS REMOVE CLEANLY</strong><div class="sub">When a flag expires it is deleted with its dead branches — the code returns to one path. Stale flags are treated as bugs (ties to DP1.6).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="section-divider"><span>Release process — the order</span></div>
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:600;">
+      <span style="padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);">Build</span><span style="color:var(--fg-muted);">&rarr;</span>
+      <span style="padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);">Stage</span><span style="color:var(--fg-muted);">&rarr;</span>
+      <span style="padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);">Verify</span><span style="color:var(--fg-muted);">&rarr;</span>
+      <span style="padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);">Go / No-Go</span><span style="color:var(--fg-muted);">&rarr;</span>
+      <span style="padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);">Deploy (strategy)</span><span style="color:var(--fg-muted);">&rarr;</span>
+      <span style="padding:6px 12px;border-radius:8px;background:#FDF0EE;border:1.5px solid #C0392B;color:#C0392B;">Watch window</span>
+    </div>
+    <p style="font-size:.82rem;color:var(--fg-muted);margin:.75rem 0 0;">The same order every release. Change-control approvals live in the Release tab; canary metrics live in Observability.</p>
+  </div>
+
+  <div class="section-divider" style="color:#2B9E6E;"><span>Deployment Lock — before the first production release</span></div>
+  <div class="card card-accent-green">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.1 &middot; All three environments ready</strong><div class="sub">Local, staging and production exist with data rules and deploy permissions from DP1.1&ndash;DP1.3 in force.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.2 &middot; Rollback proven, not just written</strong><div class="sub">A rollback was executed once on staging and timed. Untested rollback plans are not rollback plans.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.3 &middot; Config and secrets wired per environment</strong><div class="sub">Environment variables and secrets manager entries exist for staging and production; nothing hardcoded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.4 &middot; Strategy + mobile rollout plan recorded</strong><div class="sub">Deploy strategy ADR written (DP1.5) and, for app-store builds, staged rollout percentages and kill-switch decided.</div></div></li>
+    </ul>
+  </div>
+
+  </section>
 
 <section id="nfdesign" class="page" role="tabpanel">
   <h1>Non-functional Design</h1>
