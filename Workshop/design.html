@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.113</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.114</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -3072,41 +3072,81 @@ code {
 </section>
 
 <section id="contract-t3" class="page" role="tabpanel">
-  <h1>Stage 3 — Inter-service Contract</h1>
-  <p class="lead">Only when you split into separate services with separate teams and repos. One FastAPI app never needs Stage 3. Industry standard: consumer-driven contracts (Pact) or a shared schema file (protobuf / OpenAPI). <strong>API Style choice for Stage 3:</strong> gRPC + protobuf (fast, internal) or REST between services; message pacts when the link is events.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Before building — design rules</div>
-    <h4>Design rules for service-to-service calls</h4>
+  <h1>Stage 3 — Inter-service Contract — two levels</h1>
+  <p class="lead">Only for apps split into separate services with separate teams or repos. If Stage 0 recorded Stage 3 = No, this tab is N/A. Level 1 selects the inter-service type. Level 2 is the checklist for the document that follows. What to decide and what to check only — no how-to.</p>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">Level 1 — Select the inter-service type (before any document)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Mandatory decisions — tick each when chosen; default declared per line; the document is written from these</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D1 &middot; Earn this type first</strong><div class="sub">Split only when IN.6 shows separate teams or separate deploy cycles. Microservices for their own sake = extra cost, no gain.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D2 &middot; Consumer writes the contract</strong><div class="sub">The calling service records what fields it actually needs (Pact style). The provider must satisfy the union of all consumer expectations.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D3 &middot; Match on shape, not values</strong><div class="sub">Contract asserts &ldquo;field is a string&rdquo; not &ldquo;field equals ABC&rdquo;. Exact-value matching freezes the provider for no reason.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D4 &middot; Version the package, protect field tags</strong><div class="sub">proto package like <em>broker.order.v1</em>. In protobuf: add fields, never reuse field numbers, never change a field&rsquo;s type.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; Stage 3 gate</strong><div class="sub"><strong>First line, always.</strong> Stage 0 output includes Stage 3? Yes &rarr; continue. No &rarr; mark this tab N/A and stop — do not design Stage 3.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; Link style</strong><div class="sub">Pick ONE: HTTP between services (default) / gRPC + protobuf / message queue. Selection parameters: latency need, payload size, sync vs async between the two services.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; Contract mode</strong><div class="sub">Pick ONE: provider spec (default — OpenAPI or .proto published by the owning team) / consumer-driven (Pact — only when consumers are known internal teams).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; Versioning</strong><div class="sub">Package or path version decided (example form: order.v1 / /v1). Field-tag rule recorded for protobuf: add only, never renumber, never reuse.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; Deploy gate</strong><div class="sub">Pick ONE: automated broker gate (Pact Broker / equivalent — default when mode = consumer-driven) / manual checklist gate. Named in CI either way.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; Match rule</strong><div class="sub">Shape matchers only (field type + presence). Exact-value matchers banned — recorded as a rule in the document.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; Test split</strong><div class="sub">Both required and named: consumer test (what the caller needs) + provider verification (provider satisfies all consumers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; Output</strong><div class="sub">One line recorded: &#8220;Inter-service: ___, contract mode: ___, gate: ___&#8221;.</div></div></li>
     </ul>
   </div>
-  <div class="card card-accent-green" style="margin-bottom:1rem;">
-    <div class="pill pill-green">After building — checkpoints</div>
-    <h4>Stage 3 checkpoints</h4>
+
+  <div style="border:2px solid #0D7FBF;border-radius:14px;padding:1rem;margin-bottom:1rem;background:#FAFCFE;">
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">Level 2 — Document checklist (write the doc from Level 1, then tick)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Inter-service contract — what to check in the document</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Run this only after Level 1 is fully ticked and 1.1 = Yes. The document is written from the Level 1 decisions; the team then ticks every line below. What to check only — no how-to.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">1 · Link — checkpoints</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C1 &middot; Provider verifies every consumer contract</strong><div class="sub">Runs in the provider&rsquo;s own pipeline before deploy.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C2 &middot; Broker gate green</strong><div class="sub">Pact Broker (or equivalent) says can-i-deploy for the version pair.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C3 &middot; Backward test passes</strong><div class="sub">v1 message still reads with v2 schema, and the reverse.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C4 &middot; Async pair uses message pacts</strong><div class="sub">Same broker gate, no real queue needed in tests.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Stage 0 output line includes Stage 3 — attached or quoted in the document header.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Both services named with owning team and repo for each.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Link style from Level 1 (1.2) appears in the document — one style only.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Direction of calls listed: who calls whom, for what.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Failure behavior recorded: timeout, retry, circuit behavior per link.</div></div></li>
     </ul>
   </div>
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Kite example</div>
-    <h4>How it shows up in a real app</h4>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Kite runs as one system, so Stage 3 does not apply to it — that is the correct answer for most apps. Stage 3 appears only if a broker splits into, for example, an order service and a payment service owned by different teams; then the order service is the consumer and writes the pact for the fields it reads.</p>
+    <div class="pill">2 · Contract content — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Every field the consumer reads is listed with type and required flag.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Provider publishes the spec file (OpenAPI / .proto / message schema) — path or repo location named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Match rule from 1.6 (shape only) is stated in the document.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Version from 1.4 appears on every contract artifact.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Error and empty-state shapes defined for the link (what consumer gets when provider fails).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">No shared database — data moves only over the contract; both service databases are listed separately.</div></div></li>
+    </ul>
   </div>
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill pill-red">Common mistakes</div>
-    <h4>What goes wrong</h4>
+    <div class="pill">3 · Compatibility — checkpoints</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Pact for a public API</strong><div class="sub">Unknown anonymous consumers — publish OpenAPI instead. Pact needs known consumers.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Shared database</strong><div class="sub">Two services writing one table hides the boundary — contracts cannot save you.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Exact-value matchers</strong><div class="sub">Provider changes a sample string, consumer test breaks for no real reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Backward-compat rule written: old consumer data still reads after provider change.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Forward-compat rule written where consumers deploy slower than provider.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Protobuf field rule recorded if gRPC: add-only, never renumber, never reuse tags.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Breaking-change definition written for this link.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">Deprecation window written for the old version (min overlap stated).</div></div></li>
     </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">4 · Tests & gate — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Consumer test exists and is named in CI.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Provider verification exists and runs in the provider pipeline.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Gate from 1.5 wired: broker can-i-deploy green / manual checklist step named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Message pact or equivalent exists if link style = queue.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Full cross-read test: v1 payload reads with v2 schema, and the reverse.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">No test depends on a live second service in unit/CI tier — contract tests run in isolation.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill pill-green">5 · Freeze gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; Level 1 all decided</strong><div class="sub">Items 1.1–1.8 ticked; 1.1 = Yes or tab marked N/A.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; All sections 1–4 lines ticked</strong><div class="sub">No unchecked item remains in the document checklist.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; Both owning teams signed the same document</strong><div class="sub">Consumer team + provider team approved one version. Then tag: frozen. Any later change = new version + re-run.</div></div></li>
+    </ul>
+  </div>
   </div>
 </section>
 
