@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.132</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.133</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -3577,24 +3577,33 @@ code {
     </ul>
   </div>
 
-  <!-- LEVEL 1 -->
-  <div id="db-l1" class="section-divider"><span>Level 1 — Whole database (decided once)</span></div>
-
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Conventions</span> <span style="color:var(--fg-muted);">NAMING &middot; CHARACTER ENCODING &middot; DOCUMENTATION</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Time</span> <span style="color:var(--fg-muted);">TIME ZONE</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C · Protection</span> <span style="color:var(--fg-muted);">BACKUPS &middot; SECURITY</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#BF6C0D;font-weight:700;">D · Governance</span> <span style="color:var(--fg-muted);">DATA LIFETIME &middot; COMPLIANCE SCOPE</span></div>
+  <div class="section-divider" style="color:#2B9E6E;"><span>Schema Lock — record before the first migration</span></div>
+  <div class="card card-accent-green">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.1 &middot; Master ER diagram updated</strong><div class="sub">Every table, column and link appears on the master ER diagram. A table not on the diagram does not exist for the team.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.2 &middot; Migration written and applied to an empty database</strong><div class="sub">The migration runs clean on a fresh database. A migration that was never run on an empty database is not tested.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.3 &middot; Rollback noted</strong><div class="sub">Written steps to reverse the migration before it ships. No rollback plan = no migration.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.4 &middot; GROWTH decision recorded</strong><div class="sub">Partitioning and archiving choices from question 9 are written down with their trigger (size or age).</div></div></li>
+    </ul>
   </div>
 
+</section>
 
-  <p class="muted" style="margin-bottom:1rem;">These rules are set once, before any table is created. Every table and every developer on the project must follow them. Changing them later is expensive.</p>
+<section id="db-inputs" class="page" role="tabpanel">
+  <h1>Database Inputs — what feeds the design</h1>
+  <p class="lead">Entities from the Domain Model, feature data needs, named query patterns, scale expectations, and the chosen stack. Collected before any table is written.</p>
+  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
+    <div class="pill">Stub</div>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
+  </div>
+</section>
 
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Conventions</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
+<section id="db-select" class="page" role="tabpanel">
+  <h1>Database Select — engine and conventions</h1>
+  <p class="lead">Mandatory decisions before the model: engine, naming convention, primary key style, soft-delete policy, denormalization rule, migration rule. Defaults declared per line.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Select decisions</div>
+    <ul class="check-list" style="margin-top:.75rem;">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3619,21 +3628,6 @@ code {
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>5 · DOCUMENTATION — Where is the schema documented?</strong>
-          <div class="sub">A database schema without documentation is an undocumented API. A new developer, or your future self, must be able to understand the data model without asking anyone. Keep documentation next to the migration files in version control so it stays in sync with the real schema.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Two documents together</strong></span><span>Maintain both an ER diagram (the visual map of tables and relationships) and a written table-by-table reference (purpose, columns, types, keys, constraints). The diagram shows the overview; the written reference carries the per-column detail. Neither replaces the other.</span>
-            <span><strong>Comments in the schema</strong></span><span>Add comments to tables and columns directly in the database or migration files. A comment on a column is the first place a developer looks. Use it to explain purpose, valid values, or any non-obvious rule.</span>
-            <span><strong>Explain the non-obvious</strong></span><span>Record why a column is nullable, what the allowed values for a status column are, why a particular index exists, and what a cryptic field name means. Obvious columns need no note; ambiguous ones always do.</span>
-            <span><strong>Data dictionary</strong></span><span>For any column whose meaning is not clear from its name, write a one-line entry: what it means, what values are valid, and who owns it. This is especially important for status fields, type enums, and flag columns.</span>
-            <span><strong>Change log</strong></span><span>Each migration file documents what changed, why it changed, whether the migration is reversible, and any data transformation it performed. Note when a column was added and what filled existing rows. This is the history of the database.</span>
-            <span><strong>Keep it in sync</strong></span><span>Documentation that drifts from the real schema is worse than no documentation, because it actively misleads. Update the ER diagram and reference on the same pull request as the migration file. This ties directly to the universal contract rule: the written description must always match the real thing.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
           <strong>8 · CHARACTER ENCODING — What encoding does the database use?</strong>
           <div class="sub">Character encoding is set when the database is created. It cannot be changed later without recreating the database and re-importing all data. Choose once and enforce everywhere.
           <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
@@ -3644,14 +3638,6 @@ code {
           </span></div>
         </div>
       </li>
-    </ul>
-  </div>
-</div>
-
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Time</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3666,115 +3652,34 @@ code {
           </span></div>
         </div>
       </li>
-    </ul>
-  </div>
-</div>
-
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Protection</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>3 · BACKUPS — How is the data protected?</strong>
-          <div class="sub">A backup is a spare copy of the database kept so that if something breaks, is deleted, or is corrupted, you can bring it back. The backup plan is decided once and automated. Without a tested backup, a failed migration or a bad deployment can destroy data permanently.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>3-2-1 rule</strong></span><span>3 copies of the data, on 2 different types of storage, with 1 stored offsite (a different server, region, or cloud account). The live database counts as one of the three.</span>
-            <span><strong>Immutable copy</strong></span><span>At least one backup copy must be offline or immutable — locked so it cannot be modified or deleted even by administrators. This protects against ransomware and accidental mass deletion.</span>
-            <span><strong>Schedule</strong></span><span>Automate backups on a schedule that matches how much data loss the app can accept. Daily is the minimum for most apps. If the app changes frequently, back up more often.</span>
-            <span><strong>Before every migration</strong></span><span>Before any schema change or data migration, take a manual backup first. If the migration fails, this is the restore point. Never run a migration without one.</span>
-            <span><strong>Encrypt backups</strong></span><span>Backups are encrypted at rest and in transit. A backup file sitting on a server is as sensitive as the live database — treat it the same way. Use the same access controls.</span>
-            <span><strong>Test restores</strong></span><span>Untested backups are not backups. Restore from backup into a test environment at least once a quarter. Confirm the data is intact and the app runs correctly against it. Automate the backup, but test the restore manually on a schedule.</span>
-            <span><strong>Recovery point</strong></span><span>Decide the maximum acceptable data loss (the recovery point objective). A daily backup means up to one day of data could be lost in a failure. If that is too much, back up more frequently.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>4 · SECURITY — Who can access what?</strong>
-          <div class="sub">Database security is about who can reach data and what they can do with it. These ten points come from OWASP and industry standards (CIS Benchmarks). They are the non-negotiable baseline for any app that holds user data.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>1 · Parameterized queries</strong></span><span>Never build a database command by pasting user input into a string. Keep the user's input separate from the command the database runs. An ORM does this by default. Skipping this opens the app to SQL injection — the most common database attack, where an attacker sends input that changes the command itself.</span>
-            <span><strong>2 · Least privilege</strong></span><span>The app connects to the database with an account that has only the permissions it needs: read and write on its own tables, nothing else. Never use the root or admin account from application code. Run the database service under a low-privileged operating system account. If one part is compromised, the damage stays small.</span>
-            <span><strong>3 · Encryption</strong></span><span>Encrypt data at rest (the database files on disk) and in transit (the connection between the app and the database). Use TLS for connections. Apply extra encryption to the most sensitive columns — personal data, tokens — beyond the full-disk encryption the server provides.</span>
-            <span><strong>4 · Secrets out of code</strong></span><span>Database connection strings, passwords, and API keys must never be in source code or committed to version control. Store them in environment variables or a secret manager. Rotate credentials on a schedule and immediately if a leak is suspected.</span>
-            <span><strong>5 · No public internet access</strong></span><span>The database must not be reachable from the public internet. It sits behind the application server or inside a private network. Only the application layer talks to the database. For file-based databases (SQLite), the file must not be in a publicly accessible folder.</span>
-            <span><strong>6 · Audit and patch</strong></span><span>Log queries and connections. Alert on unusual or bulk access. Apply database software patches on a monthly schedule — known vulnerabilities are actively exploited. Automate patch alerts so nothing is missed.</span>
-            <span><strong>7 · Hardened setup</strong></span><span>Harden the server using a secure baseline such as the CIS Benchmarks. Disable features and accounts that the app does not use. Remove sample databases and default accounts that ship with the database software.</span>
-            <span><strong>8 · Password hashing</strong></span><span>Never store passwords in plain text, and never use a fast hash (MD5, SHA-1, SHA-256) for passwords. Use a slow, purpose-built algorithm: Argon2id (preferred), bcrypt, or PBKDF2. Add a unique random salt to each password before hashing so two identical passwords produce different hashes.</span>
-            <span><strong>9 · Sensitive column protection</strong></span><span>Identify every column that holds personal data, authentication tokens, or financial information. Apply column-level or field-level access controls so only the roles that need it can read it. Sensitive values must never appear in logs, error messages, or crash reports.</span>
-            <span><strong>10 · Audit trail off-server</strong></span><span>Forward audit logs to a separate system outside the database server. If an attacker gains access, they can erase logs on the server — but not on a separate log store. Alert on privileged access, bulk reads, and after-hours queries.</span>
-          </span></div>
+          <strong>8 · COLUMN NAMING — Is this column named clearly and consistently?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Use snake_case.</strong> All column names are lowercase with underscores. No camelCase, no PascalCase, no spaces. This matches PostgreSQL and SQLite conventions and avoids quoting requirements.</span>
+<span>2. <strong>Primary key: always id.</strong> Every table's surrogate PK column is named id. Never user_id on the users table, never pk_user. The table name gives the context; id is the convention.</span>
+<span>3. <strong>Foreign key: {referenced_table}_id.</strong> A FK to the users table is user_id. A FK to the orders table is order_id. When a table has two FKs to the same table, add a role prefix: shipping_address_id and billing_address_id, not address_id twice.</span>
+<span>4. <strong>Timestamps: *_at suffix.</strong> created_at, updated_at, deleted_at, published_at, confirmed_at. The _at suffix signals a moment in time (TIMESTAMPTZ). Never use created, creation_time, or timestamp alone.</span>
+<span>5. <strong>Booleans: is_* or has_* prefix.</strong> is_active, is_deleted, has_verified_email. The prefix makes the column's boolean nature readable in queries and in code. Never use a bare noun (active, deleted) for a boolean.</span>
+<span>6. <strong>Money in minor units: *_cents or *_{unit} suffix.</strong> If storing money as a BIGINT of smallest currency units, name the column amount_cents, price_pence, fee_fils. The unit is part of the contract — never store cents in a column named amount.</span>
+<span>7. <strong>Avoid abbreviations.</strong> Write quantity, not qty. Write description, not desc (desc is also a SQL keyword). Write maximum, not max, unless the abbreviation is universally understood. Ambiguous abbreviations become bugs.</span>
+<span>8. <strong>Avoid type encoding in the name.</strong> Do not name a column user_id_int or email_text. The schema shows the type; the name should convey meaning, not implementation.</span>
+<span>9. <strong>Name constraint objects too.</strong> Every PRIMARY KEY, UNIQUE, FK, and CHECK constraint should have an explicit name: pk_&lt;table&gt;, uq_&lt;table&gt;_&lt;column&gt;, fk_&lt;child&gt;_&lt;parent&gt;, chk_&lt;table&gt;_&lt;description&gt;. Auto-named constraints produce unreadable error messages and are hard to drop.</span>
+<span>10. <strong>Be consistent across tables.</strong> A concept that appears in multiple tables uses the same column name everywhere. If status means order status in one table, it should not mean something different in another. Inconsistency is technical debt that compounds.</span>
+</div></div>
         </div>
       </li>
     </ul>
   </div>
-</div>
+</section>
 
-<div class="group-panel gp-d">
-  <div class="section-divider dg-d"><span>D · Governance</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>6 · DATA LIFETIME — How long is data kept, and what happens when it expires?</strong>
-          <div class="sub">Not all data is kept forever. Decide the lifetime of each kind of data before writing the first table. Data without a retention rule accumulates indefinitely, filling storage and creating privacy and legal risk.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Layer by purpose</strong></span><span>Separate raw or staging data from production data. Raw data (collected pages, job inputs, unvalidated records) moves through a staging layer, is checked, and only the useful parts reach the production tables. Each layer gets its own lifetime: raw data may be kept for 7–30 days; normalised records are kept longer.</span>
-            <span><strong>Retention windows</strong></span><span>Set an explicit retention period for each category: raw content, normalised records, job history, audit logs. Write it down. "Keep forever" is a decision, not a default — make it deliberately.</span>
-            <span><strong>TTL for caches and temporary rows</strong></span><span>Cached or temporary rows store a timestamp when they were created and expire automatically after a time-to-live (TTL). The TTL is chosen based on how often the underlying data changes. Expired rows are removed on a schedule, not by hand.</span>
-            <span><strong>Automatic cleanup</strong></span><span>Expiry must be automated. A scheduled job or database event deletes or archives rows whose retention period has passed. Never rely on manual cleanup — it will not happen consistently.</span>
-            <span><strong>Privacy and legal rules</strong></span><span>Some data must be deleted by a certain date under privacy law (GDPR, for example) or kept for a minimum period under other regulations. Know which rules apply to each kind of data and encode the deadline as the retention period.</span>
-            <span><strong>Encrypt temporary data too</strong></span><span>Staging tables, job queues, and log tables are as sensitive as production tables. Apply the same encryption and access controls to temporary data as to permanent data.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>7 · COMPLIANCE SCOPE — What regulations apply to this data?</strong>
-          <div class="sub">Decide before the first table is created whether the database will hold regulated data. The answer determines the encryption level, audit depth, region, and retention rules you must build in from the start — not add later.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Identify the data categories</strong></span><span>Determine whether any table will hold personal data (PII), health data (PHI/HIPAA), payment card data (PCI-DSS), or EU-resident data (GDPR). Write it down before any table is designed.</span>
-            <span><strong>PHI / HIPAA</strong></span><span>Health data requires a Business Associate Agreement (BAA) with the cloud provider, encryption at rest and in transit, audit logging of every read and write, and minimum necessary access controls. These must be in place before the database is created.</span>
-            <span><strong>PCI-DSS</strong></span><span>Payment card data must never be stored in the application database unless the system is fully PCI-certified. Delegate card storage to a certified vault (Stripe, Braintree). Store only a non-sensitive token.</span>
-            <span><strong>GDPR / privacy law</strong></span><span>EU-resident personal data requires a documented legal basis for storage, a right-to-erasure mechanism, and data residency in an approved region. The retention windows in section 6 must reflect these requirements.</span>
-            <span><strong>No regulated data</strong></span><span>If the database holds no regulated data, record that decision explicitly. It is the basis for future decisions if the product scope changes.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>9 &middot; GROWTH &mdash; How does the database grow and shrink?</strong>
-          <div class="sub">Decide the physical growth path once: when tables get large, is old data <strong>partitioned</strong> (split by date or region so queries stay fast), <strong>archived</strong> (moved to cold storage after the retention window), or both? State the size or age trigger for each decision. Data lifetime says <em>how long</em> data lives online; this question says <em>how the storage is split</em> to survive that growth.</div>
-        </div>
-      </li>
-    </ul>
-  </div>
-</div>
-
-
-  <!-- LEVEL 2 -->
-  <div id="db-l2" class="section-divider"><span>Level 2 — Each table (one checklist per table)</span></div>
-
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Purpose &amp; Identity</span> <span style="color:var(--fg-muted);">PURPOSE &middot; PRIMARY KEY &middot; TIMESTAMPS &middot; SOFT DELETE &middot; CONCURRENCY</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Structure</span> <span style="color:var(--fg-muted);">RELATIONSHIPS &middot; NORMALIZATION &middot; CONSTRAINTS</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C · Access &amp; Storage</span> <span style="color:var(--fg-muted);">INDEXES &middot; DATA TYPES</span></div>
-  </div>
-
-
-  <p class="muted" style="margin-bottom:1rem;">For every table in the database, answer these questions. The answers live in the migration file and the schema documentation.</p>
-
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Purpose &amp; Identity</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
+<section id="db-conceptual" class="page" role="tabpanel">
+  <h1>Database Conceptual — ERD checklist</h1>
+  <p class="lead">Entities, relationships, cardinality and ownership boundaries — readable by business, no tables or data types yet.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">ERD checklist</div>
+    <ul class="check-list" style="margin-top:.75rem;">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3795,6 +3700,16 @@ code {
           </span></div>
         </div>
       </li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-logical" class="page" role="tabpanel">
+  <h1>Database Logical — tables and keys checklist</h1>
+  <p class="lead">Tables, columns, primary keys, foreign keys with explicit ON DELETE, normalization to 3NF — still engine-agnostic.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Tables & keys</div>
+    <ul class="check-list" style="margin-top:.75rem;">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3843,15 +3758,6 @@ code {
           </span></div>
         </div>
       </li>
-          <li><div class="check-icon"></div><div class="check-label"><strong>10 &middot; CONCURRENCY &mdash; how do simultaneous writes stay safe?</strong><div class="sub">Default is <strong>optimistic locking</strong>: every updatable table carries a <code>version</code> column; an update runs <code>WHERE version = expected</code>; zero rows changed means a stale write and returns the conflict error from the contract. <strong>Pessimistic locking</strong> (<code>SELECT FOR UPDATE</code>) is the rare exception, only for true high-contention rows, always with a timeout. <strong>Deadlock rule:</strong> lock tables in the same order everywhere, keep transactions short, and never make a network call while holding a lock.</div></div></li>
-</ul>
-  </div>
-</div>
-
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Structure</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -3910,89 +3816,6 @@ code {
           </span></div>
         </div>
       </li>
-    </ul>
-  </div>
-</div>
-
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Access &amp; Storage</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>8 · INDEXES — What queries does this table serve, and are they indexed?</strong>
-          <div class="sub">An index speeds up reads and slows down writes. Each index is a decision, not a default. Add indexes based on the actual queries the application runs, not on speculation.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Primary key index</strong></span><span>Always present — the database creates it automatically. Verify it was not accidentally dropped.</span>
-            <span><strong>Foreign key columns</strong></span><span>Index every foreign key column. PostgreSQL and MySQL do not create these automatically. Without the index, any join through that column does a full table scan. This is the most common missing index.</span>
-            <span><strong>WHERE and ORDER BY columns</strong></span><span>For every common query, identify the columns in its WHERE and ORDER BY clauses. Add an index on those columns. A query on <code>WHERE status = 'active' ORDER BY created_at</code> benefits from a composite index on <code>(status, created_at)</code>.</span>
-            <span><strong>Composite index column order</strong></span><span>Put the most selective column first in a composite index (the one that filters to the fewest rows). An index on <code>(status, user_id)</code> is useless for queries that filter only on <code>user_id</code>; reverse the order.</span>
-            <span><strong>No over-indexing</strong></span><span>Every index costs write time and disk space. A table with ten indexes is slow to insert into. Aim for the minimum set that covers the actual queries. Remove indexes that no query uses — the query planner will tell you.</span>
-            <span><strong>Document the reason</strong></span><span>Write a comment in the migration file for every index, naming the query it serves. An index with no documented reason will be removed by the next developer who thinks it is unused.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>9 · DATA TYPES — Does every column use the correct type and size?</strong>
-          <div class="sub">Column types are set at table creation. Changing a type later on a live table is a migration that may lock the table and require a data transformation. Choose correctly the first time.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Numbers</strong></span><span>Store numbers as numeric types, never as text. Monetary values use <code>DECIMAL(precision, scale)</code> — never <code>FLOAT</code> or <code>DOUBLE</code>, which round. Counts and IDs use <code>INTEGER</code> or <code>BIGINT</code>. Percentages and ratios use <code>NUMERIC</code>.</span>
-            <span><strong>Timestamps</strong></span><span>Use <code>TIMESTAMPTZ</code> (timestamp with time zone) for every date-time column. Plain <code>TIMESTAMP</code> has no time zone and breaks across regions. Exception: SQLite has no native timestamptz — store UTC as ISO 8601 text and document it.</span>
-            <span><strong>Booleans</strong></span><span>Use a native boolean type. Never use an integer flag (0/1) or a character column ('Y'/'N') as a substitute. Boolean columns are cheaper to index and clearer in queries.</span>
-            <span><strong>Text sizing</strong></span><span>Use <code>TEXT</code> for variable-length strings with no meaningful maximum (descriptions, notes, body content). Use <code>VARCHAR(n)</code> only when the business rule imposes a true maximum (a country code is always 2 characters, a phone number has a known maximum). Never use <code>CHAR(n)</code> for variable-length data — it pads with spaces.</span>
-            <span><strong>Enums</strong></span><span>For a fixed list of values, prefer a lookup table with a foreign key over a database ENUM type. ENUM types are hard to extend without a migration. If you use PostgreSQL's native ENUM, adding a value requires an ALTER TYPE statement.</span>
-            <span><strong>Traceability</strong></span><span>Every column's type must be justifiable from the feature spec, domain model, or L4 contract. A type chosen without a documented source is not approved.</span>
-          </span></div>
-        </div>
-      </li>
-    </ul>
-  </div>
-</div>
-
-
-  <!-- LEVEL 3 -->
-  <div id="db-l3" class="section-divider"><span>Level 3 — Each column and link (detail inside a table)</span></div>
-
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Value Rules</span> <span style="color:var(--fg-muted);">DATA TYPE &middot; NULL or NOT NULL &middot; DEFAULT VALUE &middot; COLUMN NAMING</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Keys &amp; Uniqueness</span> <span style="color:var(--fg-muted);">UNIQUE &middot; FOREIGN KEY</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C · Performance &amp; Integrity</span> <span style="color:var(--fg-muted);">INDEX &middot; CHECK CONSTRAINTS &middot; GENERATED COLUMNS</span></div>
-  </div>
-
-
-  <p class="muted" style="margin-bottom:1rem;">For every column in a table, and every foreign key link, answer these questions. The answers go into the migration file as column definitions and constraints.</p>
-
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Value Rules</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>1 · DATA TYPE — What kind of value does this column hold?</strong>
-          <div class="sub">The data type is the first constraint on a column. The right type lets the database validate data, store it efficiently, and index it correctly. The wrong type causes silent data loss, slow queries, or precision bugs that are very hard to find later.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Ask about the data first</strong></span><span>Before picking a type, answer three questions: Will this value ever be negative? Will it have fractional parts? What is the maximum length or size it could ever be? The answers determine the type. Never pick a type by habit or convention without answering these first.</span>
-            <span><strong>Choose the smallest type that safely fits</strong></span><span>Smaller types mean tighter rows and faster indexes. Use SMALLINT (2 bytes) only if the range is truly small and will never grow. Use BIGINT for primary keys and counters that could grow large — the cost of a wider type on a primary key is small and the cost of migrating from INT to BIGINT on a large table is very high. When in doubt, use the larger type for keys.</span>
-            <span><strong>Use the most meaningful type</strong></span><span>Use DATE (not TEXT) for calendar dates. Use BOOLEAN (not a 1/0 integer or a 'Y'/'N' string) for true/false. Use JSONB (not TEXT) for JSON in PostgreSQL. Use BLOB (not TEXT) for binary data. The database can validate, index, and query a typed column; it cannot do any of that reliably on a TEXT column holding the same data.</span>
-            <span><strong>Never use FLOAT for exact values</strong></span><span>FLOAT and DOUBLE store approximations, not exact values. They round in tiny ways that accumulate: two floats that look equal may not compare as equal, and totals will not add up. Use DECIMAL(precision, scale) or NUMERIC for any value that must be exact — money, quantities, measurements, rates. Store an explicit scale (e.g. DECIMAL(10,2)) rather than relying on defaults.</span>
-            <span><strong>Money in minor units as an alternative</strong></span><span>An alternative to DECIMAL for money is to store the value as a BIGINT of the smallest currency unit (cents, pence, fils). This is exact, requires no floating-point arithmetic, and avoids scale decisions. When using this pattern, name the column clearly (e.g. <code>amount_cents</code>) and document the unit in the schema.</span>
-            <span><strong>Numbers that aren't really numbers</strong></span><span>If you never do arithmetic on a value, store it as TEXT even if it looks like a number. Zip codes, phone numbers, ID codes, and credit card numbers are TEXT: a zip code can have a leading zero that integer storage would silently drop, and a phone number is never added or averaged. The rule: if you wouldn't multiply it, it's probably TEXT.</span>
-            <span><strong>Text encoding — use Unicode</strong></span><span>Use a Unicode-capable type or collation (UTF-8) for all text columns that could hold names, messages, or user input. Non-Unicode collations silently mangle accented characters, emoji, and non-Latin scripts. In PostgreSQL and SQLite, the default encoding is UTF-8. In MySQL, explicitly set the column or table charset to utf8mb4 (not utf8, which is a MySQL alias that only supports 3-byte Unicode and breaks on emoji).</span>
-            <span><strong>Text length — be explicit</strong></span><span>Do not use VARCHAR(255) for every text column out of habit. Set a realistic maximum: a username might be VARCHAR(50), a country code CHAR(2), a URL VARCHAR(2048). Fixed-length values (country codes, currency codes, status codes that are always the same length) use CHAR, not VARCHAR — CHAR is slightly faster for equality comparisons and signals the constraint clearly. Reserve TEXT (unbounded) for content that genuinely has no maximum.</span>
-            <span><strong>Fixed lists — enum or lookup table</strong></span><span>When a column holds one of a small, known set of values (a status, a category, a type), use a database ENUM or a foreign key to a lookup table, not free text. Free text produces misspellings and inconsistent values. ENUM is convenient but bakes the allowed values into the schema — adding a new value requires a schema migration, and in production the list almost always grows. A lookup table is more flexible: add a row, no migration needed. Prefer the lookup table for any list that might grow.</span>
-            <span><strong>Time — always timezone-aware, always UTC</strong></span><span>Store all moments in time using a timezone-aware type (TIMESTAMPTZ in PostgreSQL; DATETIME with explicit UTC handling in MySQL). Store values in UTC and convert to the user's timezone only at display time. Plain TIMESTAMP in MySQL overflows on 2038-01-19 (the Unix epoch limit) — use DATETIME for any date that may be after that. In SQLite, store timestamps as ISO 8601 text in UTC (e.g. <code>2024-06-01T14:30:00Z</code>). This matches Database Level 1, Rule 3.</span>
-            <span><strong>Files do not belong in the database</strong></span><span>Do not store file contents (images, PDFs, videos, documents) as BLOB columns in the database. Large binary data bloats the database, makes backups slow, and cannot be served efficiently. Store files in object storage (S3, GCS, R2) and keep only the file reference (a URL or a path) and its metadata (size, MIME type, upload timestamp) in the database.</span>
-            <span><strong>Store UUIDs compactly</strong></span><span>A UUID stored as a TEXT string uses 36 characters (32 hex digits + 4 dashes). Stored as a binary type (UUID in PostgreSQL, BINARY(16) in MySQL), it uses 16 bytes — 55% smaller. Smaller primary keys mean smaller indexes and faster joins. In databases without a native UUID type, use BINARY(16) and convert at the application layer. Never compare UUIDs stored as TEXT using case-insensitive collation — use the binary type or normalise to lowercase consistently.</span>
-            <span><strong>SQLite type affinity</strong></span><span>SQLite does not enforce column types — it uses type affinity, a loose suggestion. A column declared as INTEGER can store text without error. This means every type constraint in this list must be enforced by the application or by a CHECK constraint, not by the database engine itself. Write CHECK constraints explicitly for any column where type correctness matters.</span>
-            <span><strong>Document the choice</strong></span><span>For any non-obvious type decision — storing money as cents, using BINARY(16) for UUIDs, a TEXT column with a specific format — add a comment in the schema migration file explaining the choice. Future maintainers (and AI coding tools) cannot infer the intent from the type alone.</span>
-          </span></div>
-        </div>
-      </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -4040,32 +3863,6 @@ code {
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>8 · COLUMN NAMING — Is this column named clearly and consistently?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Use snake_case.</strong> All column names are lowercase with underscores. No camelCase, no PascalCase, no spaces. This matches PostgreSQL and SQLite conventions and avoids quoting requirements.</span>
-<span>2. <strong>Primary key: always id.</strong> Every table's surrogate PK column is named id. Never user_id on the users table, never pk_user. The table name gives the context; id is the convention.</span>
-<span>3. <strong>Foreign key: {referenced_table}_id.</strong> A FK to the users table is user_id. A FK to the orders table is order_id. When a table has two FKs to the same table, add a role prefix: shipping_address_id and billing_address_id, not address_id twice.</span>
-<span>4. <strong>Timestamps: *_at suffix.</strong> created_at, updated_at, deleted_at, published_at, confirmed_at. The _at suffix signals a moment in time (TIMESTAMPTZ). Never use created, creation_time, or timestamp alone.</span>
-<span>5. <strong>Booleans: is_* or has_* prefix.</strong> is_active, is_deleted, has_verified_email. The prefix makes the column's boolean nature readable in queries and in code. Never use a bare noun (active, deleted) for a boolean.</span>
-<span>6. <strong>Money in minor units: *_cents or *_{unit} suffix.</strong> If storing money as a BIGINT of smallest currency units, name the column amount_cents, price_pence, fee_fils. The unit is part of the contract — never store cents in a column named amount.</span>
-<span>7. <strong>Avoid abbreviations.</strong> Write quantity, not qty. Write description, not desc (desc is also a SQL keyword). Write maximum, not max, unless the abbreviation is universally understood. Ambiguous abbreviations become bugs.</span>
-<span>8. <strong>Avoid type encoding in the name.</strong> Do not name a column user_id_int or email_text. The schema shows the type; the name should convey meaning, not implementation.</span>
-<span>9. <strong>Name constraint objects too.</strong> Every PRIMARY KEY, UNIQUE, FK, and CHECK constraint should have an explicit name: pk_&lt;table&gt;, uq_&lt;table&gt;_&lt;column&gt;, fk_&lt;child&gt;_&lt;parent&gt;, chk_&lt;table&gt;_&lt;description&gt;. Auto-named constraints produce unreadable error messages and are hard to drop.</span>
-<span>10. <strong>Be consistent across tables.</strong> A concept that appears in multiple tables uses the same column name everywhere. If status means order status in one table, it should not mean something different in another. Inconsistency is technical debt that compounds.</span>
-</div></div>
-        </div>
-      </li>
-    </ul>
-  </div>
-</div>
-
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Keys &amp; Uniqueness</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
           <strong>4 · UNIQUE — Must this value be unique across all rows?</strong>
           <div class="sub"><div class="grid-2col">
 <span>1. <strong>Let the database enforce it.</strong> UNIQUE is a rule, not decoration. The database enforces it at write time, preventing race conditions that app code alone cannot catch.</span>
@@ -4103,14 +3900,88 @@ code {
 </div></div>
         </div>
       </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>7 · CHECK CONSTRAINTS — Does this column need a value rule enforced by the database?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Ask the question for every column.</strong> After deciding data type and nullability, ask: is there a range, minimum, maximum, or allowed set of values this column must always satisfy? If yes, write a CHECK constraint — do not rely on the application to enforce it.</span>
+<span>2. <strong>Ranges and minimums.</strong> Numeric columns that cannot be negative get CHECK (col &gt;= 0). Quantities get CHECK (quantity &gt;= 1). Percentages get CHECK (rate BETWEEN 0 AND 100). Prices get CHECK (price &gt; 0). Write the rule from the feature spec, not from habit.</span>
+<span>3. <strong>Allow-lists for stable short sets.</strong> A status or type column with 3–5 fixed values gets CHECK (status IN ('active', 'inactive', 'pending')). For any set that is likely to grow beyond 5 values or change over time, use a lookup table with a FK instead — adding a value to a lookup table requires no migration; adding a value to a CHECK constraint does.</span>
+<span>4. <strong>Cross-column rules.</strong> Rules that compare two columns in the same row (start_date &lt;= end_date, min_price &lt;= max_price) go as a table-level CHECK constraint — they cannot be on a single column. Record the decision in the per-column note for both columns involved.</span>
+<span>5. <strong>CHECK constraints cannot cross rows or tables.</strong> A CHECK can only reference columns from the row being inserted or updated — no subqueries, no references to other tables, no aggregates. Business rules that span rows or tables are enforced in the service layer or by triggers, not by CHECK.</span>
+<span>6. <strong>No non-deterministic functions.</strong> CHECK (created_at &gt;= NOW()) is not allowed — NOW() is non-deterministic. Checks must produce the same result for the same row data every time.</span>
+<span>7. <strong>Name every CHECK constraint.</strong> Auto-generated names are unreadable in error messages. Convention: chk_&lt;table&gt;_&lt;description&gt; (e.g. chk_orders_positive_amount). Named constraints can also be dropped or altered by name later.</span>
+<span>8. <strong>Add CHECKs early.</strong> Adding a CHECK constraint to an existing table requires validating every existing row — if any row violates the rule, the migration fails. Add constraints when the table is new and the data is clean.</span>
+<span>9. <strong>SQLite CHECK behaviour.</strong> SQLite enforces CHECK constraints. However, SQLite does not enforce type constraints — a CHECK is the only way to validate a column's range or allowed values at the database level in SQLite.</span>
+<span>10. <strong>Document each constraint.</strong> In the migration file, add a comment explaining what the constraint enforces and why. Future maintainers need to know whether a constraint is a business rule or a data quality guard before changing it.</span>
+</div></div>
+        </div>
+      </li>
     </ul>
   </div>
-</div>
+</section>
 
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Performance &amp; Integrity</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
+<section id="db-physical" class="page" role="tabpanel">
+  <h1>Database Physical — engine and indexes checklist</h1>
+  <p class="lead">Real engine types, money and time columns, indexes for named query patterns only, audit columns.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Engine & indexes</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10 &middot; CONCURRENCY &mdash; how do simultaneous writes stay safe?</strong><div class="sub">Default is <strong>optimistic locking</strong>: every updatable table carries a <code>version</code> column; an update runs <code>WHERE version = expected</code>; zero rows changed means a stale write and returns the conflict error from the contract. <strong>Pessimistic locking</strong> (<code>SELECT FOR UPDATE</code>) is the rare exception, only for true high-contention rows, always with a timeout. <strong>Deadlock rule:</strong> lock tables in the same order everywhere, keep transactions short, and never make a network call while holding a lock.</div></div></li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>8 · INDEXES — What queries does this table serve, and are they indexed?</strong>
+          <div class="sub">An index speeds up reads and slows down writes. Each index is a decision, not a default. Add indexes based on the actual queries the application runs, not on speculation.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Primary key index</strong></span><span>Always present — the database creates it automatically. Verify it was not accidentally dropped.</span>
+            <span><strong>Foreign key columns</strong></span><span>Index every foreign key column. PostgreSQL and MySQL do not create these automatically. Without the index, any join through that column does a full table scan. This is the most common missing index.</span>
+            <span><strong>WHERE and ORDER BY columns</strong></span><span>For every common query, identify the columns in its WHERE and ORDER BY clauses. Add an index on those columns. A query on <code>WHERE status = 'active' ORDER BY created_at</code> benefits from a composite index on <code>(status, created_at)</code>.</span>
+            <span><strong>Composite index column order</strong></span><span>Put the most selective column first in a composite index (the one that filters to the fewest rows). An index on <code>(status, user_id)</code> is useless for queries that filter only on <code>user_id</code>; reverse the order.</span>
+            <span><strong>No over-indexing</strong></span><span>Every index costs write time and disk space. A table with ten indexes is slow to insert into. Aim for the minimum set that covers the actual queries. Remove indexes that no query uses — the query planner will tell you.</span>
+            <span><strong>Document the reason</strong></span><span>Write a comment in the migration file for every index, naming the query it serves. An index with no documented reason will be removed by the next developer who thinks it is unused.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>9 · DATA TYPES — Does every column use the correct type and size?</strong>
+          <div class="sub">Column types are set at table creation. Changing a type later on a live table is a migration that may lock the table and require a data transformation. Choose correctly the first time.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Numbers</strong></span><span>Store numbers as numeric types, never as text. Monetary values use <code>DECIMAL(precision, scale)</code> — never <code>FLOAT</code> or <code>DOUBLE</code>, which round. Counts and IDs use <code>INTEGER</code> or <code>BIGINT</code>. Percentages and ratios use <code>NUMERIC</code>.</span>
+            <span><strong>Timestamps</strong></span><span>Use <code>TIMESTAMPTZ</code> (timestamp with time zone) for every date-time column. Plain <code>TIMESTAMP</code> has no time zone and breaks across regions. Exception: SQLite has no native timestamptz — store UTC as ISO 8601 text and document it.</span>
+            <span><strong>Booleans</strong></span><span>Use a native boolean type. Never use an integer flag (0/1) or a character column ('Y'/'N') as a substitute. Boolean columns are cheaper to index and clearer in queries.</span>
+            <span><strong>Text sizing</strong></span><span>Use <code>TEXT</code> for variable-length strings with no meaningful maximum (descriptions, notes, body content). Use <code>VARCHAR(n)</code> only when the business rule imposes a true maximum (a country code is always 2 characters, a phone number has a known maximum). Never use <code>CHAR(n)</code> for variable-length data — it pads with spaces.</span>
+            <span><strong>Enums</strong></span><span>For a fixed list of values, prefer a lookup table with a foreign key over a database ENUM type. ENUM types are hard to extend without a migration. If you use PostgreSQL's native ENUM, adding a value requires an ALTER TYPE statement.</span>
+            <span><strong>Traceability</strong></span><span>Every column's type must be justifiable from the feature spec, domain model, or L4 contract. A type chosen without a documented source is not approved.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>1 · DATA TYPE — What kind of value does this column hold?</strong>
+          <div class="sub">The data type is the first constraint on a column. The right type lets the database validate data, store it efficiently, and index it correctly. The wrong type causes silent data loss, slow queries, or precision bugs that are very hard to find later.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Ask about the data first</strong></span><span>Before picking a type, answer three questions: Will this value ever be negative? Will it have fractional parts? What is the maximum length or size it could ever be? The answers determine the type. Never pick a type by habit or convention without answering these first.</span>
+            <span><strong>Choose the smallest type that safely fits</strong></span><span>Smaller types mean tighter rows and faster indexes. Use SMALLINT (2 bytes) only if the range is truly small and will never grow. Use BIGINT for primary keys and counters that could grow large — the cost of a wider type on a primary key is small and the cost of migrating from INT to BIGINT on a large table is very high. When in doubt, use the larger type for keys.</span>
+            <span><strong>Use the most meaningful type</strong></span><span>Use DATE (not TEXT) for calendar dates. Use BOOLEAN (not a 1/0 integer or a 'Y'/'N' string) for true/false. Use JSONB (not TEXT) for JSON in PostgreSQL. Use BLOB (not TEXT) for binary data. The database can validate, index, and query a typed column; it cannot do any of that reliably on a TEXT column holding the same data.</span>
+            <span><strong>Never use FLOAT for exact values</strong></span><span>FLOAT and DOUBLE store approximations, not exact values. They round in tiny ways that accumulate: two floats that look equal may not compare as equal, and totals will not add up. Use DECIMAL(precision, scale) or NUMERIC for any value that must be exact — money, quantities, measurements, rates. Store an explicit scale (e.g. DECIMAL(10,2)) rather than relying on defaults.</span>
+            <span><strong>Money in minor units as an alternative</strong></span><span>An alternative to DECIMAL for money is to store the value as a BIGINT of the smallest currency unit (cents, pence, fils). This is exact, requires no floating-point arithmetic, and avoids scale decisions. When using this pattern, name the column clearly (e.g. <code>amount_cents</code>) and document the unit in the schema.</span>
+            <span><strong>Numbers that aren't really numbers</strong></span><span>If you never do arithmetic on a value, store it as TEXT even if it looks like a number. Zip codes, phone numbers, ID codes, and credit card numbers are TEXT: a zip code can have a leading zero that integer storage would silently drop, and a phone number is never added or averaged. The rule: if you wouldn't multiply it, it's probably TEXT.</span>
+            <span><strong>Text encoding — use Unicode</strong></span><span>Use a Unicode-capable type or collation (UTF-8) for all text columns that could hold names, messages, or user input. Non-Unicode collations silently mangle accented characters, emoji, and non-Latin scripts. In PostgreSQL and SQLite, the default encoding is UTF-8. In MySQL, explicitly set the column or table charset to utf8mb4 (not utf8, which is a MySQL alias that only supports 3-byte Unicode and breaks on emoji).</span>
+            <span><strong>Text length — be explicit</strong></span><span>Do not use VARCHAR(255) for every text column out of habit. Set a realistic maximum: a username might be VARCHAR(50), a country code CHAR(2), a URL VARCHAR(2048). Fixed-length values (country codes, currency codes, status codes that are always the same length) use CHAR, not VARCHAR — CHAR is slightly faster for equality comparisons and signals the constraint clearly. Reserve TEXT (unbounded) for content that genuinely has no maximum.</span>
+            <span><strong>Fixed lists — enum or lookup table</strong></span><span>When a column holds one of a small, known set of values (a status, a category, a type), use a database ENUM or a foreign key to a lookup table, not free text. Free text produces misspellings and inconsistent values. ENUM is convenient but bakes the allowed values into the schema — adding a new value requires a schema migration, and in production the list almost always grows. A lookup table is more flexible: add a row, no migration needed. Prefer the lookup table for any list that might grow.</span>
+            <span><strong>Time — always timezone-aware, always UTC</strong></span><span>Store all moments in time using a timezone-aware type (TIMESTAMPTZ in PostgreSQL; DATETIME with explicit UTC handling in MySQL). Store values in UTC and convert to the user's timezone only at display time. Plain TIMESTAMP in MySQL overflows on 2038-01-19 (the Unix epoch limit) — use DATETIME for any date that may be after that. In SQLite, store timestamps as ISO 8601 text in UTC (e.g. <code>2024-06-01T14:30:00Z</code>). This matches Database Level 1, Rule 3.</span>
+            <span><strong>Files do not belong in the database</strong></span><span>Do not store file contents (images, PDFs, videos, documents) as BLOB columns in the database. Large binary data bloats the database, makes backups slow, and cannot be served efficiently. Store files in object storage (S3, GCS, R2) and keep only the file reference (a URL or a path) and its metadata (size, MIME type, upload timestamp) in the database.</span>
+            <span><strong>Store UUIDs compactly</strong></span><span>A UUID stored as a TEXT string uses 36 characters (32 hex digits + 4 dashes). Stored as a binary type (UUID in PostgreSQL, BINARY(16) in MySQL), it uses 16 bytes — 55% smaller. Smaller primary keys mean smaller indexes and faster joins. In databases without a native UUID type, use BINARY(16) and convert at the application layer. Never compare UUIDs stored as TEXT using case-insensitive collation — use the binary type or normalise to lowercase consistently.</span>
+            <span><strong>SQLite type affinity</strong></span><span>SQLite does not enforce column types — it uses type affinity, a loose suggestion. A column declared as INTEGER can store text without error. This means every type constraint in this list must be enforced by the application or by a CHECK constraint, not by the database engine itself. Write CHECK constraints explicitly for any column where type correctness matters.</span>
+            <span><strong>Document the choice</strong></span><span>For any non-obvious type decision — storing money as cents, using BINARY(16) for UUIDs, a TEXT column with a specific format — add a comment in the schema migration file explaining the choice. Future maintainers (and AI coding tools) cannot infer the intent from the type alone.</span>
+          </span></div>
+        </div>
+      </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
@@ -4136,24 +4007,6 @@ code {
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>7 · CHECK CONSTRAINTS — Does this column need a value rule enforced by the database?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Ask the question for every column.</strong> After deciding data type and nullability, ask: is there a range, minimum, maximum, or allowed set of values this column must always satisfy? If yes, write a CHECK constraint — do not rely on the application to enforce it.</span>
-<span>2. <strong>Ranges and minimums.</strong> Numeric columns that cannot be negative get CHECK (col &gt;= 0). Quantities get CHECK (quantity &gt;= 1). Percentages get CHECK (rate BETWEEN 0 AND 100). Prices get CHECK (price &gt; 0). Write the rule from the feature spec, not from habit.</span>
-<span>3. <strong>Allow-lists for stable short sets.</strong> A status or type column with 3–5 fixed values gets CHECK (status IN ('active', 'inactive', 'pending')). For any set that is likely to grow beyond 5 values or change over time, use a lookup table with a FK instead — adding a value to a lookup table requires no migration; adding a value to a CHECK constraint does.</span>
-<span>4. <strong>Cross-column rules.</strong> Rules that compare two columns in the same row (start_date &lt;= end_date, min_price &lt;= max_price) go as a table-level CHECK constraint — they cannot be on a single column. Record the decision in the per-column note for both columns involved.</span>
-<span>5. <strong>CHECK constraints cannot cross rows or tables.</strong> A CHECK can only reference columns from the row being inserted or updated — no subqueries, no references to other tables, no aggregates. Business rules that span rows or tables are enforced in the service layer or by triggers, not by CHECK.</span>
-<span>6. <strong>No non-deterministic functions.</strong> CHECK (created_at &gt;= NOW()) is not allowed — NOW() is non-deterministic. Checks must produce the same result for the same row data every time.</span>
-<span>7. <strong>Name every CHECK constraint.</strong> Auto-generated names are unreadable in error messages. Convention: chk_&lt;table&gt;_&lt;description&gt; (e.g. chk_orders_positive_amount). Named constraints can also be dropped or altered by name later.</span>
-<span>8. <strong>Add CHECKs early.</strong> Adding a CHECK constraint to an existing table requires validating every existing row — if any row violates the rule, the migration fails. Add constraints when the table is new and the data is clean.</span>
-<span>9. <strong>SQLite CHECK behaviour.</strong> SQLite enforces CHECK constraints. However, SQLite does not enforce type constraints — a CHECK is the only way to validate a column's range or allowed values at the database level in SQLite.</span>
-<span>10. <strong>Document each constraint.</strong> In the migration file, add a comment explaining what the constraint enforces and why. Future maintainers need to know whether a constraint is a business rule or a data quality guard before changing it.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
           <strong>9 · GENERATED COLUMNS — Can this column's value be derived from other columns in the same row?</strong>
           <div class="sub"><div class="grid-2col">
 <span>1. <strong>Ask the question.</strong> Before storing a value, ask: is this value fully determined by other columns in the same row? If yes, it is a candidate for a generated (computed) column. Examples: subtotal = unit_price * quantity, full_name = first_name || ' ' || last_name, age_days = CURRENT_DATE - birth_date.</span>
@@ -4170,80 +4023,111 @@ code {
       </li>
     </ul>
   </div>
-</div>
-
-  <div class="section-divider" style="color:#2B9E6E;"><span>Schema Lock — record before the first migration</span></div>
-  <div class="card card-accent-green">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.1 &middot; Master ER diagram updated</strong><div class="sub">Every table, column and link appears on the master ER diagram. A table not on the diagram does not exist for the team.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.2 &middot; Migration written and applied to an empty database</strong><div class="sub">The migration runs clean on a fresh database. A migration that was never run on an empty database is not tested.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.3 &middot; Rollback noted</strong><div class="sub">Written steps to reverse the migration before it ships. No rollback plan = no migration.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.4 &middot; GROWTH decision recorded</strong><div class="sub">Partitioning and archiving choices from question 9 are written down with their trigger (size or age).</div></div></li>
-    </ul>
-  </div>
-
-</section>
-
-<section id="db-inputs" class="page" role="tabpanel">
-  <h1>Database Inputs — what feeds the design</h1>
-  <p class="lead">Entities from the Domain Model, feature data needs, named query patterns, scale expectations, and the chosen stack. Collected before any table is written.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
-  </div>
-</section>
-
-<section id="db-select" class="page" role="tabpanel">
-  <h1>Database Select — engine and conventions</h1>
-  <p class="lead">Mandatory decisions before the model: engine, naming convention, primary key style, soft-delete policy, denormalization rule, migration rule. Defaults declared per line.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
-  </div>
-</section>
-
-<section id="db-conceptual" class="page" role="tabpanel">
-  <h1>Database Conceptual — ERD checklist</h1>
-  <p class="lead">Entities, relationships, cardinality and ownership boundaries — readable by business, no tables or data types yet.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
-  </div>
-</section>
-
-<section id="db-logical" class="page" role="tabpanel">
-  <h1>Database Logical — tables and keys checklist</h1>
-  <p class="lead">Tables, columns, primary keys, foreign keys with explicit ON DELETE, normalization to 3NF — still engine-agnostic.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
-  </div>
-</section>
-
-<section id="db-physical" class="page" role="tabpanel">
-  <h1>Database Physical — engine and indexes checklist</h1>
-  <p class="lead">Real engine types, money and time columns, indexes for named query patterns only, audit columns.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
-  </div>
 </section>
 
 <section id="db-migrate" class="page" role="tabpanel">
   <h1>Database Migrations — source of truth checklist</h1>
   <p class="lead">Versioned migration files, destructive-change rehearsal, generated ERD in repo, constraint tests wired to CI.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Migrations</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>5 · DOCUMENTATION — Where is the schema documented?</strong>
+          <div class="sub">A database schema without documentation is an undocumented API. A new developer, or your future self, must be able to understand the data model without asking anyone. Keep documentation next to the migration files in version control so it stays in sync with the real schema.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Two documents together</strong></span><span>Maintain both an ER diagram (the visual map of tables and relationships) and a written table-by-table reference (purpose, columns, types, keys, constraints). The diagram shows the overview; the written reference carries the per-column detail. Neither replaces the other.</span>
+            <span><strong>Comments in the schema</strong></span><span>Add comments to tables and columns directly in the database or migration files. A comment on a column is the first place a developer looks. Use it to explain purpose, valid values, or any non-obvious rule.</span>
+            <span><strong>Explain the non-obvious</strong></span><span>Record why a column is nullable, what the allowed values for a status column are, why a particular index exists, and what a cryptic field name means. Obvious columns need no note; ambiguous ones always do.</span>
+            <span><strong>Data dictionary</strong></span><span>For any column whose meaning is not clear from its name, write a one-line entry: what it means, what values are valid, and who owns it. This is especially important for status fields, type enums, and flag columns.</span>
+            <span><strong>Change log</strong></span><span>Each migration file documents what changed, why it changed, whether the migration is reversible, and any data transformation it performed. Note when a column was added and what filled existing rows. This is the history of the database.</span>
+            <span><strong>Keep it in sync</strong></span><span>Documentation that drifts from the real schema is worse than no documentation, because it actively misleads. Update the ER diagram and reference on the same pull request as the migration file. This ties directly to the universal contract rule: the written description must always match the real thing.</span>
+          </span></div>
+        </div>
+      </li>
+    </ul>
   </div>
 </section>
 
 <section id="db-verify" class="page" role="tabpanel">
   <h1>Database Verification — after build</h1>
   <p class="lead">Post-build proof: constraints reject bad data, delete rules fire, diagram matches schema, indexes match named queries.</p>
-  <div class="card" style="margin-bottom:1rem;border:2px dashed var(--border);">
-    <div class="pill">Stub</div>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Content comes next, one tab at a time — same pattern as Contract: chart first, Level 1 select, Level 2 checklist, freeze gate.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">After build</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>3 · BACKUPS — How is the data protected?</strong>
+          <div class="sub">A backup is a spare copy of the database kept so that if something breaks, is deleted, or is corrupted, you can bring it back. The backup plan is decided once and automated. Without a tested backup, a failed migration or a bad deployment can destroy data permanently.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>3-2-1 rule</strong></span><span>3 copies of the data, on 2 different types of storage, with 1 stored offsite (a different server, region, or cloud account). The live database counts as one of the three.</span>
+            <span><strong>Immutable copy</strong></span><span>At least one backup copy must be offline or immutable — locked so it cannot be modified or deleted even by administrators. This protects against ransomware and accidental mass deletion.</span>
+            <span><strong>Schedule</strong></span><span>Automate backups on a schedule that matches how much data loss the app can accept. Daily is the minimum for most apps. If the app changes frequently, back up more often.</span>
+            <span><strong>Before every migration</strong></span><span>Before any schema change or data migration, take a manual backup first. If the migration fails, this is the restore point. Never run a migration without one.</span>
+            <span><strong>Encrypt backups</strong></span><span>Backups are encrypted at rest and in transit. A backup file sitting on a server is as sensitive as the live database — treat it the same way. Use the same access controls.</span>
+            <span><strong>Test restores</strong></span><span>Untested backups are not backups. Restore from backup into a test environment at least once a quarter. Confirm the data is intact and the app runs correctly against it. Automate the backup, but test the restore manually on a schedule.</span>
+            <span><strong>Recovery point</strong></span><span>Decide the maximum acceptable data loss (the recovery point objective). A daily backup means up to one day of data could be lost in a failure. If that is too much, back up more frequently.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>4 · SECURITY — Who can access what?</strong>
+          <div class="sub">Database security is about who can reach data and what they can do with it. These ten points come from OWASP and industry standards (CIS Benchmarks). They are the non-negotiable baseline for any app that holds user data.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>1 · Parameterized queries</strong></span><span>Never build a database command by pasting user input into a string. Keep the user's input separate from the command the database runs. An ORM does this by default. Skipping this opens the app to SQL injection — the most common database attack, where an attacker sends input that changes the command itself.</span>
+            <span><strong>2 · Least privilege</strong></span><span>The app connects to the database with an account that has only the permissions it needs: read and write on its own tables, nothing else. Never use the root or admin account from application code. Run the database service under a low-privileged operating system account. If one part is compromised, the damage stays small.</span>
+            <span><strong>3 · Encryption</strong></span><span>Encrypt data at rest (the database files on disk) and in transit (the connection between the app and the database). Use TLS for connections. Apply extra encryption to the most sensitive columns — personal data, tokens — beyond the full-disk encryption the server provides.</span>
+            <span><strong>4 · Secrets out of code</strong></span><span>Database connection strings, passwords, and API keys must never be in source code or committed to version control. Store them in environment variables or a secret manager. Rotate credentials on a schedule and immediately if a leak is suspected.</span>
+            <span><strong>5 · No public internet access</strong></span><span>The database must not be reachable from the public internet. It sits behind the application server or inside a private network. Only the application layer talks to the database. For file-based databases (SQLite), the file must not be in a publicly accessible folder.</span>
+            <span><strong>6 · Audit and patch</strong></span><span>Log queries and connections. Alert on unusual or bulk access. Apply database software patches on a monthly schedule — known vulnerabilities are actively exploited. Automate patch alerts so nothing is missed.</span>
+            <span><strong>7 · Hardened setup</strong></span><span>Harden the server using a secure baseline such as the CIS Benchmarks. Disable features and accounts that the app does not use. Remove sample databases and default accounts that ship with the database software.</span>
+            <span><strong>8 · Password hashing</strong></span><span>Never store passwords in plain text, and never use a fast hash (MD5, SHA-1, SHA-256) for passwords. Use a slow, purpose-built algorithm: Argon2id (preferred), bcrypt, or PBKDF2. Add a unique random salt to each password before hashing so two identical passwords produce different hashes.</span>
+            <span><strong>9 · Sensitive column protection</strong></span><span>Identify every column that holds personal data, authentication tokens, or financial information. Apply column-level or field-level access controls so only the roles that need it can read it. Sensitive values must never appear in logs, error messages, or crash reports.</span>
+            <span><strong>10 · Audit trail off-server</strong></span><span>Forward audit logs to a separate system outside the database server. If an attacker gains access, they can erase logs on the server — but not on a separate log store. Alert on privileged access, bulk reads, and after-hours queries.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>6 · DATA LIFETIME — How long is data kept, and what happens when it expires?</strong>
+          <div class="sub">Not all data is kept forever. Decide the lifetime of each kind of data before writing the first table. Data without a retention rule accumulates indefinitely, filling storage and creating privacy and legal risk.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Layer by purpose</strong></span><span>Separate raw or staging data from production data. Raw data (collected pages, job inputs, unvalidated records) moves through a staging layer, is checked, and only the useful parts reach the production tables. Each layer gets its own lifetime: raw data may be kept for 7–30 days; normalised records are kept longer.</span>
+            <span><strong>Retention windows</strong></span><span>Set an explicit retention period for each category: raw content, normalised records, job history, audit logs. Write it down. "Keep forever" is a decision, not a default — make it deliberately.</span>
+            <span><strong>TTL for caches and temporary rows</strong></span><span>Cached or temporary rows store a timestamp when they were created and expire automatically after a time-to-live (TTL). The TTL is chosen based on how often the underlying data changes. Expired rows are removed on a schedule, not by hand.</span>
+            <span><strong>Automatic cleanup</strong></span><span>Expiry must be automated. A scheduled job or database event deletes or archives rows whose retention period has passed. Never rely on manual cleanup — it will not happen consistently.</span>
+            <span><strong>Privacy and legal rules</strong></span><span>Some data must be deleted by a certain date under privacy law (GDPR, for example) or kept for a minimum period under other regulations. Know which rules apply to each kind of data and encode the deadline as the retention period.</span>
+            <span><strong>Encrypt temporary data too</strong></span><span>Staging tables, job queues, and log tables are as sensitive as production tables. Apply the same encryption and access controls to temporary data as to permanent data.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>7 · COMPLIANCE SCOPE — What regulations apply to this data?</strong>
+          <div class="sub">Decide before the first table is created whether the database will hold regulated data. The answer determines the encryption level, audit depth, region, and retention rules you must build in from the start — not add later.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Identify the data categories</strong></span><span>Determine whether any table will hold personal data (PII), health data (PHI/HIPAA), payment card data (PCI-DSS), or EU-resident data (GDPR). Write it down before any table is designed.</span>
+            <span><strong>PHI / HIPAA</strong></span><span>Health data requires a Business Associate Agreement (BAA) with the cloud provider, encryption at rest and in transit, audit logging of every read and write, and minimum necessary access controls. These must be in place before the database is created.</span>
+            <span><strong>PCI-DSS</strong></span><span>Payment card data must never be stored in the application database unless the system is fully PCI-certified. Delegate card storage to a certified vault (Stripe, Braintree). Store only a non-sensitive token.</span>
+            <span><strong>GDPR / privacy law</strong></span><span>EU-resident personal data requires a documented legal basis for storage, a right-to-erasure mechanism, and data residency in an approved region. The retention windows in section 6 must reflect these requirements.</span>
+            <span><strong>No regulated data</strong></span><span>If the database holds no regulated data, record that decision explicitly. It is the basis for future decisions if the product scope changes.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>9 &middot; GROWTH &mdash; How does the database grow and shrink?</strong>
+          <div class="sub">Decide the physical growth path once: when tables get large, is old data <strong>partitioned</strong> (split by date or region so queries stay fast), <strong>archived</strong> (moved to cold storage after the retention window), or both? State the size or age trigger for each decision. Data lifetime says <em>how long</em> data lives online; this question says <em>how the storage is split</em> to survive that growth.</div>
+        </div>
+      </li>
+    </ul>
   </div>
 </section>
 
