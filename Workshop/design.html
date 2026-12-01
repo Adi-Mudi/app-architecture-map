@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.106</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.107</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -2833,55 +2833,63 @@ code {
 </section>
 
 <section id="contract-t1" class="page" role="tabpanel">
-  <h1>Stage 1 — External API Contract (OpenAPI)</h1>
-  <p class="lead">The HTTP boundary between the app and your back end. Every front-end to back-end call is this contract. <strong>Stage 1 is the category; the API Style inside it is the choice: REST (default, OpenAPI), GraphQL, or gRPC.</strong> Pick the style by who calls it — public/browser = REST, complex UI = GraphQL, internal fast = gRPC. Industry standard: write the OpenAPI spec first, code follows the spec.</p>
+  <h1>Stage 1 — External API Contract</h1>
+  <p class="lead">The boundary between the app front end and your back end. <strong>Deliverable of Stage 1 = one API Plan Document</strong> (its contents are L1–L7 below). The API Style (REST / GraphQL / gRPC) is a separate pick made with SP1–SP7 later — default REST. OpenAPI is only the file format when style = REST; the L1–L7 contents stay the same for any style. Verify your plan document with the checkpoints before freeze; verify the built code with the build checkpoints after implementation.</p>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
-    <div class="pill" style="background:#0D7FBF;color:#fff;">Stage 1 layers — L1 to L7</div>
-    <h4 style="margin:.4rem 0 .5rem;">What the Stage 1 contract must contain (all seven, one openapi.yaml)</h4>
+    <div class="pill" style="background:#0D7FBF;color:#fff;">API Plan Document — required contents (L1–L7)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Every Stage 1 plan document must have these seven sections</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>L1 &middot; Surface</strong><div class="sub">Endpoints: method + path + one-line purpose. This is the endpoint outline (table of contents of the contract).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>L2 &middot; Data</strong><div class="sub">Request and response schemas — fields, types, required or optional. Lives in components/schemas.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>L3 &middot; Errors</strong><div class="sub">One error format everywhere: code + message + request ID. Status codes: 400, 401, 403, 404, 409, 429. No stack traces in production.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>L4 &middot; Security</strong><div class="sub">Auth scheme (OAuth or API key), scopes, token lifetime, and object-level authorization (user A cannot read user B&#39;s data).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>L5 &middot; Limits</strong><div class="sub">Rate limits with headers (X-RateLimit-*), pagination style (cursor), idempotency key on every write.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>L6 &middot; Evolution</strong><div class="sub">Version in the URL (/v1/), deprecation window at least 12 months, breaking-change diff before every release.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>L7 &middot; Proof</strong><div class="sub">Example request + response per endpoint, docs generated from the spec, contract test in CI proving code matches spec.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L1 &middot; Surface</strong><div class="sub">Endpoint outline: one row per endpoint — method, path, one-line purpose, feature ID. Table of contents of the whole contract.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L2 &middot; Data</strong><div class="sub">Request and response schemas: field name, type, required/optional, description. One schema per resource.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L3 &middot; Errors</strong><div class="sub">One error shape for the whole API: code + message + request ID. Status code list: 400, 401, 403, 404, 409, 429. No stack traces in production.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L4 &middot; Security</strong><div class="sub">Auth scheme (OAuth / API key / session), scopes, token lifetime, object-level authorization rule (user A vs user B).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L5 &middot; Limits</strong><div class="sub">Rate limit numbers + response headers, pagination style (cursor/offset), idempotency key rule on every write.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L6 &middot; Evolution</strong><div class="sub">Version strategy (URL /v1/), deprecation window (min 12 months), breaking-change rule: diff spec before release.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>L7 &middot; Proof</strong><div class="sub">At least one example request + response per endpoint, doc generation from the spec, contract test named for CI.</div></div></li>
     </ul>
-    <p style="font-size:.8rem;color:var(--fg-muted);margin:.7rem 0 0;"><strong>REST depth target (Richardson):</strong> Level 2 — real resources + proper verbs and status codes. Level 3 hypermedia is optional and rarely used. Do not block on it.</p>
+    <p style="font-size:.8rem;color:var(--fg-muted);margin:.7rem 0 0;"><strong>REST depth target (Richardson):</strong> Level 2 — real resources + proper verbs/status codes. Level 3 hypermedia optional, rarely used.</p>
   </div>
+
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Before building — design rules</div>
-    <h4>How to design a Stage 1 contract</h4>
+    <div class="pill">Checkpoint group 1 — verify the PLAN DOCUMENT</div>
+    <h4>Before freeze: open your API plan document and tick every line</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D1 &middot; Spec first</strong><div class="sub">Write the OpenAPI file before any code. Endpoints, request and response schemas, status codes live in the spec. Code implements the spec — not the other way round.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D2 &middot; Review together, mock, then build in parallel</strong><div class="sub">Front end and back end review the same spec. Generate a mock from it. Front end builds against the mock while back end implements.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D3 &middot; Decide version and error format up front</strong><div class="sub">One version field in the spec with a change policy. One error shape (code, message, details). Real HTTP status codes per RFC 9110 — never "always 200".</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D4 &middot; Validate at the boundary</strong><div class="sub">Every request and response checked against the schema at the controller edge. Unknown or unsafe fields rejected, not silently stored.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P1 &middot; L1 complete</strong><div class="sub">Every endpoint has method + path + purpose + feature ID. No endpoint exists only in someone&#39;s head.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P2 &middot; L2 complete</strong><div class="sub">Every field in every schema has type + required flag + description. No &#8220;TBD&#8221; fields.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P3 &middot; L3 complete</strong><div class="sub">One error format documented. All six status codes listed with when each fires.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P4 &middot; L4 complete</strong><div class="sub">Auth scheme + scopes written. Object-level authz rule stated with an example (A cannot read B&#39;s order).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P5 &middot; L5 complete</strong><div class="sub">Rate limit value + headers named. Pagination style chosen. Idempotency rule on writes stated.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P6 &middot; L6 complete</strong><div class="sub">Version in path decided. Deprecation window written (min 12 months). Breaking-change diff step named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P7 &middot; L7 complete</strong><div class="sub">Example pair (request + response) exists for every endpoint. Doc generation + contract test named in CI.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.P8 &middot; Both sides reviewed</strong><div class="sub">Front end and back end reviewed the SAME document (T1.D2 review). Open questions list is empty. Then FREEZE.</div></div></li>
     </ul>
   </div>
+
   <div class="card card-accent-green" style="margin-bottom:1rem;">
-    <div class="pill pill-green">After building — checkpoints</div>
-    <h4>Stage 1 checkpoints (run before calling the feature done)</h4>
+    <div class="pill pill-green">Checkpoint group 2 — verify the BUILT CODE</div>
+    <h4>After implementation: prove code matches the plan document</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C1 &middot; Contract test in CI</strong><div class="sub">Automated test proves the running code matches the OpenAPI file (tools: Schemathesis, Spectral lint, or equivalent). Fails the build on drift.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C2 &middot; Examples validate</strong><div class="sub">Every example in the spec passes its own schema check. Broken examples = broken contract docs.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C3 &middot; Authorization tested both ways</strong><div class="sub">User A cannot read or change user B's order (OWASP API1 object-level auth). Test with two real accounts, not mocks.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C4 &middot; Breaking-change diff passes</strong><div class="sub">Diff new spec vs previous version. Removed fields, newly required fields, changed status codes = blocked until migration plan exists.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C1 &middot; Contract test in CI</strong><div class="sub">Automated test proves running code matches the plan file (Schemathesis / Spectral or equivalent). Fails build on drift.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C2 &middot; Examples validate</strong><div class="sub">Every example in the plan passes its own schema check.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C3 &middot; Authorization tested both ways</strong><div class="sub">User A cannot read or change user B&#39;s data — tested with two real accounts (OWASP API1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C4 &middot; Breaking-change diff passes</strong><div class="sub">New plan vs previous version: removed fields, new required fields, changed status codes = blocked until migration plan exists.</div></div></li>
     </ul>
   </div>
+
   <div class="card" style="margin-bottom:1rem;">
     <div class="pill">Kite example</div>
     <h4>How Zerodha Kite uses Stage 1</h4>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">The Kite app (Flutter) calls the Kite broker API over HTTPS REST: order placement is <strong>POST /orders/order</strong> authenticated with api_key + access_token. The API reference at kite.trade/docs is the written spec — app teams build against it, and the same spec drives contract tests. The app never talks to the broker database directly; every value crosses this one HTTP contract.</p>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">The Kite app (Flutter) calls the Kite broker API over HTTPS REST: order placement is <strong>POST /orders/order</strong> authenticated with api_key + access_token. The API reference at kite.trade/docs is the written plan document — endpoints, auth, errors, rate limits all live there. App teams build against it; contract tests prove code matches it. The app never talks to the broker database directly; every value crosses this one HTTP contract.</p>
   </div>
+
   <div class="card" style="margin-bottom:1rem;">
     <div class="pill pill-red">Common mistakes</div>
     <h4>What goes wrong</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Code first, docs later</strong><div class="sub">Docs drift from code within weeks. Spec-first prevents this.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Always return 200</strong><div class="sub">Clients cannot tell retry from success. Use real status codes.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>No contract test</strong><div class="sub">Back end renames a field at 2 a.m., front end breaks in production. CI contract test catches it before merge.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Code first, plan later</strong><div class="sub">Plan drifts from code within weeks. Plan document first prevents this.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Always return 200</strong><div class="sub">Clients cannot tell retry from success. Use real status codes per L3.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Plan without checkpoints</strong><div class="sub">Nobody verifies L1–L7 are filled. T1.P1–P8 exists exactly for that tick-through.</div></div></li>
     </ul>
   </div>
 </section>
