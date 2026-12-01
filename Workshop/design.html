@@ -675,7 +675,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.139</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.140</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -718,14 +718,17 @@ code {
         <button class="nav-tab" data-page="database" role="tab">Overview</button>
         <button class="nav-tab" data-page="db-inputs" role="tab">Inputs</button>
         <button class="nav-tab" data-page="db-paths" role="tab">Paths</button>
-        <button class="nav-tab" data-page="db-patha" role="tab">Path A</button>
-        <button class="nav-tab" data-page="db-pathb" role="tab">Path B</button>
         <button class="nav-tab" data-page="db-select" role="tab">Select</button>
         <button class="nav-tab" data-page="db-conceptual" role="tab">Conceptual</button>
         <button class="nav-tab" data-page="db-logical" role="tab">Logical</button>
         <button class="nav-tab" data-page="db-physical" role="tab">Physical</button>
         <button class="nav-tab" data-page="db-migrate" role="tab">Migrations</button>
         <button class="nav-tab" data-page="db-verify" role="tab">Verification</button>
+      </div>
+      <div class="tab-group tab-group-subnav" id="dbinputsubnav" role="group" aria-label="Inputs sections">
+        <button class="nav-tab" data-page="db-inputs" role="tab">Shared</button>
+        <button class="nav-tab" data-page="db-patha" role="tab">Path A</button>
+        <button class="nav-tab" data-page="db-pathb" role="tab">Path B</button>
       </div>
       <div id="db-crumb" class="db-crumb" aria-live="polite"><span>Design</span><span class="crumb-sep">›</span><span>Database</span><span class="crumb-sep">›</span><span class="crumb-current" id="db-crumb-name">Overview</span></div>
     </nav>
@@ -3765,7 +3768,7 @@ code {
 </section>
 <section id="db-patha" class="page" role="tabpanel">
   <h1>Path A — Direct database checkpoints</h1>
-  <p class="lead">Tick these only if Inputs 0.1 = Path A (direct: no requirements yet, just-enough model). After this, go back to Inputs and tick shared groups 3–7. What to record only — no how-to.</p>
+  <p class="lead">Tick these only if Inputs 0.1 = Path A (direct: no requirements yet, just-enough model). After this, open the <strong>Shared</strong> tab under Inputs and tick shared groups 3–7. What to record only — no how-to.</p>
 <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;">
     <div class="pill">1 · Path A — Direct database (tick only if path = A)</div>
     <ul class="check-list" style="margin-top:.75rem;">
@@ -3781,7 +3784,7 @@ code {
 
 <section id="db-pathb" class="page" role="tabpanel">
   <h1>Path B — With requirements checkpoints</h1>
-  <p class="lead">Tick these only if Inputs 0.1 = Path B (approved Requirements phase artifacts received first). After this, go back to Inputs and tick shared groups 3–7. What to record only — no how-to.</p>
+  <p class="lead">Tick these only if Inputs 0.1 = Path B (approved Requirements phase artifacts received first). After this, open the <strong>Shared</strong> tab under Inputs and tick shared groups 3–7. What to record only — no how-to.</p>
 <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;">
     <div class="pill">2 · Path B — With requirements (tick only if path = B)</div>
     <ul class="check-list" style="margin-top:.75rem;">
@@ -5760,17 +5763,34 @@ backend/
       else cn.classList.remove('on');
     }
     var dn = document.getElementById('dbsubnav');
+    var din = document.getElementById('dbinputsubnav');
     var crumb = document.getElementById('db-crumb');
     if (dn) {
       var dbOn = (id === 'database' || id.indexOf('db-') === 0);
       if (dbOn) dn.classList.add('on');
       else dn.classList.remove('on');
+      if (din) {
+        if (id === 'db-inputs' || id === 'db-patha' || id === 'db-pathb') din.classList.add('on');
+        else din.classList.remove('on');
+      }
+      if (id === 'db-patha' || id === 'db-pathb') {
+        tabs.forEach(function(t) {
+          if (t.dataset.page === 'db-inputs' && t.parentElement && t.parentElement.id !== 'dbinputsubnav') t.classList.add('active');
+        });
+      }
       if (crumb) {
         if (dbOn) {
           crumb.classList.add('on');
-          var cur = document.querySelector('#dbsubnav .nav-tab.active');
           var nm = document.getElementById('db-crumb-name');
-          if (nm && cur) nm.textContent = cur.textContent;
+          if (nm) {
+            if (id === 'db-inputs') nm.textContent = 'Inputs';
+            else if (id === 'db-patha') nm.textContent = 'Inputs \u203a Path A';
+            else if (id === 'db-pathb') nm.textContent = 'Inputs \u203a Path B';
+            else {
+              var cur = document.querySelector('#dbsubnav .nav-tab.active');
+              if (cur) nm.textContent = cur.textContent;
+            }
+          }
         } else {
           crumb.classList.remove('on');
         }
