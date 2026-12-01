@@ -685,13 +685,14 @@ code {
         <button class="nav-tab" data-page="obsdesign" role="tab">Observability Design</button>
       </div>
       <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
-        <button class="nav-tab" data-page="contract" role="tab">Overview</button>
+        <button class="nav-tab" data-page="contract" role="tab">Contract Design</button>
         <button class="nav-tab" data-page="contract-t1" role="tab">Type 1 · External API</button>
         <button class="nav-tab" data-page="contract-t2" role="tab">Type 2 · Internal Layers</button>
         <button class="nav-tab" data-page="contract-t3" role="tab">Type 3 · Inter-service</button>
         <button class="nav-tab" data-page="contract-t4" role="tab">Type 4 · Async</button>
         <button class="nav-tab" data-page="contract-t5" role="tab">Type 5 · Third-party</button>
         <button class="nav-tab" data-page="contract-t6" role="tab">Type 6 · Component</button>
+        <button class="nav-tab" data-page="contract-verify" role="tab">Contract Verification</button>
       </div>
     </nav>
   </div>
@@ -2131,7 +2132,7 @@ code {
 }
 </style>
 
-  <h1>The Contract</h1>
+  <h1>Contract Design</h1>
   <p class="lead">A contract is a written agreement between two parts of your app. Written before any code, it says: &#8220;If you send me <em>this</em>, I will give you back <em>that</em>.&#8221; Four contracts &#8212; one at each boundary between layers. The skeleton and the shared rules are frozen here in planning. Each feature's four-level detail is written in the Contract Build tab, just before that feature is built.</p>
 
   <div class="section-divider"><span>The 6 contract types — where each lives</span></div>
@@ -2768,6 +2769,25 @@ code {
 
 <section id="contract-t6" class="page" role="tabpanel">
   <h1>Type 6 — Component Contract (props)</h1>
+</section>
+
+<section id="contract-verify" class="page" role="tabpanel">
+  <h1>Contract Verification — checkpoints after building</h1>
+  <p class="lead">The post-build gate: prove the shipped code actually honors the written contract (conformance / contract testing). Run these checks against the built API before calling the feature done.</p>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">CV Checkpoints</div>
+    <h4>After building — what to check and how</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.1 &middot; Contract tests pass both sides</strong><div class="sub">Consumer tested against a mock of the contract; provider tested against the real contract. Both green (ties to Test Plan TPL.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.2 &middot; Every OpenAPI operation is actually implemented</strong><div class="sub">No endpoint declared in the spec but missing in code, and no endpoint in code that the spec does not declare.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.3 &middot; Error responses match the declared schema</strong><div class="sub">No invented error shapes. Every error the code returns is one the contract declared (shared error format).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.4 &middot; Examples validate against their schemas</strong><div class="sub">The documented examples still parse under the current schema — stale examples fail this check.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.5 &middot; Breaking-change check passed</strong><div class="sub">Diff against the previous contract version: no removed required field, no narrowed values, no added required parameter (ties to L1.11).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.6 &middot; Live smoke against the contract on staging</strong><div class="sub">Real calls to the running staging build, not just mocks — the contract holds against the deployed code.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.7 &middot; Response version matches info.version</strong><div class="sub">What the API reports equals what the contract file declares — no silent version drift.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>CV.8 &middot; Declared security is actually enforced</strong><div class="sub">Every operation marked protected rejects unauthenticated calls; every open operation is intentionally open (ties to L1.8).</div></div></li>
+    </ul>
+  </div>
 </section>
 
 
@@ -4832,10 +4852,10 @@ backend/
     }
     var cn = document.getElementById('contractsubnav');
     if (cn) {
-      if (id === 'contract' || id.indexOf('contract-t') === 0) cn.classList.add('on');
+      if (id === 'contract' || id.indexOf('contract-t') === 0 || id === 'contract-verify') cn.classList.add('on');
       else cn.classList.remove('on');
     }
-    if (id.indexOf('contract-t') === 0) {
+    if (id.indexOf('contract-t') === 0 || id === 'contract-verify') {
       tabs.forEach(function(t) { if (t.dataset.page === 'contract') t.classList.add('active'); });
     }
     try { localStorage.setItem(KEY, id); } catch(e) {}
