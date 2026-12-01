@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.93</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.94</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -2821,22 +2821,197 @@ code {
 
 <section id="contract-t2" class="page" role="tabpanel">
   <h1>Type 2 — Internal Layer Contracts (code signatures)</h1>
+  <p class="lead">Controller, Service and Repository talk inside the back end. No paper file here — the contract IS the function signature. Compiler and linter are the enforcement.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Before building — design rules</div>
+    <h4>Design rules for the three layers</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D1 &middot; Thin controller</strong><div class="sub">Extract, validate, delegate, respond — that is all. No business <em>if</em> rules, no SQL, no email sending inside the controller.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D2 &middot; One responsibility per layer</strong><div class="sub">Controller = HTTP edge. Service = business rules. Repository = SQL only. A rule that needs HTTP context lives in the controller; a domain rule lives in the service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D3 &middot; Service testable without HTTP or DB</strong><div class="sub">Service unit tests run with a mocked repository — no server, no database needed. If you cannot test it that way, the layer is mixed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D4 &middot; Dependencies point down only</strong><div class="sub">Controller &rarr; Service &rarr; Repository &rarr; Database. Never skip a layer. Upper layers never import lower-layer details upward.</div></div></li>
+    </ul>
+  </div>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">After building — checkpoints</div>
+    <h4>Type 2 checkpoints</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C1 &middot; No skip-layer call</strong><div class="sub">Linter or architecture test in CI blocks controller&rarr;repository wiring (dependency-cruiser, ESLint boundaries, or an arch test).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C2 &middot; Service unit tests pass</strong><div class="sub">With HTTP and DB both mocked out — fast tests, no infrastructure.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C3 &middot; Validation at the boundary</strong><div class="sub">Input validation happens in the controller, before the service runs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C4 &middot; Zero SQL and zero HTTP in service</strong><div class="sub">No SQL strings and no HTTP imports inside the service module.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Kite example</div>
+    <h4>How it shows up in a real app</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Order placement in a broker-style back end: the controller parses <strong>POST /orders/order</strong>, the service applies the business rules (valid instrument, margin check, quantity limits), the repository writes the order row. Business rules stay testable without touching HTTP or SQL.</p>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill pill-red">Common mistakes</div>
+    <h4>What goes wrong</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Fat controller</strong><div class="sub">All logic in the handler works on day one, then becomes impossible to test and change.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Skip-layer shortcuts</strong><div class="sub">Controller calls repository directly — stays green until a schema change breaks everything at once.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Shared entities</strong><div class="sub">Passing raw database entities across layers couples the whole app to the table shape.</div></div></li>
+    </ul>
+  </div>
 </section>
 
 <section id="contract-t3" class="page" role="tabpanel">
   <h1>Type 3 — Inter-service Contract</h1>
+  <p class="lead">Only when you split into separate services with separate teams and repos. One FastAPI app never needs Type 3. Industry standard: consumer-driven contracts (Pact) or a shared schema file (protobuf / OpenAPI).</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Before building — design rules</div>
+    <h4>Design rules for service-to-service calls</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D1 &middot; Earn this type first</strong><div class="sub">Split only when IN.6 shows separate teams or separate deploy cycles. Microservices for their own sake = extra cost, no gain.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D2 &middot; Consumer writes the contract</strong><div class="sub">The calling service records what fields it actually needs (Pact style). The provider must satisfy the union of all consumer expectations.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D3 &middot; Match on shape, not values</strong><div class="sub">Contract asserts &ldquo;field is a string&rdquo; not &ldquo;field equals ABC&rdquo;. Exact-value matching freezes the provider for no reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.D4 &middot; Version the package, protect field tags</strong><div class="sub">proto package like <em>broker.order.v1</em>. In protobuf: add fields, never reuse field numbers, never change a field&rsquo;s type.</div></div></li>
+    </ul>
+  </div>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">After building — checkpoints</div>
+    <h4>Type 3 checkpoints</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C1 &middot; Provider verifies every consumer contract</strong><div class="sub">Runs in the provider&rsquo;s own pipeline before deploy.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C2 &middot; Broker gate green</strong><div class="sub">Pact Broker (or equivalent) says can-i-deploy for the version pair.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C3 &middot; Backward test passes</strong><div class="sub">v1 message still reads with v2 schema, and the reverse.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T3.C4 &middot; Async pair uses message pacts</strong><div class="sub">Same broker gate, no real queue needed in tests.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Kite example</div>
+    <h4>How it shows up in a real app</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Kite runs as one system, so Type 3 does not apply to it — that is the correct answer for most apps. Type 3 appears only if a broker splits into, for example, an order service and a payment service owned by different teams; then the order service is the consumer and writes the pact for the fields it reads.</p>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill pill-red">Common mistakes</div>
+    <h4>What goes wrong</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Pact for a public API</strong><div class="sub">Unknown anonymous consumers — publish OpenAPI instead. Pact needs known consumers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Shared database</strong><div class="sub">Two services writing one table hides the boundary — contracts cannot save you.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Exact-value matchers</strong><div class="sub">Provider changes a sample string, consumer test breaks for no real reason.</div></div></li>
+    </ul>
+  </div>
 </section>
 
 <section id="contract-t4" class="page" role="tabpanel">
-  <h1>Type 4 — Async Events Contract</h1>
+  <h1>Type 4 — Async Contract (events, queues, cron, webhooks)</h1>
+  <p class="lead">Cron jobs, message queues and inbound webhooks talk without a live request/response. The contract is the message schema. Industry standard: schema registry from day one, standard envelope, compatibility checks in CI.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Before building — design rules</div>
+    <h4>Design rules for messages and jobs</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D1 &middot; Schema from the first message</strong><div class="sub">Register the message schema (JSON Schema to start, Avro/Protobuf at scale). No registry = silent failures when the shape changes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D2 &middot; Standard envelope</strong><div class="sub">Every message carries eventId, correlationId, timestamp, schemaVersion. Traceability and idempotency both hang off this.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D3 &middot; BACKWARD compatibility mode</strong><div class="sub">New consumers must read old messages. Registry rejects incompatible changes before deploy.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D4 &middot; Ack fast, process on a queue</strong><div class="sub">Webhook handler returns 2xx quickly, then does the real work asynchronously. Never assume delivery order — use sequence fields only when the publisher documents them.</div></div></li>
+    </ul>
+  </div>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">After building — checkpoints</div>
+    <h4>Type 4 checkpoints</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C1 &middot; Registry compatibility green in CI</strong><div class="sub">Every schema change passes the compatibility check before deploy.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C2 &middot; Cross-read test</strong><div class="sub">v1 message parses with v2 schema and the reverse.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C3 &middot; Consumer is idempotent</strong><div class="sub">Duplicate eventId does not repeat the side effect (unique index / receipts table).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C4 &middot; Failures go to DLQ with alert</strong><div class="sub">Repeated failures land in a dead-letter queue — never silently dropped (OWASP webhook guidance).</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Kite example</div>
+    <h4>How it shows up in a real app</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Broker systems run end-of-day settlement jobs and push price and order updates as streams — both are Type 4 boundaries: the message schema is the contract, and a changed field without a registry check breaks the consumer at night when nobody is watching.</p>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill pill-red">Common mistakes</div>
+    <h4>What goes wrong</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>No schema registry</strong><div class="sub">Shape changes slip through, consumers crash on the next batch.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Assume order</strong><div class="sub">Queues deliver at-least-once and often out of order — design for duplicates and reordering.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Drop failed messages</strong><div class="sub">A full queue plus a fake 200 loses events for days. DLQ + alert is the industry fix.</div></div></li>
+    </ul>
+  </div>
 </section>
 
 <section id="contract-t5" class="page" role="tabpanel">
-  <h1>Type 5 — Third-party Contract</h1>
+  <h1>Type 5 — Third-party Contract (Google, Stripe, SMS)</h1>
+  <p class="lead">Your app calls a vendor you do not control. Their docs are the contract — you cannot change it. Industry standard: read vendor docs first, wrap the vendor behind one adapter, test in their sandbox.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Before building — design rules</div>
+    <h4>Design rules before integrating a vendor</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.D1 &middot; Vendor docs first, code second</strong><div class="sub">Auth model, rate limits, retry rules, webhook signature — all come from their published docs, not from memory.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.D2 &middot; One wrapper, vendor stays inside</strong><div class="sub">Anti-corruption layer: vendor models never leak into your business code. Swap vendor = change one module.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.D3 &middot; Pin the version and plan renewal</strong><div class="sub">Pin API version. If OAuth: design the token refresh flow before launch. Sandbox tests before production keys.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.D4 &middot; Failure policy written down</strong><div class="sub">Timeout, exponential backoff with jitter, honor Retry-After / 429, idempotency key on every write. Decide what the user sees when the vendor is down.</div></div></li>
+    </ul>
+  </div>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">After building — checkpoints</div>
+    <h4>Type 5 checkpoints</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.C1 &middot; Webhook signature verified</strong><div class="sub">Raw body, constant-time compare, timestamp window (~5 min replay guard).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.C2 &middot; Retries bounded and classified</strong><div class="sub">Exponential backoff + jitter, only on transient errors (429/5xx/timeout); 4xx not retried.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.C3 &middot; Idempotency key on writes</strong><div class="sub">A retried payment request never creates a duplicate order.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T5.C4 &middot; Timeout, queue, alert</strong><div class="sub">Vendor outage queues work and alerts — no crash, no infinite loop. Monitor 4xx/5xx/429 rates.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Kite example</div>
+    <h4>How it shows up in a real app</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">A partner app using Zerodha Kite Connect is a Type 5 integration: exchange api_key + request_token for an access_token, then call the documented REST endpoints inside the published rate limits. Kite&rsquo;s docs are the contract — the partner adapts to them, never the reverse.</p>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill pill-red">Common mistakes</div>
+    <h4>What goes wrong</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Vendor SDK everywhere</strong><div class="sub">Calls scattered across the codebase — a vendor change becomes a ten-file hunt.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Blind POST retry</strong><div class="sub">Network timeout + retry = duplicate payment. Idempotency key is mandatory.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Skip signature check</strong><div class="sub">Accepting unsigned webhooks is an open door — forged events enter your system.</div></div></li>
+    </ul>
+  </div>
 </section>
 
 <section id="contract-t6" class="page" role="tabpanel">
   <h1>Type 6 — Component Contract (props)</h1>
+  <p class="lead">Inside the front end: Page talks to its components. The contract is the props list — name, type, default, required. Industry standard: document the props, test every state, keep the API small.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Before building — design rules</div>
+    <h4>Design rules for component props</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.D1 &middot; Props are the API</strong><div class="sub">Every prop: name, type, default, required or not. Adding a prop is a contract change — review it like one.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.D2 &middot; Small and composable</strong><div class="sub">A Button with variant + size beats a Button with 30 props. Giant components become unmaintainable contracts.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.D3 &middot; Page owns state, component stays controlled</strong><div class="sub">Component renders what props say. No hidden global state inside a shared component.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.D4 &middot; Document when-to-use</strong><div class="sub">Each shared component answers: when to use, props table, copy-paste example, accessibility notes, known limits.</div></div></li>
+    </ul>
+  </div>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">After building — checkpoints</div>
+    <h4>Type 6 checkpoints</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.C1 &middot; Widget test from explicit props only</strong><div class="sub">Renders with no app globals, no network.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.C2 &middot; Missing required prop = compile error</strong><div class="sub">Dart <em>required</em> / TS type fails before runtime.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.C3 &middot; Golden test committed</strong><div class="sub">One fixed state per component as reference image; visual change must be intentional.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T6.C4 &middot; Keyboard + semantics label tested</strong><div class="sub">The accessibility part of the contract.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Kite example</div>
+    <h4>How it shows up in a real app</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">In the Kite Flutter app, an order form widget&rsquo;s props might be: symbol, quantity, side, and callbacks onBuy/onSell. The page passes values in; the widget never fetches data itself. Renaming a prop breaks every caller at compile time — that is the contract working.</p>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill pill-red">Common mistakes</div>
+    <h4>What goes wrong</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>30-prop components</strong><div class="sub">Nobody knows which props matter — the contract is effectively dead.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Hidden state</strong><div class="sub">Component fetches its own data — untestable and unusable in a second page.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>No docs</strong><div class="sub">Next developer invents a second button component because the first one&rsquo;s props are unknown.</div></div></li>
+    </ul>
+  </div>
 </section>
 
 <section id="contract-verify" class="page" role="tabpanel">
