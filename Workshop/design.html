@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.136</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.137</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -699,6 +699,7 @@ code {
       <div class="tab-group tab-group-subnav" id="dbsubnav" role="group" aria-label="Database sections">
         <button class="nav-tab" data-page="database" role="tab">Overview</button>
         <button class="nav-tab" data-page="db-inputs" role="tab">Inputs</button>
+        <button class="nav-tab" data-page="db-paths" role="tab">Paths</button>
         <button class="nav-tab" data-page="db-select" role="tab">Select</button>
         <button class="nav-tab" data-page="db-conceptual" role="tab">Conceptual</button>
         <button class="nav-tab" data-page="db-logical" role="tab">Logical</button>
@@ -3708,6 +3709,59 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>8.3</strong><div class="sub">Every line has a source: Domain Model, interview note, Feature docs, NFR, or measurement — none blank.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>8.4</strong><div class="sub">Owner signed with date. After this: Select and Conceptual consume it; changes = new version.</div></div></li>
     </ul>
+  </div>
+</section>
+<section id="db-paths" class="page" role="tabpanel">
+  <h1>Database Entry Paths — full detail for Path A and Path B</h1>
+  <p class="lead">Two industry-approved ways into database design. Read both, then tick exactly one path in the Inputs tab. This tab explains each path fully — when to use it, what you do step by step, what you produce, and what can go wrong.</p>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">Path A — Direct database (full detail)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Also called: schema-first · DB-first · just-enough modeling · iteration 0 / sprint 0</h4>
+    <p style="font-size:.86rem;color:var(--fg-muted);margin:0 0 .7rem;"><strong style="color:var(--fg);">When industry uses it:</strong> no front end yet · requirements unclear or still being discovered · prototype to show users · backend-only service · agile team that refuses big up-front documentation (BRUF anti-pattern).</p>
+    <p style="font-size:.86rem;color:var(--fg);margin:0 0 .4rem;font-weight:700;">Step by step:</p>
+    <ul class="check-list" style="margin-top:.4rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.1 · Record just-enough scope</strong><div class="sub">Write what is known today only — the current slice, not the whole future app.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.2 · List key elements you are sure of</strong><div class="sub">Only entities you are certain about, with primary keys. Basic tables first — industry starts with a rudimentary model, not the final schema.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.3 · Sketch the initial domain model</strong><div class="sub">Main entities, major attributes, relationships — &#8220;just barely good enough to start&#8221; (AMDD iteration-0 rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.4 · Build tables through versioned migrations</strong><div class="sub">Every schema change is a numbered SQL file. The database never changes by hand — only by migration.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.5 · Let requirements arrive side-by-side</strong><div class="sub">Each iteration pulls the next requirement batch; the schema grows to match. Requirements and design run in parallel — you prepare next increment&#39;s requirements while the current tables are built.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.6 · Re-run the shared inputs each increment</strong><div class="sub">Groups 3–7 in Inputs (workload, volume, governance, tech) are refreshed as new requirements land.</div></div></li>
+    </ul>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;"><strong>Produces:</strong> minimal ERD + migration set + growing backlog of schema changes. <strong>Named risk:</strong> schema changes cost more than code — migrations and tests are mandatory; billion-row tables cannot be validated between sprints.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">Path B — With requirements (full detail)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Also called: staged / V-model entry · requirements-first · iterative with approved backlog</h4>
+    <p style="font-size:.86rem;color:var(--fg-muted);margin:0 0 .7rem;"><strong style="color:var(--fg);">When industry uses it:</strong> Requirements phase already ran (our sequence) · contract-bound or regulated work that forbids schema guessing · teams that want a complete Domain Model before the first table.</p>
+    <p style="font-size:.86rem;color:var(--fg);margin:0 0 .4rem;font-weight:700;">Step by step:</p>
+    <ul class="check-list" style="margin-top:.4rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.1 · Receive approved Domain Model</strong><div class="sub">Entities and relationships arrive as reviewed documents — not re-interviewed here.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.2 · Receive Feature Inventory + Feature Specs</strong><div class="sub">Data needs per feature are already written and checked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.3 · Receive NFR targets</strong><div class="sub">Scale, latency and retention numbers come from the NFR tab — measured, not guessed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.4 · Receive Security / Compliance flags</strong><div class="sub">PHI, PCI, GDPR or none — already decided in Security requirements.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.5 · Confirm traceability baseline</strong><div class="sub">Every database input can point back to a requirement ID — no orphan tables.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.6 · Run design, keep requirements parallel</strong><div class="sub">While you model tables, the next increment&#39;s requirements are prepared — hand-off points agreed in advance.</div></div></li>
+    </ul>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;"><strong>Produces:</strong> full ERD from approved inputs + migrations + traceability rows. <strong>Named risk:</strong> over-detailing up front wastes effort if requirements churn — keep detail to the current increment.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Side-by-side comparison</div>
+    <h4 style="margin:.4rem 0 .5rem;">Path A vs Path B — pick one in Inputs 0.1</h4>
+    <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+      <tr style="background:var(--bg-code);"><th style="text-align:left;padding:.45rem .5rem;border:1px solid var(--border);">Dimension</th><th style="text-align:left;padding:.45rem .5rem;border:1px solid var(--border);">Path A · Direct</th><th style="text-align:left;padding:.45rem .5rem;border:1px solid var(--border);">Path B · With requirements</th></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Entry</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">No requirements yet / unclear</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Requirements phase approved</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Modeling depth</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Just-enough (key entities only)</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Full ERD from approved inputs</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Requirements timing</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Arrive side-by-side, per iteration</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Received first; next increment parallel</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Change mechanism</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Versioned migrations every increment</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Versioned migrations + requirement change control</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Main risk</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Schema change cost; late rework</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Up-front detail wasted on churn</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Best for</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Prototypes, backend-only, agile discovery</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Regulated work, our canonical sequence</td></tr>
+    </table>
+    </div>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.7rem 0 0;">Both paths then run the <strong>same shared inputs (groups 3–7)</strong> and the same Select → Conceptual → Logical → Physical pipeline. The path only changes the entry, never the destination.</p>
   </div>
 </section>
 
