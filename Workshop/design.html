@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.92</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.93</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -2782,6 +2782,41 @@ code {
 
 <section id="contract-t1" class="page" role="tabpanel">
   <h1>Type 1 — External API Contract (OpenAPI)</h1>
+  <p class="lead">The HTTP boundary between the app and your back end. Every front-end to back-end call is this contract. Industry standard: write the OpenAPI spec first, code follows the spec.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Before building — design rules</div>
+    <h4>How to design a Type 1 contract</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D1 &middot; Spec first</strong><div class="sub">Write the OpenAPI file before any code. Endpoints, request and response schemas, status codes live in the spec. Code implements the spec — not the other way round.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D2 &middot; Review together, mock, then build in parallel</strong><div class="sub">Front end and back end review the same spec. Generate a mock from it. Front end builds against the mock while back end implements.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D3 &middot; Decide version and error format up front</strong><div class="sub">One version field in the spec with a change policy. One error shape (code, message, details). Real HTTP status codes per RFC 9110 — never "always 200".</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.D4 &middot; Validate at the boundary</strong><div class="sub">Every request and response checked against the schema at the controller edge. Unknown or unsafe fields rejected, not silently stored.</div></div></li>
+    </ul>
+  </div>
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">After building — checkpoints</div>
+    <h4>Type 1 checkpoints (run before calling the feature done)</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C1 &middot; Contract test in CI</strong><div class="sub">Automated test proves the running code matches the OpenAPI file (tools: Schemathesis, Spectral lint, or equivalent). Fails the build on drift.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C2 &middot; Examples validate</strong><div class="sub">Every example in the spec passes its own schema check. Broken examples = broken contract docs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C3 &middot; Authorization tested both ways</strong><div class="sub">User A cannot read or change user B's order (OWASP API1 object-level auth). Test with two real accounts, not mocks.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>T1.C4 &middot; Breaking-change diff passes</strong><div class="sub">Diff new spec vs previous version. Removed fields, newly required fields, changed status codes = blocked until migration plan exists.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Kite example</div>
+    <h4>How Zerodha Kite uses Type 1</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">The Kite app (Flutter) calls the Kite broker API over HTTPS REST: order placement is <strong>POST /orders/order</strong> authenticated with api_key + access_token. The API reference at kite.trade/docs is the written spec — app teams build against it, and the same spec drives contract tests. The app never talks to the broker database directly; every value crosses this one HTTP contract.</p>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill pill-red">Common mistakes</div>
+    <h4>What goes wrong</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Code first, docs later</strong><div class="sub">Docs drift from code within weeks. Spec-first prevents this.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Always return 200</strong><div class="sub">Clients cannot tell retry from success. Use real status codes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>No contract test</strong><div class="sub">Back end renames a field at 2 a.m., front end breaks in production. CI contract test catches it before merge.</div></div></li>
+    </ul>
+  </div>
 </section>
 
 <section id="contract-t2" class="page" role="tabpanel">
