@@ -60,6 +60,20 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 - Mark gaps as checkpoints; never rewrite confirmed content silently
 - Research industry practice first when asked "is this the standard?", present comparison tables, then propose upgrades for approval
 
+## Session retrospective
+
+**Went good**
+- Two-level tabs (Level 1 select → Level 2 checklist → freeze) and decimal numbering — user approved, reused everywhere.
+- Self-contained path pages (duplicate shared checks) — user rule, now in project rules.
+- Database split to `database.html` + agy verify 4/4 — clean separation.
+- Chart-first rule: every tab opens with a flow before detail.
+
+**Went wrong**
+- Stacked content on one page when user wanted separate clickable tabs — ask before merging checklists.
+- Child tabs placed beside parent row instead of under it — force full-width rows.
+- Editing shared tabs (Inputs/Path A) repeatedly caused rework — apply the self-contained rule first time.
+- Letter IDs (C1, L1) and cross-references ("ties to X") — user banned both; decimal IDs only, zero references.
+
 ## Progress summary (format details)
 
 Update this block whenever a phase/tab completes. Format per row: `tab — status — structure/counts — version`.
