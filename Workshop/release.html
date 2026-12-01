@@ -1,0 +1,473 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>App Architecture Map — Release</title>
+<style>a.nav-tab{text-decoration:none;cursor:pointer;}</style></head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.70</span>
+    <nav class="nav-tabs" role="tablist">
+      <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
+        <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
+        <a class="nav-tab phase-link" data-page="folders" href="folders.html" role="tab">Folders</a>
+        <a class="nav-tab phase-link" data-page="phase-design" href="design.html" role="tab">Design</a>
+        <a class="nav-tab phase-link" data-page="phase-req" href="requirements.html" role="tab">Requirements</a>
+        <a class="nav-tab phase-link" data-page="phase-impl" href="implementation.html" role="tab">Implementation</a>
+        <a class="nav-tab phase-link" data-page="phase-test" href="testing.html" role="tab">Testing</a>
+        <a class="nav-tab phase-link" data-page="phase-review" href="review.html" role="tab">Review</a>
+        <a class="nav-tab phase-link active" data-page="phase-release" href="release.html" role="tab">Release</a>
+        <a class="nav-tab phase-link" data-page="phase-maint" href="maintenance.html" role="tab">Maintenance</a>
+      </div>
+
+      <div class="tab-group tab-group-subnav on" id="subnav" role="group" aria-label="Detail">
+        <button class="nav-tab" data-page="phase-release" role="tab">Overview</button>
+        <button class="nav-tab" data-page="environments" role="tab">Environments</button>
+        <button class="nav-tab" data-page="deployment" role="tab">Deployment</button>
+        <button class="nav-tab" data-page="envbuild" role="tab">Env Setup</button>
+        <button class="nav-tab" data-page="deploybuild" role="tab">Deploy</button>
+        <button class="nav-tab" data-page="relcheck" role="tab">Release Checklist</button>
+        <button class="nav-tab" data-page="rollback" role="tab">Rollback Plan</button>
+        <button class="nav-tab" data-page="changemgmt" role="tab">Change Management</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section id="phase-release" class="page" role="tabpanel">
+  <h1>Phase — Release <span style="color:#C0392B;font-size:.7em;">GATE TO ADD</span></h1>
+  <p class="lead">Approved code is not live code. Release moves it through staging, a checklist, a ready rollback plan, and one named person making the go / no-go call.</p>
+  <h2>Entry gate</h2>
+  <ul class="check-list">
+    <li><div class="check-icon"></div><div class="check-label"><strong>Review gate passed</strong><div class="sub">Merged to main only after approval + green CI.</div></div></li>
+  </ul>
+  <h2>Exit gate</h2>
+  <ul class="check-list">
+    <li><div class="check-icon"></div><div class="check-label"><strong>Staging smoke test passed</strong><div class="sub">Exact build verified on staging — main flows work.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Release checklist complete</strong><div class="sub">Version, changelog, migrations, config, no open critical bugs.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Rollback plan written and tested</strong><div class="sub">How to undo, in steps, before the switch is thrown.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Go / No-Go recorded</strong><div class="sub">One owner, one decision, timestamped.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Post-deploy watch window done</strong><div class="sub">Error rate and latency watched before anyone walks away.</div></div></li>
+  </ul>
+  <h2>Fed by these tabs</h2>
+  <p class="muted">Deployment · Env Setup · Deploy · Environments</p>
+</section>
+
+<section id="environments" class="page" role="tabpanel">
+
+  <h1>Environments</h1>
+  <p class="lead">An environment is a separate copy of the running app with its own settings and its own data. Decide how many there are and what differs between them before any config is written.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>What to decide</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Local development</strong>
+          <div class="sub">A developer machine. SQLite is fine, the mock back end is allowed, debug logging is on, and no real data is used.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Staging</strong>
+          <div class="sub">A production-like copy used to test releases and migrations. Same database engine as production, test data only.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Production</strong>
+          <div class="sub">Real users and real data. Restricted access, backups on, alerts on.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Start small</strong>
+          <div class="sub">A personal app can begin with local and production. Add staging when the database moves to PostgreSQL or when other people use the app.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Environment rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.1 &middot; Environments are listed once</strong>
+          <div class="sub">environments.md names each environment with its purpose, address, database and who can access it.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.2 &middot; Same code, different config</strong>
+          <div class="sub">Nothing in the code asks "is this production?". Differences come only from configuration values.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.3 &middot; Every variable is declared</strong>
+          <div class="sub">The example file lists every variable. The app stops at startup, with a clear message, when a required one is missing.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.4 &middot; Real values are never committed</strong>
+          <div class="sub">Local env files are in .gitignore. Staging and production values live in the secrets manager or host settings.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.5 &middot; Staging matches production in kind</strong>
+          <div class="sub">Same database engine and same deploy steps. Once production uses PostgreSQL, staging does too.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.6 &middot; Data does not flow downward unscrubbed</strong>
+          <div class="sub">Production data is copied to staging or local only after personal and financial fields are masked.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.7 &middot; Each environment has its own secrets and database</strong>
+          <div class="sub">No shared keys and no shared database between environments.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENV.8 &middot; Differences are written in one table</strong>
+          <div class="sub">Log level, debug mode, rate limits and backup schedule per environment, all in environments.md.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="deployment" class="page" role="tabpanel">
+
+  <h1>Deployment Plan</h1>
+  <p class="lead">Deployment is how a tested build becomes a running app. Decide the target, the steps, and how to undo them before the first release.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>What to decide</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Where each part runs</strong>
+          <div class="sub">Front end, back end, database and the background worker each get a named home. Web build, mobile stores and desktop installers are separate targets.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>How the back end is packaged</strong>
+          <div class="sub">One container image, built once, and promoted from staging to production.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>How a release happens</strong>
+          <div class="sub">Tag, build, migrate, deploy, smoke test. The same steps every time.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>When migrations run</strong>
+          <div class="sub">As an explicit step before the new code receives traffic, following the database tab's rules for breaking changes.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>How a release is undone</strong>
+          <div class="sub">A written rollback for code and a written answer for the database.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Versioning</strong>
+          <div class="sub">A version number and a changelog entry for each release.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Deployment rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.1 &middot; Every part has a named hosting target</strong>
+          <div class="sub">The plan says where the front end, back end, database and background worker run.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.2 &middot; Builds are reproducible</strong>
+          <div class="sub">One command builds from a clean checkout. The same artifact moves from staging to production. It is not rebuilt.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.3 &middot; Releases are versioned and tagged</strong>
+          <div class="sub">Each release has a semantic version and a changelog entry.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.4 &middot; Migrations are an explicit release step</strong>
+          <div class="sub">They run before the new code gets traffic and follow the staging and two-step rules in the Database tab.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.5 &middot; Every release has a written rollback</strong>
+          <div class="sub">It was run once on staging. An untested rollback is not a rollback.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.6 &middot; Production deploys come from the pipeline</strong>
+          <div class="sub">Not from a laptop. See the CI/CD tab.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.7 &middot; Secrets are injected at deploy time</strong>
+          <div class="sub">They are never baked into an image or a build.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEP.8 &middot; Older app versions keep working</strong>
+          <div class="sub">Mobile and desktop users update late. A back end change stays compatible with the previous app version until it is retired.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="envbuild" class="page" role="tabpanel">
+
+  <h1>Environment Setup</h1>
+  <p class="lead">This tab is for building the environments the Environments plan describes: one command for local, config loaded in one place, and staging and production created from the same scripts.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>Environment setup rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.1 &middot; One command sets up local</strong>
+          <div class="sub">The setup script installs dependencies, copies the example env file, runs migrations and loads seeds. A new machine is running in minutes.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.2 &middot; Config is loaded in one place per stage</strong>
+          <div class="sub">A typed settings object on the back end, and build-time values on the front end. No scattered reads of environment variables.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.3 &middot; A missing variable stops startup</strong>
+          <div class="sub">The message names the variable that is missing.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.4 &middot; Front end builds per environment</strong>
+          <div class="sub">Flutter flavors or build-time defines set the base URL and flags. Nobody edits code before a build.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.5 &middot; Staging uses the same scripts as production</strong>
+          <div class="sub">Differences are only configuration values.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.6 &middot; Secrets go to the secrets manager</strong>
+          <div class="sub">Never into chat, tickets or commits. A secret that was exposed is rotated.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>ENVB.7 &middot; setup.md is kept current</strong>
+          <div class="sub">When the setup changes, the guide changes in the same pull request.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="deploybuild" class="page" role="tabpanel">
+
+  <h1>Deploy Build</h1>
+  <p class="lead">This tab is for building the release machinery the Deployment Plan describes: the container image, the release and rollback scripts, and the first smoke test.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>Deploy rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.1 &middot; The back end is a container image</strong>
+          <div class="sub">A pinned base image, a non-root user, and no secrets inside the image.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.2 &middot; The front end is built per target</strong>
+          <div class="sub">Web to a static host, Android and iOS through the store pipelines, desktop as installers. The build number increases automatically.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.3 &middot; Release steps are scripted</strong>
+          <div class="sub">Tag, build, migrate, deploy, smoke test, in that order, from one script.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.4 &middot; A smoke test runs after every deploy</strong>
+          <div class="sub">It calls the health endpoint and one read operation. A failure triggers the rollback.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.5 &middot; The rollback script was run once on staging</strong>
+          <div class="sub">Before it is trusted in production.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.6 &middot; A backup is taken before a production migration</strong>
+          <div class="sub">Taken immediately before, and checked.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.7 &middot; The data-collection worker deploys as its own background job</strong>
+          <div class="sub">Own schedule, own timeout, own failure alert. It does not run inside the web process.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.8 &middot; Every release has notes</strong>
+          <div class="sub">A version tag and a changelog entry listing what users will notice.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DEPB.9 &middot; Domain and TLS are ready before public traffic</strong>
+          <div class="sub">Certificates and redirects are set up and checked on staging first.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="relcheck" class="page" role="tabpanel">
+  <h1>Release Checklist</h1>
+</section>
+
+<section id="rollback" class="page" role="tabpanel">
+  <h1>Rollback Plan</h1>
+</section>
+
+<section id="changemgmt" class="page" role="tabpanel">
+  <h1>Change Management</h1>
+</section>
+
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab:not(.phase-link)');
+  var pages = document.querySelectorAll('.page');
+  var KEY = 'arch-map-release.html';
+  function show(id) {
+    if (id === 'docs') id = 'docs-handoff';
+    pages.forEach(function(p) { p.classList.remove('visible'); });
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    var target = document.getElementById(id);
+    if (target) target.classList.add('visible');
+    tabs.forEach(function(t) { if (t.dataset.page === id) t.classList.add('active'); });
+    if (id.indexOf('docs-') === 0) {
+      tabs.forEach(function(t) { if (t.dataset.page === 'docs') t.classList.add('active'); });
+    }
+    var dn = document.getElementById('docsubnav');
+    if (dn) {
+      if (id.indexOf('docs-') === 0) dn.classList.add('on');
+      else dn.classList.remove('on');
+    }
+    try { localStorage.setItem(KEY, id); } catch(e) {}
+  }
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() { show(tab.dataset.page); });
+  });
+  var initial = 'environments';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved && document.getElementById(saved)) initial = saved;
+  } catch(e) {}
+  show(initial);
+})();
+</script>
+
+</body>
+</html>

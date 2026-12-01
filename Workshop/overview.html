@@ -1,0 +1,420 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>App Architecture Map — Overview</title>
+<style>a.nav-tab{text-decoration:none;cursor:pointer;}</style></head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.70</span>
+    <nav class="nav-tabs" role="tablist">
+      <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
+        <a class="nav-tab phase-link active" data-page="overview" href="overview.html" role="tab">Overview</a>
+        <a class="nav-tab phase-link" data-page="folders" href="folders.html" role="tab">Folders</a>
+        <a class="nav-tab phase-link" data-page="phase-design" href="design.html" role="tab">Design</a>
+        <a class="nav-tab phase-link" data-page="phase-req" href="requirements.html" role="tab">Requirements</a>
+        <a class="nav-tab phase-link" data-page="phase-impl" href="implementation.html" role="tab">Implementation</a>
+        <a class="nav-tab phase-link" data-page="phase-test" href="testing.html" role="tab">Testing</a>
+        <a class="nav-tab phase-link" data-page="phase-review" href="review.html" role="tab">Review</a>
+        <a class="nav-tab phase-link" data-page="phase-release" href="release.html" role="tab">Release</a>
+        <a class="nav-tab phase-link" data-page="phase-maint" href="maintenance.html" role="tab">Maintenance</a>
+      </div>
+
+    </nav>
+  </div>
+</header>
+
+<section id="overview" class="page" role="tabpanel">
+
+  <h1>Every App Has Three Parts</h1>
+  <p class="lead">Every application — web, mobile, or desktop — is built from the same three parts. They are always separate. They talk to each other through a contract.</p>
+
+  <!-- FLOW DIAGRAM -->
+  <div class="card" style="padding:1rem;">
+    <div class="flow-wrap">
+      <div class="flow-diagram">
+
+        <!-- Front End -->
+        <div class="flow-node">
+          <div class="flow-box flow-box-fe">Front End<br>(Flutter)</div>
+          <div class="flow-label">Components<br>+ Pages</div>
+        </div>
+
+        <div class="flow-arrow">
+          <div class="flow-arrow-line"></div>
+          <div class="flow-arrow-label">API Contract</div>
+        </div>
+
+        <!-- Back End group -->
+        <div class="flow-node" style="gap:.2rem;">
+          <div class="flow-box flow-box-be" style="max-width:150px;">Back End (FastAPI)<br><span style="font-weight:400;font-size:.7rem;">one folder per feature</span></div>
+          <div style="display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-top:.3rem;">
+            <span style="font-size:.7rem;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:.1rem .4rem;font-family:'Space Grotesk',sans-serif;font-weight:600;">Controller</span>
+            <span style="font-size:.7rem;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:.1rem .4rem;font-family:'Space Grotesk',sans-serif;font-weight:600;">Service</span>
+            <span style="font-size:.7rem;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:.1rem .4rem;font-family:'Space Grotesk',sans-serif;font-weight:600;">Repository</span>
+          </div>
+        </div>
+
+        <div class="flow-arrow">
+          <div class="flow-arrow-line"></div>
+          <div class="flow-arrow-label">SQL queries</div>
+        </div>
+
+        <!-- DB + Worker stacked -->
+        <div class="flow-node" style="gap:.4rem;">
+          <div class="flow-box flow-box-db">Database<br>(SQLite)</div>
+          <div class="flow-label">Tables</div>
+          <div style="margin-top:.4rem;display:flex;flex-direction:column;align-items:center;gap:0;">
+            <div class="flow-side-label">↑ fills</div>
+            <div class="flow-side-line"></div>
+            <div class="flow-box flow-box-sc" style="margin-top:.3rem;">Worker<br>(background)</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>Three Parts</span></div>
+
+  <div class="card-row cols-3">
+    <div class="card card-accent-green">
+      <div class="pill pill-green">Front End</div>
+      <h4>What the user sees</h4>
+      <p>Built from components. Components nest inside pages. Pages are navigated by the user.</p>
+      <p style="margin:0"><strong>Framework:</strong> Flutter — works on web, Android, iOS, desktop from one codebase.</p>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="pill pill-blue">Back End</div>
+      <h4>The brain</h4>
+      <p>Receives requests, runs business logic, talks to the database. Split by feature. Each feature has three layers.</p>
+      <p style="margin:0"><strong>Framework:</strong> FastAPI (Python) — used by Uber, Netflix, Revolut.</p>
+    </div>
+    <div class="card card-accent-purple">
+      <div class="pill pill-purple">Database</div>
+      <h4>Memory</h4>
+      <p>Stores everything permanently. One table per real-world entity. The app reads its own database — not live websites.</p>
+      <p style="margin:0"><strong>Start with:</strong> SQLite (zero setup). Upgrade to PostgreSQL later.</p>
+    </div>
+  </div>
+
+  <div class="section-divider"><span>How One Request Travels</span></div>
+
+  <div class="card">
+    <ul class="step-list">
+      <li>
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>User taps a button on the front end</strong>
+          <span>Flutter widget captures the tap event and sends an HTTP request to the back end's API address.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Controller receives it</strong>
+          <span>Validates that the request is shaped correctly. If bad → returns error immediately. If good → passes to Service.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Service does the thinking</strong>
+          <span>Runs the business logic (calculations, rules, decisions). Calls Repository when it needs data from the database.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>Repository fetches the data</strong>
+          <span>Runs the SQL query on the database. Returns rows to Service. The only layer allowed to touch the database.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <strong>Response travels back</strong>
+          <span>Repository → Service → Controller → HTTP response → Flutter updates the UI.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Background Jobs</span></div>
+
+  <div class="card card-accent-amber">
+    <div class="pill pill-amber">Background Job</div>
+    <h4>The background worker is a separate program</h4>
+    <p>It runs on its own schedule (e.g., every night). It goes to external websites, pulls data, and <strong>writes it into the database</strong>. The app itself reads only from the database — never from live external websites. This keeps the app fast and working even when external sites are down.</p>
+    <p style="margin:0;font-size:.86rem;color:var(--fg-muted);">External sources → Worker → Database ← Back End ← Front End</p>
+  </div>
+
+
+  <div class="section-divider"><span>Planning — what is frozen, and in what order</span></div>
+
+  <p style="font-size:.9rem;color:var(--fg-muted);margin:0 0 1rem;">Planning is done once, broad first. The big decisions are frozen here. The details inside each feature stay open until that feature's turn in the build loop.</p>
+
+  <div class="section-divider"><span>Planning order — what gets produced, in sequence</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>1 &middot; Front end design</strong>
+          <div class="sub">Every page and component designed in Google Stitch, with all four states. Tab: Front End.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>2 &middot; Handoff documents</strong>
+          <div class="sub">Feature Inventory, Component Inventory, traceability matrix and one spec per feature. Tab: Documentation.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>3 &middot; Contract skeleton</strong>
+          <div class="sub">Every endpoint listed with method, address and a one-line purpose, plus shared types and the shared error format. Tab: Contract.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>4 &middot; Database design</strong>
+          <div class="sub">One master ER diagram at the physical level, plus a data dictionary, checked against the three levels. Tab: Database.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>5 &middot; Back end design</strong>
+          <div class="sub">Language and framework, folder structure, how each layer is organised, shared error handling and configuration. Tab: Back End.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>6 &middot; Security plan</strong>
+          <div class="sub">Login, access rules, secrets and API protection. Tab: Security.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>7 &middot; Environments</strong>
+          <div class="sub">Which environments exist and what differs between them. Tab: Environments.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>8 &middot; Test plan</strong>
+          <div class="sub">Test levels, coverage targets and the release gate. Tab: Test Plan.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>9 &middot; Deployment plan</strong>
+          <div class="sub">Where each part runs, how a release happens and how it is undone. Tab: Deployment.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>10 &middot; Monitoring plan</strong>
+          <div class="sub">What is watched, who is alerted, and how backups are restored. Tab: Monitoring.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Freeze now vs. detail later</span></div>
+
+  <div class="card card-accent-green" style="margin-bottom:1rem;">
+    <div class="pill pill-green">Freeze in planning</div>
+    <h4>Foundation decisions — firm before the first feature is built</h4>
+  <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Tech stack and versions</strong>
+          <div class="sub">Front end, back end, database, design tool, toolchain versions.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Architecture and layers</strong>
+          <div class="sub">The layer order and the boundaries between layers.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Shared conventions</strong>
+          <div class="sub">Naming, error format, date and number formats, how open and protected operations are marked.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Feature list and IDs</strong>
+          <div class="sub">The full Feature Inventory with stable FEAT-NNN IDs.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Contract skeleton</strong>
+          <div class="sub">Every endpoint listed with method, address and purpose.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Master ER diagram</strong>
+          <div class="sub">The main tables and how they connect.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Operations approach</strong>
+          <div class="sub">Environments, security approach, test levels, deployment target, monitoring signals.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card card-accent-amber" style="margin-bottom:1rem;">
+    <div class="pill pill-amber">Detail per feature</div>
+    <h4>Written right before that feature is built</h4>
+  <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Full contract detail</strong>
+          <div class="sub">Every field, every error case and every example for the feature's endpoints.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Exact columns and constraints</strong>
+          <div class="sub">Per-table detail, added to the master ER diagram.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Feature test cases</strong>
+          <div class="sub">Acceptance criteria and the tests that prove them.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Page-level screen detail</strong>
+          <div class="sub">Exact states, validation messages and edge cases.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Planning rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.1 &middot; Planning is broad but shallow</strong>
+          <div class="sub">Every planning tab has a first version before building starts. No tab goes deeper than freezing needs. Detail for a feature is written when its turn comes.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.2 &middot; Frozen means recorded</strong>
+          <div class="sub">A decision is frozen only when it has a numbered decision record naming what was chosen, why, and what was rejected.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.3 &middot; Frozen decisions change by a new record</strong>
+          <div class="sub">Changing a frozen decision needs a new record that supersedes the old one. Nobody edits a frozen decision in place.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.4 &middot; One status per planning tab</strong>
+          <div class="sub">plan-status.md shows every planning tab as Draft or Frozen, so anyone can see what is ready.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.5 &middot; The build gate is written down</strong>
+          <div class="sub">Before the first feature is built, these are Frozen: stack, architecture layers, shared conventions, feature list, contract skeleton, master ER diagram, environments and security approach.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.6 &middot; Gaps found during the build go back to planning once</strong>
+          <div class="sub">If a build step reveals a gap in a frozen decision, update the plan once, record it, and continue. Do not patch it silently in code.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>PLN.7 &middot; Do not detail features that are not scheduled</strong>
+          <div class="sub">Detailed specs written months early go stale. The inventory lists those features and nothing more.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab:not(.phase-link)');
+  var pages = document.querySelectorAll('.page');
+  var KEY = 'arch-map-overview.html';
+  function show(id) {
+    if (id === 'docs') id = 'docs-handoff';
+    pages.forEach(function(p) { p.classList.remove('visible'); });
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    var target = document.getElementById(id);
+    if (target) target.classList.add('visible');
+    tabs.forEach(function(t) { if (t.dataset.page === id) t.classList.add('active'); });
+    if (id.indexOf('docs-') === 0) {
+      tabs.forEach(function(t) { if (t.dataset.page === 'docs') t.classList.add('active'); });
+    }
+    var dn = document.getElementById('docsubnav');
+    if (dn) {
+      if (id.indexOf('docs-') === 0) dn.classList.add('on');
+      else dn.classList.remove('on');
+    }
+    try { localStorage.setItem(KEY, id); } catch(e) {}
+  }
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() { show(tab.dataset.page); });
+  });
+  var initial = 'overview';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved && document.getElementById(saved)) initial = saved;
+  } catch(e) {}
+  show(initial);
+})();
+</script>
+
+</body>
+</html>

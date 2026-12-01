@@ -7,12 +7,18 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 
 ## Project rules
 
-1. **One static HTML file only.** All architecture content lives in `Workshop/App_Architecture_Map.html`. Never create a second HTML document (no SDLC_Map.html, no per-topic HTML files).
-2. **Version on every change.** The header version inside the HTML (e.g. `2.5.15`) bumps on every edit: patch digit for content/position changes.
+1. **Nine phase files, no extra HTML docs.** Content lives in `Workshop/` as one file per stage: `overview.html`, `folders.html`, `design.html`, `requirements.html`, `implementation.html`, `testing.html`, `review.html`, `release.html`, `maintenance.html`. Never create any other HTML document. Each file carries its phase's sections; cross-file navigation is the top link row; in-file tabs switch sections within that file only.
+2. **Version on every change.** The header version inside every phase file (e.g. `2.5.70`) bumps on every edit: patch digit for content/position changes. Update all nine files' version spans together.
 3. **Commit message format:** `v{version} - {what changed}` — version detail plus a bullet list of changes.
 4. **Tab moves are position-only.** Reordering tabs touches nav button order only. Content edits inside tabs need separate user approval.
-5. **Three-level nav.** Primary: Overview, Folders, Design, Requirements, Implementation, Testing, Review, Release, Maintenance. Clicking a phase shows its sub-nav row. Documentation has a third row (Handoff, Handoff Checklist, Domain Model, Traceability, Glossary, Issues & Gate, User Docs). Each detail tab has exactly one phase home.
+5. **Nav = cross-file row + in-file sub-nav.** Top row: nine phase links (Overview, Folders, Design, Requirements, Implementation, Testing, Review, Release, Maintenance) — clicking navigates between files. Each phase file has its own sub-nav row (first button "Overview" shows the phase landing card; the rest switch sections inside that file). `requirements.html` has a third row (Handoff, Handoff Checklist, Domain Model, Traceability, Glossary, Issues & Gate, User Docs) shown when a `docs-*` section is active. Each detail tab has exactly one phase file home.
 6. **One home per artifact.** Content lives in exactly one tab; other tabs link by pointer, never copy. Checklist definitions live once; instances carry only their filled records.
+
+## Structure
+
+- `Workshop/overview.html` · `folders.html` · `design.html` · `requirements.html` · `implementation.html` · `testing.html` · `review.html` · `release.html` · `maintenance.html` — the nine phase files (only HTML docs allowed)
+- `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
+- Branches: `development` (integration), `learning` (active study work)
 
 ## Checkpoint convention
 
@@ -33,10 +39,11 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 
 Update this block whenever a phase/tab completes. Format per row: `tab — status — structure/counts — version`.
 
-**Document format:** one HTML file; every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
+**Document format:** nine phase HTML files in `Workshop/` (one per stage); every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
 
 | Area | Status | Structure | Built at |
 |---|---|---|---|
+| File split (9 phase files) | ✅ done | original single HTML removed; cross-file nav + per-file sub-navs; all60 sections, div-balanced | v2.5.70 |
 | Design · Front End | ✅ complete | 3 levels, A–F groups, Design Lock | v2.5.14–31 |
 | Design · Contract | ✅ complete | subgroups A–D, SKL.1–6, L1.1–13 | v2.5.33–36 |
 | Design · Database | ✅ complete | 3 levels, Q1–10, Schema Lock | v2.5.37–42 |
