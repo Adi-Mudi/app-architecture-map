@@ -20,6 +20,29 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
 - Branches: `development` (integration), `learning` (active study work)
 
+## Canonical sequence (the one methodology)
+
+**Name:** upfront design + iterative delivery — RUP/DAD mapping: Inception → Elaboration → Construction → Transition (also called Water-Scrum-Fall / stage-gate + iterative). Not pure waterfall, not pure agile. Source: OpenStax/Pressman SDLC, Thoughtworks Iteration 0, Disciplined Agile, ISO 29119, stage-gate.
+
+```
+1. INITIAL REQUIREMENTS (once)     — what/for whom, scope, scale, legal, stakeholders
+2. FOUNDATIONS (once, derived)     — Security · Test Plan · NFR · Interface · Constraints · Glossary
+3. COMPLETE ALL DESIGN (once)      — FE ✓ → Contract ✓ → DB ✓ → BE ✓ (each locked; RUP = Elaboration)
+4. HANDOFF (once)                  — Feature Inventory → Component Inventory → Feature-Comp Map
+5. FEATURE LOOP (per feature):
+   a. Feature Spec (inputs = designs + inventories + foundations)
+   b. Handoff Checklist → spec APPROVED
+   c. Issue → Build: Contract → DB → BE → FE
+   d. Test → Review → Commit
+   e. Update RTM → Verified → next feature ↺
+6. PER RELEASE                     — User Docs → Staging → Go/No-Go → Deploy → Watch
+7. MAINTENANCE                     — Monitor · Incidents · Patches · Backups
+```
+
+- Design iteration happens INSIDE step 3, never inside step 5.
+- Animated copy lives in `Workshop/overview.html` (Overall Flow card).
+- When the user asks "what is the sequence", answer from this block — do not invent variants.
+
 ## Checkpoint convention
 
 - A **checkpoint** is a numbered question (e.g. D5, NF1, IN3) the agent asks after a lesson to verify understanding.
@@ -54,9 +77,10 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Design · Deployment | ✅ complete | DP1–3, Deployment Lock | v2.5.48 |
 | Design · Non-functional | ✅ complete | NF1–3, NFR Lock | v2.5.49 |
 | Design · Observability | ✅ complete | OB1–3, Observability Lock | v2.5.50 |
-| Requirements · Documentation | ✅ complete | 3-level nav; Handoff (156k, 4A §1–13 + 4B), HC.1–13, DM.1–23, RTM.1–2, GL.1–10, issues+gate, UD.1–6 | v2.5.51–64 |
+| Requirements · Documentation | ✅ complete | Handoff + 3 inventory tabs, DM.1–23, RTM.1–2, GL.1–10, issues+gate, UD.1–6, elicitation + priority added | v2.5.51–81 |
 | Requirements · Security | ✅ complete | 9 topics + SEC.1–13 (ASVS, sessions, abuse, approval) | v2.5.65 |
-| Requirements · Test Plan | ⚠️ exists, unaudited | 4.8k, 14 items | pre-history |
-| Requirements · 4 type tabs | ❌ empty stubs | funcreq, nonfuncreq, intreq, descon | not started |
+| Requirements · Test Plan | ✅ complete | objectives, deliverables, TPL.1–13 (ISO 29119-3) | v2.5.66–77 |
+| Requirements · type tabs | ✅ complete | FR merged into Feature Spec; NFR (NR1–3), Interface (IR1–3), Constraints (DC1–3) + locks | v2.5.67–80 |
+| Methodology (final sequence) | ✅ recorded | AGENTS canonical sequence + animated Overview flow | v2.5.82–83 |
 | Implementation / Testing / Review / Release / Maintenance phases | ⚠️ original content, not yet audited vs industry | — | pre-history |
 | Generic cleanup | ✅ done | bond-app details removed, scraper genericized | v2.5.47 |
