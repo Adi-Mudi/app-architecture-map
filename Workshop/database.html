@@ -1,0 +1,1689 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>App Architecture Map — Design</title>
+<style>a.nav-tab{text-decoration:none;cursor:pointer;}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ── TOKENS ── clean technical palette: dark ink, warm neutral bg, electric teal accent */
+:root {
+  --bg:         #F7F8FA;
+  --bg-card:    #FFFFFF;
+  --bg-code:    #EFF1F5;
+  --fg:         #1A1D23;
+  --fg-muted:   #5A6072;
+  --border:     #DDE1EA;
+  --accent:     #0D7FBF;
+  --accent-soft:#E6F3FA;
+  --accent2:    #2B9E6E;      /* green: front end */
+  --accent2-soft:#E6F5EE;
+  --accent3:    #9B5FBF;      /* purple: database */
+  --accent3-soft:#F3EEFB;
+  --accent4:    #BF6C0D;      /* amber: background jobs */
+  --accent4-soft:#FAF2E6;
+  --docs-accent:    #6B4FA0;      /* purple: documentation */
+  --docs-accent-soft:#EDE8F5;
+  --test-accent:    #BF2D6E;      /* pink: testing */
+  --test-accent-soft:#FCEEF4;
+  --danger:     #C0392B;
+  --shadow:     0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #12151C;
+    --bg-card:    #1C2030;
+    --bg-code:    #252A38;
+    --fg:         #E8EAF0;
+    --fg-muted:   #8891A8;
+    --border:     #2D3348;
+    --accent:     #3DAEE9;
+    --accent-soft:#1A2D3D;
+    --accent2:    #3FCC8A;
+    --accent2-soft:#182D23;
+    --accent3:    #BD8FEF;
+    --accent3-soft:#261D36;
+    --accent4:    #EDA940;
+    --accent4-soft:#2D2010;
+    --docs-accent:    #A07BD0;
+    --docs-accent-soft:#251A38;
+    --test-accent:    #E8619A;
+    --test-accent-soft:#3A0D22;
+    --shadow:     0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:         #12151C;
+  --bg-card:    #1C2030;
+  --bg-code:    #252A38;
+  --fg:         #E8EAF0;
+  --fg-muted:   #8891A8;
+  --border:     #2D3348;
+  --accent:     #3DAEE9;
+  --accent-soft:#1A2D3D;
+  --accent2:    #3FCC8A;
+  --accent2-soft:#182D23;
+  --accent3:    #BD8FEF;
+  --accent3-soft:#261D36;
+  --accent4:    #EDA940;
+  --accent4-soft:#2D2010;
+  --docs-accent:    #A07BD0;
+  --docs-accent-soft:#251A38;
+  --test-accent:    #E8619A;
+  --test-accent-soft:#3A0D22;
+  --shadow:     0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 3rem;
+}
+
+/* ── NAV ── */
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.site-header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: .75rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.site-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.nav-tabs {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nav-tab {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  padding: .3rem .7rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.nav-tab:hover { background: var(--accent-soft); color: var(--accent); }
+.nav-tab.active { background: var(--accent); color: #fff; }
+
+/* ── TAB GROUPS ── */
+.tab-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .2rem .35rem;
+  border-radius: 8px;
+  align-items: center;
+}
+.tab-group-planning {
+  background: rgba(234, 179, 8, 0.12);
+  border: 1px solid rgba(234, 179, 8, 0.28);
+}
+.tab-group-impl {
+  background: rgba(99, 102, 241, 0.10);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+.tab-group-subnav {
+  display: none;
+  background: rgba(13, 127, 191, 0.10);
+  border: 1px solid rgba(13, 127, 191, 0.30);
+}
+.tab-group-subnav.on {
+  display: flex;
+}
+.db-crumb {
+  display: none;
+  align-items: center;
+  gap: .4rem;
+  margin: .45rem 0 0;
+  padding: .4rem .7rem;
+  background: rgba(13, 127, 191, 0.08);
+  border: 1px solid rgba(13, 127, 191, 0.25);
+  border-radius: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #0D7FBF;
+}
+.db-crumb.on { display: inline-flex; }
+.db-crumb .crumb-sep { opacity: .5; font-weight: 400; }
+.db-crumb .crumb-current { color: #1A1D23; }
+.tab-group-subnav .nav-tab[hidden] {
+  display: none;
+}
+.tab-group-universal {
+  background: rgba(100, 116, 139, 0.14);
+  border: 1px solid rgba(100, 116, 139, 0.34);
+}
+.tab-group-universal .nav-tab[data-page^="phase-"] {
+  border: 1px solid rgba(13, 127, 191, 0.45);
+}
+.tab-group-universal .nav-tab[data-page="phase-review"],
+.tab-group-universal .nav-tab[data-page="phase-release"] {
+  border: 1px solid rgba(192, 57, 43, 0.65);
+  color: #C0392B;
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .tab-group-universal { background: rgba(148,163,184,.12); border-color: rgba(148,163,184,.28); }
+}
+@media (prefers-color-scheme: dark) {
+  .tab-group-planning { background: rgba(234,179,8,.10); border-color: rgba(234,179,8,.22); }
+  .tab-group-impl     { background: rgba(99,102,241,.10); border-color: rgba(99,102,241,.22); }
+}
+
+/* ── LAYOUT ── */
+.page { display: none; max-width: 900px; margin: 0 auto; padding-top: 2rem; }
+.page.visible { display: block; }
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  margin-bottom: .5rem;
+}
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  margin-bottom: .75rem;
+  margin-top: 2rem;
+}
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin-bottom: .5rem;
+  margin-top: 1.5rem;
+}
+p { margin-bottom: .75rem; color: var(--fg); }
+.lead { font-size: 1rem; color: var(--fg-muted); margin-bottom: 1.5rem; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+.card-row {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+@media (min-width: 580px) { .card-row.cols-3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 580px) { .card-row.cols-2 { grid-template-columns: repeat(2, 1fr); } }
+
+.card-accent-green  { border-left: 4px solid var(--accent2); }
+.card-accent-blue   { border-left: 4px solid var(--accent); }
+.card-accent-purple { border-left: 4px solid var(--accent3); }
+.card-accent-amber  { border-left: 4px solid var(--accent4); }
+.card-accent-teal   { border-left: 4px solid #14B8A6; }
+.card-accent-pink   { border-left: 4px solid #BF2D6E; }
+
+.pill {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  padding: .15rem .55rem;
+  border-radius: 20px;
+  margin-bottom: .6rem;
+  letter-spacing: .02em;
+}
+.pill-green  { background: var(--accent2-soft); color: var(--accent2); }
+.pill-pink    { background: #FCEEF4; color: #BF2D6E; }
+.pill-blue   { background: var(--accent-soft);  color: var(--accent); }
+.pill-purple { background: var(--accent3-soft); color: var(--accent3); }
+.pill-amber  { background: var(--accent4-soft); color: var(--accent4); }
+.pill-teal   { background: rgba(20,184,166,.15); color: #0f766e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill-teal { color: #2dd4bf; } }
+:root[data-theme="dark"] .pill-teal { color: #2dd4bf; }
+
+.card h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: .4rem;
+}
+.card p { font-size: .88rem; }
+
+/* ── STEP LIST ── */
+.step-list { list-style: none; padding: 0; }
+.step-list li {
+  display: flex;
+  gap: .9rem;
+  align-items: flex-start;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.step-list li:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.step-content strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  display: block;
+  margin-bottom: .15rem;
+}
+.step-content span { font-size: .86rem; color: var(--fg-muted); }
+
+/* ── CHECKLIST ── */
+.check-list { list-style: none; padding: 0; }
+.check-list li {
+  display: flex;
+  gap: .75rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+  font-size: .9rem;
+}
+.check-list li:last-child { border-bottom: none; }
+.check-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid var(--accent);
+  margin-top: 2px;
+}
+.check-label { flex: 1; min-width: 0; }
+.check-label strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  display: block;
+}
+.check-label .sub { font-size: .82rem; color: var(--fg-muted); margin-top: .15rem; }
+.check-where {
+  font-size: .75rem;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-code);
+  color: var(--fg-muted);
+  padding: .15rem .4rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 1px;
+}
+
+/* ── FLOW DIAGRAM ── */
+.flow-wrap { overflow-x: auto; }
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 540px;
+  padding: 1.5rem 1rem;
+  position: relative;
+}
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  flex: 1;
+}
+.flow-box {
+  width: 100%;
+  min-width: 80px;
+  max-width: 120px;
+  border-radius: 8px;
+  padding: .6rem .5rem;
+  text-align: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 2px solid transparent;
+}
+.flow-box-fe  { background: var(--accent2-soft); border-color: var(--accent2); color: var(--accent2); }
+.flow-box-be  { background: var(--accent-soft);  border-color: var(--accent);  color: var(--accent); }
+.flow-box-db  { background: var(--accent3-soft); border-color: var(--accent3); color: var(--accent3); }
+.flow-box-sc  { background: var(--accent4-soft); border-color: var(--accent4); color: var(--accent4); }
+.flow-label { font-size: .7rem; color: var(--fg-muted); text-align: center; max-width: 90px; }
+
+.flow-arrow {
+  flex-shrink: 0;
+  width: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.flow-arrow-line {
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  position: relative;
+}
+.flow-arrow-line::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left: 7px solid var(--border);
+}
+.flow-arrow-label { font-size: .65rem; color: var(--fg-muted); white-space: nowrap; }
+
+/* background side branch */
+.flow-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  position: relative;
+}
+.flow-side-line {
+  width: 2px;
+  height: 32px;
+  background: var(--accent4);
+  opacity: .6;
+}
+.flow-side-label { font-size: .65rem; color: var(--accent4); font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+
+/* ── LAYER TABLE ── */
+.layer-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .88rem; }
+.layer-table th {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--fg-muted);
+  padding: .5rem .75rem;
+  border-bottom: 2px solid var(--border);
+  text-align: left;
+}
+.layer-table td {
+  padding: .65rem .75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.layer-table tr:last-child td { border-bottom: none; }
+.layer-table td:first-child {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+}
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .82em;
+  background: var(--bg-code);
+  padding: .1em .35em;
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+/* ── STACK BADGES ── */
+.stack-grid {
+  display: grid;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+@media (min-width: 480px) { .stack-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 700px) { .stack-grid { grid-template-columns: repeat(4, 1fr); } }
+.stack-badge {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .9rem 1rem;
+  box-shadow: var(--shadow);
+}
+.stack-badge-role {
+  font-size: .7rem;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--fg-muted);
+  margin-bottom: .3rem;
+}
+.stack-badge-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.stack-badge-note { font-size: .78rem; color: var(--fg-muted); margin-top: .2rem; }
+
+/* ── RULE CALLOUT ── */
+.rule {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: .9rem 1.1rem;
+  margin: 1rem 0;
+  font-size: .9rem;
+}
+.rule strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  display: block;
+  margin-bottom: .3rem;
+  color: var(--accent);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* ── CONTRACT TABLE ── */
+.contract-block {
+  background: var(--bg-code);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: .75rem 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .82rem;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.contract-block .k { color: var(--accent); font-weight: 500; }
+.contract-block .v { color: var(--accent2); }
+.contract-block .c { color: var(--fg-muted); }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 2rem 0 1.25rem;
+  color: var(--fg-muted);
+}
+.section-divider::before,
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.section-divider span {
+  font-size: .72rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.muted { color: var(--fg-muted); font-size: .88rem; }
+.section-divider.dg-a span { color: #2B9E6E; }
+.section-divider.dg-b span { color: #0D7FBF; }
+.section-divider.dg-c span { color: #9B5FBF; }
+.section-divider.dg-d span { color: #BF6C0D; }
+.section-divider.dg-e span { color: #BF2D6E; }
+
+.group-panel { border: 1px solid var(--border); border-left: 4px solid; border-radius: 10px; padding: .7rem 1rem 1.1rem; margin: 0 0 1.5rem; background: var(--bg-card); }
+.group-panel .section-divider { margin-top: .2rem; }
+.gp-a { border-left-color: #2B9E6E; background: rgba(43,158,110,.05); }
+.gp-b { border-left-color: #0D7FBF; background: rgba(13,127,191,.05); }
+.gp-c { border-left-color: #9B5FBF; background: rgba(155,95,191,.05); }
+.gp-d { border-left-color: #BF6C0D; background: rgba(191,108,13,.06); }
+.gp-e { border-left-color: #BF2D6E; background: rgba(191,45,110,.05); }
+.section-divider.dg-f span { color: #14B8A6; }
+.gp-f { border-left-color: #14B8A6; background: rgba(20,184,166,.06); }
+
+/* ── COLORED NAV TABS per section ── */
+.nav-tab[data-page="overview"].active   { background: var(--fg); color: var(--bg); }
+.nav-tab[data-page="backend"].active    { background: var(--accent); color: #fff; }
+.nav-tab[data-page="frontend"].active   { background: var(--accent2); color: #fff; }
+.nav-tab[data-page="contract"].active   { background: var(--accent3); color: #fff; }
+.nav-tab[data-page="contractbuild"].active { background: #0E7490; color: #fff; }
+.nav-tab[data-page="buildorder"].active { background: var(--accent4); color: #fff; }
+.nav-tab[data-page="database"].active  { background: #1A7F7F; color: #fff; }
+.nav-tab[data-page="testing"].active   { background: var(--test-accent); color: #fff; }
+.nav-tab[data-page="docs"].active      { background: var(--docs-accent); color: #fff; }
+.nav-tab[data-page="stack"].active      { background: var(--fg); color: var(--bg); }
+
+.nav-tab[data-page="backend"]:hover    { background: var(--accent-soft);  color: var(--accent); }
+.nav-tab[data-page="frontend"]:hover   { background: var(--accent2-soft); color: var(--accent2); }
+.nav-tab[data-page="contract"]:hover   { background: var(--accent3-soft); color: var(--accent3); }
+.nav-tab[data-page="contractbuild"]:hover { background: #E0F2F2; color: #0E7490; }
+.nav-tab[data-page="buildorder"]:hover { background: var(--accent4-soft); color: var(--accent4); }
+.nav-tab[data-page="database"]:hover  { background: #E0F2F2; color: #1A7F7F; }
+.nav-tab[data-page="testing"]:hover   { background: var(--test-accent-soft); color: var(--test-accent); }
+.nav-tab[data-page="docs"]:hover      { background: var(--docs-accent-soft); color: var(--docs-accent); }
+
+/* ── COLORED SECTION DIVIDERS per page ── */
+#backend    .section-divider span { color: var(--accent); }
+#backend    .section-divider::before,
+#backend    .section-divider::after { background: var(--accent); opacity: .25; }
+
+#frontend   .section-divider span { color: var(--accent2); }
+#frontend   .section-divider::before,
+#frontend   .section-divider::after { background: var(--accent2); opacity: .25; }
+
+#contract   .section-divider span { color: var(--accent3); }
+#contract   .section-divider::before,
+#contract   .section-divider::after { background: var(--accent3); opacity: .25; }
+
+#buildorder .section-divider span { color: var(--accent4); }
+#buildorder .section-divider::before,
+#buildorder .section-divider::after { background: var(--accent4); opacity: .25; }
+
+#database   .section-divider span { color: #1A7F7F; }
+#database   .section-divider::before,
+#database   .section-divider::after { background: #1A7F7F; opacity: .25; }
+
+#testing    .section-divider span { color: var(--test-accent); }
+#testing    .section-divider::before,
+#testing    .section-divider::after { background: var(--test-accent); opacity: .25; }
+
+#docs       .section-divider span { color: var(--docs-accent); }
+#docs       .section-divider::before,
+#docs       .section-divider::after { background: var(--docs-accent); opacity: .25; }
+
+/* ── COLORED RULE CALLOUTS per page ── */
+#frontend   .rule { border-color: var(--accent2); background: var(--accent2-soft); }
+#frontend   .rule strong { color: var(--accent2); }
+
+#contract   .rule { border-color: var(--accent3); background: var(--accent3-soft); }
+#contract   .rule strong { color: var(--accent3); }
+
+#buildorder .rule { border-color: var(--accent4); background: var(--accent4-soft); }
+#buildorder .rule strong { color: var(--accent4); }
+
+#database   .rule { border-color: #1A7F7F; background: color-mix(in srgb, #1A7F7F 12%, var(--bg)); }
+#database   .rule strong { color: #1A7F7F; }
+
+#testing    .rule { border-color: var(--test-accent); background: var(--test-accent-soft); }
+#testing    .rule strong { color: var(--test-accent); }
+
+#docs       .rule { border-color: var(--docs-accent); background: var(--docs-accent-soft); }
+#docs       .rule strong { color: var(--docs-accent); }
+
+/* ── COLORED h1 accent bar ── */
+#backend    h1::after,
+#frontend   h1::after,
+#contract   h1::after,
+#buildorder h1::after,
+#testing    h1::after,
+#docs       h1::after { content: ''; display: block; height: 3px; border-radius: 2px; margin-top: .4rem; width: 48px; }
+#backend    h1::after { background: var(--accent); }
+#frontend   h1::after { background: var(--accent2); }
+#contract   h1::after { background: var(--accent3); }
+#buildorder h1::after { background: var(--accent4); }
+#testing    h1::after { background: var(--test-accent); }
+#docs       h1::after { background: var(--docs-accent); }
+
+/* ── CONTRACT — colored part badges ── */
+.ct-part-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-family: 'Space Grotesk', sans-serif; font-size: .7rem; font-weight: 700;
+  flex-shrink: 0;
+  background: var(--accent3); color: #fff;
+}
+.ct-part-row {
+  display: flex; align-items: center; gap: .55rem; margin-bottom: .4rem;
+}
+.ct-part-row strong { font-family: 'Space Grotesk', sans-serif; font-size: .9rem; font-weight: 700; }
+
+/* ── CONTRACT 2/3/4 colored header strips ── */
+.ct2-header { background: rgba(168,85,247,.1); border-radius: 6px 6px 0 0; padding: .3rem .7rem; margin: -.8rem -1rem .6rem; border-bottom: 1px solid rgba(168,85,247,.2); }
+.ct3-header { background: rgba(34,197,94,.08); border-radius: 6px 6px 0 0; padding: .3rem .7rem; margin: -.8rem -1rem .6rem; border-bottom: 1px solid rgba(34,197,94,.2); }
+.ct4-header { background: rgba(20,184,166,.08); border-radius: 6px 6px 0 0; padding: .3rem .7rem; margin: -.8rem -1rem .6rem; border-bottom: 1px solid rgba(20,184,166,.2); }
+
+/* ── STEP NUM colors per page ── */
+#buildorder .step-num { background: var(--accent4); }
+#backend    .step-num { background: var(--accent); }
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.144</span>
+    <nav class="nav-tabs" role="tablist">
+      <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
+        <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
+        <a class="nav-tab phase-link" data-page="folders" href="folders.html" role="tab">Folders</a>
+        <a class="nav-tab phase-link" data-page="phase-design" href="design.html" role="tab">Design</a>
+        <a class="nav-tab phase-link active" data-page="database" href="database.html" role="tab">Database</a>
+        <a class="nav-tab phase-link" data-page="phase-req" href="requirements.html" role="tab">Requirements</a>
+        <a class="nav-tab phase-link" data-page="phase-impl" href="implementation.html" role="tab">Implementation</a>
+        <a class="nav-tab phase-link" data-page="phase-test" href="testing.html" role="tab">Testing</a>
+        <a class="nav-tab phase-link" data-page="phase-review" href="review.html" role="tab">Review</a>
+        <a class="nav-tab phase-link" data-page="phase-release" href="release.html" role="tab">Release</a>
+        <a class="nav-tab phase-link" data-page="phase-maint" href="maintenance.html" role="tab">Maintenance</a>
+      </div>
+
+      <div class="tab-group tab-group-subnav on" id="subnav" role="group" aria-label="Detail">
+        <a class="nav-tab phase-link" data-page="phase-design" href="design.html" role="tab">Overview</a>
+        <a class="nav-tab phase-link" data-page="frontend" href="design.html" role="tab">Front End</a>
+        <a class="nav-tab phase-link" data-page="contract" href="design.html" role="tab">Contract</a>
+        <a class="nav-tab phase-link active" data-page="database" href="database.html" role="tab">Database</a>
+        <a class="nav-tab phase-link" data-page="backend" href="design.html" role="tab">Back End</a>
+        <a class="nav-tab phase-link" data-page="sysarch" href="design.html" role="tab">System Architecture</a>
+        <a class="nav-tab phase-link" data-page="secdesign" href="design.html" role="tab">Security Design</a>
+        <a class="nav-tab phase-link" data-page="intdesign" href="design.html" role="tab">Integration Design</a>
+        <a class="nav-tab phase-link" data-page="depdesign" href="design.html" role="tab">Deployment Design</a>
+        <a class="nav-tab phase-link" data-page="nfdesign" href="design.html" role="tab">Non-functional Design</a>
+        <a class="nav-tab phase-link" data-page="obsdesign" href="design.html" role="tab">Observability Design</a>
+      </div>
+      <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
+        <button class="nav-tab" data-page="contract" role="tab">Overview</button>
+        <button class="nav-tab" data-page="contract-inputs" role="tab">Inputs</button>
+        <button class="nav-tab" data-page="contract-t0" role="tab">Stage 0 · Selection</button>
+        <button class="nav-tab" data-page="contract-t1" role="tab">Stage 1 · External API</button>
+        <button class="nav-tab" data-page="contract-t2" role="tab">Stage 2 · Internal Layers</button>
+        <button class="nav-tab" data-page="contract-t3" role="tab">Stage 3 · Inter-service</button>
+        <button class="nav-tab" data-page="contract-t4" role="tab">Stage 4 · Async</button>
+        <button class="nav-tab" data-page="contract-t5" role="tab">Stage 5 · Third-party</button>
+        <button class="nav-tab" data-page="contract-t6" role="tab">Stage 6 · Component</button>
+        <button class="nav-tab" data-page="contract-verify" role="tab">Contract Verification</button>
+      </div>
+      <div class="tab-group tab-group-subnav" id="dbsubnav" role="group" aria-label="Database sections">
+        <button class="nav-tab" data-page="database" role="tab">Overview</button>
+        <button class="nav-tab" data-page="db-inputs" role="tab">Inputs</button>
+        <button class="nav-tab" data-page="db-paths" role="tab">Paths</button>
+        <button class="nav-tab" data-page="db-select" role="tab">Select</button>
+        <button class="nav-tab" data-page="db-conceptual" role="tab">Conceptual</button>
+        <button class="nav-tab" data-page="db-logical" role="tab">Logical</button>
+        <button class="nav-tab" data-page="db-physical" role="tab">Physical</button>
+        <button class="nav-tab" data-page="db-migrate" role="tab">Migrations</button>
+        <button class="nav-tab" data-page="db-verify" role="tab">Verification</button>
+      </div>
+      <div class="tab-group tab-group-subnav" id="dbinputsubnav" role="group" aria-label="Inputs sections">
+        <button class="nav-tab" data-page="db-patha" role="tab">Path A</button>
+        <button class="nav-tab" data-page="db-pathb" role="tab">Path B</button>
+      </div>
+      <div id="db-crumb" class="db-crumb" aria-live="polite"><span>Design</span><span class="crumb-sep">›</span><span>Database</span><span class="crumb-sep">›</span><span class="crumb-current" id="db-crumb-name">Overview</span></div>
+    </nav>
+  </div>
+</header>
+
+<section id="database" class="page" role="tabpanel">
+
+  <h1>Database Design</h1>
+  <p class="lead">Three levels of scope — the whole database, each table, and each column. Decisions at the top level set the rules every table must follow. Per-table decisions define structure. Per-column decisions enforce the rules.</p>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups — database at a glance</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">Level 1 · Whole database</span> <span style="color:var(--fg-muted);">A Conventions &middot; B Time &middot; C Protection &middot; D Governance</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 2 · Each table</span> <span style="color:var(--fg-muted);">A Purpose &amp; Identity &middot; B Structure &middot; C Access &amp; Storage</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">Level 3 · Each column</span> <span style="color:var(--fg-muted);">A Value Rules &middot; B Keys &amp; Uniqueness &middot; C Performance &amp; Integrity</span></div>
+  </div>
+
+<div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Whole database</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Decided once, before any table exists. Every table and every developer follows these rules.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Conventions</span> &middot; <span style="color:#0D7FBF;">B Time</span> &middot; <span style="color:#9B5FBF;">C Protection</span> &middot; <span style="color:#BF6C0D;">D Governance</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Each table</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One checklist per table. Structure, identity, relationships and access decided table by table.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Purpose &amp; Identity</span> &middot; <span style="color:#0D7FBF;">B Structure</span> &middot; <span style="color:#9B5FBF;">C Access &amp; Storage</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent3);margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Each column and link</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Detail inside a table: type, null rules, keys, checks — enforced by the database itself.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Value Rules</span> &middot; <span style="color:#0D7FBF;">B Keys &amp; Uniqueness</span> &middot; <span style="color:#9B5FBF;">C Performance &amp; Integrity</span></div>
+    </div>
+  </div>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">Output Files</div>
+    <h4>Output Files — what this design stage produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">File format of the design output — to be decided in discussion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">How many files, and their naming rule — to be decided in discussion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub">Folder where design outputs live — to be decided in discussion.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="section-divider" style="color:#2B9E6E;"><span>Schema Lock — record before the first migration</span></div>
+  <div class="card card-accent-green">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.1 &middot; Master ER diagram updated</strong><div class="sub">Every table, column and link appears on the master ER diagram. A table not on the diagram does not exist for the team.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.2 &middot; Migration written and applied to an empty database</strong><div class="sub">The migration runs clean on a fresh database. A migration that was never run on an empty database is not tested.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.3 &middot; Rollback noted</strong><div class="sub">Written steps to reverse the migration before it ships. No rollback plan = no migration.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.4 &middot; GROWTH decision recorded</strong><div class="sub">Partitioning and archiving choices from question 9 are written down with their trigger (size or age).</div></div></li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="db-inputs" class="page" role="tabpanel">
+  <h1>Database Inputs — pick your path</h1>
+  <p class="lead">Two complete paths: <strong>Path A</strong> (direct) and <strong>Path B</strong> (with requirements). Each child tab holds everything for that path — path checks + shared inputs + gate. Pick one below, then open that tab and tick it all there.</p>
+<div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #9B5FBF;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9B5FBF;text-align:center;margin-bottom:.5rem;">Database Inputs — two paths (chart first, detail below)</div>
+    <svg viewBox="0 0 940 150" width="100%" style="max-width:940px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-dbi2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <g>
+        <rect x="30" y="55" width="200" height="50" rx="10" fill="#F3EEFB" stroke="#9B5FBF" stroke-width="2.5"/>
+        <text x="130" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#9B5FBF" font-family="Space Grotesk,sans-serif">0 · Pick your path</text>
+        <text x="130" y="96" text-anchor="middle" font-size="11" fill="#1A1D23">A direct  or  B with requirements</text>
+      </g>
+      <line x1="230" y1="65" x2="300" y2="35" stroke="#BF6C0D" stroke-width="2.5" marker-end="url(#mf-arr-dbi2)"/>
+      <line x1="230" y1="95" x2="300" y2="125" stroke="#0D7FBF" stroke-width="2.5" marker-end="url(#mf-arr-dbi2)"/>
+      <g>
+        <rect x="300" y="12" width="300" height="46" rx="10" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2.5"/>
+        <text x="450" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#BF6C0D" font-family="Space Grotesk,sans-serif">Path A · Direct database</text>
+        <text x="450" y="49" text-anchor="middle" font-size="10.5" fill="#1A1D23">just-enough model · requirements arrive side-by-side</text>
+      </g>
+      <g>
+        <rect x="300" y="92" width="300" height="46" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="450" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">Path B · With requirements</text>
+        <text x="450" y="129" text-anchor="middle" font-size="10.5" fill="#1A1D23">receive approved artifacts first</text>
+      </g>
+      <line x1="600" y1="35" x2="670" y2="75" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-dbi2)"/>
+      <line x1="600" y1="115" x2="670" y2="75" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-dbi2)"/>
+      <g>
+        <rect x="670" y="50" width="240" height="50" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="790" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">Shared inputs 3–7</text>
+        <text x="790" y="90" text-anchor="middle" font-size="10.5" fill="#1A1D23">data · workload · volume · governance · tech</text>
+      </g>
+      <circle r="5" fill="#9B5FBF"><animateMotion dur="5s" repeatCount="indefinite" path="M130,80 L450,35 L790,75"/></circle>
+      <circle r="5" fill="#0D7FBF"><animateMotion dur="5s" begin="2.5s" repeatCount="indefinite" path="M130,80 L450,115 L790,75"/></circle>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Both paths converge on shared inputs, then feed Select + Conceptual. No table is written before group 8 is ticked.</div>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #9B5FBF;">
+    <div class="pill">0 · Path selector</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>0.1</strong><div class="sub">Pick ONE path and record it: A = direct database, or B = with requirements. Then open the matching child tab — Path A or Path B. That page contains everything: its checkpoints, shared groups 3–7 and the gate.</div></div></li>
+    </ul>
+  </div>
+</section>
+<section id="db-paths" class="page" role="tabpanel">
+  <h1>Database Entry Paths — full detail for Path A and Path B</h1>
+  <p class="lead">Two industry-approved ways into database design. Read both, then tick exactly one path in the Inputs tab. This tab explains each path fully — when to use it, what you do step by step, what you produce, and what can go wrong.</p>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">Path A — Direct database (full detail)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Also called: schema-first · DB-first · just-enough modeling · iteration 0 / sprint 0</h4>
+    <p style="font-size:.86rem;color:var(--fg-muted);margin:0 0 .7rem;"><strong style="color:var(--fg);">When industry uses it:</strong> no front end yet · requirements unclear or still being discovered · prototype to show users · backend-only service · agile team that refuses big up-front documentation (BRUF anti-pattern).</p>
+    <p style="font-size:.86rem;color:var(--fg);margin:0 0 .4rem;font-weight:700;">Step by step:</p>
+    <ul class="check-list" style="margin-top:.4rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.1 · Record just-enough scope</strong><div class="sub">Write what is known today only — the current slice, not the whole future app.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.2 · List key elements you are sure of</strong><div class="sub">Only entities you are certain about, with primary keys. Basic tables first — industry starts with a rudimentary model, not the final schema.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.3 · Sketch the initial domain model</strong><div class="sub">Main entities, major attributes, relationships — &#8220;just barely good enough to start&#8221; (AMDD iteration-0 rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.4 · Build tables through versioned migrations</strong><div class="sub">Every schema change is a numbered SQL file. The database never changes by hand — only by migration.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.5 · Let requirements arrive side-by-side</strong><div class="sub">Each iteration pulls the next requirement batch; the schema grows to match. Requirements and design run in parallel — you prepare next increment&#39;s requirements while the current tables are built.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>A.6 · Re-run the shared inputs each increment</strong><div class="sub">Groups 3–7 in Inputs (workload, volume, governance, tech) are refreshed as new requirements land.</div></div></li>
+    </ul>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;"><strong>Produces:</strong> minimal ERD + migration set + growing backlog of schema changes. <strong>Named risk:</strong> schema changes cost more than code — migrations and tests are mandatory; billion-row tables cannot be validated between sprints.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">Path B — With requirements (full detail)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Also called: staged / V-model entry · requirements-first · iterative with approved backlog</h4>
+    <p style="font-size:.86rem;color:var(--fg-muted);margin:0 0 .7rem;"><strong style="color:var(--fg);">When industry uses it:</strong> Requirements phase already ran (our sequence) · contract-bound or regulated work that forbids schema guessing · teams that want a complete Domain Model before the first table.</p>
+    <p style="font-size:.86rem;color:var(--fg);margin:0 0 .4rem;font-weight:700;">Step by step:</p>
+    <ul class="check-list" style="margin-top:.4rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.1 · Receive approved Domain Model</strong><div class="sub">Entities and relationships arrive as reviewed documents — not re-interviewed here.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.2 · Receive Feature Inventory + Feature Specs</strong><div class="sub">Data needs per feature are already written and checked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.3 · Receive NFR targets</strong><div class="sub">Scale, latency and retention numbers come from the NFR tab — measured, not guessed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.4 · Receive Security / Compliance flags</strong><div class="sub">PHI, PCI, GDPR or none — already decided in Security requirements.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.5 · Confirm traceability baseline</strong><div class="sub">Every database input can point back to a requirement ID — no orphan tables.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>B.6 · Run design, keep requirements parallel</strong><div class="sub">While you model tables, the next increment&#39;s requirements are prepared — hand-off points agreed in advance.</div></div></li>
+    </ul>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;"><strong>Produces:</strong> full ERD from approved inputs + migrations + traceability rows. <strong>Named risk:</strong> over-detailing up front wastes effort if requirements churn — keep detail to the current increment.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Side-by-side comparison</div>
+    <h4 style="margin:.4rem 0 .5rem;">Path A vs Path B — pick one in Inputs 0.1</h4>
+    <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+      <tr style="background:var(--bg-code);"><th style="text-align:left;padding:.45rem .5rem;border:1px solid var(--border);">Dimension</th><th style="text-align:left;padding:.45rem .5rem;border:1px solid var(--border);">Path A · Direct</th><th style="text-align:left;padding:.45rem .5rem;border:1px solid var(--border);">Path B · With requirements</th></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Entry</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">No requirements yet / unclear</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Requirements phase approved</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Modeling depth</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Just-enough (key entities only)</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Full ERD from approved inputs</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Requirements timing</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Arrive side-by-side, per iteration</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Received first; next increment parallel</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Change mechanism</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Versioned migrations every increment</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Versioned migrations + requirement change control</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Main risk</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Schema change cost; late rework</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Up-front detail wasted on churn</td></tr>
+      <tr><td style="padding:.45rem .5rem;border:1px solid var(--border);"><strong>Best for</strong></td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Prototypes, backend-only, agile discovery</td><td style="padding:.45rem .5rem;border:1px solid var(--border);">Regulated work, our canonical sequence</td></tr>
+    </table>
+    </div>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.7rem 0 0;">Both paths then run the <strong>same shared inputs (groups 3–7)</strong> and the same Select → Conceptual → Logical → Physical pipeline. The path only changes the entry, never the destination.</p>
+  </div>
+</section>
+<section id="db-patha" class="page" role="tabpanel">
+  <h1>Path A — Direct database (complete checklist)</h1>
+  <p class="lead">Everything for Path A on one page: path checkpoints + shared inputs + gate. Tick all of it here if Inputs 0.1 = Path A. What to record only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #BF6C0D;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;text-align:center;margin-bottom:.5rem;">Path A flow — all on this page</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="mf-arr-patha" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker></defs>
+      <g><rect x="30" y="25" width="250" height="60" rx="10" fill="#F4F1FE" stroke="#BF6C0D" stroke-width="2.5"/>
+        <text x="155" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#BF6C0D" font-family="Space Grotesk,sans-serif">1 · This path&#39;s checkpoints</text>
+        <text x="155" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">1.1–1.6 direct database</text></g>
+      <line x1="280" y1="55" x2="340" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-patha)"/>
+      <g><rect x="340" y="25" width="250" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="465" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">2 · Shared inputs</text>
+        <text x="465" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">groups 3–7 same as Path B</text></g>
+      <line x1="590" y1="55" x2="650" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-patha)"/>
+      <g><rect x="650" y="25" width="220" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="760" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">Gate → Select</text>
+        <text x="760" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">then Conceptual</text></g>
+      <circle r="5" fill="#BF6C0D"><animateMotion dur="4s" repeatCount="indefinite" path="M155,55 L760,55"/></circle>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Everything you need for this path is on THIS page — no hopping between tabs.</div>
+  </div>
+<div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;">
+    <div class="pill">1 · Path A — Direct database (tick only if path = A)</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Just-enough scope recorded: what is known today — the current slice only, not the whole future app.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Key elements known today listed: only the entities you are sure of, with primary keys — basic tables first.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Initial domain model exists: main entities, major attributes, relationships — just barely good enough to start.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Migrations registered as the change mechanism: versioned SQL files; schema evolves as requirements arrive (JIT).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Schema-change cost risk recorded: schema changes cost more than code; billion-row tables cannot be validated between sprints.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Next requirements increment recorded: when the next requirement batch arrives and who owns it — requirements run side-by-side with design.</div></div></li>
+    </ul>
+  </div>
+
+<div class="card" style="margin-bottom:1rem;">
+    <div class="pill">3 · Data content — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Entities, attributes and relationships listed — the classic three, from Domain Model and interviews.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Entity lifecycle captured: the state changes each entity goes through.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Bounded contexts / ownership recorded: which team or context owns which data.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Authoritative facts marked: one home per fact; derived values flagged as derived.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">4 · Workload — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Top ~10 valuable queries listed with their ingest paths — the model must make these trivial.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Per query: predicates, cardinality, ordering and pagination recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Read-to-write ratio, peak vs average load, latency and throughput targets recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Consistency / freshness needs and transaction boundaries recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Failure and retry semantics recorded: idempotency rule on every write path.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">5 · Volume — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Current data size and growth rate recorded per major entity.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Retention recorded: query recency (which time window the reads hit) plus legal minimums.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Partition / shard hints noted if any: time window or tenant boundary.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">6 · Governance — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Compliance categories identified: PHI / HIPAA, PCI-DSS, GDPR, or none — recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub">Tenant and security scope recorded: isolation boundary and PII columns marked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub">Audit requirement recorded: who changed what must be queryable — yes/no with retention.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">7 · Technical — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1</strong><div class="sub">Chosen engine recorded, or marked pending in the Select tab.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2</strong><div class="sub">Existing source systems listed: what integrates or migrates into this database.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3</strong><div class="sub">Latency, freshness AND cost targets set before schema shape is chosen.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;">
+    <div class="pill">8 · Output & gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1</strong><div class="sub">Output line recorded: &#8220;Database inputs — path: ___, entities ___, top queries ___, scale ___, compliance ___ — recorded and sourced.&#8221;</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2</strong><div class="sub">Exactly one path group ticked: group 1 OR group 2 — never both. The other group stays empty on purpose.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3</strong><div class="sub">Every line has a source: Domain Model, interview note, Feature docs, NFR, or measurement — none blank.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4</strong><div class="sub">Owner signed with date. After this: Select and Conceptual consume it; changes = new version.</div></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-pathb" class="page" role="tabpanel">
+  <h1>Path B — With requirements (complete checklist)</h1>
+  <p class="lead">Everything for Path B on one page: path checkpoints + shared inputs + gate. Tick all of it here if Inputs 0.1 = Path B. What to record only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #0D7FBF;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;text-align:center;margin-bottom:.5rem;">Path B flow — all on this page</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="mf-arr-pathb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker></defs>
+      <g><rect x="30" y="25" width="250" height="60" rx="10" fill="#F4F1FE" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="155" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">1 · This path&#39;s checkpoints</text>
+        <text x="155" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">2.1–2.6 with requirements</text></g>
+      <line x1="280" y1="55" x2="340" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-pathb)"/>
+      <g><rect x="340" y="25" width="250" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="465" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">2 · Shared inputs</text>
+        <text x="465" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">groups 3–7 same as Path A</text></g>
+      <line x1="590" y1="55" x2="650" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-pathb)"/>
+      <g><rect x="650" y="25" width="220" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="760" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">Gate → Select</text>
+        <text x="760" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">then Conceptual</text></g>
+      <circle r="5" fill="#0D7FBF"><animateMotion dur="4s" repeatCount="indefinite" path="M155,55 L760,55"/></circle>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Everything you need for this path is on THIS page — no hopping between tabs.</div>
+  </div>
+<div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;">
+    <div class="pill">2 · Path B — With requirements (tick only if path = B)</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Domain Model approved: entities and relationships available as documents.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Feature Inventory + Feature Specs available: data needs per feature recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">NFR provides scale, latency and retention targets.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Security / Compliance flags received: PHI, PCI, GDPR, or none — recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Traceability baseline exists: database inputs can trace back to requirement IDs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Parallel rule recorded: requirements for the next increment are prepared while design proceeds — both sides agree on the hand-off points.</div></div></li>
+    </ul>
+  </div>
+
+<div class="card" style="margin-bottom:1rem;">
+    <div class="pill">3 · Data content — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Entities, attributes and relationships listed — the classic three, from Domain Model and interviews.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Entity lifecycle captured: the state changes each entity goes through.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Bounded contexts / ownership recorded: which team or context owns which data.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Authoritative facts marked: one home per fact; derived values flagged as derived.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">4 · Workload — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Top ~10 valuable queries listed with their ingest paths — the model must make these trivial.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Per query: predicates, cardinality, ordering and pagination recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Read-to-write ratio, peak vs average load, latency and throughput targets recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Consistency / freshness needs and transaction boundaries recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Failure and retry semantics recorded: idempotency rule on every write path.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">5 · Volume — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Current data size and growth rate recorded per major entity.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Retention recorded: query recency (which time window the reads hit) plus legal minimums.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Partition / shard hints noted if any: time window or tenant boundary.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">6 · Governance — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Compliance categories identified: PHI / HIPAA, PCI-DSS, GDPR, or none — recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub">Tenant and security scope recorded: isolation boundary and PII columns marked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub">Audit requirement recorded: who changed what must be queryable — yes/no with retention.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">7 · Technical — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1</strong><div class="sub">Chosen engine recorded, or marked pending in the Select tab.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2</strong><div class="sub">Existing source systems listed: what integrates or migrates into this database.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3</strong><div class="sub">Latency, freshness AND cost targets set before schema shape is chosen.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;">
+    <div class="pill">8 · Output & gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1</strong><div class="sub">Output line recorded: &#8220;Database inputs — path: ___, entities ___, top queries ___, scale ___, compliance ___ — recorded and sourced.&#8221;</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2</strong><div class="sub">Exactly one path group ticked: group 1 OR group 2 — never both. The other group stays empty on purpose.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3</strong><div class="sub">Every line has a source: Domain Model, interview note, Feature docs, NFR, or measurement — none blank.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4</strong><div class="sub">Owner signed with date. After this: Select and Conceptual consume it; changes = new version.</div></div></li>
+    </ul>
+  </div>
+</section>
+
+
+<section id="db-select" class="page" role="tabpanel">
+  <h1>Database Select — engine and conventions</h1>
+  <p class="lead">Mandatory decisions before the model: engine, naming convention, primary key style, soft-delete policy, denormalization rule, migration rule. Defaults declared per line.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Select decisions</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>1 · NAMING — What is the naming convention?</strong>
+          <div class="sub">Choose one convention for tables, columns, indexes and constraints, and write it down. Enforce it from day one. The same concept must use the same name everywhere it appears — a user's identifier is always user_id in every table, never uid or cust_no in one place and user_id in another.
+          <span style="display:block;margin-top:.6rem;">
+            <strong style="font-size:.78rem;">Community-agreed conventions (write these down once and never deviate):</strong>
+          </span>
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.35rem;font-size:.8rem;">
+            <span><strong>Case</strong></span><span>Lowercase snake_case everywhere — tables, columns, indexes, constraints. No camelCase in the database layer; translate at the API boundary if the language uses it.</span>
+            <span><strong>Words</strong></span><span>Full words, no cryptic abbreviations. customer_id, not cust_id or cx. transaction_amount, not tx_amt.</span>
+            <span><strong>Tables</strong></span><span>Plural or singular — pick one and write it down. Plural (users, orders) is the most common default. Never mix.</span>
+            <span><strong>Primary key</strong></span><span>Always named id. Every table's own ID column is just id.</span>
+            <span><strong>Foreign key</strong></span><span>Singular entity name + _id. A link to the users table is always user_id, never userId or uid.</span>
+            <span><strong>Timestamps</strong></span><span>Always created_at and updated_at. No variants like createdAt or create_time.</span>
+            <span><strong>Booleans</strong></span><span>Prefix with is_ or has_. is_active, has_verified_email. Never just active or verified, which could be a noun.</span>
+            <span><strong>Reserved words</strong></span><span>Never use SQL reserved words as column or table names (name, order, group, type, value, key). Add a prefix or rename.</span>
+            <span><strong>Indexes &amp; constraints</strong></span><span>Name them explicitly: idx_users_email for an index, fk_orders_user_id for a foreign key. Never leave the database to generate a name.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>8 · CHARACTER ENCODING — What encoding does the database use?</strong>
+          <div class="sub">Character encoding is set when the database is created. It cannot be changed later without recreating the database and re-importing all data. Choose once and enforce everywhere.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Always UTF-8</strong></span><span>Create every database with UTF-8 encoding (<code>UTF8</code> in PostgreSQL, <code>utf8mb4</code> in MySQL). UTF-8 handles every language, emoji, and special character. Any other encoding will cause data loss or corruption when international characters are stored.</span>
+            <span><strong>Collation</strong></span><span>Set the collation alongside the encoding. For PostgreSQL, <code>en_US.UTF-8</code> or <code>C.UTF-8</code> are safe defaults. The collation controls how text is sorted and compared — a mismatch between the database collation and the application's sort expectations causes subtle query bugs.</span>
+            <span><strong>Connection encoding</strong></span><span>The application connection must also declare UTF-8. An ORM configured with the wrong encoding will silently corrupt characters at the boundary. Set <code>client_encoding</code> explicitly in the connection string or SQLAlchemy engine config.</span>
+            <span><strong>Write it down</strong></span><span>Record the chosen encoding and collation in <code>docs/design/database/schema-plan.md</code>. Any future migration tool or DBA will need this to avoid creating tables with a different encoding.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>2 · TIME ZONE — How is time stored?</strong>
+          <div class="sub">All timestamps are stored in UTC, always. UTC is the world's reference time with no daylight-saving shifts. The database stores the objective moment something happened — not the local time where it happened. The app converts to the user's local time zone only when displaying it on screen.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Store in UTC</strong></span><span>Every timestamp column — created_at, updated_at, deleted_at, any event time — is stored in UTC. No exceptions.</span>
+            <span><strong>Use a proper type</strong></span><span>Use the database's native date-time type with timezone support (TIMESTAMP WITH TIME ZONE, or DATETIME in UTC-aware mode). Never store a timestamp as plain text or as a plain integer epoch unless the ORM requires it.</span>
+            <span><strong>Convert only at display</strong></span><span>The front end reads the UTC value and converts it to the user's local time zone when showing it. The database layer never stores a local time.</span>
+            <span><strong>No daylight saving in the database</strong></span><span>Local times shift twice a year, breaking time-based queries and calculations. UTC never shifts. Sorting, filtering, and calculating durations on UTC timestamps always give the correct result.</span>
+            <span><strong>Multi-user rule</strong></span><span>When users are in different time zones, storing local time makes timestamps incomparable. UTC is the common reference — each user's screen shows the same moment in their own time.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>8 · COLUMN NAMING — Is this column named clearly and consistently?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Use snake_case.</strong> All column names are lowercase with underscores. No camelCase, no PascalCase, no spaces. This matches PostgreSQL and SQLite conventions and avoids quoting requirements.</span>
+<span>2. <strong>Primary key: always id.</strong> Every table's surrogate PK column is named id. Never user_id on the users table, never pk_user. The table name gives the context; id is the convention.</span>
+<span>3. <strong>Foreign key: {referenced_table}_id.</strong> A FK to the users table is user_id. A FK to the orders table is order_id. When a table has two FKs to the same table, add a role prefix: shipping_address_id and billing_address_id, not address_id twice.</span>
+<span>4. <strong>Timestamps: *_at suffix.</strong> created_at, updated_at, deleted_at, published_at, confirmed_at. The _at suffix signals a moment in time (TIMESTAMPTZ). Never use created, creation_time, or timestamp alone.</span>
+<span>5. <strong>Booleans: is_* or has_* prefix.</strong> is_active, is_deleted, has_verified_email. The prefix makes the column's boolean nature readable in queries and in code. Never use a bare noun (active, deleted) for a boolean.</span>
+<span>6. <strong>Money in minor units: *_cents or *_{unit} suffix.</strong> If storing money as a BIGINT of smallest currency units, name the column amount_cents, price_pence, fee_fils. The unit is part of the contract — never store cents in a column named amount.</span>
+<span>7. <strong>Avoid abbreviations.</strong> Write quantity, not qty. Write description, not desc (desc is also a SQL keyword). Write maximum, not max, unless the abbreviation is universally understood. Ambiguous abbreviations become bugs.</span>
+<span>8. <strong>Avoid type encoding in the name.</strong> Do not name a column user_id_int or email_text. The schema shows the type; the name should convey meaning, not implementation.</span>
+<span>9. <strong>Name constraint objects too.</strong> Every PRIMARY KEY, UNIQUE, FK, and CHECK constraint should have an explicit name: pk_&lt;table&gt;, uq_&lt;table&gt;_&lt;column&gt;, fk_&lt;child&gt;_&lt;parent&gt;, chk_&lt;table&gt;_&lt;description&gt;. Auto-named constraints produce unreadable error messages and are hard to drop.</span>
+<span>10. <strong>Be consistent across tables.</strong> A concept that appears in multiple tables uses the same column name everywhere. If status means order status in one table, it should not mean something different in another. Inconsistency is technical debt that compounds.</span>
+</div></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-conceptual" class="page" role="tabpanel">
+  <h1>Database Conceptual — ERD checklist</h1>
+  <p class="lead">Entities, relationships, cardinality and ownership boundaries — readable by business, no tables or data types yet.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">ERD checklist</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>1 · PURPOSE — What real-world thing does this table store?</strong>
+          <div class="sub">Write one sentence naming the real-world thing this table stores before creating it. If you cannot write that sentence, the table is not ready. The sentence goes into the schema documentation (Database Level 1, Rule 5).
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>One table, one thing</strong></span><span>A table models one and only one logical entity or concept. A <code>users</code> table stores users; it does not also store their order history. If the purpose sentence contains "and", the table is probably two tables.</span>
+            <span><strong>Name the table's kind</strong></span><span>There are three kinds of table. A <strong>main table</strong> stores a real-world entity (users, products, orders). A <strong>junction table</strong> stores the link between two main tables when the relationship is many-to-many (user_courses, order_items). A <strong>lookup table</strong> stores a fixed list of allowed values (statuses, categories, countries). Name the kind in the documentation — it determines which rules apply.</span>
+            <span><strong>Avoid the catch-all table</strong></span><span>A table that grows to store many different things (sometimes called a "God table") becomes impossible to query efficiently and impossible to understand. When a table is hard to describe in one sentence, split it.</span>
+            <span><strong>Shape tables around entities, not screens</strong></span><span>Screens tell you what data is needed, but tables follow the real-world things being stored. A table shaped around a report or a UI screen will break the moment the screen changes.</span>
+            <span><strong>Use lookup tables for fixed lists</strong></span><span>When a column holds one of a fixed set of values (status, category, country code), create a lookup table with constrained keys rather than storing free text. Free text in a status column produces misspellings and inconsistent values that break queries.</span>
+            <span><strong>The split test</strong></span><span>If a table keeps growing columns that apply only to some rows, or you find yourself storing multiple values in one column (a comma-separated list, for example), it is a sign the table is two tables. The fix is a child table or a junction table, not more columns.</span>
+            <span><strong>Do not store derived values</strong></span><span>A value that can be calculated from other data (a total, an average, an age) should not get its own table or column. Stored copies drift out of date. Calculate at query time instead. The two exceptions: a result too expensive to recompute (store it, mark it clearly as derived, refresh it on a schedule) and a snapshot whose value must never change after the fact (a saved report, an invoice total at the moment of payment).</span>
+            <span><strong>Write the purpose down</strong></span><span>One sentence in the schema documentation, alongside the table name. Anyone reading the schema should be able to understand why this table exists without asking the developer who created it.</span>
+            <span><strong>Never use a generic attribute table (EAV)</strong></span><span>When different rows need different sets of fields, the tempting shortcut is one generic table with three columns: entity, attribute, value. This pattern is called EAV (Entity-Attribute-Value) and it is the wrong answer. It stores every value as text, losing type safety; it cannot be indexed efficiently; and fetching a single record requires a self-join for every field. If the fields are known in advance, give them real columns. If fields genuinely vary per row, use a child table — not a generic name-value table.</span>
+            <span><strong>The shortcut cost</strong></span><span>A table purpose chosen for convenience rather than correctness will pass initial tests and satisfy the first requirements. But as the app grows, queries accumulate complexity, integrity degrades, and refactoring becomes very expensive because the schema is now load-bearing for application logic. Table purpose is the most expensive thing to change later — give it the most thought now, before any rows are written.</span>
+            <span><strong>Do not over-split</strong></span><span>The opposite mistake is splitting tables further than the domain requires. If a simple query requires joining ten or more tables, the schema has been split beyond what the app needs. The goal is one table per real-world thing — not one table per concept that could theoretically be separated.</span>
+          </span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-logical" class="page" role="tabpanel">
+  <h1>Database Logical — tables and keys checklist</h1>
+  <p class="lead">Tables, columns, primary keys, foreign keys with explicit ON DELETE, normalization to 3NF — still engine-agnostic.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Tables & keys</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>2 · PRIMARY KEY — What uniquely identifies each row?</strong>
+          <div class="sub">Every table has exactly one primary key: a column whose value never changes, never repeats, and is indexed automatically by the database. It is the value every other table uses when it links to this one.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Every table has one — always</strong></span><span>No table is created without a primary key. A table with no primary key cannot be reliably linked to, efficiently updated row-by-row, or replicated. There are no exceptions.</span>
+            <span><strong>Natural key vs surrogate key</strong></span><span>A <strong>natural key</strong> is a value that already exists in real data (an email address, a country code). A <strong>surrogate key</strong> is a made-up ID with no real-world meaning (an auto-incrementing integer, a UUID). Surrogate keys are preferred for most tables because real-world values change — emails, names and phone numbers all do — and a primary key must never change.</span>
+            <span><strong>Standard pattern</strong></span><span>Surrogate primary key + a UNIQUE constraint on the natural value. The ID is used for linking between tables; the unique constraint ensures the natural value still cannot repeat. Example: <code>id</code> as the primary key and a unique constraint on <code>email</code>.</span>
+            <span><strong>Integer or UUID?</strong></span><span>For most single-database apps, a <code>BIGINT</code> auto-incrementing integer is the right choice — smaller on disk, faster to index, and simpler to read. Use a UUID when you need IDs created outside the database (client-side), when IDs must be unpredictable for public APIs, when merging data from multiple sources, or in distributed systems where two servers might generate the same integer at the same moment.</span>
+            <span><strong>Hide internal IDs in public APIs</strong></span><span>If a numeric ID is exposed in a URL or API response, users can enumerate records by incrementing it. Consider a separate <code>public_id</code> column in an opaque format (UUID or base62 string) for external exposure. An opaque ID is not an authorization check — access control is still required.</span>
+            <span><strong>Junction tables — composite key</strong></span><span>A pure many-to-many link table (user_courses, order_tags) is keyed by the combination of its two foreign keys, not a separate surrogate ID. The composite key also automatically enforces one row per pairing, preventing duplicate links.</span>
+            <span><strong>Never change it, never reuse it</strong></span><span>Once a primary key value is assigned to a row, it must not be changed. If a row is deleted, its ID is retired — never reassigned to a new row. Any pointer to that ID in another table would silently point to the wrong thing.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>3 · TIMESTAMPS — When was each row created and last changed?</strong>
+          <div class="sub">Every table records when each row was born and when it last changed. These two columns are mandatory on every table — they are the audit trail and the basis for sorting by recency.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Two standard columns on every table</strong></span><span><code>created_at</code> — set once when the row is inserted, never changed again. <code>updated_at</code> — updated automatically every time any column in the row changes. Both are NOT NULL.</span>
+            <span><strong>Use the right type</strong></span><span>Use <code>TIMESTAMPTZ</code> (timestamp with time zone), never plain <code>TIMESTAMP</code>. A timestamp without a time zone cannot be reconciled across regions or servers. This is the UTC rule from Level 1 applied at the table level. Exception: SQLite has no native timestamptz — store UTC as ISO 8601 text (<code>2024-01-15T09:30:00Z</code>) and document the rule.</span>
+            <span><strong>Fill them automatically</strong></span><span>Set the default value for both columns to the current UTC timestamp at the database level, not in application code. Application code can be bypassed; a database default cannot. <code>created_at</code> defaults to <code>NOW()</code> and is never updated after creation.</span>
+            <span><strong>Keep updated_at current with a trigger</strong></span><span>A database default only fires on INSERT. <code>updated_at</code> must also fire on every UPDATE. In PostgreSQL, implement this as a trigger — a small rule that runs automatically on every change to the row. Many application frameworks (Rails, Django, Prisma) handle this for you in the code layer, but a database-level trigger is safer because it works regardless of which tool writes the row.</span>
+            <span><strong>Who made the change — created_by and updated_by</strong></span><span>For apps with more than one user, add <code>created_by</code> and <code>updated_by</code> columns that hold the user ID of whoever inserted or last changed the row. These are optional for single-user apps but essential for any app where multiple people write data and accountability matters.</span>
+            <span><strong>Deletion time is a separate column</strong></span><span>When using soft delete, the deletion time goes in its own <code>deleted_at</code> column — not in <code>updated_at</code>. <code>updated_at</code> records general changes; <code>deleted_at</code> records specifically when the row was hidden. Queries for active records always filter <code>WHERE deleted_at IS NULL</code>. This is covered in full under question 4.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>4 · SOFT DELETE — Are rows permanently deleted or hidden?</strong>
+          <div class="sub">Decide before writing a single row whether deletion in this table is permanent (hard delete) or reversible (soft delete). The choice affects every query, every unique constraint, and every foreign key on this table. Changing the strategy later requires a migration and an audit of every piece of code that reads or writes the table.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Hard delete vs soft delete</strong></span><span>A <strong>hard delete</strong> removes the row from the database permanently. The data is gone; it cannot be recovered without a backup. Use hard delete when the data has no audit or recovery value and privacy rules require it to be truly removed (for example, when a user exercises a right-to-erasure request). A <strong>soft delete</strong> keeps the row but marks it as hidden by setting <code>deleted_at</code> to the current timestamp. The row still exists; active queries filter it out. Use soft delete when you need an audit trail, when deleted items may be restored, or when other tables still reference the row.</span>
+            <span><strong>The deleted_at column</strong></span><span>Add one column to the table: <code>deleted_at TIMESTAMPTZ NULL</code>. When the row is active, the value is <code>NULL</code>. When the row is "deleted", set it to <code>NOW()</code>. Never repurpose <code>updated_at</code> for this — <code>updated_at</code> records general changes; <code>deleted_at</code> records specifically when the row was hidden. These are two different facts.</span>
+            <span><strong>Filter every query</strong></span><span>Once you use soft delete, every query that reads active rows must include <code>WHERE deleted_at IS NULL</code>. Missing this filter in one place means deleted records appear in results, counts, or reports. This is the most common soft-delete bug. If your framework supports a default scope (Rails, Django, Prisma), enable it — but test that it cannot be bypassed silently.</span>
+            <span><strong>Unique constraints and soft delete</strong></span><span>A plain UNIQUE constraint will block re-registration with a previously deleted value. If a user deletes their account and later tries to sign up with the same email, the database will reject the new row even though the old one is "deleted". The fix is a <strong>partial (conditional) unique index</strong>: uniqueness applies only to rows where <code>deleted_at IS NULL</code>. In PostgreSQL: <code>CREATE UNIQUE INDEX users_email_active ON users (email) WHERE deleted_at IS NULL;</code></span>
+            <span><strong>Foreign keys and soft delete</strong></span><span>A foreign key enforces that the referenced row exists — but it does not check whether that row is soft-deleted. A child row (an order) may still point to a soft-deleted parent row (a user). Decide for each relationship whether the child should also be soft-deleted when the parent is, and whether queries for the child should filter on the parent's <code>deleted_at</code> too. Document the cascade rule.</span>
+            <span><strong>Restoring a row</strong></span><span>Restoring a soft-deleted row means setting <code>deleted_at</code> back to <code>NULL</code>. Before restoring, check whether the row still conflicts with a unique constraint (another active row with the same email, for example). Handle the conflict explicitly in application code — do not silently overwrite active data.</span>
+            <span><strong>Permanent cleanup</strong></span><span>Soft-deleted rows accumulate over time and slow down queries even when filtered. Schedule a cleanup job that permanently deletes rows whose <code>deleted_at</code> is older than your retention window (for example, 90 days). Run it on a schedule, not on user action. This is the same cleanup principle as Database Level 1, Rule 6.</span>
+            <span><strong>When to choose hard delete</strong></span><span>Prefer hard delete for: tables that hold no audit value (session tokens, temporary jobs, cache rows), data that privacy law requires to be fully erased, and very high-write tables where soft-deleted rows would create measurable performance problems. When in doubt, start with soft delete — it is easier to convert to hard delete later than to recover data that was hard-deleted.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>5 · RELATIONSHIPS — What does this table link to?</strong>
+          <div class="sub">For every link from this table to another, decide the relationship kind, where the foreign key lives, and what happens on delete. These decisions are as important as purpose — a wrong relationship is expensive to fix once rows exist.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Name the relationship kind</strong></span><span>For each pair of tables, identify the kind: <strong>one-to-many</strong> (one user has many orders), <strong>many-to-many</strong> (many students take many courses), or <strong>one-to-one</strong> (one user has one profile). Use the multiplicity test: "Can one X have many Y?" and "Can one Y have many X?" — the answers tell you which kind it is.</span>
+            <span><strong>Put the foreign key in the right place</strong></span><span>In a one-to-many relationship, the foreign key lives on the <em>many</em> side — the child table holds a column pointing to the parent. In a one-to-one, the foreign key can go on either side; put it on the table that is the dependent one. Many-to-many requires a junction table between the two; neither side holds a foreign key to the other directly.</span>
+            <span><strong>Always declare a real foreign key constraint</strong></span><span>Naming a column <code>user_id</code> does not create a relationship — it is just a number. A real <code>FOREIGN KEY</code> constraint makes the database refuse any insert or update that would create a dangling reference. Without it, orphaned rows accumulate silently. There are no exceptions to this rule unless you are sharding or using a database that does not support foreign key constraints.</span>
+            <span><strong>Choose the delete behaviour on purpose</strong></span><span>For every foreign key, explicitly state what happens when the parent row is deleted. <strong>CASCADE</strong>: the child is deleted automatically. Use for strictly dependent data where the child cannot exist without the parent (e.g. order_items without an order). <strong>RESTRICT</strong>: the delete is blocked if any related rows exist. Use when the child is valuable on its own (e.g. an order prevents deleting a user). <strong>SET NULL</strong>: the foreign key column is set to NULL, keeping the child. Use for optional links where the child can exist without a parent. Document the choice for every link — an undocumented cascade is a future data-loss incident.</span>
+            <span><strong>Index every foreign key column</strong></span><span>Foreign key constraints do not automatically create indexes in PostgreSQL or MySQL. Without an index on the foreign key column, any query joining through that column does a full table scan. Add a separate <code>CREATE INDEX</code> for every column that holds a foreign key.</span>
+            <span><strong>Decide whether the link is required or optional</strong></span><span>Can a child row exist without a parent? If not, mark the foreign key column <code>NOT NULL</code> — the database will refuse orphaned rows. If yes, allow NULL. This decision must be made before the first row is written, because adding a NOT NULL constraint later requires a migration that handles all existing NULL values.</span>
+            <span><strong>The ON UPDATE rule</strong></span><span>When using surrogate keys (auto-increment integers or UUIDs), the primary key never changes, so <code>ON UPDATE CASCADE</code> is irrelevant. If you use a natural key as the primary key (an email, a code), it can change — and you must cascade the update to every foreign key that references it. This is one more reason to prefer surrogate keys.</span>
+            <span><strong>Junction table design — three flavours</strong></span><span>A junction table can be: <strong>minimal</strong> (two foreign key columns only, with a composite primary key); <strong>attributed</strong> (extra columns describing the relationship itself, such as an enrollment date, a quantity, or a grade — these attributes belong on the junction because they describe the link, not either entity); or <strong>promoted</strong> (given its own surrogate primary key when other tables need to reference the junction row directly). Choose the simplest flavour that fits.</span>
+            <span><strong>Prevent duplicates in junction tables</strong></span><span>A junction table with a composite primary key (user_id + course_id) automatically prevents duplicate associations. If you use a surrogate key instead, add a UNIQUE constraint on the two foreign key columns. Index both foreign key columns independently — one index for each direction of the join.</span>
+            <span><strong>Self-referencing relationships</strong></span><span>When a table links to itself (users following users, categories containing sub-categories), both foreign keys reference the same table. Add a check constraint to prevent a row from linking to itself (<code>CHECK (follower_id != followed_id)</code>). For symmetric links (A follows B = B follows A), decide whether to store both directions or one: storing both doubles the row count but makes every query a simple equality filter on one column.</span>
+            <span><strong>Polymorphic associations — handle with care</strong></span><span>A generic link where one column holds an entity type and another holds an ID pointing at different tables (e.g. <code>commentable_type = 'Post'</code> and <code>commentable_id = 42</code>) is called a polymorphic association. The database cannot enforce a real foreign key on it, so orphaned references accumulate silently. Prefer separate real foreign keys and separate junction tables for each entity type. If you use polymorphic association, do so knowingly — the database provides no integrity guarantee.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>6 · NORMALIZATION — Is each fact stored in exactly one place?</strong>
+          <div class="sub">Normalization is the quality check that ensures every fact lives in exactly one place. It prevents three categories of bugs before they are written into the schema. Run through these checks before the table is built — fixing them after rows exist is expensive.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>The three anomalies normalization prevents</strong></span><span>Knowing why normalization exists makes the rules easier to remember. An <strong>insert anomaly</strong> means you cannot add one piece of data without also adding unrelated data. An <strong>update anomaly</strong> means the same fact is stored in multiple rows — changing it in one row leaves the others inconsistent. A <strong>delete anomaly</strong> means deleting one row accidentally destroys another fact that had nowhere else to live. All three are caused by storing multiple independent facts in one table.</span>
+            <span><strong>The target: Third Normal Form (3NF)</strong></span><span>Most production databases aim for 3NF. BCNF (Boyce-Codd), 4NF and 5NF exist for rare edge cases but are not required for typical applications. Work through the three forms in order: atomic values first, then partial dependencies, then transitive dependencies. Never skip ahead.</span>
+            <span><strong>First Normal Form (1NF) — atomic values</strong></span><span>Every cell in every column holds exactly one indivisible value. No comma-separated lists, no JSON arrays, no "field1, field2" packed into one column. If a column holds multiple values, it needs to become its own table with one row per value. The test: can you filter, sort or aggregate on this value without splitting it first? If not, it is not atomic.</span>
+            <span><strong>Second Normal Form (2NF) — no partial dependencies</strong></span><span>Every non-key column must depend on the <em>entire</em> primary key, not just part of it. This only matters when the primary key is composite (two or more columns). If a column depends only on one part of the composite key, it belongs in a separate table. Example: in an order_items table with a composite key (order_id, product_id), the product name depends only on product_id — it belongs in the products table, not here.</span>
+            <span><strong>Third Normal Form (3NF) — no transitive dependencies</strong></span><span>Every non-key column must depend directly on the primary key, and nothing else. If column B depends on column A, and column A depends on the primary key, then B has a transitive dependency on the key — it belongs in a separate table with A as its key. The one-line rule: every non-key column depends on the key, the whole key, and nothing but the key.</span>
+            <span><strong>The practical test</strong></span><span>If the same value is repeated verbatim across many rows, it probably belongs in its own table. Example: if a city name appears on hundreds of rows and someone renames the city, every row must be updated — missing one makes the database disagree with itself. Extract the city into a lookup table and link with a foreign key.</span>
+            <span><strong>The snapshot exception</strong></span><span>Some repeated data is intentional and correct. When a fact must be preserved as it was at a specific moment — such as the price of a product at the time of purchase, or the shipping address at the time of delivery — that value must be copied into the record and must not change when the source changes. This is not a normalization violation; it is a historical record. Mark these columns clearly in the schema as snapshots.</span>
+            <span><strong>Do not store derived values (see also Purpose, point 7)</strong></span><span>A value that can be computed from other columns (a total, a count, an age) should not be stored. If it is stored and application logic fails to update it, the stored value will be wrong. The cost is a write risk and an inconsistency risk in exchange for a read convenience. Calculate at query time. The two exceptions — expensive recomputes and immutable snapshots — are covered under Purpose.</span>
+            <span><strong>Normalize first, denormalize only on measurement</strong></span><span>Start with a fully normalized schema. If a specific query is measurably slow after adding indexes and query optimization, consider targeted denormalization. Document every denormalization: which table, which column, why it was added, and what process keeps it consistent. Never denormalize during initial design as a shortcut.</span>
+            <span><strong>Analytics belongs in a separate store</strong></span><span>Wide, flat, denormalized tables are correct for analytics and reporting — but they belong in a data warehouse or a read replica, not in the operational database. If your app needs analytics, write events to a separate store and query it there. The operational database stays normalized.</span>
+            <span><strong>The order of work</strong></span><span>When reviewing a table: (1) check every column for atomic values — 1NF; (2) if the key is composite, check for partial dependencies — 2NF; (3) check every non-key column for transitive dependencies — 3NF; (4) check for repeated verbatim values that should be lookup tables; (5) check for stored derived values that should be removed. Only after all five checks pass is the table ready.</span>
+            <span><strong>JSON columns are not a normalization shortcut</strong></span><span>Storing a list or a set of related fields as a JSON column avoids creating a child table, but it breaks 1NF: the JSON blob is not an atomic value, and the database cannot index, filter or aggregate individual fields inside it efficiently. Use a JSON column only for truly variable, unstructured data where the shape is unknown at design time. If the application ever needs to query on a field inside the JSON, that field belongs in a real column.</span>
+            <span><strong>What to do with each violation you find</strong></span><span>When you discover a normalization violation in an existing schema, choose one of four remedies: (1) <strong>remove</strong> the duplicate column and always derive the value; (2) <strong>compute</strong> it at query time with a view or a generated column; (3) <strong>cache</strong> it deliberately with a trigger as the only writer, so the cache is always consistent; or (4) <strong>accept</strong> it and enforce consistency in application code, with a comment explaining the choice. Count how many rows are affected before adding any constraint — adding a constraint to a live table with violations will fail.</span>
+            <span><strong>The change-frequency decision test</strong></span><span>When uncertain whether a value should be normalized: if it changes frequently (a name, a status, a price), normalize — duplicates will drift. If it rarely or never changes after the fact (an order total at payment, a snapshot price on an invoice line), it is safe to store a copy and treat it as a historical record. Apply this test per column, not per table.</span>
+            <span><strong>Practical counter exception</strong></span><span>A stored aggregate that is updated by a single, controlled writer is an accepted exception. The most common example is a like_count or reply_count column on a parent row, incremented and decremented atomically in the same transaction as the child insert or delete. This avoids a COUNT query on every page load. The rule: the counter must be updated in the same database transaction as the event that changes it — never in a separate step, never in application code that could fail between the two writes.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>7 · CONSTRAINTS — What rules does the database enforce on this table?</strong>
+          <div class="sub">Constraints are the database's guarantees. They enforce correctness at write time, not just at read time. Never rely on application code alone to enforce data rules — application code can be bypassed; a database constraint cannot.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>NOT NULL</strong></span><span>Every column that must always have a value is marked NOT NULL. If a column can legitimately be absent, allow NULL explicitly and document why. Never leave nullability as an accident of default settings.</span>
+            <span><strong>UNIQUE</strong></span><span>Columns whose values must not repeat across rows get a UNIQUE constraint: email, username, slug, external reference codes. A unique constraint also creates an index automatically — this is the only case where a separate CREATE INDEX is not needed.</span>
+            <span><strong>CHECK</strong></span><span>Business rules that restrict a column's value go in a CHECK constraint: a price must be non-negative (<code>CHECK (price &gt;= 0)</code>), a status must be one of a known set, a percentage must be between 0 and 100. If the rule can be expressed as a boolean expression on the column's value, it belongs here, not in application code.</span>
+            <span><strong>DEFAULT values</strong></span><span>Columns with a sensible default get one at the database level: <code>is_active DEFAULT TRUE</code>, <code>created_at DEFAULT NOW()</code>, <code>status DEFAULT 'pending'</code>. A default set at the database level applies regardless of which tool or script writes the row.</span>
+            <span><strong>Foreign key constraints</strong></span><span>Every column that references another table has a real FOREIGN KEY constraint with an explicit ON DELETE and ON UPDATE rule. This is covered in full under Relationships (section 5) — verify it is present before the table is approved.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>2 · NULL or NOT NULL — Can this column be empty?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Default to NOT NULL.</strong> Nullable columns allow bad data and cost more storage. Require a reason to allow null — never nullable by default.</span>
+<span>2. <strong>Valid reasons for null.</strong> Missing information to be collected later; optional information that genuinely does not apply. Document every nullable column: what does null mean here?</span>
+<span>3. <strong>Always state it explicitly.</strong> Never rely on the engine default — write NOT NULL or NULL in every column definition so intent is on record.</span>
+<span>4. <strong>Null ≠ empty string ≠ zero.</strong> NULL means "no value". Zero is a real integer (4 bytes stored). Empty string is a real string. Choose based on meaning — "unknown" and "zero" are different facts.</span>
+<span>5. <strong>Nullable flags (booleans).</strong> A nullable yes/no is allowed only when "skipped / unknown" is a genuine third state. Document it. Otherwise use NOT NULL with a default.</span>
+<span>6. <strong>Nullable + UNIQUE.</strong> Optional unique fields (phone number, external ID) need NULL because multiple rows with no value are allowed; most engines treat NULLs as distinct for UNIQUE. Know which rows the constraint exempts.</span>
+<span>7. <strong>Adding NOT NULL later is painful.</strong> An ALTER TABLE fails if existing rows have nulls. Decide before the first row; if migrating: fill the nulls first, then add the constraint.</span>
+<span>8. <strong>Comparing: IS NULL / IS NOT NULL only.</strong> WHERE col = NULL always returns nothing — NULLs are not equal to anything, not even each other. Always use IS NULL or IS NOT NULL.</span>
+<span>9. <strong>The NOT IN trap.</strong> NOT IN with a NULL anywhere in the list makes the whole condition UNKNOWN for every row — returning zero results. Use NOT EXISTS or exclude NULLs explicitly.</span>
+<span>10. <strong>Arithmetic with NULL.</strong> Any expression involving NULL produces NULL (5 + NULL = NULL). One nullable column can silently blank a whole computed total.</span>
+<span>11. <strong>COALESCE for safe defaults.</strong> Use COALESCE(col, 0) before arithmetic — but only when replacing null with zero is semantically correct; a blind replacement can change the meaning of the data.</span>
+<span>12. <strong>COUNT(*) vs COUNT(col).</strong> COUNT(*) counts rows; COUNT(col) skips NULLs. This is the most common null-related bug in aggregation queries.</span>
+<span>13. <strong>JOINs and nullable keys.</strong> A nullable FK or join key can silently drop rows. Know whether your JOIN is inner, outer, or crossing a nullable column before you write it.</span>
+<span>14. <strong>The best null handling: not storing one.</strong> When null has no meaningful interpretation in a column, use NOT NULL with a sensible default instead of allowing it and writing workarounds everywhere.</span>
+</div></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>3 · DEFAULT VALUE — What value does this column start with?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Use defaults where the value is clear and predictable.</strong> Status columns (active, pending), audit timestamps (created_at), counters starting at zero — these are good candidates. Defaults simplify inserts and enforce consistency.</span>
+<span>2. <strong>Don't overuse them.</strong> Required fields like a name or an email should have no default so a missing value is caught immediately, not silently filled. Excessive defaults hide bad data.</span>
+<span>3. <strong>Defaults and NOT NULL work together.</strong> A default is the main tool for avoiding NULL — give the column a sensible starting value and mark it NOT NULL. Only allow NULL where absence is a documented, meaningful state.</span>
+<span>4. <strong>Default must match the column type.</strong> The default value must be compatible with the column's data type. A text default on an integer column will be rejected or silently coerced.</span>
+<span>5. <strong>Timestamps: use CURRENT_TIMESTAMP.</strong> For created_at and similar audit columns, use the database's current-timestamp function, not an application-side value. The database clock is consistent; the app clock is not.</span>
+<span>6. <strong>A default on an existing column does NOT rewrite rows.</strong> ALTER TABLE to add a default only affects future inserts. Old rows keep whatever value they had. Never assume existing data was updated.</span>
+<span>7. <strong>A default and a backfill are different jobs.</strong> To update existing rows, write a backfill migration explicitly. SET DEFAULT only controls what new inserts get — it is not a backfill.</span>
+<span>8. <strong>Defaults pair well with CHECK constraints.</strong> A default of 0 for a quantity column plus CHECK (quantity >= 0) means every row starts valid and stays valid.</span>
+<span>9. <strong>Safe way to add a column with a computed default.</strong> On large tables: add the column without a default → set the default for new rows → backfill existing rows in batches. Doing it in one ALTER TABLE can lock the table.</span>
+<span>10. <strong>Defaults live in the database OR in the application — decide which.</strong> An ORM (like Django) may apply defaults in code before the SQL is sent. Database and code defaults can disagree. Document where each default lives.</span>
+<span>11. <strong>Unique values per row cannot come from a plain default.</strong> DEFAULT only stores one constant value. For per-row unique values (generated IDs, tokens), populate them in code or with a database function, not DEFAULT.</span>
+<span>12. <strong>Test inserts with omitted columns.</strong> After setting a default, run an INSERT without that column and confirm the row looks right. Defaults are silent and easy to misconfigure.</span>
+<span>13. <strong>Defaults can wrong for existing rows.</strong> Adding a column with DEFAULT 'active' is only safe if 'active' is correct for every existing row. If some rows should be 'inactive', the default has just written bad data into production.</span>
+<span>14. <strong>Defaults that age badly.</strong> If most rows carry the same default value months later, the app may never be forcing a real choice. For important fields where every user must decide, no default is safer than a convenient one.</span>
+</div></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>4 · UNIQUE — Must this value be unique across all rows?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Let the database enforce it.</strong> UNIQUE is a rule, not decoration. The database enforces it at write time, preventing race conditions that app code alone cannot catch.</span>
+<span>2. <strong>Never rely on a code-only pre-check.</strong> Two requests can arrive simultaneously, a different API can skip the check, or a background job may write directly. Correct pattern: friendly pre-check in the app → database constraint as the final authority → catch the error on the rare race.</span>
+<span>3. <strong>The pre-check race has a name.</strong> A SELECT-then-INSERT check has a textbook time-of-check-to-time-of-use (TOCTOU) race condition. The DB constraint is the fix.</span>
+<span>4. <strong>NULLs and UNIQUE.</strong> Most databases allow multiple NULL values in a UNIQUE column. If you truly need uniqueness, combine UNIQUE with NOT NULL. For optional fields, NULLs being exempt is usually correct.</span>
+<span>5. <strong>Case sensitivity.</strong> Uniqueness may be case-sensitive depending on collation. Use a case-insensitive collation or store a normalized form (lowercase email) and index that.</span>
+<span>6. <strong>Composite uniqueness.</strong> Use a table-level UNIQUE constraint across multiple columns (e.g. store + product_code together). Test that the same combination twice is rejected.</span>
+<span>7. <strong>Soft delete and UNIQUE.</strong> Soft-deleted rows can block re-creation of the same value. Fix with a partial unique index that applies only where deleted_at IS NULL. PostgreSQL and SQLite both support this.</span>
+<span>8. <strong>Name and document it.</strong> Name partial indexes to reflect their purpose. Document why uniqueness is required — not just that it is.</span>
+<span>9. <strong>Know the cost.</strong> Every insert and update requires an index check: slower writes, extra storage, and a potential bottleneck under heavy concurrent writes.</span>
+<span>10. <strong>When a unique index is not right.</strong> Highly volatile data (the index maintenance cost outweighs the benefit) and low-cardinality columns (a boolean flag) are poor candidates.</span>
+<span>11. <strong>UNIQUE does not handle concurrent callers automatically.</strong> A unique key prevents the duplicate but does not tell a concurrent caller what response to give. Idempotency handling belongs in the API contract layer.</span>
+<span>12. <strong>Test edge cases.</strong> Validate behavior with NULLs, duplicates in soft-deleted rows, boundary conditions, and concurrent inserts under load.</span>
+</div></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>5 · FOREIGN KEY — Does this column link to another table?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Match the types exactly.</strong> The FK column must share the same data type as the referenced PK. If the PK is INTEGER, the FK must be INTEGER — not a smaller variant.</span>
+<span>2. <strong>Name it clearly.</strong> Use the referenced table name + _id (e.g. customer_id). The name should identify the field as a FK and point to its table.</span>
+<span>3. <strong>Add context when two FKs point to the same table.</strong> If a table has two links to the same table, include the role in the name: shipping_address_id and billing_address_id, not address_id twice.</span>
+<span>4. <strong>Name the constraint itself.</strong> Convention: fk_&lt;child_table&gt;_&lt;referenced_column&gt;. Named constraints produce readable error messages and are easier to drop or alter later.</span>
+<span>5. <strong>Always declare it.</strong> Never leave a referencing column implicit. The constraint is the only reliable way to maintain referential integrity across inserts, updates, and deletes.</span>
+<span>6. <strong>Index the FK column.</strong> Add an index on the FK column before or alongside the constraint. Without it, every delete or update on the parent table scans the child table.</span>
+<span>7. <strong>Required or optional.</strong> A required link is NOT NULL; an optional one is nullable and documented with what NULL means (e.g. "not yet assigned").</span>
+<span>8. <strong>SQLite: foreign keys are OFF by default.</strong> Each connection must run <code>PRAGMA foreign_keys = ON</code> immediately after connecting — the pragma is per-connection, not per-file. Forgetting it is the single most common FK mistake in SQLite: constraints silently do nothing. Run it before any other statement, never inside a transaction.</span>
+<span>9. <strong>SQLite: orphans can exist silently.</strong> A database file with FKs declared can still contain orphaned rows from connections that never enabled the pragma. Run <code>PRAGMA foreign_key_check</code> after migrations or bulk imports.</span>
+<span>10. <strong>Bulk loading: disable, load, verify.</strong> Turning off FK checks during a large import and re-enabling then verifying after is faster than enforcing on every row — but always run the check afterwards.</span>
+<span>11. <strong>Deferred constraints.</strong> FKs can be deferred until the end of a transaction, which removes the pressure to insert in the right order. In SQLite, deferred vs. immediate is set at constraint creation time — it cannot be changed per-transaction later.</span>
+<span>12. <strong>Document the delete rule.</strong> Write down which delete behaviour you chose (CASCADE, SET NULL, RESTRICT, NO ACTION) and why, in the migration file. This is per-link decision from Level 2 Q5 — record it at the column level too.</span>
+</div></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>7 · CHECK CONSTRAINTS — Does this column need a value rule enforced by the database?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Ask the question for every column.</strong> After deciding data type and nullability, ask: is there a range, minimum, maximum, or allowed set of values this column must always satisfy? If yes, write a CHECK constraint — do not rely on the application to enforce it.</span>
+<span>2. <strong>Ranges and minimums.</strong> Numeric columns that cannot be negative get CHECK (col &gt;= 0). Quantities get CHECK (quantity &gt;= 1). Percentages get CHECK (rate BETWEEN 0 AND 100). Prices get CHECK (price &gt; 0). Write the rule from the feature spec, not from habit.</span>
+<span>3. <strong>Allow-lists for stable short sets.</strong> A status or type column with 3–5 fixed values gets CHECK (status IN ('active', 'inactive', 'pending')). For any set that is likely to grow beyond 5 values or change over time, use a lookup table with a FK instead — adding a value to a lookup table requires no migration; adding a value to a CHECK constraint does.</span>
+<span>4. <strong>Cross-column rules.</strong> Rules that compare two columns in the same row (start_date &lt;= end_date, min_price &lt;= max_price) go as a table-level CHECK constraint — they cannot be on a single column. Record the decision in the per-column note for both columns involved.</span>
+<span>5. <strong>CHECK constraints cannot cross rows or tables.</strong> A CHECK can only reference columns from the row being inserted or updated — no subqueries, no references to other tables, no aggregates. Business rules that span rows or tables are enforced in the service layer or by triggers, not by CHECK.</span>
+<span>6. <strong>No non-deterministic functions.</strong> CHECK (created_at &gt;= NOW()) is not allowed — NOW() is non-deterministic. Checks must produce the same result for the same row data every time.</span>
+<span>7. <strong>Name every CHECK constraint.</strong> Auto-generated names are unreadable in error messages. Convention: chk_&lt;table&gt;_&lt;description&gt; (e.g. chk_orders_positive_amount). Named constraints can also be dropped or altered by name later.</span>
+<span>8. <strong>Add CHECKs early.</strong> Adding a CHECK constraint to an existing table requires validating every existing row — if any row violates the rule, the migration fails. Add constraints when the table is new and the data is clean.</span>
+<span>9. <strong>SQLite CHECK behaviour.</strong> SQLite enforces CHECK constraints. However, SQLite does not enforce type constraints — a CHECK is the only way to validate a column's range or allowed values at the database level in SQLite.</span>
+<span>10. <strong>Document each constraint.</strong> In the migration file, add a comment explaining what the constraint enforces and why. Future maintainers need to know whether a constraint is a business rule or a data quality guard before changing it.</span>
+</div></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-physical" class="page" role="tabpanel">
+  <h1>Database Physical — engine and indexes checklist</h1>
+  <p class="lead">Real engine types, money and time columns, indexes for named query patterns only, audit columns.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Engine & indexes</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10 &middot; CONCURRENCY &mdash; how do simultaneous writes stay safe?</strong><div class="sub">Default is <strong>optimistic locking</strong>: every updatable table carries a <code>version</code> column; an update runs <code>WHERE version = expected</code>; zero rows changed means a stale write and returns the conflict error from the contract. <strong>Pessimistic locking</strong> (<code>SELECT FOR UPDATE</code>) is the rare exception, only for true high-contention rows, always with a timeout. <strong>Deadlock rule:</strong> lock tables in the same order everywhere, keep transactions short, and never make a network call while holding a lock.</div></div></li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>8 · INDEXES — What queries does this table serve, and are they indexed?</strong>
+          <div class="sub">An index speeds up reads and slows down writes. Each index is a decision, not a default. Add indexes based on the actual queries the application runs, not on speculation.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Primary key index</strong></span><span>Always present — the database creates it automatically. Verify it was not accidentally dropped.</span>
+            <span><strong>Foreign key columns</strong></span><span>Index every foreign key column. PostgreSQL and MySQL do not create these automatically. Without the index, any join through that column does a full table scan. This is the most common missing index.</span>
+            <span><strong>WHERE and ORDER BY columns</strong></span><span>For every common query, identify the columns in its WHERE and ORDER BY clauses. Add an index on those columns. A query on <code>WHERE status = 'active' ORDER BY created_at</code> benefits from a composite index on <code>(status, created_at)</code>.</span>
+            <span><strong>Composite index column order</strong></span><span>Put the most selective column first in a composite index (the one that filters to the fewest rows). An index on <code>(status, user_id)</code> is useless for queries that filter only on <code>user_id</code>; reverse the order.</span>
+            <span><strong>No over-indexing</strong></span><span>Every index costs write time and disk space. A table with ten indexes is slow to insert into. Aim for the minimum set that covers the actual queries. Remove indexes that no query uses — the query planner will tell you.</span>
+            <span><strong>Document the reason</strong></span><span>Write a comment in the migration file for every index, naming the query it serves. An index with no documented reason will be removed by the next developer who thinks it is unused.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>9 · DATA TYPES — Does every column use the correct type and size?</strong>
+          <div class="sub">Column types are set at table creation. Changing a type later on a live table is a migration that may lock the table and require a data transformation. Choose correctly the first time.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Numbers</strong></span><span>Store numbers as numeric types, never as text. Monetary values use <code>DECIMAL(precision, scale)</code> — never <code>FLOAT</code> or <code>DOUBLE</code>, which round. Counts and IDs use <code>INTEGER</code> or <code>BIGINT</code>. Percentages and ratios use <code>NUMERIC</code>.</span>
+            <span><strong>Timestamps</strong></span><span>Use <code>TIMESTAMPTZ</code> (timestamp with time zone) for every date-time column. Plain <code>TIMESTAMP</code> has no time zone and breaks across regions. Exception: SQLite has no native timestamptz — store UTC as ISO 8601 text and document it.</span>
+            <span><strong>Booleans</strong></span><span>Use a native boolean type. Never use an integer flag (0/1) or a character column ('Y'/'N') as a substitute. Boolean columns are cheaper to index and clearer in queries.</span>
+            <span><strong>Text sizing</strong></span><span>Use <code>TEXT</code> for variable-length strings with no meaningful maximum (descriptions, notes, body content). Use <code>VARCHAR(n)</code> only when the business rule imposes a true maximum (a country code is always 2 characters, a phone number has a known maximum). Never use <code>CHAR(n)</code> for variable-length data — it pads with spaces.</span>
+            <span><strong>Enums</strong></span><span>For a fixed list of values, prefer a lookup table with a foreign key over a database ENUM type. ENUM types are hard to extend without a migration. If you use PostgreSQL's native ENUM, adding a value requires an ALTER TYPE statement.</span>
+            <span><strong>Traceability</strong></span><span>Every column's type must be justifiable from the feature spec, domain model, or L4 contract. A type chosen without a documented source is not approved.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>1 · DATA TYPE — What kind of value does this column hold?</strong>
+          <div class="sub">The data type is the first constraint on a column. The right type lets the database validate data, store it efficiently, and index it correctly. The wrong type causes silent data loss, slow queries, or precision bugs that are very hard to find later.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Ask about the data first</strong></span><span>Before picking a type, answer three questions: Will this value ever be negative? Will it have fractional parts? What is the maximum length or size it could ever be? The answers determine the type. Never pick a type by habit or convention without answering these first.</span>
+            <span><strong>Choose the smallest type that safely fits</strong></span><span>Smaller types mean tighter rows and faster indexes. Use SMALLINT (2 bytes) only if the range is truly small and will never grow. Use BIGINT for primary keys and counters that could grow large — the cost of a wider type on a primary key is small and the cost of migrating from INT to BIGINT on a large table is very high. When in doubt, use the larger type for keys.</span>
+            <span><strong>Use the most meaningful type</strong></span><span>Use DATE (not TEXT) for calendar dates. Use BOOLEAN (not a 1/0 integer or a 'Y'/'N' string) for true/false. Use JSONB (not TEXT) for JSON in PostgreSQL. Use BLOB (not TEXT) for binary data. The database can validate, index, and query a typed column; it cannot do any of that reliably on a TEXT column holding the same data.</span>
+            <span><strong>Never use FLOAT for exact values</strong></span><span>FLOAT and DOUBLE store approximations, not exact values. They round in tiny ways that accumulate: two floats that look equal may not compare as equal, and totals will not add up. Use DECIMAL(precision, scale) or NUMERIC for any value that must be exact — money, quantities, measurements, rates. Store an explicit scale (e.g. DECIMAL(10,2)) rather than relying on defaults.</span>
+            <span><strong>Money in minor units as an alternative</strong></span><span>An alternative to DECIMAL for money is to store the value as a BIGINT of the smallest currency unit (cents, pence, fils). This is exact, requires no floating-point arithmetic, and avoids scale decisions. When using this pattern, name the column clearly (e.g. <code>amount_cents</code>) and document the unit in the schema.</span>
+            <span><strong>Numbers that aren't really numbers</strong></span><span>If you never do arithmetic on a value, store it as TEXT even if it looks like a number. Zip codes, phone numbers, ID codes, and credit card numbers are TEXT: a zip code can have a leading zero that integer storage would silently drop, and a phone number is never added or averaged. The rule: if you wouldn't multiply it, it's probably TEXT.</span>
+            <span><strong>Text encoding — use Unicode</strong></span><span>Use a Unicode-capable type or collation (UTF-8) for all text columns that could hold names, messages, or user input. Non-Unicode collations silently mangle accented characters, emoji, and non-Latin scripts. In PostgreSQL and SQLite, the default encoding is UTF-8. In MySQL, explicitly set the column or table charset to utf8mb4 (not utf8, which is a MySQL alias that only supports 3-byte Unicode and breaks on emoji).</span>
+            <span><strong>Text length — be explicit</strong></span><span>Do not use VARCHAR(255) for every text column out of habit. Set a realistic maximum: a username might be VARCHAR(50), a country code CHAR(2), a URL VARCHAR(2048). Fixed-length values (country codes, currency codes, status codes that are always the same length) use CHAR, not VARCHAR — CHAR is slightly faster for equality comparisons and signals the constraint clearly. Reserve TEXT (unbounded) for content that genuinely has no maximum.</span>
+            <span><strong>Fixed lists — enum or lookup table</strong></span><span>When a column holds one of a small, known set of values (a status, a category, a type), use a database ENUM or a foreign key to a lookup table, not free text. Free text produces misspellings and inconsistent values. ENUM is convenient but bakes the allowed values into the schema — adding a new value requires a schema migration, and in production the list almost always grows. A lookup table is more flexible: add a row, no migration needed. Prefer the lookup table for any list that might grow.</span>
+            <span><strong>Time — always timezone-aware, always UTC</strong></span><span>Store all moments in time using a timezone-aware type (TIMESTAMPTZ in PostgreSQL; DATETIME with explicit UTC handling in MySQL). Store values in UTC and convert to the user's timezone only at display time. Plain TIMESTAMP in MySQL overflows on 2038-01-19 (the Unix epoch limit) — use DATETIME for any date that may be after that. In SQLite, store timestamps as ISO 8601 text in UTC (e.g. <code>2024-06-01T14:30:00Z</code>). This matches Database Level 1, Rule 3.</span>
+            <span><strong>Files do not belong in the database</strong></span><span>Do not store file contents (images, PDFs, videos, documents) as BLOB columns in the database. Large binary data bloats the database, makes backups slow, and cannot be served efficiently. Store files in object storage (S3, GCS, R2) and keep only the file reference (a URL or a path) and its metadata (size, MIME type, upload timestamp) in the database.</span>
+            <span><strong>Store UUIDs compactly</strong></span><span>A UUID stored as a TEXT string uses 36 characters (32 hex digits + 4 dashes). Stored as a binary type (UUID in PostgreSQL, BINARY(16) in MySQL), it uses 16 bytes — 55% smaller. Smaller primary keys mean smaller indexes and faster joins. In databases without a native UUID type, use BINARY(16) and convert at the application layer. Never compare UUIDs stored as TEXT using case-insensitive collation — use the binary type or normalise to lowercase consistently.</span>
+            <span><strong>SQLite type affinity</strong></span><span>SQLite does not enforce column types — it uses type affinity, a loose suggestion. A column declared as INTEGER can store text without error. This means every type constraint in this list must be enforced by the application or by a CHECK constraint, not by the database engine itself. Write CHECK constraints explicitly for any column where type correctness matters.</span>
+            <span><strong>Document the choice</strong></span><span>For any non-obvious type decision — storing money as cents, using BINARY(16) for UUIDs, a TEXT column with a specific format — add a comment in the schema migration file explaining the choice. Future maintainers (and AI coding tools) cannot infer the intent from the type alone.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>6 · INDEX — Will this column be searched or filtered often?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Index what you actually search.</strong> Add an index only on columns used in real WHERE, JOIN, or ORDER BY clauses. Verify the index is being used — do not assume.</span>
+<span>2. <strong>Automatic indexes.</strong> A PRIMARY KEY and a UNIQUE constraint each create an index automatically. No manual index needed for those columns.</span>
+<span>3. <strong>Foreign keys are not auto-indexed.</strong> An unindexed FK column is a very common cause of slow joins and slow cascading deletes. Always add an index on FK columns manually.</span>
+<span>4. <strong>Know the cost.</strong> Every index adds write overhead on INSERT, UPDATE, and DELETE. Monitor and remove unused indexes — they slow writes for no gain.</span>
+<span>5. <strong>Composite index column order matters.</strong> The database uses a composite index only if the query filters on columns from left to right, starting at the first (leftmost prefix rule). Wrong order = index ignored.</span>
+<span>6. <strong>How to order composite columns.</strong> Put the most frequently filtered, equality-based columns first; range-based columns last. Query shapes matter more than "most selective column first" as a universal rule.</span>
+<span>7. <strong>Skip low-cardinality columns.</strong> A boolean flag or a status column with only a few distinct values gains little from an index and adds unnecessary write overhead.</span>
+<span>8. <strong>Don't wrap the column in a function.</strong> WHERE LOWER(email) = ? bypasses the index on email. Fixes: store data already normalized, create an expression index on LOWER(email), or use full-text search.</span>
+<span>9. <strong>Wildcards and the index.</strong> A prefix wildcard (LIKE '%term') forces a full scan. A trailing wildcard (LIKE 'term%') can use the index. Store normalized, searchable text.</span>
+<span>10. <strong>Type mismatches force a scan.</strong> Comparing a TEXT column to an integer (or vice versa) can bypass the index entirely. Match types in queries to match the column type.</span>
+<span>11. <strong>Partial indexes.</strong> An index with a WHERE clause (e.g. WHERE deleted_at IS NULL) covers only the matching rows — much smaller and faster. SQLite supports partial indexes.</span>
+<span>12. <strong>Covering indexes.</strong> If the index contains every column the query needs, the database answers without touching the main table rows. Powerful, but adding too many columns duplicates the table.</span>
+<span>13. <strong>Don't guess — use EXPLAIN.</strong> Run EXPLAIN QUERY PLAN (SQLite) or EXPLAIN ANALYZE (PostgreSQL) to see which index is used, or why none is. Never optimize without measuring.</span>
+<span>14. <strong>Avoid wide columns in indexes.</strong> Large text columns bloat the index, increase memory pressure, and slow every write. Index a hash or a prefix instead when full-text search is not needed.</span>
+</div></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>9 · GENERATED COLUMNS — Can this column's value be derived from other columns in the same row?</strong>
+          <div class="sub"><div class="grid-2col">
+<span>1. <strong>Ask the question.</strong> Before storing a value, ask: is this value fully determined by other columns in the same row? If yes, it is a candidate for a generated (computed) column. Examples: subtotal = unit_price * quantity, full_name = first_name || ' ' || last_name, age_days = CURRENT_DATE - birth_date.</span>
+<span>2. <strong>Generated columns stay consistent automatically.</strong> The database recomputes the value whenever the source columns change. There is no synchronisation logic to maintain and no risk of the derived value going stale.</span>
+<span>3. <strong>STORED vs VIRTUAL.</strong> STORED computed columns write the value to disk — they can be indexed and read like any column. VIRTUAL columns compute on read and use no storage. PostgreSQL supports only STORED (VIRTUAL is planned for a future release). SQLite supports STORED and VIRTUAL. Choose STORED when you need to index the column or when it is read often.</span>
+<span>4. <strong>Generated columns can be indexed.</strong> A STORED generated column can carry an index just like any other column. This is how to create a functional index (e.g. index on LOWER(email)) when the database does not support expression indexes directly.</span>
+<span>5. <strong>Limitations: same-row only.</strong> A generated column expression can reference only other columns from the same row. No subqueries, no references to other tables, no aggregates. Cross-table derived values belong in a view or in the application layer.</span>
+<span>6. <strong>Deterministic expressions only.</strong> The expression must produce the same output for the same inputs every time. Functions like NOW() or RANDOM() are not allowed in a generated column definition.</span>
+<span>7. <strong>Do not write to a generated column.</strong> INSERT and UPDATE statements must not supply a value for a generated column — the database ignores or rejects it depending on the engine. The ORM mapping (if any) must mark the field as not insertable and not updatable.</span>
+<span>8. <strong>Document the formula.</strong> Add a comment in the migration file: what is computed, what columns it depends on, and why storing it is preferable to computing it in the application. The formula is part of the schema contract.</span>
+<span>9. <strong>When not to use a generated column.</strong> If the derivation requires data from another table, or if the formula is likely to change with business rules, keep the value in the application layer or in a view. Generated column expressions are schema-level code — changing them requires a migration.</span>
+</div></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-migrate" class="page" role="tabpanel">
+  <h1>Database Migrations — source of truth checklist</h1>
+  <p class="lead">Versioned migration files, destructive-change rehearsal, generated ERD in repo, constraint tests wired to CI.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">Migrations</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>5 · DOCUMENTATION — Where is the schema documented?</strong>
+          <div class="sub">A database schema without documentation is an undocumented API. A new developer, or your future self, must be able to understand the data model without asking anyone. Keep documentation next to the migration files in version control so it stays in sync with the real schema.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Two documents together</strong></span><span>Maintain both an ER diagram (the visual map of tables and relationships) and a written table-by-table reference (purpose, columns, types, keys, constraints). The diagram shows the overview; the written reference carries the per-column detail. Neither replaces the other.</span>
+            <span><strong>Comments in the schema</strong></span><span>Add comments to tables and columns directly in the database or migration files. A comment on a column is the first place a developer looks. Use it to explain purpose, valid values, or any non-obvious rule.</span>
+            <span><strong>Explain the non-obvious</strong></span><span>Record why a column is nullable, what the allowed values for a status column are, why a particular index exists, and what a cryptic field name means. Obvious columns need no note; ambiguous ones always do.</span>
+            <span><strong>Data dictionary</strong></span><span>For any column whose meaning is not clear from its name, write a one-line entry: what it means, what values are valid, and who owns it. This is especially important for status fields, type enums, and flag columns.</span>
+            <span><strong>Change log</strong></span><span>Each migration file documents what changed, why it changed, whether the migration is reversible, and any data transformation it performed. Note when a column was added and what filled existing rows. This is the history of the database.</span>
+            <span><strong>Keep it in sync</strong></span><span>Documentation that drifts from the real schema is worse than no documentation, because it actively misleads. Update the ER diagram and reference on the same pull request as the migration file. This ties directly to the universal contract rule: the written description must always match the real thing.</span>
+          </span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="db-verify" class="page" role="tabpanel">
+  <h1>Database Verification — after build</h1>
+  <p class="lead">Post-build proof: constraints reject bad data, delete rules fire, diagram matches schema, indexes match named queries.</p>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">After build</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>3 · BACKUPS — How is the data protected?</strong>
+          <div class="sub">A backup is a spare copy of the database kept so that if something breaks, is deleted, or is corrupted, you can bring it back. The backup plan is decided once and automated. Without a tested backup, a failed migration or a bad deployment can destroy data permanently.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>3-2-1 rule</strong></span><span>3 copies of the data, on 2 different types of storage, with 1 stored offsite (a different server, region, or cloud account). The live database counts as one of the three.</span>
+            <span><strong>Immutable copy</strong></span><span>At least one backup copy must be offline or immutable — locked so it cannot be modified or deleted even by administrators. This protects against ransomware and accidental mass deletion.</span>
+            <span><strong>Schedule</strong></span><span>Automate backups on a schedule that matches how much data loss the app can accept. Daily is the minimum for most apps. If the app changes frequently, back up more often.</span>
+            <span><strong>Before every migration</strong></span><span>Before any schema change or data migration, take a manual backup first. If the migration fails, this is the restore point. Never run a migration without one.</span>
+            <span><strong>Encrypt backups</strong></span><span>Backups are encrypted at rest and in transit. A backup file sitting on a server is as sensitive as the live database — treat it the same way. Use the same access controls.</span>
+            <span><strong>Test restores</strong></span><span>Untested backups are not backups. Restore from backup into a test environment at least once a quarter. Confirm the data is intact and the app runs correctly against it. Automate the backup, but test the restore manually on a schedule.</span>
+            <span><strong>Recovery point</strong></span><span>Decide the maximum acceptable data loss (the recovery point objective). A daily backup means up to one day of data could be lost in a failure. If that is too much, back up more frequently.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>4 · SECURITY — Who can access what?</strong>
+          <div class="sub">Database security is about who can reach data and what they can do with it. These ten points come from OWASP and industry standards (CIS Benchmarks). They are the non-negotiable baseline for any app that holds user data.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>1 · Parameterized queries</strong></span><span>Never build a database command by pasting user input into a string. Keep the user's input separate from the command the database runs. An ORM does this by default. Skipping this opens the app to SQL injection — the most common database attack, where an attacker sends input that changes the command itself.</span>
+            <span><strong>2 · Least privilege</strong></span><span>The app connects to the database with an account that has only the permissions it needs: read and write on its own tables, nothing else. Never use the root or admin account from application code. Run the database service under a low-privileged operating system account. If one part is compromised, the damage stays small.</span>
+            <span><strong>3 · Encryption</strong></span><span>Encrypt data at rest (the database files on disk) and in transit (the connection between the app and the database). Use TLS for connections. Apply extra encryption to the most sensitive columns — personal data, tokens — beyond the full-disk encryption the server provides.</span>
+            <span><strong>4 · Secrets out of code</strong></span><span>Database connection strings, passwords, and API keys must never be in source code or committed to version control. Store them in environment variables or a secret manager. Rotate credentials on a schedule and immediately if a leak is suspected.</span>
+            <span><strong>5 · No public internet access</strong></span><span>The database must not be reachable from the public internet. It sits behind the application server or inside a private network. Only the application layer talks to the database. For file-based databases (SQLite), the file must not be in a publicly accessible folder.</span>
+            <span><strong>6 · Audit and patch</strong></span><span>Log queries and connections. Alert on unusual or bulk access. Apply database software patches on a monthly schedule — known vulnerabilities are actively exploited. Automate patch alerts so nothing is missed.</span>
+            <span><strong>7 · Hardened setup</strong></span><span>Harden the server using a secure baseline such as the CIS Benchmarks. Disable features and accounts that the app does not use. Remove sample databases and default accounts that ship with the database software.</span>
+            <span><strong>8 · Password hashing</strong></span><span>Never store passwords in plain text, and never use a fast hash (MD5, SHA-1, SHA-256) for passwords. Use a slow, purpose-built algorithm: Argon2id (preferred), bcrypt, or PBKDF2. Add a unique random salt to each password before hashing so two identical passwords produce different hashes.</span>
+            <span><strong>9 · Sensitive column protection</strong></span><span>Identify every column that holds personal data, authentication tokens, or financial information. Apply column-level or field-level access controls so only the roles that need it can read it. Sensitive values must never appear in logs, error messages, or crash reports.</span>
+            <span><strong>10 · Audit trail off-server</strong></span><span>Forward audit logs to a separate system outside the database server. If an attacker gains access, they can erase logs on the server — but not on a separate log store. Alert on privileged access, bulk reads, and after-hours queries.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>6 · DATA LIFETIME — How long is data kept, and what happens when it expires?</strong>
+          <div class="sub">Not all data is kept forever. Decide the lifetime of each kind of data before writing the first table. Data without a retention rule accumulates indefinitely, filling storage and creating privacy and legal risk.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Layer by purpose</strong></span><span>Separate raw or staging data from production data. Raw data (collected pages, job inputs, unvalidated records) moves through a staging layer, is checked, and only the useful parts reach the production tables. Each layer gets its own lifetime: raw data may be kept for 7–30 days; normalised records are kept longer.</span>
+            <span><strong>Retention windows</strong></span><span>Set an explicit retention period for each category: raw content, normalised records, job history, audit logs. Write it down. "Keep forever" is a decision, not a default — make it deliberately.</span>
+            <span><strong>TTL for caches and temporary rows</strong></span><span>Cached or temporary rows store a timestamp when they were created and expire automatically after a time-to-live (TTL). The TTL is chosen based on how often the underlying data changes. Expired rows are removed on a schedule, not by hand.</span>
+            <span><strong>Automatic cleanup</strong></span><span>Expiry must be automated. A scheduled job or database event deletes or archives rows whose retention period has passed. Never rely on manual cleanup — it will not happen consistently.</span>
+            <span><strong>Privacy and legal rules</strong></span><span>Some data must be deleted by a certain date under privacy law (GDPR, for example) or kept for a minimum period under other regulations. Know which rules apply to each kind of data and encode the deadline as the retention period.</span>
+            <span><strong>Encrypt temporary data too</strong></span><span>Staging tables, job queues, and log tables are as sensitive as production tables. Apply the same encryption and access controls to temporary data as to permanent data.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>7 · COMPLIANCE SCOPE — What regulations apply to this data?</strong>
+          <div class="sub">Decide before the first table is created whether the database will hold regulated data. The answer determines the encryption level, audit depth, region, and retention rules you must build in from the start — not add later.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Identify the data categories</strong></span><span>Determine whether any table will hold personal data (PII), health data (PHI/HIPAA), payment card data (PCI-DSS), or EU-resident data (GDPR). Write it down before any table is designed.</span>
+            <span><strong>PHI / HIPAA</strong></span><span>Health data requires a Business Associate Agreement (BAA) with the cloud provider, encryption at rest and in transit, audit logging of every read and write, and minimum necessary access controls. These must be in place before the database is created.</span>
+            <span><strong>PCI-DSS</strong></span><span>Payment card data must never be stored in the application database unless the system is fully PCI-certified. Delegate card storage to a certified vault (Stripe, Braintree). Store only a non-sensitive token.</span>
+            <span><strong>GDPR / privacy law</strong></span><span>EU-resident personal data requires a documented legal basis for storage, a right-to-erasure mechanism, and data residency in an approved region. The retention windows in section 6 must reflect these requirements.</span>
+            <span><strong>No regulated data</strong></span><span>If the database holds no regulated data, record that decision explicitly. It is the basis for future decisions if the product scope changes.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>9 &middot; GROWTH &mdash; How does the database grow and shrink?</strong>
+          <div class="sub">Decide the physical growth path once: when tables get large, is old data <strong>partitioned</strong> (split by date or region so queries stay fast), <strong>archived</strong> (moved to cold storage after the retention window), or both? State the size or age trigger for each decision. Data lifetime says <em>how long</em> data lives online; this question says <em>how the storage is split</em> to survive that growth.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab:not(.phase-link)');
+  var pages = document.querySelectorAll('.page');
+  var KEY = 'arch-map-database.html';
+  function show(id) {
+    if (id === 'docs') id = 'docs-handoff';
+    pages.forEach(function(p) { p.classList.remove('visible'); });
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    var target = document.getElementById(id);
+    if (target) target.classList.add('visible');
+    tabs.forEach(function(t) { if (t.dataset.page === id) t.classList.add('active'); });
+    if (id.indexOf('docs-') === 0) {
+      tabs.forEach(function(t) { if (t.dataset.page === 'docs') t.classList.add('active'); });
+    }
+    var dn = document.getElementById('docsubnav');
+    if (dn) {
+      if (id.indexOf('docs-') === 0) dn.classList.add('on');
+      else dn.classList.remove('on');
+    }
+    var cn = document.getElementById('contractsubnav');
+    if (cn) {
+      if (id === 'contract' || id === 'contract-inputs' || id.indexOf('contract-t') === 0 || id === 'contract-verify') cn.classList.add('on');
+      else cn.classList.remove('on');
+    }
+    var dn = document.getElementById('dbsubnav');
+    var din = document.getElementById('dbinputsubnav');
+    var crumb = document.getElementById('db-crumb');
+    if (dn) {
+      var dbOn = (id === 'database' || id.indexOf('db-') === 0);
+      if (dbOn) dn.classList.add('on');
+      else dn.classList.remove('on');
+      if (din) {
+        if (id === 'db-inputs' || id === 'db-patha' || id === 'db-pathb') din.classList.add('on');
+        else din.classList.remove('on');
+      }
+      if (id === 'db-patha' || id === 'db-pathb') {
+        tabs.forEach(function(t) {
+          if (t.dataset.page === 'db-inputs' && t.parentElement && t.parentElement.id !== 'dbinputsubnav') t.classList.add('active');
+        });
+      }
+      if (crumb) {
+        if (dbOn) {
+          crumb.classList.add('on');
+          var nm = document.getElementById('db-crumb-name');
+          if (nm) {
+            if (id === 'db-inputs') nm.textContent = 'Inputs';
+            else if (id === 'db-patha') nm.textContent = 'Inputs \u203a Path A';
+            else if (id === 'db-pathb') nm.textContent = 'Inputs \u203a Path B';
+            else {
+              var cur = document.querySelector('#dbsubnav .nav-tab.active');
+              if (cur) nm.textContent = cur.textContent;
+            }
+          }
+        } else {
+          crumb.classList.remove('on');
+        }
+      }
+    }
+    if (id.indexOf('db-') === 0) {
+      tabs.forEach(function(t) {
+        if (t.dataset.page === 'database' && t.parentElement && t.parentElement.id !== 'dbsubnav') t.classList.add('active');
+      });
+    }
+    if (id === 'contract-inputs' || id.indexOf('contract-t') === 0 || id === 'contract-verify') {
+      tabs.forEach(function(t) { if (t.dataset.page === 'contract') t.classList.add('active'); });
+    }
+    try { localStorage.setItem(KEY, id); } catch(e) {}
+  }
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() { show(tab.dataset.page); });
+  });
+  var initial = 'database';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved && document.getElementById(saved)) initial = saved;
+  } catch(e) {}
+  show(initial);
+})();
+</script>
+
+</body>
+</body>
+</html>
