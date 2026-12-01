@@ -50,6 +50,7 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 - The user answers in their own words. The agent scores the answer against industrial practice: what was right, what was wrong, what was mixed up — then gives the model answer in one short block.
 - Checkpoints are never graded as pass/fail marks in the document; they are conversation-only.
 - When a checkpoint reveals a document gap, the agent proposes an upgrade and waits for approval before editing.
+- **Checklist numbering format:** every checklist item uses `group.item` decimal numbering — `1.1, 1.2, 2.1, 3.4…`. No letter prefixes (`C1.1`, `L1.1`, `T1.P1` are retired). Group titles use plain numbers (`1 · Controller`). Freeze gate continues the sequence as the last group.
 
 ## Teaching protocol
 
