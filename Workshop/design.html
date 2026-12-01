@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.108</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.109</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -2936,40 +2936,74 @@ code {
 </section>
 
 <section id="contract-t2" class="page" role="tabpanel">
-  <h1>Stage 2 — Internal Layer Contracts (code signatures)</h1>
-  <p class="lead">Controller, Service and Repository talk inside the back end. No paper file here — the contract IS the function signature. Compiler and linter are the enforcement. <strong>No API Style here</strong> &#8212; Stage 2 has no wire format: the contract is code signatures (Python type hints / function signatures) enforced by the compiler and linter.</p>
+  <h1>Stage 2 — Internal Layer Contract — checklist</h1>
+  <p class="lead">Checklist for the internal layer contract (Controller &rarr; Service &rarr; Repository). Your team creates the layer design notes, then ticks every line below before freeze. What to check only — no how-to.</p>
+
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Before building — design rules</div>
-    <h4>Design rules for the three layers</h4>
+    <div class="pill">C1 · Controller — checkpoints</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D1 &middot; Thin controller</strong><div class="sub">Extract, validate, delegate, respond — that is all. No business <em>if</em> rules, no SQL, no email sending inside the controller.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D2 &middot; One responsibility per layer</strong><div class="sub">Controller = HTTP edge. Service = business rules. Repository = SQL only. A rule that needs HTTP context lives in the controller; a domain rule lives in the service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D3 &middot; Service testable without HTTP or DB</strong><div class="sub">Service unit tests run with a mocked repository — no server, no database needed. If you cannot test it that way, the layer is mixed.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.D4 &middot; Dependencies point down only</strong><div class="sub">Controller &rarr; Service &rarr; Repository &rarr; Database. Never skip a layer. Upper layers never import lower-layer details upward.</div></div></li>
-    </ul>
-  </div>
-  <div class="card card-accent-green" style="margin-bottom:1rem;">
-    <div class="pill pill-green">After building — checkpoints</div>
-    <h4>Stage 2 checkpoints</h4>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C1 &middot; No skip-layer call</strong><div class="sub">Linter or architecture test in CI blocks controller&rarr;repository wiring (dependency-cruiser, ESLint boundaries, or an arch test).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C2 &middot; Service unit tests pass</strong><div class="sub">With HTTP and DB both mocked out — fast tests, no infrastructure.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C3 &middot; Validation at the boundary</strong><div class="sub">Input validation happens in the controller, before the service runs.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T2.C4 &middot; Zero SQL and zero HTTP in service</strong><div class="sub">No SQL strings and no HTTP imports inside the service module.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.1</strong><div class="sub">Controller only: extract request, validate input, delegate to service, build response.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.2</strong><div class="sub">No business rule (if-conditions on domain state) inside any controller.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.3</strong><div class="sub">No SQL, ORM query or database call inside any controller.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.4</strong><div class="sub">No email, SMS, push or file-write side effects inside any controller.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.5</strong><div class="sub">Input validation happens at the controller boundary, before the service runs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.6</strong><div class="sub">No HTTP-specific objects (request/response) leak into the service layer.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C1.7</strong><div class="sub">Every controller method maps to exactly one service call.</div></div></li>
     </ul>
   </div>
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Kite example</div>
-    <h4>How it shows up in a real app</h4>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Order placement in a broker-style back end: the controller parses <strong>POST /orders/order</strong>, the service applies the business rules (valid instrument, margin check, quantity limits), the repository writes the order row. Business rules stay testable without touching HTTP or SQL.</p>
+    <div class="pill">C2 · Service — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.1</strong><div class="sub">Service holds the business rules — rules live nowhere else.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.2</strong><div class="sub">No HTTP import or request/response type inside any service module.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.3</strong><div class="sub">No SQL string or query builder call inside any service module.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.4</strong><div class="sub">Service is unit-testable with the repository mocked — no server, no database.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.5</strong><div class="sub">Each service has one clear responsibility (one domain area).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.6</strong><div class="sub">Service does not format HTTP status codes or API response envelopes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C2.7</strong><div class="sub">Transactions that span multiple repository calls are coordinated in the service.</div></div></li>
+    </ul>
   </div>
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill pill-red">Common mistakes</div>
-    <h4>What goes wrong</h4>
+    <div class="pill">C3 · Repository — checkpoints</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Fat controller</strong><div class="sub">All logic in the handler works on day one, then becomes impossible to test and change.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Skip-layer shortcuts</strong><div class="sub">Controller calls repository directly — stays green until a schema change breaks everything at once.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Shared entities</strong><div class="sub">Passing raw database entities across layers couples the whole app to the table shape.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.1</strong><div class="sub">Repository is the only module that talks to the database.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.2</strong><div class="sub">No HTTP knowledge inside any repository.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.3</strong><div class="sub">Repository returns domain objects, not raw transport or ORM dump objects.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.4</strong><div class="sub">No business rules inside repository methods — only data access.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.5</strong><div class="sub">All tables/collections used are listed with their migrations.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.6</strong><div class="sub">Query methods are named by what they fetch, not by SQL verbs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C3.7</strong><div class="sub">No second data path to the database exists outside repositories (workers included).</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">C4 · Boundaries — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.1</strong><div class="sub">Dependency direction is down only: Controller &rarr; Service &rarr; Repository &rarr; DB.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.2</strong><div class="sub">No skip-layer call exists (Controller never calls Repository directly).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.3</strong><div class="sub">Upper layer never imports lower layer concrete classes upward.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.4</strong><div class="sub">A boundary lint rule is named and runs in CI (dependency-cruiser / ESLint boundary / arch test).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.5</strong><div class="sub">The lint rule fails the build on any skip-layer violation.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.6</strong><div class="sub">Shared DTO/objects between layers are listed and minimal.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C4.7</strong><div class="sub">Background workers follow the same layer rules as request handlers.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">C5 · Tests — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>C5.1</strong><div class="sub">Service unit tests exist and pass with HTTP and database both mocked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C5.2</strong><div class="sub">Controller tests cover valid input, invalid input and error mapping.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C5.3</strong><div class="sub">Repository tests run against a real (or in-memory) database, isolated per run.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C5.4</strong><div class="sub">Boundary lint job is green in CI for the current branch.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C5.5</strong><div class="sub">No test reaches across layers to fake a shortcut (no controller test calling the database).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>C5.6</strong><div class="sub">Coverage report shows every service method has at least one test.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill pill-green">Freeze gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>F.1 &middot; All C1–C5 lines ticked</strong><div class="sub">No unchecked item remains in this checklist.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>F.2 &middot; Both sides signed the same document</strong><div class="sub">Back end and front end approved one version of the layer notes — not two copies.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>F.3 &middot; Layer contract frozen</strong><div class="sub">Version tagged. After this, any change = new version + re-run this checklist.</div></div></li>
     </ul>
   </div>
 </section>
