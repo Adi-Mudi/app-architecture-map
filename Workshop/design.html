@@ -158,6 +158,24 @@ body {
 .tab-group-subnav.on {
   display: flex;
 }
+.db-crumb {
+  display: none;
+  align-items: center;
+  gap: .4rem;
+  margin: .45rem 0 0;
+  padding: .4rem .7rem;
+  background: rgba(13, 127, 191, 0.08);
+  border: 1px solid rgba(13, 127, 191, 0.25);
+  border-radius: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #0D7FBF;
+}
+.db-crumb.on { display: inline-flex; }
+.db-crumb .crumb-sep { opacity: .5; font-weight: 400; }
+.db-crumb .crumb-current { color: #1A1D23; }
 .tab-group-subnav .nav-tab[hidden] {
   display: none;
 }
@@ -657,7 +675,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.137</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.138</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -707,6 +725,7 @@ code {
         <button class="nav-tab" data-page="db-migrate" role="tab">Migrations</button>
         <button class="nav-tab" data-page="db-verify" role="tab">Verification</button>
       </div>
+      <div id="db-crumb" class="db-crumb" aria-live="polite"><span>Design</span><span class="crumb-sep">›</span><span>Database</span><span class="crumb-sep">›</span><span class="crumb-current" id="db-crumb-name">Overview</span></div>
     </nav>
   </div>
 </header>
@@ -5729,9 +5748,21 @@ backend/
       else cn.classList.remove('on');
     }
     var dn = document.getElementById('dbsubnav');
+    var crumb = document.getElementById('db-crumb');
     if (dn) {
-      if (id === 'database' || id.indexOf('db-') === 0) dn.classList.add('on');
+      var dbOn = (id === 'database' || id.indexOf('db-') === 0);
+      if (dbOn) dn.classList.add('on');
       else dn.classList.remove('on');
+      if (crumb) {
+        if (dbOn) {
+          crumb.classList.add('on');
+          var cur = document.querySelector('#dbsubnav .nav-tab.active');
+          var nm = document.getElementById('db-crumb-name');
+          if (nm && cur) nm.textContent = cur.textContent;
+        } else {
+          crumb.classList.remove('on');
+        }
+      }
     }
     if (id.indexOf('db-') === 0) {
       tabs.forEach(function(t) {
