@@ -657,7 +657,7 @@ code {
 <body>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.115</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.116</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
         <a class="nav-tab phase-link" data-page="overview" href="overview.html" role="tab">Overview</a>
@@ -3177,41 +3177,87 @@ code {
 </section>
 
 <section id="contract-t4" class="page" role="tabpanel">
-  <h1>Stage 4 — Async Contract (events, queues, cron, webhooks)</h1>
-  <p class="lead">Cron jobs, message queues and inbound webhooks talk without a live request/response. The contract is the message schema. Industry standard: schema registry from day one, standard envelope, compatibility checks in CI. <strong>Format choice for Stage 4</strong> (the message &#8220;style&#8221;): JSON Schema to start, Avro or Protobuf at scale &#8212; registered in a schema registry.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Before building — design rules</div>
-    <h4>Design rules for messages and jobs</h4>
+  <h1>Stage 4 — Async Contract (cron, queue, webhook) — two levels</h1>
+  <p class="lead">For work that does not need an answer right now: cron jobs, message queues, inbound webhooks. If Stage 0 recorded Stage 4 = No, this tab is N/A. Level 1 selects the async type. Level 2 is the checklist for the document that follows. What to decide and what to check only — no how-to.</p>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">Level 1 — Select the async type (before any document)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Mandatory decisions — tick each when chosen; default declared per line; the document is written from these</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D1 &middot; Schema from the first message</strong><div class="sub">Register the message schema (JSON Schema to start, Avro/Protobuf at scale). No registry = silent failures when the shape changes.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D2 &middot; Standard envelope</strong><div class="sub">Every message carries eventId, correlationId, timestamp, schemaVersion. Traceability and idempotency both hang off this.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D3 &middot; BACKWARD compatibility mode</strong><div class="sub">New consumers must read old messages. Registry rejects incompatible changes before deploy.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.D4 &middot; Ack fast, process on a queue</strong><div class="sub">Webhook handler returns 2xx quickly, then does the real work asynchronously. Never assume delivery order — use sequence fields only when the publisher documents them.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.1 &middot; Stage 4 gate</strong><div class="sub"><strong>First line, always.</strong> Stage 0 output includes Stage 4? Yes &rarr; continue. No &rarr; mark this tab N/A and stop — do not design Stage 4.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.2 &middot; Channel type</strong><div class="sub">Tick each that applies: cron / message queue / inbound webhook. At least one must be ticked to continue.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.3 &middot; Message format</strong><div class="sub">Pick ONE: JSON Schema (default, fastest start) / Avro (Kafka ecosystems, binary) / Protobuf (gRPC-heavy stacks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.4 &middot; Schema registry</strong><div class="sub">ON (default) or OFF. If OFF: reason recorded and a written schema file location substitutes for the registry.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.5 &middot; Compatibility mode</strong><div class="sub">BACKWARD (default — new consumers read old messages) / other mode named with reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.6 &middot; Envelope fields</strong><div class="sub">eventId + correlationId + timestamp + schemaVersion required on every message (Yes = default).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.7 &middot; Delivery assumption</strong><div class="sub">At-least-once assumed; consumer must be idempotent on eventId (Yes = default).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.8 &middot; Failure path</strong><div class="sub">Retry with exponential backoff &rarr; dead-letter queue &rarr; alert (default). Drop-on-error is rejected.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.9 &middot; Ordering</strong><div class="sub">Not assumed unless the publisher documents a sequence/version rule (default: no order assumed).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong style="color:#4B3BB8">1.10 &middot; Output</strong><div class="sub">One line recorded: &#8220;Async: ___, format: ___, registry: ___, failure path: ___&#8221;.</div></div></li>
     </ul>
   </div>
-  <div class="card card-accent-green" style="margin-bottom:1rem;">
-    <div class="pill pill-green">After building — checkpoints</div>
-    <h4>Stage 4 checkpoints</h4>
+
+  <div style="border:2px solid #0D7FBF;border-radius:14px;padding:1rem;margin-bottom:1rem;background:#FAFCFE;">
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">Level 2 — Document checklist (write the doc from Level 1, then tick)</div>
+    <h4 style="margin:.4rem 0 .5rem;">Async contract — what to check in the document</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Run this only after Level 1 is fully ticked and 1.1 = Yes. The document is written from the Level 1 decisions; the team then ticks every line below. What to check only — no how-to.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">1 · Channels — checkpoints</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C1 &middot; Registry compatibility green in CI</strong><div class="sub">Every schema change passes the compatibility check before deploy.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C2 &middot; Cross-read test</strong><div class="sub">v1 message parses with v2 schema and the reverse.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C3 &middot; Consumer is idempotent</strong><div class="sub">Duplicate eventId does not repeat the side effect (unique index / receipts table).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>T4.C4 &middot; Failures go to DLQ with alert</strong><div class="sub">Repeated failures land in a dead-letter queue — never silently dropped (OWASP webhook guidance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Stage 0 output line includes Stage 4 — attached or quoted in the document header.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Every channel from Level 1.2 listed: name, direction, owner service, trigger.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Cron entries have schedule, timezone and what runs on fire.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Queue entries have topic/queue name, producer, consumer(s) and partition key if any.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Webhook entries have endpoint path, provider, signature rule and replay window.</div></div></li>
     </ul>
   </div>
+
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Kite example</div>
-    <h4>How it shows up in a real app</h4>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">Broker systems run end-of-day settlement jobs and push price and order updates as streams — both are Stage 4 boundaries: the message schema is the contract, and a changed field without a registry check breaks the consumer at night when nobody is watching.</p>
-  </div>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill pill-red">Common mistakes</div>
-    <h4>What goes wrong</h4>
+    <div class="pill">2 · Message schema — checkpoints</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>No schema registry</strong><div class="sub">Shape changes slip through, consumers crash on the next batch.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Assume order</strong><div class="sub">Queues deliver at-least-once and often out of order — design for duplicates and reordering.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Drop failed messages</strong><div class="sub">A full queue plus a fake 200 loses events for days. DLQ + alert is the industry fix.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Message format from Level 1.3 appears on every channel — one format family only.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Schema file or registry entry exists for every message type; location named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Envelope fields from Level 1.6 present in the schema: eventId, correlationId, timestamp, schemaVersion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Every payload field has type + required flag + description — no TBD.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Compatibility mode from Level 1.5 recorded; registry rejects incompatible changes in CI (or manual rule if registry OFF).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Example message payload exists per message type and passes schema validation.</div></div></li>
     </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">3 · Reliability — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Delivery assumption from Level 1.7 written: at-least-once + idempotent consumer.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Consumer dedupe rule written: unique index or receipts table on eventId.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Failure path from Level 1.8 written: retry policy, backoff, max attempts, DLQ name, alert target.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">DLQ has an owned replay procedure — named, not implied.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">Ordering rule from Level 1.9 written; sequence/version field used only if publisher documents it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Webhook signature verification rule written (raw body, timestamp window) for every inbound webhook.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">4 · Tests & CI — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Schema compatibility check runs in CI for every schema change.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Cross-read test exists: v1 message parses with v2 schema, and the reverse.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Consumer idempotency test exists: duplicate eventId does not repeat the side effect.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Failure-path test exists: forced error lands in DLQ and alert fires (staging).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">No test drops messages silently — every test run accounts for consumed, failed and DLQ counts.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill pill-green">5 · Freeze gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; Level 1 all decided</strong><div class="sub">Items 1.1–1.10 ticked; 1.1 = Yes or tab marked N/A.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; All sections 1–4 lines ticked</strong><div class="sub">No unchecked item remains in the document checklist.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; Producer and consumer owners signed the same document</strong><div class="sub">Both sides approved one version. Then tag: frozen. Any later change = new version + re-run.</div></div></li>
+    </ul>
+  </div>
   </div>
 </section>
 
