@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.171</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.173</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1586,83 +1586,106 @@ code {
 
 <section id="db-verify" class="page" role="tabpanel">
   <h1>Database Verification — after build</h1>
-  <p class="lead">Post-build proof: constraints reject bad data, delete rules fire, diagram matches schema, indexes match named queries.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">After build</div>
+  <p class="lead">Post-build proof: constraints reject bad data, delete rules fire, diagram matches schema, indexes match named queries — plus restore, security, and go/no-go. What to prove only.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 780 110" width="100%" style="max-width:780px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="vfy-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="170" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="95" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">7 · Migrations</text>
+      <text x="95" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">applied · history</text>
+      <line x1="185" y1="52" x2="235" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#vfy-arr)"/>
+      <rect x="240" y="30" width="180" height="44" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+      <text x="330" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF2D6E">8 · Verification</text>
+      <text x="330" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">prove · restore · sign</text>
+      <line x1="425" y1="52" x2="475" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#vfy-arr)"/>
+      <rect x="480" y="30" width="150" height="44" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
+      <text x="555" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#1E7A54">Go / No-Go</text>
+      <text x="555" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">owner signs</text>
+      <line x1="635" y1="52" x2="685" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#vfy-arr)"/>
+      <rect x="690" y="30" width="80" height="44" rx="8" fill="#F4F6F8" stroke="#5A6472" stroke-width="2"/>
+      <text x="730" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#5A6472">Prod</text>
+      <text x="390" y="100" text-anchor="middle" font-size="11" fill="#5A6472">A migration that exits 0 is not success until these proofs pass</text>
+    </svg>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Schema proof — does the live schema match the design?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>3 · BACKUPS — How is the data protected?</strong>
-          <div class="sub">A backup is a spare copy of the database kept so that if something breaks, is deleted, or is corrupted, you can bring it back. The backup plan is decided once and automated. Without a tested backup, a failed migration or a bad deployment can destroy data permanently.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>3-2-1 rule</strong></span><span>3 copies of the data, on 2 different types of storage, with 1 stored offsite (a different server, region, or cloud account). The live database counts as one of the three.</span>
-            <span><strong>Immutable copy</strong></span><span>At least one backup copy must be offline or immutable — locked so it cannot be modified or deleted even by administrators. This protects against ransomware and accidental mass deletion.</span>
-            <span><strong>Schedule</strong></span><span>Automate backups on a schedule that matches how much data loss the app can accept. Daily is the minimum for most apps. If the app changes frequently, back up more often.</span>
-            <span><strong>Before every migration</strong></span><span>Before any schema change or data migration, take a manual backup first. If the migration fails, this is the restore point. Never run a migration without one.</span>
-            <span><strong>Encrypt backups</strong></span><span>Backups are encrypted at rest and in transit. A backup file sitting on a server is as sensitive as the live database — treat it the same way. Use the same access controls.</span>
-            <span><strong>Test restores</strong></span><span>Untested backups are not backups. Restore from backup into a test environment at least once a quarter. Confirm the data is intact and the app runs correctly against it. Automate the backup, but test the restore manually on a schedule.</span>
-            <span><strong>Recovery point</strong></span><span>Decide the maximum acceptable data loss (the recovery point objective). A daily backup means up to one day of data could be lost in a failure. If that is too much, back up more frequently.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>4 · SECURITY — Who can access what?</strong>
-          <div class="sub">Database security is about who can reach data and what they can do with it. These ten points come from OWASP and industry standards (CIS Benchmarks). They are the non-negotiable baseline for any app that holds user data.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>1 · Parameterized queries</strong></span><span>Never build a database command by pasting user input into a string. Keep the user's input separate from the command the database runs. An ORM does this by default. Skipping this opens the app to SQL injection — the most common database attack, where an attacker sends input that changes the command itself.</span>
-            <span><strong>2 · Least privilege</strong></span><span>The app connects to the database with an account that has only the permissions it needs: read and write on its own tables, nothing else. Never use the root or admin account from application code. Run the database service under a low-privileged operating system account. If one part is compromised, the damage stays small.</span>
-            <span><strong>3 · Encryption</strong></span><span>Encrypt data at rest (the database files on disk) and in transit (the connection between the app and the database). Use TLS for connections. Apply extra encryption to the most sensitive columns — personal data, tokens — beyond the full-disk encryption the server provides.</span>
-            <span><strong>4 · Secrets out of code</strong></span><span>Database connection strings, passwords, and API keys must never be in source code or committed to version control. Store them in environment variables or a secret manager. Rotate credentials on a schedule and immediately if a leak is suspected.</span>
-            <span><strong>5 · No public internet access</strong></span><span>The database must not be reachable from the public internet. It sits behind the application server or inside a private network. Only the application layer talks to the database. For file-based databases (SQLite), the file must not be in a publicly accessible folder.</span>
-            <span><strong>6 · Audit and patch</strong></span><span>Log queries and connections. Alert on unusual or bulk access. Apply database software patches on a monthly schedule — known vulnerabilities are actively exploited. Automate patch alerts so nothing is missed.</span>
-            <span><strong>7 · Hardened setup</strong></span><span>Harden the server using a secure baseline such as the CIS Benchmarks. Disable features and accounts that the app does not use. Remove sample databases and default accounts that ship with the database software.</span>
-            <span><strong>8 · Password hashing</strong></span><span>Never store passwords in plain text, and never use a fast hash (MD5, SHA-1, SHA-256) for passwords. Use a slow, purpose-built algorithm: Argon2id (preferred), bcrypt, or PBKDF2. Add a unique random salt to each password before hashing so two identical passwords produce different hashes.</span>
-            <span><strong>9 · Sensitive column protection</strong></span><span>Identify every column that holds personal data, authentication tokens, or financial information. Apply column-level or field-level access controls so only the roles that need it can read it. Sensitive values must never appear in logs, error messages, or crash reports.</span>
-            <span><strong>10 · Audit trail off-server</strong></span><span>Forward audit logs to a separate system outside the database server. If an attacker gains access, they can erase logs on the server — but not on a separate log store. Alert on privileged access, bulk reads, and after-hours queries.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>6 · DATA LIFETIME — How long is data kept, and what happens when it expires?</strong>
-          <div class="sub">Not all data is kept forever. Decide the lifetime of each kind of data before writing the first table. Data without a retention rule accumulates indefinitely, filling storage and creating privacy and legal risk.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Layer by purpose</strong></span><span>Separate raw or staging data from production data. Raw data (collected pages, job inputs, unvalidated records) moves through a staging layer, is checked, and only the useful parts reach the production tables. Each layer gets its own lifetime: raw data may be kept for 7–30 days; normalised records are kept longer.</span>
-            <span><strong>Retention windows</strong></span><span>Set an explicit retention period for each category: raw content, normalised records, job history, audit logs. Write it down. "Keep forever" is a decision, not a default — make it deliberately.</span>
-            <span><strong>TTL for caches and temporary rows</strong></span><span>Cached or temporary rows store a timestamp when they were created and expire automatically after a time-to-live (TTL). The TTL is chosen based on how often the underlying data changes. Expired rows are removed on a schedule, not by hand.</span>
-            <span><strong>Automatic cleanup</strong></span><span>Expiry must be automated. A scheduled job or database event deletes or archives rows whose retention period has passed. Never rely on manual cleanup — it will not happen consistently.</span>
-            <span><strong>Privacy and legal rules</strong></span><span>Some data must be deleted by a certain date under privacy law (GDPR, for example) or kept for a minimum period under other regulations. Know which rules apply to each kind of data and encode the deadline as the retention period.</span>
-            <span><strong>Encrypt temporary data too</strong></span><span>Staging tables, job queues, and log tables are as sensitive as production tables. Apply the same encryption and access controls to temporary data as to permanent data.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>7 · COMPLIANCE SCOPE — What regulations apply to this data?</strong>
-          <div class="sub">Decide before the first table is created whether the database will hold regulated data. The answer determines the encryption level, audit depth, region, and retention rules you must build in from the start — not add later.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Identify the data categories</strong></span><span>Determine whether any table will hold personal data (PII), health data (PHI/HIPAA), payment card data (PCI-DSS), or EU-resident data (GDPR). Write it down before any table is designed.</span>
-            <span><strong>PHI / HIPAA</strong></span><span>Health data requires a Business Associate Agreement (BAA) with the cloud provider, encryption at rest and in transit, audit logging of every read and write, and minimum necessary access controls. These must be in place before the database is created.</span>
-            <span><strong>PCI-DSS</strong></span><span>Payment card data must never be stored in the application database unless the system is fully PCI-certified. Delegate card storage to a certified vault (Stripe, Braintree). Store only a non-sensitive token.</span>
-            <span><strong>GDPR / privacy law</strong></span><span>EU-resident personal data requires a documented legal basis for storage, a right-to-erasure mechanism, and data residency in an approved region. The retention windows in section 6 must reflect these requirements.</span>
-            <span><strong>No regulated data</strong></span><span>If the database holds no regulated data, record that decision explicitly. It is the basis for future decisions if the product scope changes.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>9 &middot; GROWTH &mdash; How does the database grow and shrink?</strong>
-          <div class="sub">Decide the physical growth path once: when tables get large, is old data <strong>partitioned</strong> (split by date or region so queries stay fast), <strong>archived</strong> (moved to cold storage after the retention window), or both? State the size or age trigger for each decision. Data lifetime says <em>how long</em> data lives online; this question says <em>how the storage is split</em> to survive that growth.</div>
-        </div>
-      </li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Catalog/diff check: tables, columns, types, PK/FK/UNIQUE/CHECK match Physical (empty diff or logged delta).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Constraints reject bad data: NULL where NOT NULL, duplicate UNIQUE, failed CHECK — each fails as designed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Delete rules fire: RESTRICT refuses, CASCADE removes children — tested per FK from Logical 4.3.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Indexes exist as listed in Physical 5.2; EXPLAIN on named queries uses them (not silent full scans on large tables).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">ERD/diagram matches live schema — regenerated or empty schema diff saved with date.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">No orphan children: FK integrity holds on sample parents (delete/insert probes).</div></div></li>
     </ul>
   </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Apply &amp; data proof — did the migration actually land?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Migration history clean: all expected versions success=true; no failed half-applied rows unexplained.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Schema version in history = expected tip version for this release.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Row counts / control totals reconcile vs pre-change baseline (or documented expected delta).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Data checksum/hash compare on critical tables when data was transformed — not counts alone.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">App smoke: boot + critical journeys (login, read, write) against the new schema — pass recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Schema drift check (when required): migrations on clean DB vs prod → empty diff evidence saved.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Seed/reference data present if the app needs it — loaded and verified.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Backup &amp; recovery — can we get data back?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Backup taken before destructive change (Migrations 4.1) — timestamp recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Test restore performed (not just a green backup job) — into isolated target with its own credentials.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Restore validated: row counts / high-value totals vs baseline at the same recovery point.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">RPO measured: max acceptable data loss (e.g. 15 min) matches backup frequency.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">RTO measured: time to restore meets the agreed recovery target — number written, not guessed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">3-2-1 coverage: 3 copies · 2 media types · 1 offsite/immutable — inventory owner named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Restore script versioned and reviewed like production code — responders use the same path.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8</strong><div class="sub">Retention meets Inputs 5.2 + legal minimums — expire policy documented.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Security &amp; compliance — who can touch what?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Parameterized queries only — no string-built SQL from user input.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Least privilege: app role can do only required DML/DDL — no shared superuser in app config.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Encryption in transit (TLS) and at rest where required — settings verified on the target.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Secrets out of code: credentials via env/secret manager — repo scan clean.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">No public internet path to the DB — private network / firewall rules confirmed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Password hashing: slow salted hashes (argon2/bcrypt/scrypt) — never plaintext or fast unsalted.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">Sensitive columns protected: PII marked, access limited, masked in non-prod if copied.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8</strong><div class="sub">Audit trail on: who changed/deleted what — log shipped off the DB host.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9</strong><div class="sub">Patch/engine version current enough for known CVEs — or risk accepted in writing.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10</strong><div class="sub">Compliance scope confirmed: PHI/PCI/GDPR or none — controls above match the scope.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11</strong><div class="sub">Data lifetime enforced: retention job / archive path works (Inputs 5.2, Select soft-delete).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Go / no-go — are we allowed to stay up?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Performance baseline recorded: key query latency before vs after (or “no regression expected” + reason).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Rollback criteria written before deploy: error rate / latency / data-mismatch thresholds that trigger revert.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">First-hours monitoring armed: slow queries, lock waits, failed logins, migration errors — owner watching.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Groups 1–4 all green (or waived items logged with reason) — no silent blanks.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Go/no-go sign-off: name, role, date, decision (GO · NO-GO · GO-with-conditions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Evidence pack filed: diffs, restore drill result, smoke output, sign-off — one place in repo.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">After GO: open issues logged (unused index cleanup, slow query) with owners — not forgotten.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8</strong><div class="sub">Acceptance criteria written before testing — measurable pass/fail per critical journey and data rule.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9</strong><div class="sub">UAT: business owner confirms critical workflows and reports on real or representative data — not only engineer smoke.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10</strong><div class="sub">Reconciliation exception list: every count/hash delta has owner, status, and accept/reject — no unowned diffs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.11</strong><div class="sub">Go decision by required roles (tech + process owner) — not the engineer alone; residual risks noted.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.12</strong><div class="sub">Hypercare window set (e.g. 48h): who watches, review time, exit criteria before normal ops.</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Standards basis: production deploy checklists (schema diff, smoke, health) · data migration validation (row counts + checksums + RI) · backup verification (test restore, RTO/RPO) · SOC2-style change evidence · go-live readiness. Pipeline ends here.</p>
 </section>
 
 <script>
