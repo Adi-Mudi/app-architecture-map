@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.166</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.168</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1267,220 +1267,113 @@ code {
 
 <section id="db-logical" class="page" role="tabpanel">
   <h1>Database Logical — tables and keys checklist</h1>
-  <p class="lead">Tables, columns, primary keys, foreign keys with explicit ON DELETE, normalization to 3NF — still engine-agnostic.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Tables & keys</div>
+  <p class="lead">Conceptual → tables, columns, keys, FK rules, 3NF — still engine-agnostic. Indexes and engine storage live in <strong>Physical</strong>, not here. What to record only.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 720 110" width="100%" style="max-width:720px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ldm-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="160" height="44" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+      <text x="90" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">4 · Conceptual</text>
+      <text x="90" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">ERD approved</text>
+      <line x1="175" y1="52" x2="225" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#ldm-arr)"/>
+      <rect x="230" y="30" width="170" height="44" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+      <text x="315" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2E9E6B">5 · Logical</text>
+      <text x="315" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">tables + keys · 3NF</text>
+      <line x1="405" y1="52" x2="455" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#ldm-arr)"/>
+      <rect x="460" y="30" width="170" height="44" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+      <text x="545" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF6C0D">6 · Physical</text>
+      <text x="545" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">types + indexes</text>
+      <text x="360" y="100" text-anchor="middle" font-size="11" fill="#5A6472">No indexes here · no engine storage · still DBMS-agnostic</text>
+    </svg>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Tables — how does CDM become tables?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>2 · PRIMARY KEY — What uniquely identifies each row?</strong>
-          <div class="sub">Every table has exactly one primary key: a column whose value never changes, never repeats, and is indexed automatically by the database. It is the value every other table uses when it links to this one.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Every table has one — always</strong></span><span>No table is created without a primary key. A table with no primary key cannot be reliably linked to, efficiently updated row-by-row, or replicated. There are no exceptions.</span>
-            <span><strong>Natural key vs surrogate key</strong></span><span>A <strong>natural key</strong> is a value that already exists in real data (an email address, a country code). A <strong>surrogate key</strong> is a made-up ID with no real-world meaning (an auto-incrementing integer, a UUID). Surrogate keys are preferred for most tables because real-world values change — emails, names and phone numbers all do — and a primary key must never change.</span>
-            <span><strong>Standard pattern</strong></span><span>Surrogate primary key + a UNIQUE constraint on the natural value. The ID is used for linking between tables; the unique constraint ensures the natural value still cannot repeat. Example: <code>id</code> as the primary key and a unique constraint on <code>email</code>.</span>
-            <span><strong>Integer or UUID?</strong></span><span>For most single-database apps, a <code>BIGINT</code> auto-incrementing integer is the right choice — smaller on disk, faster to index, and simpler to read. Use a UUID when you need IDs created outside the database (client-side), when IDs must be unpredictable for public APIs, when merging data from multiple sources, or in distributed systems where two servers might generate the same integer at the same moment.</span>
-            <span><strong>Hide internal IDs in public APIs</strong></span><span>If a numeric ID is exposed in a URL or API response, users can enumerate records by incrementing it. Consider a separate <code>public_id</code> column in an opaque format (UUID or base62 string) for external exposure. An opaque ID is not an authorization check — access control is still required.</span>
-            <span><strong>Junction tables — composite key</strong></span><span>A pure many-to-many link table (user_courses, order_tags) is keyed by the combination of its two foreign keys, not a separate surrogate ID. The composite key also automatically enforces one row per pairing, preventing duplicate links.</span>
-            <span><strong>Never change it, never reuse it</strong></span><span>Once a primary key value is assigned to a row, it must not be changed. If a row is deleted, its ID is retired — never reassigned to a new row. Any pointer to that ID in another table would silently point to the wrong thing.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>3 · TIMESTAMPS — When was each row created and last changed?</strong>
-          <div class="sub">Every table records when each row was born and when it last changed. These two columns are mandatory on every table — they are the audit trail and the basis for sorting by recency.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Two standard columns on every table</strong></span><span><code>created_at</code> — set once when the row is inserted, never changed again. <code>updated_at</code> — updated automatically every time any column in the row changes. Both are NOT NULL.</span>
-            <span><strong>Use the right type</strong></span><span>Use <code>TIMESTAMPTZ</code> (timestamp with time zone), never plain <code>TIMESTAMP</code>. A timestamp without a time zone cannot be reconciled across regions or servers. This is the UTC rule from Level 1 applied at the table level. Exception: SQLite has no native timestamptz — store UTC as ISO 8601 text (<code>2024-01-15T09:30:00Z</code>) and document the rule.</span>
-            <span><strong>Fill them automatically</strong></span><span>Set the default value for both columns to the current UTC timestamp at the database level, not in application code. Application code can be bypassed; a database default cannot. <code>created_at</code> defaults to <code>NOW()</code> and is never updated after creation.</span>
-            <span><strong>Keep updated_at current with a trigger</strong></span><span>A database default only fires on INSERT. <code>updated_at</code> must also fire on every UPDATE. In PostgreSQL, implement this as a trigger — a small rule that runs automatically on every change to the row. Many application frameworks (Rails, Django, Prisma) handle this for you in the code layer, but a database-level trigger is safer because it works regardless of which tool writes the row.</span>
-            <span><strong>Who made the change — created_by and updated_by</strong></span><span>For apps with more than one user, add <code>created_by</code> and <code>updated_by</code> columns that hold the user ID of whoever inserted or last changed the row. These are optional for single-user apps but essential for any app where multiple people write data and accountability matters.</span>
-            <span><strong>Deletion time is a separate column</strong></span><span>When using soft delete, the deletion time goes in its own <code>deleted_at</code> column — not in <code>updated_at</code>. <code>updated_at</code> records general changes; <code>deleted_at</code> records specifically when the row was hidden. Queries for active records always filter <code>WHERE deleted_at IS NULL</code>. This is covered in full under question 4.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>4 · SOFT DELETE — Are rows permanently deleted or hidden?</strong>
-          <div class="sub">Decide before writing a single row whether deletion in this table is permanent (hard delete) or reversible (soft delete). The choice affects every query, every unique constraint, and every foreign key on this table. Changing the strategy later requires a migration and an audit of every piece of code that reads or writes the table.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Hard delete vs soft delete</strong></span><span>A <strong>hard delete</strong> removes the row from the database permanently. The data is gone; it cannot be recovered without a backup. Use hard delete when the data has no audit or recovery value and privacy rules require it to be truly removed (for example, when a user exercises a right-to-erasure request). A <strong>soft delete</strong> keeps the row but marks it as hidden by setting <code>deleted_at</code> to the current timestamp. The row still exists; active queries filter it out. Use soft delete when you need an audit trail, when deleted items may be restored, or when other tables still reference the row.</span>
-            <span><strong>The deleted_at column</strong></span><span>Add one column to the table: <code>deleted_at TIMESTAMPTZ NULL</code>. When the row is active, the value is <code>NULL</code>. When the row is "deleted", set it to <code>NOW()</code>. Never repurpose <code>updated_at</code> for this — <code>updated_at</code> records general changes; <code>deleted_at</code> records specifically when the row was hidden. These are two different facts.</span>
-            <span><strong>Filter every query</strong></span><span>Once you use soft delete, every query that reads active rows must include <code>WHERE deleted_at IS NULL</code>. Missing this filter in one place means deleted records appear in results, counts, or reports. This is the most common soft-delete bug. If your framework supports a default scope (Rails, Django, Prisma), enable it — but test that it cannot be bypassed silently.</span>
-            <span><strong>Unique constraints and soft delete</strong></span><span>A plain UNIQUE constraint will block re-registration with a previously deleted value. If a user deletes their account and later tries to sign up with the same email, the database will reject the new row even though the old one is "deleted". The fix is a <strong>partial (conditional) unique index</strong>: uniqueness applies only to rows where <code>deleted_at IS NULL</code>. In PostgreSQL: <code>CREATE UNIQUE INDEX users_email_active ON users (email) WHERE deleted_at IS NULL;</code></span>
-            <span><strong>Foreign keys and soft delete</strong></span><span>A foreign key enforces that the referenced row exists — but it does not check whether that row is soft-deleted. A child row (an order) may still point to a soft-deleted parent row (a user). Decide for each relationship whether the child should also be soft-deleted when the parent is, and whether queries for the child should filter on the parent's <code>deleted_at</code> too. Document the cascade rule.</span>
-            <span><strong>Restoring a row</strong></span><span>Restoring a soft-deleted row means setting <code>deleted_at</code> back to <code>NULL</code>. Before restoring, check whether the row still conflicts with a unique constraint (another active row with the same email, for example). Handle the conflict explicitly in application code — do not silently overwrite active data.</span>
-            <span><strong>Permanent cleanup</strong></span><span>Soft-deleted rows accumulate over time and slow down queries even when filtered. Schedule a cleanup job that permanently deletes rows whose <code>deleted_at</code> is older than your retention window (for example, 90 days). Run it on a schedule, not on user action. This is the same cleanup principle as Database Level 1, Rule 6.</span>
-            <span><strong>When to choose hard delete</strong></span><span>Prefer hard delete for: tables that hold no audit value (session tokens, temporary jobs, cache rows), data that privacy law requires to be fully erased, and very high-write tables where soft-deleted rows would create measurable performance problems. When in doubt, start with soft delete — it is easier to convert to hard delete later than to recover data that was hard-deleted.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>5 · RELATIONSHIPS — What does this table link to?</strong>
-          <div class="sub">For every link from this table to another, decide the relationship kind, where the foreign key lives, and what happens on delete. These decisions are as important as purpose — a wrong relationship is expensive to fix once rows exist.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Name the relationship kind</strong></span><span>For each pair of tables, identify the kind: <strong>one-to-many</strong> (one user has many orders), <strong>many-to-many</strong> (many students take many courses), or <strong>one-to-one</strong> (one user has one profile). Use the multiplicity test: "Can one X have many Y?" and "Can one Y have many X?" — the answers tell you which kind it is.</span>
-            <span><strong>Put the foreign key in the right place</strong></span><span>In a one-to-many relationship, the foreign key lives on the <em>many</em> side — the child table holds a column pointing to the parent. In a one-to-one, the foreign key can go on either side; put it on the table that is the dependent one. Many-to-many requires a junction table between the two; neither side holds a foreign key to the other directly.</span>
-            <span><strong>Always declare a real foreign key constraint</strong></span><span>Naming a column <code>user_id</code> does not create a relationship — it is just a number. A real <code>FOREIGN KEY</code> constraint makes the database refuse any insert or update that would create a dangling reference. Without it, orphaned rows accumulate silently. There are no exceptions to this rule unless you are sharding or using a database that does not support foreign key constraints.</span>
-            <span><strong>Choose the delete behaviour on purpose</strong></span><span>For every foreign key, explicitly state what happens when the parent row is deleted. <strong>CASCADE</strong>: the child is deleted automatically. Use for strictly dependent data where the child cannot exist without the parent (e.g. order_items without an order). <strong>RESTRICT</strong>: the delete is blocked if any related rows exist. Use when the child is valuable on its own (e.g. an order prevents deleting a user). <strong>SET NULL</strong>: the foreign key column is set to NULL, keeping the child. Use for optional links where the child can exist without a parent. Document the choice for every link — an undocumented cascade is a future data-loss incident.</span>
-            <span><strong>Index every foreign key column</strong></span><span>Foreign key constraints do not automatically create indexes in PostgreSQL or MySQL. Without an index on the foreign key column, any query joining through that column does a full table scan. Add a separate <code>CREATE INDEX</code> for every column that holds a foreign key.</span>
-            <span><strong>Decide whether the link is required or optional</strong></span><span>Can a child row exist without a parent? If not, mark the foreign key column <code>NOT NULL</code> — the database will refuse orphaned rows. If yes, allow NULL. This decision must be made before the first row is written, because adding a NOT NULL constraint later requires a migration that handles all existing NULL values.</span>
-            <span><strong>The ON UPDATE rule</strong></span><span>When using surrogate keys (auto-increment integers or UUIDs), the primary key never changes, so <code>ON UPDATE CASCADE</code> is irrelevant. If you use a natural key as the primary key (an email, a code), it can change — and you must cascade the update to every foreign key that references it. This is one more reason to prefer surrogate keys.</span>
-            <span><strong>Junction table design — three flavours</strong></span><span>A junction table can be: <strong>minimal</strong> (two foreign key columns only, with a composite primary key); <strong>attributed</strong> (extra columns describing the relationship itself, such as an enrollment date, a quantity, or a grade — these attributes belong on the junction because they describe the link, not either entity); or <strong>promoted</strong> (given its own surrogate primary key when other tables need to reference the junction row directly). Choose the simplest flavour that fits.</span>
-            <span><strong>Prevent duplicates in junction tables</strong></span><span>A junction table with a composite primary key (user_id + course_id) automatically prevents duplicate associations. If you use a surrogate key instead, add a UNIQUE constraint on the two foreign key columns. Index both foreign key columns independently — one index for each direction of the join.</span>
-            <span><strong>Self-referencing relationships</strong></span><span>When a table links to itself (users following users, categories containing sub-categories), both foreign keys reference the same table. Add a check constraint to prevent a row from linking to itself (<code>CHECK (follower_id != followed_id)</code>). For symmetric links (A follows B = B follows A), decide whether to store both directions or one: storing both doubles the row count but makes every query a simple equality filter on one column.</span>
-            <span><strong>Polymorphic associations — handle with care</strong></span><span>A generic link where one column holds an entity type and another holds an ID pointing at different tables (e.g. <code>commentable_type = 'Post'</code> and <code>commentable_id = 42</code>) is called a polymorphic association. The database cannot enforce a real foreign key on it, so orphaned references accumulate silently. Prefer separate real foreign keys and separate junction tables for each entity type. If you use polymorphic association, do so knowingly — the database provides no integrity guarantee.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>6 · NORMALIZATION — Is each fact stored in exactly one place?</strong>
-          <div class="sub">Normalization is the quality check that ensures every fact lives in exactly one place. It prevents three categories of bugs before they are written into the schema. Run through these checks before the table is built — fixing them after rows exist is expensive.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>The three anomalies normalization prevents</strong></span><span>Knowing why normalization exists makes the rules easier to remember. An <strong>insert anomaly</strong> means you cannot add one piece of data without also adding unrelated data. An <strong>update anomaly</strong> means the same fact is stored in multiple rows — changing it in one row leaves the others inconsistent. A <strong>delete anomaly</strong> means deleting one row accidentally destroys another fact that had nowhere else to live. All three are caused by storing multiple independent facts in one table.</span>
-            <span><strong>The target: Third Normal Form (3NF)</strong></span><span>Most production databases aim for 3NF. BCNF (Boyce-Codd), 4NF and 5NF exist for rare edge cases but are not required for typical applications. Work through the three forms in order: atomic values first, then partial dependencies, then transitive dependencies. Never skip ahead.</span>
-            <span><strong>First Normal Form (1NF) — atomic values</strong></span><span>Every cell in every column holds exactly one indivisible value. No comma-separated lists, no JSON arrays, no "field1, field2" packed into one column. If a column holds multiple values, it needs to become its own table with one row per value. The test: can you filter, sort or aggregate on this value without splitting it first? If not, it is not atomic.</span>
-            <span><strong>Second Normal Form (2NF) — no partial dependencies</strong></span><span>Every non-key column must depend on the <em>entire</em> primary key, not just part of it. This only matters when the primary key is composite (two or more columns). If a column depends only on one part of the composite key, it belongs in a separate table. Example: in an order_items table with a composite key (order_id, product_id), the product name depends only on product_id — it belongs in the products table, not here.</span>
-            <span><strong>Third Normal Form (3NF) — no transitive dependencies</strong></span><span>Every non-key column must depend directly on the primary key, and nothing else. If column B depends on column A, and column A depends on the primary key, then B has a transitive dependency on the key — it belongs in a separate table with A as its key. The one-line rule: every non-key column depends on the key, the whole key, and nothing but the key.</span>
-            <span><strong>The practical test</strong></span><span>If the same value is repeated verbatim across many rows, it probably belongs in its own table. Example: if a city name appears on hundreds of rows and someone renames the city, every row must be updated — missing one makes the database disagree with itself. Extract the city into a lookup table and link with a foreign key.</span>
-            <span><strong>The snapshot exception</strong></span><span>Some repeated data is intentional and correct. When a fact must be preserved as it was at a specific moment — such as the price of a product at the time of purchase, or the shipping address at the time of delivery — that value must be copied into the record and must not change when the source changes. This is not a normalization violation; it is a historical record. Mark these columns clearly in the schema as snapshots.</span>
-            <span><strong>Do not store derived values (see also Purpose, point 7)</strong></span><span>A value that can be computed from other columns (a total, a count, an age) should not be stored. If it is stored and application logic fails to update it, the stored value will be wrong. The cost is a write risk and an inconsistency risk in exchange for a read convenience. Calculate at query time. The two exceptions — expensive recomputes and immutable snapshots — are covered under Purpose.</span>
-            <span><strong>Normalize first, denormalize only on measurement</strong></span><span>Start with a fully normalized schema. If a specific query is measurably slow after adding indexes and query optimization, consider targeted denormalization. Document every denormalization: which table, which column, why it was added, and what process keeps it consistent. Never denormalize during initial design as a shortcut.</span>
-            <span><strong>Analytics belongs in a separate store</strong></span><span>Wide, flat, denormalized tables are correct for analytics and reporting — but they belong in a data warehouse or a read replica, not in the operational database. If your app needs analytics, write events to a separate store and query it there. The operational database stays normalized.</span>
-            <span><strong>The order of work</strong></span><span>When reviewing a table: (1) check every column for atomic values — 1NF; (2) if the key is composite, check for partial dependencies — 2NF; (3) check every non-key column for transitive dependencies — 3NF; (4) check for repeated verbatim values that should be lookup tables; (5) check for stored derived values that should be removed. Only after all five checks pass is the table ready.</span>
-            <span><strong>JSON columns are not a normalization shortcut</strong></span><span>Storing a list or a set of related fields as a JSON column avoids creating a child table, but it breaks 1NF: the JSON blob is not an atomic value, and the database cannot index, filter or aggregate individual fields inside it efficiently. Use a JSON column only for truly variable, unstructured data where the shape is unknown at design time. If the application ever needs to query on a field inside the JSON, that field belongs in a real column.</span>
-            <span><strong>What to do with each violation you find</strong></span><span>When you discover a normalization violation in an existing schema, choose one of four remedies: (1) <strong>remove</strong> the duplicate column and always derive the value; (2) <strong>compute</strong> it at query time with a view or a generated column; (3) <strong>cache</strong> it deliberately with a trigger as the only writer, so the cache is always consistent; or (4) <strong>accept</strong> it and enforce consistency in application code, with a comment explaining the choice. Count how many rows are affected before adding any constraint — adding a constraint to a live table with violations will fail.</span>
-            <span><strong>The change-frequency decision test</strong></span><span>When uncertain whether a value should be normalized: if it changes frequently (a name, a status, a price), normalize — duplicates will drift. If it rarely or never changes after the fact (an order total at payment, a snapshot price on an invoice line), it is safe to store a copy and treat it as a historical record. Apply this test per column, not per table.</span>
-            <span><strong>Practical counter exception</strong></span><span>A stored aggregate that is updated by a single, controlled writer is an accepted exception. The most common example is a like_count or reply_count column on a parent row, incremented and decremented atomically in the same transaction as the child insert or delete. This avoids a COUNT query on every page load. The rule: the counter must be updated in the same database transaction as the event that changes it — never in a separate step, never in application code that could fail between the two writes.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>7 · CONSTRAINTS — What rules does the database enforce on this table?</strong>
-          <div class="sub">Constraints are the database's guarantees. They enforce correctness at write time, not just at read time. Never rely on application code alone to enforce data rules — application code can be bypassed; a database constraint cannot.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>NOT NULL</strong></span><span>Every column that must always have a value is marked NOT NULL. If a column can legitimately be absent, allow NULL explicitly and document why. Never leave nullability as an accident of default settings.</span>
-            <span><strong>UNIQUE</strong></span><span>Columns whose values must not repeat across rows get a UNIQUE constraint: email, username, slug, external reference codes. A unique constraint also creates an index automatically — this is the only case where a separate CREATE INDEX is not needed.</span>
-            <span><strong>CHECK</strong></span><span>Business rules that restrict a column's value go in a CHECK constraint: a price must be non-negative (<code>CHECK (price &gt;= 0)</code>), a status must be one of a known set, a percentage must be between 0 and 100. If the rule can be expressed as a boolean expression on the column's value, it belongs here, not in application code.</span>
-            <span><strong>DEFAULT values</strong></span><span>Columns with a sensible default get one at the database level: <code>is_active DEFAULT TRUE</code>, <code>created_at DEFAULT NOW()</code>, <code>status DEFAULT 'pending'</code>. A default set at the database level applies regardless of which tool or script writes the row.</span>
-            <span><strong>Foreign key constraints</strong></span><span>Every column that references another table has a real FOREIGN KEY constraint with an explicit ON DELETE and ON UPDATE rule. This is covered in full under Relationships (section 5) — verify it is present before the table is approved.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>2 · NULL or NOT NULL — Can this column be empty?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Default to NOT NULL.</strong> Nullable columns allow bad data and cost more storage. Require a reason to allow null — never nullable by default.</span>
-<span>2. <strong>Valid reasons for null.</strong> Missing information to be collected later; optional information that genuinely does not apply. Document every nullable column: what does null mean here?</span>
-<span>3. <strong>Always state it explicitly.</strong> Never rely on the engine default — write NOT NULL or NULL in every column definition so intent is on record.</span>
-<span>4. <strong>Null ≠ empty string ≠ zero.</strong> NULL means "no value". Zero is a real integer (4 bytes stored). Empty string is a real string. Choose based on meaning — "unknown" and "zero" are different facts.</span>
-<span>5. <strong>Nullable flags (booleans).</strong> A nullable yes/no is allowed only when "skipped / unknown" is a genuine third state. Document it. Otherwise use NOT NULL with a default.</span>
-<span>6. <strong>Nullable + UNIQUE.</strong> Optional unique fields (phone number, external ID) need NULL because multiple rows with no value are allowed; most engines treat NULLs as distinct for UNIQUE. Know which rows the constraint exempts.</span>
-<span>7. <strong>Adding NOT NULL later is painful.</strong> An ALTER TABLE fails if existing rows have nulls. Decide before the first row; if migrating: fill the nulls first, then add the constraint.</span>
-<span>8. <strong>Comparing: IS NULL / IS NOT NULL only.</strong> WHERE col = NULL always returns nothing — NULLs are not equal to anything, not even each other. Always use IS NULL or IS NOT NULL.</span>
-<span>9. <strong>The NOT IN trap.</strong> NOT IN with a NULL anywhere in the list makes the whole condition UNKNOWN for every row — returning zero results. Use NOT EXISTS or exclude NULLs explicitly.</span>
-<span>10. <strong>Arithmetic with NULL.</strong> Any expression involving NULL produces NULL (5 + NULL = NULL). One nullable column can silently blank a whole computed total.</span>
-<span>11. <strong>COALESCE for safe defaults.</strong> Use COALESCE(col, 0) before arithmetic — but only when replacing null with zero is semantically correct; a blind replacement can change the meaning of the data.</span>
-<span>12. <strong>COUNT(*) vs COUNT(col).</strong> COUNT(*) counts rows; COUNT(col) skips NULLs. This is the most common null-related bug in aggregation queries.</span>
-<span>13. <strong>JOINs and nullable keys.</strong> A nullable FK or join key can silently drop rows. Know whether your JOIN is inner, outer, or crossing a nullable column before you write it.</span>
-<span>14. <strong>The best null handling: not storing one.</strong> When null has no meaningful interpretation in a column, use NOT NULL with a sensible default instead of allowing it and writing workarounds everywhere.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>3 · DEFAULT VALUE — What value does this column start with?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Use defaults where the value is clear and predictable.</strong> Status columns (active, pending), audit timestamps (created_at), counters starting at zero — these are good candidates. Defaults simplify inserts and enforce consistency.</span>
-<span>2. <strong>Don't overuse them.</strong> Required fields like a name or an email should have no default so a missing value is caught immediately, not silently filled. Excessive defaults hide bad data.</span>
-<span>3. <strong>Defaults and NOT NULL work together.</strong> A default is the main tool for avoiding NULL — give the column a sensible starting value and mark it NOT NULL. Only allow NULL where absence is a documented, meaningful state.</span>
-<span>4. <strong>Default must match the column type.</strong> The default value must be compatible with the column's data type. A text default on an integer column will be rejected or silently coerced.</span>
-<span>5. <strong>Timestamps: use CURRENT_TIMESTAMP.</strong> For created_at and similar audit columns, use the database's current-timestamp function, not an application-side value. The database clock is consistent; the app clock is not.</span>
-<span>6. <strong>A default on an existing column does NOT rewrite rows.</strong> ALTER TABLE to add a default only affects future inserts. Old rows keep whatever value they had. Never assume existing data was updated.</span>
-<span>7. <strong>A default and a backfill are different jobs.</strong> To update existing rows, write a backfill migration explicitly. SET DEFAULT only controls what new inserts get — it is not a backfill.</span>
-<span>8. <strong>Defaults pair well with CHECK constraints.</strong> A default of 0 for a quantity column plus CHECK (quantity >= 0) means every row starts valid and stays valid.</span>
-<span>9. <strong>Safe way to add a column with a computed default.</strong> On large tables: add the column without a default → set the default for new rows → backfill existing rows in batches. Doing it in one ALTER TABLE can lock the table.</span>
-<span>10. <strong>Defaults live in the database OR in the application — decide which.</strong> An ORM (like Django) may apply defaults in code before the SQL is sent. Database and code defaults can disagree. Document where each default lives.</span>
-<span>11. <strong>Unique values per row cannot come from a plain default.</strong> DEFAULT only stores one constant value. For per-row unique values (generated IDs, tokens), populate them in code or with a database function, not DEFAULT.</span>
-<span>12. <strong>Test inserts with omitted columns.</strong> After setting a default, run an INSERT without that column and confirm the row looks right. Defaults are silent and easy to misconfigure.</span>
-<span>13. <strong>Defaults can wrong for existing rows.</strong> Adding a column with DEFAULT 'active' is only safe if 'active' is correct for every existing row. If some rows should be 'inactive', the default has just written bad data into production.</span>
-<span>14. <strong>Defaults that age badly.</strong> If most rows carry the same default value months later, the app may never be forcing a real choice. For important fields where every user must decide, no default is safer than a convenient one.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>4 · UNIQUE — Must this value be unique across all rows?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Let the database enforce it.</strong> UNIQUE is a rule, not decoration. The database enforces it at write time, preventing race conditions that app code alone cannot catch.</span>
-<span>2. <strong>Never rely on a code-only pre-check.</strong> Two requests can arrive simultaneously, a different API can skip the check, or a background job may write directly. Correct pattern: friendly pre-check in the app → database constraint as the final authority → catch the error on the rare race.</span>
-<span>3. <strong>The pre-check race has a name.</strong> A SELECT-then-INSERT check has a textbook time-of-check-to-time-of-use (TOCTOU) race condition. The DB constraint is the fix.</span>
-<span>4. <strong>NULLs and UNIQUE.</strong> Most databases allow multiple NULL values in a UNIQUE column. If you truly need uniqueness, combine UNIQUE with NOT NULL. For optional fields, NULLs being exempt is usually correct.</span>
-<span>5. <strong>Case sensitivity.</strong> Uniqueness may be case-sensitive depending on collation. Use a case-insensitive collation or store a normalized form (lowercase email) and index that.</span>
-<span>6. <strong>Composite uniqueness.</strong> Use a table-level UNIQUE constraint across multiple columns (e.g. store + product_code together). Test that the same combination twice is rejected.</span>
-<span>7. <strong>Soft delete and UNIQUE.</strong> Soft-deleted rows can block re-creation of the same value. Fix with a partial unique index that applies only where deleted_at IS NULL. PostgreSQL and SQLite both support this.</span>
-<span>8. <strong>Name and document it.</strong> Name partial indexes to reflect their purpose. Document why uniqueness is required — not just that it is.</span>
-<span>9. <strong>Know the cost.</strong> Every insert and update requires an index check: slower writes, extra storage, and a potential bottleneck under heavy concurrent writes.</span>
-<span>10. <strong>When a unique index is not right.</strong> Highly volatile data (the index maintenance cost outweighs the benefit) and low-cardinality columns (a boolean flag) are poor candidates.</span>
-<span>11. <strong>UNIQUE does not handle concurrent callers automatically.</strong> A unique key prevents the duplicate but does not tell a concurrent caller what response to give. Idempotency handling belongs in the API contract layer.</span>
-<span>12. <strong>Test edge cases.</strong> Validate behavior with NULLs, duplicates in soft-deleted rows, boundary conditions, and concurrent inserts under load.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>5 · FOREIGN KEY — Does this column link to another table?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Match the types exactly.</strong> The FK column must share the same data type as the referenced PK. If the PK is INTEGER, the FK must be INTEGER — not a smaller variant.</span>
-<span>2. <strong>Name it clearly.</strong> Use the referenced table name + _id (e.g. customer_id). The name should identify the field as a FK and point to its table.</span>
-<span>3. <strong>Add context when two FKs point to the same table.</strong> If a table has two links to the same table, include the role in the name: shipping_address_id and billing_address_id, not address_id twice.</span>
-<span>4. <strong>Name the constraint itself.</strong> Convention: fk_&lt;child_table&gt;_&lt;referenced_column&gt;. Named constraints produce readable error messages and are easier to drop or alter later.</span>
-<span>5. <strong>Always declare it.</strong> Never leave a referencing column implicit. The constraint is the only reliable way to maintain referential integrity across inserts, updates, and deletes.</span>
-<span>6. <strong>Index the FK column.</strong> Add an index on the FK column before or alongside the constraint. Without it, every delete or update on the parent table scans the child table.</span>
-<span>7. <strong>Required or optional.</strong> A required link is NOT NULL; an optional one is nullable and documented with what NULL means (e.g. "not yet assigned").</span>
-<span>8. <strong>SQLite: foreign keys are OFF by default.</strong> Each connection must run <code>PRAGMA foreign_keys = ON</code> immediately after connecting — the pragma is per-connection, not per-file. Forgetting it is the single most common FK mistake in SQLite: constraints silently do nothing. Run it before any other statement, never inside a transaction.</span>
-<span>9. <strong>SQLite: orphans can exist silently.</strong> A database file with FKs declared can still contain orphaned rows from connections that never enabled the pragma. Run <code>PRAGMA foreign_key_check</code> after migrations or bulk imports.</span>
-<span>10. <strong>Bulk loading: disable, load, verify.</strong> Turning off FK checks during a large import and re-enabling then verifying after is faster than enforcing on every row — but always run the check afterwards.</span>
-<span>11. <strong>Deferred constraints.</strong> FKs can be deferred until the end of a transaction, which removes the pressure to insert in the right order. In SQLite, deferred vs. immediate is set at constraint creation time — it cannot be changed per-transaction later.</span>
-<span>12. <strong>Document the delete rule.</strong> Write down which delete behaviour you chose (CASCADE, SET NULL, RESTRICT, NO ACTION) and why, in the migration file. This is per-link decision from Level 2 Q5 — record it at the column level too.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>7 · CHECK CONSTRAINTS — Does this column need a value rule enforced by the database?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Ask the question for every column.</strong> After deciding data type and nullability, ask: is there a range, minimum, maximum, or allowed set of values this column must always satisfy? If yes, write a CHECK constraint — do not rely on the application to enforce it.</span>
-<span>2. <strong>Ranges and minimums.</strong> Numeric columns that cannot be negative get CHECK (col &gt;= 0). Quantities get CHECK (quantity &gt;= 1). Percentages get CHECK (rate BETWEEN 0 AND 100). Prices get CHECK (price &gt; 0). Write the rule from the feature spec, not from habit.</span>
-<span>3. <strong>Allow-lists for stable short sets.</strong> A status or type column with 3–5 fixed values gets CHECK (status IN ('active', 'inactive', 'pending')). For any set that is likely to grow beyond 5 values or change over time, use a lookup table with a FK instead — adding a value to a lookup table requires no migration; adding a value to a CHECK constraint does.</span>
-<span>4. <strong>Cross-column rules.</strong> Rules that compare two columns in the same row (start_date &lt;= end_date, min_price &lt;= max_price) go as a table-level CHECK constraint — they cannot be on a single column. Record the decision in the per-column note for both columns involved.</span>
-<span>5. <strong>CHECK constraints cannot cross rows or tables.</strong> A CHECK can only reference columns from the row being inserted or updated — no subqueries, no references to other tables, no aggregates. Business rules that span rows or tables are enforced in the service layer or by triggers, not by CHECK.</span>
-<span>6. <strong>No non-deterministic functions.</strong> CHECK (created_at &gt;= NOW()) is not allowed — NOW() is non-deterministic. Checks must produce the same result for the same row data every time.</span>
-<span>7. <strong>Name every CHECK constraint.</strong> Auto-generated names are unreadable in error messages. Convention: chk_&lt;table&gt;_&lt;description&gt; (e.g. chk_orders_positive_amount). Named constraints can also be dropped or altered by name later.</span>
-<span>8. <strong>Add CHECKs early.</strong> Adding a CHECK constraint to an existing table requires validating every existing row — if any row violates the rule, the migration fails. Add constraints when the table is new and the data is clean.</span>
-<span>9. <strong>SQLite CHECK behaviour.</strong> SQLite enforces CHECK constraints. However, SQLite does not enforce type constraints — a CHECK is the only way to validate a column's range or allowed values at the database level in SQLite.</span>
-<span>10. <strong>Document each constraint.</strong> In the migration file, add a comment explaining what the constraint enforces and why. Future maintainers need to know whether a constraint is a business rule or a data quality guard before changing it.</span>
-</div></div>
-        </div>
-      </li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Every CDM entity mapped to one table — name kept from Conceptual/Glossary; no silent renames.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Junction/associative entities from M:N become link tables (Student ↔ Course → enrollment).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Weak entities mapped: partial key + owner primary key → composite identity (Room needs Building).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Lookup tables kept as lookup/main per Conceptual tag (status, country) — not free-text columns.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Enterprise reuse checked: existing approved entities/tables reused before inventing new ones.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">One row per table in the table list: name · purpose · source CDM entity · owner.</div></div></li>
     </ul>
   </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Columns — what does each table store?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">All business attributes listed as columns — names follow Select 1.x and Glossary (no synonyms).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Nullability decided per column: required (NOT NULL) vs optional — written, not assumed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Default values recorded only where business-meaningful (status default, currency default) — no magic defaults.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Abstract types noted where needed (identifier, text, amount, instant, boolean, code) — engine types wait for Physical.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">No derived columns as stored facts (totals, ages) — computed at query time unless Select 5.4 denorm with reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Atomic columns only (1NF): no comma-lists, no nested structures in one column.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Every column has a one-line meaning in the dictionary when the name is not obvious.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8</strong><div class="sub">Soft-delete applied: if Select 5.3 = deleted_at, every mutable table gets deleted_at and unique rules ignore deleted rows.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9</strong><div class="sub">Timestamps applied: created_at + updated_at on every mutable table — UTC naming per Select 2.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Primary keys — what uniquely identifies each row?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Every table has exactly one primary key — no keyless tables.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">PK style follows Select 5.2 default (bigint · UUID · natural) — one project style, never mixed casually.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Natural vs surrogate decided: real values that change (email) are UNIQUE constraints, not the PK.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Composite PK only for junction/weak tables (student_id + course_id) — no random composite on main tables.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">PK never changes and never reused after delete — identity is stable.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Public exposure rule: if sequential IDs leave the API, public_id strategy recorded (Conceptual/Select), not invented here silently.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Foreign keys &amp; rules — how do tables link?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Every relationship from CDM has a real FOREIGN KEY constraint — naming a column user_id is not enough.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">FK name follows Select: {table}_id / role prefix (shipping_address_id, billing_address_id).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">ON DELETE set on every FK: RESTRICT · CASCADE · NO ACTION — chosen from business rules, not left to default silently.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">ON UPDATE set or explicitly “default allowed” — PK changes are rare; rule is written.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">1:1 mapped: PK of one side on the other (prefer total-participation side) or shared PK — one method recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">1:N mapped: FK on the many side pointing at the one side.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">M:N resolved: junction table with FKs to both sides; composite PK or surrogate per Select 5.2.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8</strong><div class="sub">Unary/self-FK has role names on each end (employee_id reports_to · manager_id) — no anonymous recursion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9</strong><div class="sub">Weak table includes owner FK + partial key as composite identity.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10</strong><div class="sub">Referential integrity stated: no orphan children — enforced by FK, not only by app code.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11</strong><div class="sub">UNIQUE constraints listed (email, natural keys) — distinct from PK.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.12</strong><div class="sub">CHECK/domain rules listed (status in set, amount ≥ 0) — values the DB must refuse.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.13</strong><div class="sub">FK nullability = optionality: required link NOT NULL · optional link nullable — written per relationship.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Normalization — is each fact in one place?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">1NF: atomic values, no repeating groups, no multi-value cells.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">2NF: no partial dependency on part of a composite key.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">3NF: no transitive dependency (non-key → non-key) — default target for OLTP apps.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">BCNF only when a real dependency conflict is found — not for show.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Denormalization only on measured need with written reason (Select 5.4) — never as a shortcut.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Modeling style recorded: 3NF · dimensional · data vault — one primary style for this system.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">No indexes, partitions, or engine storage decisions in this section — those are Physical.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">6 · Output, review &amp; gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">LDM diagram in repo (ERD with tables/keys/FKs) beside Conceptual ERD path.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub">Data dictionary complete: every table + column + type-abstract + null + key role + FK rule.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub">Traceability: each table ← CDM entity ← Inputs/requirement (or “derived — why”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4</strong><div class="sub">Cardinality and verb language match Conceptual — no silent rule changes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5</strong><div class="sub">Stakeholder / data review done: name, role, date; defects re-checked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6</strong><div class="sub">Version pinned: LDM version + date; mid-design changes = new version.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7</strong><div class="sub">Gate: groups 1–6 ticked → open <strong>Physical</strong> (engine types, indexes, storage).</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Standards basis: FSA LDM guidelines · CMS Logical Data Design · IRS EDMO · Exasol 3NF default · Codd 1NF/2NF/3NF/BCNF. Index policy and engine details: <strong>Physical tab</strong> — not duplicated here.</p>
 </section>
 
 <section id="db-physical" class="page" role="tabpanel">
