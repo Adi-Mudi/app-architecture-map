@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.163</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.165</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1174,32 +1174,95 @@ code {
 
 <section id="db-conceptual" class="page" role="tabpanel">
   <h1>Database Conceptual — ERD checklist</h1>
-  <p class="lead">Entities, relationships, cardinality and ownership boundaries — readable by business, no tables or data types yet.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">ERD checklist</div>
+  <p class="lead">Business-readable Conceptual Data Model (CDM): entities, relationships, cardinality, ownership. No tables, columns, data types, or keys. What to record only — industry CDM / ERD standards.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 720 110" width="100%" style="max-width:720px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="cdm-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="150" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="85" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">3 · Select</text>
+      <text x="85" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">rules locked</text>
+      <line x1="165" y1="52" x2="215" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#cdm-arr)"/>
+      <rect x="220" y="30" width="180" height="44" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+      <text x="310" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">4 · Conceptual</text>
+      <text x="310" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">ERD · no types yet</text>
+      <line x1="405" y1="52" x2="455" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#cdm-arr)"/>
+      <rect x="460" y="30" width="160" height="44" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+      <text x="540" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2E9E6B">5 · Logical</text>
+      <text x="540" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">tables + keys</text>
+      <text x="360" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Nouns = entities · verbs = relationships · numbers = cardinality</text>
+    </svg>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Entities — what things exist in the business?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>1 · PURPOSE — What real-world thing does this table store?</strong>
-          <div class="sub">Write one sentence naming the real-world thing this table stores before creating it. If you cannot write that sentence, the table is not ready. The sentence goes into the schema documentation (Database Level 1, Rule 5).
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>One table, one thing</strong></span><span>A table models one and only one logical entity or concept. A <code>users</code> table stores users; it does not also store their order history. If the purpose sentence contains "and", the table is probably two tables.</span>
-            <span><strong>Name the table's kind</strong></span><span>There are three kinds of table. A <strong>main table</strong> stores a real-world entity (users, products, orders). A <strong>junction table</strong> stores the link between two main tables when the relationship is many-to-many (user_courses, order_items). A <strong>lookup table</strong> stores a fixed list of allowed values (statuses, categories, countries). Name the kind in the documentation — it determines which rules apply.</span>
-            <span><strong>Avoid the catch-all table</strong></span><span>A table that grows to store many different things (sometimes called a "God table") becomes impossible to query efficiently and impossible to understand. When a table is hard to describe in one sentence, split it.</span>
-            <span><strong>Shape tables around entities, not screens</strong></span><span>Screens tell you what data is needed, but tables follow the real-world things being stored. A table shaped around a report or a UI screen will break the moment the screen changes.</span>
-            <span><strong>Use lookup tables for fixed lists</strong></span><span>When a column holds one of a fixed set of values (status, category, country code), create a lookup table with constrained keys rather than storing free text. Free text in a status column produces misspellings and inconsistent values that break queries.</span>
-            <span><strong>The split test</strong></span><span>If a table keeps growing columns that apply only to some rows, or you find yourself storing multiple values in one column (a comma-separated list, for example), it is a sign the table is two tables. The fix is a child table or a junction table, not more columns.</span>
-            <span><strong>Do not store derived values</strong></span><span>A value that can be calculated from other data (a total, an average, an age) should not get its own table or column. Stored copies drift out of date. Calculate at query time instead. The two exceptions: a result too expensive to recompute (store it, mark it clearly as derived, refresh it on a schedule) and a snapshot whose value must never change after the fact (a saved report, an invoice total at the moment of payment).</span>
-            <span><strong>Write the purpose down</strong></span><span>One sentence in the schema documentation, alongside the table name. Anyone reading the schema should be able to understand why this table exists without asking the developer who created it.</span>
-            <span><strong>Never use a generic attribute table (EAV)</strong></span><span>When different rows need different sets of fields, the tempting shortcut is one generic table with three columns: entity, attribute, value. This pattern is called EAV (Entity-Attribute-Value) and it is the wrong answer. It stores every value as text, losing type safety; it cannot be indexed efficiently; and fetching a single record requires a self-join for every field. If the fields are known in advance, give them real columns. If fields genuinely vary per row, use a child table — not a generic name-value table.</span>
-            <span><strong>The shortcut cost</strong></span><span>A table purpose chosen for convenience rather than correctness will pass initial tests and satisfy the first requirements. But as the app grows, queries accumulate complexity, integrity degrades, and refactoring becomes very expensive because the schema is now load-bearing for application logic. Table purpose is the most expensive thing to change later — give it the most thought now, before any rows are written.</span>
-            <span><strong>Do not over-split</strong></span><span>The opposite mistake is splitting tables further than the domain requires. If a simple query requires joining ten or more tables, the schema has been split beyond what the app needs. The goal is one table per real-world thing — not one table per concept that could theoretically be separated.</span>
-          </span></div>
-        </div>
-      </li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Entity list recorded: business nouns only (Customer, Order, Invoice, Course) — one row per entity, no attributes yet.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">One-sentence purpose per entity: “This stores ___” — if the sentence needs “and”, split the entity.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Entity kind tagged: main (real-world thing) · junction (M:N link) · lookup (fixed list: status, country).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">No God table: any entity that cannot be described in one sentence is split before approval.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Entities follow the business, not screens or reports — UI-shaped entities are rejected.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Ownership recorded: team/context that owns each entity (bounded context or product area).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Subtypes noted if used (e.g. Payment → Card / Bank): each subtype has cardinality 1 on both ends of the subtype link.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">Entity Definition list started: name + purpose sentence for every entity (CDM deliverable).</div></div></li>
     </ul>
   </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Relationships — how do entities connect?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Every relationship has a verb name in active voice: places, owns, enrolls, contains — never “has” or “related to” alone.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Cardinality set on both ends for every relationship: 1:1 · 1:N · M:N — no blank ends.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Participation set: mandatory (every row must join) vs optional (may stand alone) — recorded per side.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">M:N allowed at Conceptual (Student ↔ Course) — junction table is a Logical step, not invented here.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Relationship is binary unless a true n-ary case is written down with why two ends are not enough.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Orphan check: every entity participates in at least one relationship or has a written reason it stands alone.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Sample-row test: 3–5 imaginary rows fit every relationship without contradiction.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8</strong><div class="sub">Relationship direction matches business language (Order places LineItem, not LineItem places Order).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Boundaries — what Conceptual must NOT contain</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">No tables, columns, or SQL — Conceptual is business ERD, not DDL.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">No data types, lengths, nullability, PK/FK names, or indexes — those belong to Logical/Physical.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">No derived values as entities or attributes (totals, averages, ages) — calculate at query time.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">No EAV / generic attribute table — real entities only.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">No multi-value columns in spirit: comma-lists are split into child/junction entities.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">No engine talk (Postgres/MySQL) and no Select-rule restating — Select already locked those.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">No implementation keys or surrogate IDs — identity strategy is Select 5.2 + Logical.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Review, deliverable &amp; gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">ERD drawn in agreed notation (Crow’s foot or UML) — one diagram, whole scope or labeled subject areas.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Business-readable review: a non-engineer can walk entities and relationships without a translator.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Stakeholder review done: reviewer name, role, date; defects logged and re-checked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Deliverables in repo: ERD file + Entity Definition list (name, purpose, owner) beside migrations path.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Traceability: each entity/relationship maps back to Inputs scope or a requirement ID (or “derived — why”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Version pinned: CDM version + date; mid-design changes = new version, not silent edits.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">Gate: groups 1–5 all ticked → open <strong>Logical</strong> (tables, keys, ON DELETE, 3NF).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Edge constructs — weak, self, subtypes, rules</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Weak entity used only when it cannot exist without an owner (Room needs Building) — owner + identifying link marked; no surrogate invented here.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Unary / self relationship allowed when real (Employee manages Employee) — both roles named; recursion depth noted if bounded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Subtype rules complete when subtypes exist: total vs partial completeness · disjoint vs overlapping — written on the diagram or beside it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Entity and relationship names match Glossary / Inputs terms — no synonyms (Customer not Client if Glossary says Customer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Inclusion / filter rules recorded when they change meaning (only completed orders; only active tenants) — business rule next to the relationship or entity.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Relationship attributes kept minimal (e.g. Enrollment date) — only when they define the link; full attributes stay in Logical.</div></div></li>
+    </ul>
+  </div>
+
+<p class="muted" style="font-size:.84rem;">Standards basis: BC Gov ER modeling · FSA/US CDM guidelines · IRS EDMO checklists · TOGAF Conceptual Data diagram · classic ERD (cardinality + participation). Edge constructs: weak/unary/subtypes (classic ER) · glossary names (Inputs/Path B) · inclusion rules. Sources of truth stay in Inputs and Select — Conceptual only adds the business model.</p>
 </section>
 
 <section id="db-logical" class="page" role="tabpanel">
