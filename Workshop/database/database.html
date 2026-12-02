@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.169</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.170</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1479,27 +1479,101 @@ code {
 
 <section id="db-migrate" class="page" role="tabpanel">
   <h1>Database Migrations — source of truth checklist</h1>
-  <p class="lead">Versioned migration files, destructive-change rehearsal, generated ERD in repo, constraint tests wired to CI.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Migrations</div>
+  <p class="lead">How schema changes ship: versioned files, one tool, history table, CI, review, safe apply. Design lives in Physical — this tab is the change process only. What to record only.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 820 110" width="100%" style="max-width:820px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mig-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="150" height="44" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+      <text x="85" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF6C0D">6 · Physical</text>
+      <text x="85" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">final shape</text>
+      <line x1="165" y1="52" x2="215" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#mig-arr)"/>
+      <rect x="220" y="30" width="180" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="310" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">7 · Migrations</text>
+      <text x="310" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">files · tool · CI</text>
+      <line x1="405" y1="52" x2="455" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#mig-arr)"/>
+      <rect x="460" y="30" width="170" height="44" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+      <text x="545" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF2D6E">8 · Verification</text>
+      <text x="545" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">prove after apply</text>
+      <line x1="635" y1="52" x2="685" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#mig-arr)"/>
+      <rect x="690" y="30" width="110" height="44" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
+      <text x="745" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1E7A54">Prod</text>
+      <text x="745" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">same files</text>
+      <text x="410" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Never edit an applied file · never hand DDL in prod · expand before contract</text>
+    </svg>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Versioned files — what is in git?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>5 · DOCUMENTATION — Where is the schema documented?</strong>
-          <div class="sub">A database schema without documentation is an undocumented API. A new developer, or your future self, must be able to understand the data model without asking anyone. Keep documentation next to the migration files in version control so it stays in sync with the real schema.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Two documents together</strong></span><span>Maintain both an ER diagram (the visual map of tables and relationships) and a written table-by-table reference (purpose, columns, types, keys, constraints). The diagram shows the overview; the written reference carries the per-column detail. Neither replaces the other.</span>
-            <span><strong>Comments in the schema</strong></span><span>Add comments to tables and columns directly in the database or migration files. A comment on a column is the first place a developer looks. Use it to explain purpose, valid values, or any non-obvious rule.</span>
-            <span><strong>Explain the non-obvious</strong></span><span>Record why a column is nullable, what the allowed values for a status column are, why a particular index exists, and what a cryptic field name means. Obvious columns need no note; ambiguous ones always do.</span>
-            <span><strong>Data dictionary</strong></span><span>For any column whose meaning is not clear from its name, write a one-line entry: what it means, what values are valid, and who owns it. This is especially important for status fields, type enums, and flag columns.</span>
-            <span><strong>Change log</strong></span><span>Each migration file documents what changed, why it changed, whether the migration is reversible, and any data transformation it performed. Note when a column was added and what filled existing rows. This is the history of the database.</span>
-            <span><strong>Keep it in sync</strong></span><span>Documentation that drifts from the real schema is worse than no documentation, because it actively misleads. Update the ER diagram and reference on the same pull request as the migration file. This ties directly to the universal contract rule: the written description must always match the real thing.</span>
-          </span></div>
-        </div>
-      </li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Every schema change is a file in git — ordered version or timestamp in the name (V1__…, V001__…).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">One concern per file when possible (add table · add index · add column) — reviewable diffs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Applied files are immutable — never edit a migration that ran anywhere; fix = new file.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">No ad-hoc DDL in shared/prod — hand psql breaks order, review, and repeatability.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Naming convention written (V description vs R repeatable views) and used consistently.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Migrations live beside the app/repo path recorded — not on someone’s laptop only.</div></div></li>
     </ul>
   </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Tool &amp; history — who applies and remembers?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">One tool chosen: Flyway · Liquibase · Alembic · goose · framework migrator — pick one, stay on it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">History/ledger table used (e.g. flyway_schema_history / DATABASECHANGELOG) — version, checksum, when, who.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Checksums enforced: edited applied file → tool fails deploy (immutability guardrail).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Apply order enforced by tool — out-of-order lower version after higher is rejected or explicitly baselined.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Rollback posture recorded: forward-only + corrective migration, OR tool undo/rollback — one policy written.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Baseline defined for existing DBs (empty history + known schema) so first run is safe.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Pipeline &amp; review — how does it reach prod?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">CI validates before merge: tool validate/checksum + migrate on scratch/test database.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Human review / PR required for any production-touched migration — codified checklist, not memory.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Same migration artifact promoted: dev → staging → prod — only connection/credentials differ.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Schema deploy is its own pipeline step — not buried inside app deploy with no gate.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">Constraint / integration tests run in CI after migrate-on-test (schema rejects bad data).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Post-apply verify step: history success, row counts, app boots — recorded before “done”.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Audit line: who · when · script hash · duration · approver — retained for governance.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8</strong><div class="sub">Change freeze windows noted for peak traffic — when migrations do not run.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9</strong><div class="sub">ERD/schema docs regenerated or checked in with changes — diagram matches migrations (lead rule).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Safe change — how do we not break production?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Backup / restore point taken before any destructive migration — tested restore, not assumed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Rehearsed on production-like data volume — lock time and duration measured, not guessed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Breaking changes use expand → migrate → contract — old and new code both work during the window.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Expand and contract never ship in the same release — observation window between them.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Backfill in resumable batches outside long transactions — not one giant UPDATE in the migration.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Large-table index/DDL: concurrent/online method or scheduled window — size gate recorded (rows).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">Rollback path written before forward — tested in staging; destructive reverse = restore/roll-forward plan.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8</strong><div class="sub">DDL and bulk DML not mixed in one long transaction without a lock plan.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9</strong><div class="sub">lock_timeout / fail-fast set so a stuck migration errors instead of piling locks.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10</strong><div class="sub">Feature flag (if used) keeps new columns invisible until app + migration are both live.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Output &amp; gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Migration folder + tool config in repo; README path recorded for the next engineer.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">History table clean on staging: no failed half-applied rows left unexplained.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Traceability: each migration file ← Physical change (index/type/table) it implements.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Reviewer + date recorded for the release batch of migrations.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">No index/type redesign here — Physical already decided the shape; this tab only ships it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Version pinned: migration policy version + date; policy changes = new version.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Gate: groups 1–5 ticked → open <strong>Verification</strong> (prove constraints, diagram, indexes after build).</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Standards basis: Flyway/Liquibase immutability + checksums · CI migrate-on-scratch · expand-contract (parallel change) · backup before destructive · DCM plan/review/approve/deploy · governance audit trail. Shape of schema: Physical tab.</p>
 </section>
 
 <section id="db-verify" class="page" role="tabpanel">
