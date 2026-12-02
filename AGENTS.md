@@ -7,17 +7,34 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 
 ## Project rules
 
-1. **Ten phase files, no extra HTML docs.** Content lives in `Workshop/` as one file per stage: `overview.html`, `folders.html`, `design.html`, `database.html`, `requirements.html`, `implementation.html`, `testing.html`, `review.html`, `release.html`, `maintenance.html`. Database lives in `database.html` (split out of design). Never create any other HTML document. Each file carries its phase's sections; cross-file navigation is the top link row; in-file tabs switch sections within that file only.
+1. **Ten phase folders, one home per phase, no HTML outside them.** Content lives in `Workshop/<phase>/` — exactly ten folders: `overview/`, `folders/`, `design/`, `database/`, `requirements/`, `implementation/`, `testing/`, `review/`, `release/`, `maintenance/`. Nine folders hold exactly one file (`<phase>/<phase>.html`). `design/` holds ten files — one per Design secondary tab: `overview.html`, `frontend.html`, `contract.html`, `backend.html`, `sysarch.html`, `secdesign.html`, `intdesign.html`, `depdesign.html`, `nfdesign.html`, `obsdesign.html`. `database/` holds `database.html` — all Database sections in one file (Input Gate + Path A + Path B live inside it). Total = 19 HTML files. Never create HTML outside these folders. Cross-file navigation = the primary row (`href="../<phase>/<phase>.html"`); secondary rows either open sibling files (Design) or switch sections inside the phase file (all others).
 2. **Version on every change.** The header version inside every phase file (e.g. `2.5.70`) bumps on every edit: patch digit for content/position changes. Update all ten files' version spans together.
 3. **Commit message format:** `v{version} - {what changed}` — version detail plus a bullet list of changes.
 4a. **Direct updates, no plan docs.** Teaching edits go straight into the HTML files — no plan or report documents required for routine content work. If something is wrong, revert that change. The agent is teaching; the file is the lesson.
 4. **Tab moves are position-only.** Reordering tabs touches nav button order only. Content edits inside tabs need separate user approval.
-5. **Nav = cross-file row + in-file sub-nav.** Top row: ten phase links (Overview, Folders, Design, Database, Requirements, Implementation, Testing, Review, Release, Maintenance) — clicking navigates between files. Each phase file has its own sub-nav row (first button "Overview" shows the phase landing card; the rest switch sections inside that file). `requirements.html` has a third row (Handoff, Handoff Checklist, Domain Model, Traceability, Glossary, Issues & Gate, User Docs) shown when a `docs-*` section is active. Each detail tab has exactly one phase file home.
+5. **Nav = primary row (9 links) + secondary rows.** Primary row in EVERY file: Overview, Folders, Design, Requirements, Implementation, Testing, Review, Release, Maintenance — nine links. **Database is NOT a primary link** — it belongs under Design (reached: Design → Design's secondary row → Database). Design's secondary row (Detail): Overview · Front End · Contract · Database · Back End · System Architecture · Security Design · Integration Design · Deployment Design · Non-functional Design · Observability Design — cross-file links to `design/*.html` and `database/database.html`. Every other phase file has its own secondary row (first button "Overview" shows the phase landing card; the rest switch sections inside that file). `requirements.html` has a third row (Handoff, Handoff Checklist, Domain Model, Traceability, Glossary, Issues & Gate, User Docs) shown when a `docs-*` section is active. Each detail tab has exactly one phase file home.
 6. **One home per artifact.** Content lives in exactly one tab; other tabs link by pointer, never copy. Checklist definitions live once; instances carry only their filled records.
 
 ## Structure
 
-- `Workshop/overview.html` · `folders.html` · `design.html` · `database.html` · `requirements.html` · `implementation.html` · `testing.html` · `review.html` · `release.html` · `maintenance.html` — the ten phase files (only HTML docs allowed)
+```
+Workshop/
+├── overview/overview.html            ├── requirements/requirements.html
+├── folders/folders.html              ├── implementation/implementation.html
+├── design/                           ├── testing/testing.html
+│   ├── overview.html                 ├── review/review.html
+│   ├── frontend.html                 ├── release/release.html
+│   ├── contract.html                 └── maintenance/maintenance.html
+│   ├── backend.html
+│   ├── sysarch.html                  (10 folders · 19 HTML files total)
+│   ├── secdesign.html
+│   ├── intdesign.html                Design = 10 files (one per secondary tab)
+│   ├── depdesign.html                Database = 1 file (all sections inside)
+│   ├── nfdesign.html                 other 8 = 1 file each
+│   └── obsdesign.html
+└── database/database.html
+```
+
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
 - Branches: `development` (integration), `learning` (active study work)
 
@@ -79,7 +96,7 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 
 Update this block whenever a phase/tab completes. Format per row: `tab — status — structure/counts — version`.
 
-**Document format:** nine phase HTML files in `Workshop/` (one per stage); every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
+**Document format:** 19 HTML files in `Workshop/` across 10 phase folders (design split into 10 files, database keeps all sections in one file); every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
 
 | Area | Status | Structure | Built at |
 |---|---|---|---|
