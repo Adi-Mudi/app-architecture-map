@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.168</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.169</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1378,105 +1378,103 @@ code {
 
 <section id="db-physical" class="page" role="tabpanel">
   <h1>Database Physical — engine and indexes checklist</h1>
-  <p class="lead">Real engine types, money and time columns, indexes for named query patterns only, audit columns.</p>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Engine & indexes</div>
+  <p class="lead">Commit Logical to a real engine: concrete types, constraints in DDL, indexes for named queries only, scale notes. Migration <em>process</em> lives in the next tab — not here. What to record only.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 780 110" width="100%" style="max-width:780px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="pdm-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="150" height="44" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+      <text x="85" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2E9E6B">5 · Logical</text>
+      <text x="85" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">tables · 3NF</text>
+      <line x1="165" y1="52" x2="215" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#pdm-arr)"/>
+      <rect x="220" y="30" width="180" height="44" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+      <text x="310" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF6C0D">6 · Physical</text>
+      <text x="310" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">types + indexes</text>
+      <line x1="405" y1="52" x2="455" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#pdm-arr)"/>
+      <rect x="460" y="30" width="170" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="545" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">7 · Migrations</text>
+      <text x="545" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">how changes ship</text>
+      <line x1="635" y1="52" x2="685" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#pdm-arr)"/>
+      <rect x="690" y="30" width="80" height="44" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+      <text x="730" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#BF2D6E">8 · Verify</text>
+      <text x="390" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Physical = final shape · Migrations = change process · no Flyway talk here</text>
+    </svg>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Engine &amp; real types — what does every column become?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>10 &middot; CONCURRENCY &mdash; how do simultaneous writes stay safe?</strong><div class="sub">Default is <strong>optimistic locking</strong>: every updatable table carries a <code>version</code> column; an update runs <code>WHERE version = expected</code>; zero rows changed means a stale write and returns the conflict error from the contract. <strong>Pessimistic locking</strong> (<code>SELECT FOR UPDATE</code>) is the rare exception, only for true high-contention rows, always with a timeout. <strong>Deadlock rule:</strong> lock tables in the same order everywhere, keep transactions short, and never make a network call while holding a lock.</div></div></li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>8 · INDEXES — What queries does this table serve, and are they indexed?</strong>
-          <div class="sub">An index speeds up reads and slows down writes. Each index is a decision, not a default. Add indexes based on the actual queries the application runs, not on speculation.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Primary key index</strong></span><span>Always present — the database creates it automatically. Verify it was not accidentally dropped.</span>
-            <span><strong>Foreign key columns</strong></span><span>Index every foreign key column. PostgreSQL and MySQL do not create these automatically. Without the index, any join through that column does a full table scan. This is the most common missing index.</span>
-            <span><strong>WHERE and ORDER BY columns</strong></span><span>For every common query, identify the columns in its WHERE and ORDER BY clauses. Add an index on those columns. A query on <code>WHERE status = 'active' ORDER BY created_at</code> benefits from a composite index on <code>(status, created_at)</code>.</span>
-            <span><strong>Composite index column order</strong></span><span>Put the most selective column first in a composite index (the one that filters to the fewest rows). An index on <code>(status, user_id)</code> is useless for queries that filter only on <code>user_id</code>; reverse the order.</span>
-            <span><strong>No over-indexing</strong></span><span>Every index costs write time and disk space. A table with ten indexes is slow to insert into. Aim for the minimum set that covers the actual queries. Remove indexes that no query uses — the query planner will tell you.</span>
-            <span><strong>Document the reason</strong></span><span>Write a comment in the migration file for every index, naming the query it serves. An index with no documented reason will be removed by the next developer who thinks it is unused.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>9 · DATA TYPES — Does every column use the correct type and size?</strong>
-          <div class="sub">Column types are set at table creation. Changing a type later on a live table is a migration that may lock the table and require a data transformation. Choose correctly the first time.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Numbers</strong></span><span>Store numbers as numeric types, never as text. Monetary values use <code>DECIMAL(precision, scale)</code> — never <code>FLOAT</code> or <code>DOUBLE</code>, which round. Counts and IDs use <code>INTEGER</code> or <code>BIGINT</code>. Percentages and ratios use <code>NUMERIC</code>.</span>
-            <span><strong>Timestamps</strong></span><span>Use <code>TIMESTAMPTZ</code> (timestamp with time zone) for every date-time column. Plain <code>TIMESTAMP</code> has no time zone and breaks across regions. Exception: SQLite has no native timestamptz — store UTC as ISO 8601 text and document it.</span>
-            <span><strong>Booleans</strong></span><span>Use a native boolean type. Never use an integer flag (0/1) or a character column ('Y'/'N') as a substitute. Boolean columns are cheaper to index and clearer in queries.</span>
-            <span><strong>Text sizing</strong></span><span>Use <code>TEXT</code> for variable-length strings with no meaningful maximum (descriptions, notes, body content). Use <code>VARCHAR(n)</code> only when the business rule imposes a true maximum (a country code is always 2 characters, a phone number has a known maximum). Never use <code>CHAR(n)</code> for variable-length data — it pads with spaces.</span>
-            <span><strong>Enums</strong></span><span>For a fixed list of values, prefer a lookup table with a foreign key over a database ENUM type. ENUM types are hard to extend without a migration. If you use PostgreSQL's native ENUM, adding a value requires an ALTER TYPE statement.</span>
-            <span><strong>Traceability</strong></span><span>Every column's type must be justifiable from the feature spec, domain model, or L4 contract. A type chosen without a documented source is not approved.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>1 · DATA TYPE — What kind of value does this column hold?</strong>
-          <div class="sub">The data type is the first constraint on a column. The right type lets the database validate data, store it efficiently, and index it correctly. The wrong type causes silent data loss, slow queries, or precision bugs that are very hard to find later.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Ask about the data first</strong></span><span>Before picking a type, answer three questions: Will this value ever be negative? Will it have fractional parts? What is the maximum length or size it could ever be? The answers determine the type. Never pick a type by habit or convention without answering these first.</span>
-            <span><strong>Choose the smallest type that safely fits</strong></span><span>Smaller types mean tighter rows and faster indexes. Use SMALLINT (2 bytes) only if the range is truly small and will never grow. Use BIGINT for primary keys and counters that could grow large — the cost of a wider type on a primary key is small and the cost of migrating from INT to BIGINT on a large table is very high. When in doubt, use the larger type for keys.</span>
-            <span><strong>Use the most meaningful type</strong></span><span>Use DATE (not TEXT) for calendar dates. Use BOOLEAN (not a 1/0 integer or a 'Y'/'N' string) for true/false. Use JSONB (not TEXT) for JSON in PostgreSQL. Use BLOB (not TEXT) for binary data. The database can validate, index, and query a typed column; it cannot do any of that reliably on a TEXT column holding the same data.</span>
-            <span><strong>Never use FLOAT for exact values</strong></span><span>FLOAT and DOUBLE store approximations, not exact values. They round in tiny ways that accumulate: two floats that look equal may not compare as equal, and totals will not add up. Use DECIMAL(precision, scale) or NUMERIC for any value that must be exact — money, quantities, measurements, rates. Store an explicit scale (e.g. DECIMAL(10,2)) rather than relying on defaults.</span>
-            <span><strong>Money in minor units as an alternative</strong></span><span>An alternative to DECIMAL for money is to store the value as a BIGINT of the smallest currency unit (cents, pence, fils). This is exact, requires no floating-point arithmetic, and avoids scale decisions. When using this pattern, name the column clearly (e.g. <code>amount_cents</code>) and document the unit in the schema.</span>
-            <span><strong>Numbers that aren't really numbers</strong></span><span>If you never do arithmetic on a value, store it as TEXT even if it looks like a number. Zip codes, phone numbers, ID codes, and credit card numbers are TEXT: a zip code can have a leading zero that integer storage would silently drop, and a phone number is never added or averaged. The rule: if you wouldn't multiply it, it's probably TEXT.</span>
-            <span><strong>Text encoding — use Unicode</strong></span><span>Use a Unicode-capable type or collation (UTF-8) for all text columns that could hold names, messages, or user input. Non-Unicode collations silently mangle accented characters, emoji, and non-Latin scripts. In PostgreSQL and SQLite, the default encoding is UTF-8. In MySQL, explicitly set the column or table charset to utf8mb4 (not utf8, which is a MySQL alias that only supports 3-byte Unicode and breaks on emoji).</span>
-            <span><strong>Text length — be explicit</strong></span><span>Do not use VARCHAR(255) for every text column out of habit. Set a realistic maximum: a username might be VARCHAR(50), a country code CHAR(2), a URL VARCHAR(2048). Fixed-length values (country codes, currency codes, status codes that are always the same length) use CHAR, not VARCHAR — CHAR is slightly faster for equality comparisons and signals the constraint clearly. Reserve TEXT (unbounded) for content that genuinely has no maximum.</span>
-            <span><strong>Fixed lists — enum or lookup table</strong></span><span>When a column holds one of a small, known set of values (a status, a category, a type), use a database ENUM or a foreign key to a lookup table, not free text. Free text produces misspellings and inconsistent values. ENUM is convenient but bakes the allowed values into the schema — adding a new value requires a schema migration, and in production the list almost always grows. A lookup table is more flexible: add a row, no migration needed. Prefer the lookup table for any list that might grow.</span>
-            <span><strong>Time — always timezone-aware, always UTC</strong></span><span>Store all moments in time using a timezone-aware type (TIMESTAMPTZ in PostgreSQL; DATETIME with explicit UTC handling in MySQL). Store values in UTC and convert to the user's timezone only at display time. Plain TIMESTAMP in MySQL overflows on 2038-01-19 (the Unix epoch limit) — use DATETIME for any date that may be after that. In SQLite, store timestamps as ISO 8601 text in UTC (e.g. <code>2024-06-01T14:30:00Z</code>). This matches Database Level 1, Rule 3.</span>
-            <span><strong>Files do not belong in the database</strong></span><span>Do not store file contents (images, PDFs, videos, documents) as BLOB columns in the database. Large binary data bloats the database, makes backups slow, and cannot be served efficiently. Store files in object storage (S3, GCS, R2) and keep only the file reference (a URL or a path) and its metadata (size, MIME type, upload timestamp) in the database.</span>
-            <span><strong>Store UUIDs compactly</strong></span><span>A UUID stored as a TEXT string uses 36 characters (32 hex digits + 4 dashes). Stored as a binary type (UUID in PostgreSQL, BINARY(16) in MySQL), it uses 16 bytes — 55% smaller. Smaller primary keys mean smaller indexes and faster joins. In databases without a native UUID type, use BINARY(16) and convert at the application layer. Never compare UUIDs stored as TEXT using case-insensitive collation — use the binary type or normalise to lowercase consistently.</span>
-            <span><strong>SQLite type affinity</strong></span><span>SQLite does not enforce column types — it uses type affinity, a loose suggestion. A column declared as INTEGER can store text without error. This means every type constraint in this list must be enforced by the application or by a CHECK constraint, not by the database engine itself. Write CHECK constraints explicitly for any column where type correctness matters.</span>
-            <span><strong>Document the choice</strong></span><span>For any non-obvious type decision — storing money as cents, using BINARY(16) for UUIDs, a TEXT column with a specific format — add a comment in the schema migration file explaining the choice. Future maintainers (and AI coding tools) cannot infer the intent from the type alone.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>6 · INDEX — Will this column be searched or filtered often?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Index what you actually search.</strong> Add an index only on columns used in real WHERE, JOIN, or ORDER BY clauses. Verify the index is being used — do not assume.</span>
-<span>2. <strong>Automatic indexes.</strong> A PRIMARY KEY and a UNIQUE constraint each create an index automatically. No manual index needed for those columns.</span>
-<span>3. <strong>Foreign keys are not auto-indexed.</strong> An unindexed FK column is a very common cause of slow joins and slow cascading deletes. Always add an index on FK columns manually.</span>
-<span>4. <strong>Know the cost.</strong> Every index adds write overhead on INSERT, UPDATE, and DELETE. Monitor and remove unused indexes — they slow writes for no gain.</span>
-<span>5. <strong>Composite index column order matters.</strong> The database uses a composite index only if the query filters on columns from left to right, starting at the first (leftmost prefix rule). Wrong order = index ignored.</span>
-<span>6. <strong>How to order composite columns.</strong> Put the most frequently filtered, equality-based columns first; range-based columns last. Query shapes matter more than "most selective column first" as a universal rule.</span>
-<span>7. <strong>Skip low-cardinality columns.</strong> A boolean flag or a status column with only a few distinct values gains little from an index and adds unnecessary write overhead.</span>
-<span>8. <strong>Don't wrap the column in a function.</strong> WHERE LOWER(email) = ? bypasses the index on email. Fixes: store data already normalized, create an expression index on LOWER(email), or use full-text search.</span>
-<span>9. <strong>Wildcards and the index.</strong> A prefix wildcard (LIKE '%term') forces a full scan. A trailing wildcard (LIKE 'term%') can use the index. Store normalized, searchable text.</span>
-<span>10. <strong>Type mismatches force a scan.</strong> Comparing a TEXT column to an integer (or vice versa) can bypass the index entirely. Match types in queries to match the column type.</span>
-<span>11. <strong>Partial indexes.</strong> An index with a WHERE clause (e.g. WHERE deleted_at IS NULL) covers only the matching rows — much smaller and faster. SQLite supports partial indexes.</span>
-<span>12. <strong>Covering indexes.</strong> If the index contains every column the query needs, the database answers without touching the main table rows. Powerful, but adding too many columns duplicates the table.</span>
-<span>13. <strong>Don't guess — use EXPLAIN.</strong> Run EXPLAIN QUERY PLAN (SQLite) or EXPLAIN ANALYZE (PostgreSQL) to see which index is used, or why none is. Never optimize without measuring.</span>
-<span>14. <strong>Avoid wide columns in indexes.</strong> Large text columns bloat the index, increase memory pressure, and slow every write. Index a hash or a prefix instead when full-text search is not needed.</span>
-</div></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>9 · GENERATED COLUMNS — Can this column's value be derived from other columns in the same row?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Ask the question.</strong> Before storing a value, ask: is this value fully determined by other columns in the same row? If yes, it is a candidate for a generated (computed) column. Examples: subtotal = unit_price * quantity, full_name = first_name || ' ' || last_name, age_days = CURRENT_DATE - birth_date.</span>
-<span>2. <strong>Generated columns stay consistent automatically.</strong> The database recomputes the value whenever the source columns change. There is no synchronisation logic to maintain and no risk of the derived value going stale.</span>
-<span>3. <strong>STORED vs VIRTUAL.</strong> STORED computed columns write the value to disk — they can be indexed and read like any column. VIRTUAL columns compute on read and use no storage. PostgreSQL supports only STORED (VIRTUAL is planned for a future release). SQLite supports STORED and VIRTUAL. Choose STORED when you need to index the column or when it is read often.</span>
-<span>4. <strong>Generated columns can be indexed.</strong> A STORED generated column can carry an index just like any other column. This is how to create a functional index (e.g. index on LOWER(email)) when the database does not support expression indexes directly.</span>
-<span>5. <strong>Limitations: same-row only.</strong> A generated column expression can reference only other columns from the same row. No subqueries, no references to other tables, no aggregates. Cross-table derived values belong in a view or in the application layer.</span>
-<span>6. <strong>Deterministic expressions only.</strong> The expression must produce the same output for the same inputs every time. Functions like NOW() or RANDOM() are not allowed in a generated column definition.</span>
-<span>7. <strong>Do not write to a generated column.</strong> INSERT and UPDATE statements must not supply a value for a generated column — the database ignores or rejects it depending on the engine. The ORM mapping (if any) must mark the field as not insertable and not updatable.</span>
-<span>8. <strong>Document the formula.</strong> Add a comment in the migration file: what is computed, what columns it depends on, and why storing it is preferable to computing it in the application. The formula is part of the schema contract.</span>
-<span>9. <strong>When not to use a generated column.</strong> If the derivation requires data from another table, or if the formula is likely to change with business rules, keep the value in the application layer or in a view. Generated column expressions are schema-level code — changing them requires a migration.</span>
-</div></div>
-        </div>
-      </li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Engine applied: Select 5.1 choice (e.g. PostgreSQL) is the target — all types below match that engine.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Identifier type concrete: BIGINT identity · UUID/UUIDv7 · natural key — per Select 5.2, same style everywhere.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Text type concrete: TEXT or VARCHAR(n) only when a real domain limit exists — no cargo-cult 255.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Money type exact: NUMERIC(p,s) or integer minor units (*_cents) — never float/double for money.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Time type with zone: TIMESTAMPTZ (or engine UTC-aware equivalent) — matches Select 2 UTC lock.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Boolean / code / amount abstract types from Logical mapped to real engine types — no abstract leftovers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Audit columns typed: created_at, updated_at (and deleted_at if soft-delete) — same time type as 1.5.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">Precision/scale recorded where it matters (NUMERIC(12,2), codes of fixed length) — written per column class.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9</strong><div class="sub">JSON/JSONB only if Logical allowed it — relational core first; GIN index only if queried by name.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10</strong><div class="sub">Engine name limits checked: identifier length, reserved words, case folding — Select 1.9 + DBMS rules.</div></div></li>
     </ul>
   </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Constraints in DDL — do Logical rules survive?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">PRIMARY KEY declared on every table in DDL — matches Logical 3.x.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">FOREIGN KEY constraints declared with ON DELETE + ON UPDATE from Logical 4.3–4.4 — not app-only.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">UNIQUE constraints declared (natural keys, emails) — distinct from PK.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">CHECK constraints declared for domain rules from Logical 4.12 (status set, amount ≥ 0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">NOT NULL / NULLability matches Logical 2.2 and FK optionality 4.13.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Constraint names explicit: pk_ / fk_ / uq_ / chk_ per Select 1.12 — no auto-generated names.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Defaults present only where Logical 2.3 allowed them — same values in DDL.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Indexes — what queries are they for?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Every FK column indexed (PostgreSQL does not do this automatically) — join/delete path covered.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Each index tied to a named query (WHERE / JOIN / ORDER BY from Inputs 4.x) — no speculative indexes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Composite index column order: equality/selective columns first — written with the query it serves.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">No redundant indexes: PK/UNIQUE already cover some paths — remove duplicates (BC Gov rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">No over-indexing: minimum set for real queries; unused indexes listed for drop.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Partial/conditional unique indexes only when business needs them (e.g. one active row) — reason recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Full-text / GIN / special indexes only for named search queries — language/explicit options written.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8</strong><div class="sub">EXPLAIN (ANALYZE) checked on representative queries — plan uses intended index or rewrite documented.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9</strong><div class="sub">Index comment or doc line: name · table · columns · query it serves.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10</strong><div class="sub">Live-system note recorded if needed: create index concurrently / offline window — ops plan, not DDL style.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Scale &amp; concurrency — will it hold under load?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Volumetrics applied: Inputs 5.x rows/growth → per-table size class (small / large / archive candidate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Partitioning decided: needed or not — if yes, key (time/tenant) and boundary written; if no, reason = scale below threshold.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Retention/hot-cold noted if Inputs 5.2 demands archive — maps to table split or partition, not silent deletes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Concurrency default: optimistic locking via version column on updatable tables unless rejected with reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Pessimistic lock (SELECT FOR UPDATE) only for true contention rows — always with timeout, rare exception logged.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Read/write class from Select/Inputs noted (OLTP vs analytics) — index aggressiveness matches it.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Output, review &amp; gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">PDM / DDL-ready schema documented: tables with real types, constraints, index list — in repo beside Logical.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Index list complete: name · table · columns · query reason · unique/partial — matches group 3.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">PDM checklist review done (FSA-style / project template): types, keys, indexes, constraints all non-blank.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Traceability: each table/column class ← Logical ← CDM — no silent type inventions.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Stakeholder / DBA review: name, role, date; defects re-checked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">No migration-tool process here (Flyway/Liquibase/history) — that is Migrations tab only.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Version pinned: PDM version + date; changes = new version.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8</strong><div class="sub">Gate: groups 1–5 ticked → open <strong>Migrations</strong> (versioned files, tool, CI, safe apply).</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Standards basis: IRS EDMO PDM · FSA 16-item PDM review · CMS Physical Data Design · BC Gov physical modeling (no redundant indexes) · academic indexing/partitioning · modern PG production (EXPLAIN, FK indexes, exact types). Change process: Migrations tab.</p>
 </section>
 
 <section id="db-migrate" class="page" role="tabpanel">
