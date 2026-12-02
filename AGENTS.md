@@ -8,13 +8,14 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 ## Project rules
 
 1. **Ten phase folders, one home per phase, one shell at root.** Content lives in `Workshop/<phase>/` — exactly ten folders: `overview/`, `folders/`, `design/`, `database/`, `requirements/`, `implementation/`, `testing/`, `review/`, `release/`, `maintenance/`. Nine folders hold exactly one file (`<phase>/<phase>.html`); `design/` holds ten; `database/` holds one. The only HTML outside `Workshop/` is root `layout.html` (the shell).
-2. **Version on every change.** The header version inside every phase file and in `layout.html` (e.g. `2.5.165`) bumps on every edit: patch digit for content/position changes. Update all ten phase files' version spans together (layout.html too).
+2. **Version on every change.** The header version inside every phase file and in `layout.html` (e.g. `2.5.166`) bumps on every edit: patch digit for content/position changes. Update all ten phase files' version spans together (layout.html too).
 3. **Commit message format:** `v{version} - {what changed}` — version detail plus a bullet list of changes.
    4a. **Direct updates, no plan docs.** Teaching edits go straight into the HTML files — no plan or report documents required for routine content work. If something is wrong, revert that change. The agent is teaching; the file is the lesson.
 4. **Tab moves are position-only.** Reordering tabs touches nav button order only. Content edits inside tabs need separate user approval.
 5. **Nav lives in the shell only.** `layout.html` owns Row 1 (primary, 9 phases) and Row 2 (secondary). Content files own only third+ rows (docsubnav, specsubnav, contractsubnav, dbsubnav, dbinputsubnav, crumbs). Content files never carry primary or secondary rows. Cross-file links run through the shell iframe.
 6. **Shell header centered.** Brand and PRIMARY sit in a centered column (max-width 1100px). SECONDARY uses full shell width so long tab sets stay on one line. Tabs center under their labels — not left-flush.
 7. **Hash aliases.** Shell secondary may send `#docs` / `#funspec`. Every content file resolves those to `docs-handoff` / `spec-overview` before `getElementById` (hash + hashchange + message). Without this, Documentation/Feature Spec appear dead.
+8. **Shell state on refresh.** `layout.html` saves primary/secondary/section to localStorage + URL hash `#primary/secondary/section`; refresh restores the same view.
 
 ## Structure
 
@@ -104,10 +105,10 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 
 | Area                                                             | Status                                           | Structure                                                                                                | Built at    |
 | ---------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------- |
-| Shell layout (root `layout.html`)                                | ✅ done                                          | primary 9 + secondary only in shell (primary centered 1100px; secondary full width); iframe loads content; third+ rows stay in pages | v2.5.165    |
-| Database inputs (Path A/B)                                   | ✅ done                                          | A: gate 0.1–0.14 (workload/cardinality/keys/PII); B: 2.1–2.22 (typed attrs, cardinality, 4 stakeholders); Inputs tab landing page | v2.5.165    |
-| Database Select (checkpoints)                                 | ✅ done                                          | Tick list 1.1–6.3; card outer borders match Contract (2px solid + soft bg) | v2.5.165    |
-| Database Conceptual (CDM)                                     | ✅ done                                          | Checkpoints 1.1–5.6: entities, relationships, boundaries, review/gate, edge constructs (weak/unary/subtype/glossary/inclusion) | v2.5.165    |
+| Shell layout (root `layout.html`)                                | ✅ done                                          | primary 9 + secondary only in shell (primary centered 1100px; secondary full width); iframe loads content; third+ rows stay in pages | v2.5.166    |
+| Database inputs (Path A/B)                                   | ✅ done                                          | A: gate 0.1–0.14 (workload/cardinality/keys/PII); B: 2.1–2.22 (typed attrs, cardinality, 4 stakeholders); Inputs tab landing page | v2.5.166    |
+| Database Select (checkpoints)                                 | ✅ done                                          | Tick list 1.1–6.3; card outer borders match Contract (2px solid + soft bg) | v2.5.166    |
+| Database Conceptual (CDM)                                     | ✅ done                                          | Checkpoints 1.1–5.6: entities, relationships, boundaries, review/gate, edge constructs (weak/unary/subtype/glossary/inclusion) | v2.5.166    |
 | File split (9 phase files)                                       | ✅ done                                          | original single HTML removed; cross-file nav + per-file sub-navs; all60 sections, div-balanced           | v2.5.70     |
 | Design · Front End                                               | ✅ complete                                      | 3 levels, A–F groups, Design Lock                                                                        | v2.5.14–31  |
 | Design · Contract                                                | ✅ complete                                      | subgroups A–D, SKL.1–6, L1.1–13                                                                          | v2.5.33–36  |

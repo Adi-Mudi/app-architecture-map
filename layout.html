@@ -142,7 +142,7 @@
   <div class="shell-inner">
   <div class="brand">
     <strong>App Architecture Map</strong>
-    <span class="ver">2.5.165</span>
+    <span class="ver">2.5.166</span>
     <span class="hint">Primary + secondary live here · deeper rows stay in the page</span>
   </div>
 
@@ -254,7 +254,61 @@
   var frame = document.getElementById("content");
   var primaryRow = document.getElementById("primary-row");
   var secondaryRow = document.getElementById("secondary-row");
-  var state = { primary: "overview", secondary: null };
+  var state = { primary: "overview", secondary: null, section: null };
+
+
+  var STATE_KEY = 'arch-map-layout-state';
+  function saveState() {
+    var payload = {
+      primary: state.primary || 'overview',
+      secondary: state.secondary || '',
+      section: state.section || ''
+    };
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(payload)); } catch (e) {}
+    var hash = payload.primary + '/' + (payload.secondary || '-') + '/' + (payload.section || '-');
+    try { history.replaceState(null, '', '#' + hash); } catch (e) {}
+  }
+  function loadState() {
+    var raw = null;
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h && h.indexOf('/') !== -1) {
+      var parts = h.split('/');
+      raw = { primary: parts[0], secondary: parts[1] === '-' ? '' : parts[1], section: parts[2] === '-' ? '' : parts[2] };
+    } else {
+      try { raw = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch (e) { raw = null; }
+    }
+    return raw && raw.primary ? raw : null;
+  }
+  function applyState(st) {
+    if (!st) return false;
+    var p = PRIMARY.find(function (x) { return x.id === st.primary; });
+    if (!p) return false;
+    markPrimary(p.id);
+    if (p.id === 'design') {
+      var did = st.secondary || 'design-overview';
+      var d = DESIGN_SECONDARY.find(function (x) { return x.id === did; }) || DESIGN_SECONDARY[0];
+      setSecondary(DESIGN_SECONDARY, d.id);
+      loadFrame(d.path, null);
+      saveState();
+      return true;
+    }
+    if (p.id === 'overview' || p.id === 'folders') {
+      clearSecondary();
+      loadFrame(p.path, null);
+      saveState();
+      return true;
+    }
+    var secs = SECTION_SECONDARY[p.id] || [];
+    var active = null;
+    if (st.secondary) {
+      active = secs.find(function (x) { return x.id === st.secondary; });
+    }
+    if (!active) active = secs[0];
+    setSecondary(secs, active ? active.id : null);
+    loadFrame(p.path, active ? active.section : null);
+    saveState();
+    return true;
+  }
 
   function bust(path, section) {
     var q = "v=" + Date.now();
@@ -265,6 +319,8 @@
     secondaryRow.hidden = true;
     secondaryRow.querySelectorAll("button.tab").forEach(function (b) { b.remove(); });
     state.secondary = null;
+    state.section = null;
+    saveState();
   }
 
   function setSecondary(items, activeId) {
@@ -286,6 +342,7 @@
       secondaryRow.appendChild(b);
     });
     state.secondary = activeId || (items[0] && items[0].id) || null;
+    saveState();
   }
 
   function markPrimary(id) {
@@ -296,7 +353,9 @@
   }
 
   function loadFrame(path, section) {
+    state.section = section || null;
     frame.src = bust(path, section);
+    saveState();
   }
 
   function goPrimary(p) {
@@ -383,13 +442,19 @@
     var d = e && e.data;
     if (d && d.source === "workshop-phase") {
       syncFromChild(d.file, d.section);
+      state.section = d.section || state.section;
+      saveState();
     }
   });
 
-  // initial
-  markPrimary("overview");
-  clearSecondary();
-  frame.src = bust("Workshop/overview/overview.html", null);
+  // initial — restore last state (refresh keeps page constant)
+  var restored = applyState(loadState());
+  if (!restored) {
+    markPrimary("overview");
+    clearSecondary();
+    frame.src = bust("Workshop/overview/overview.html", null);
+    saveState();
+  }
 })();
 </script>
 </body>
