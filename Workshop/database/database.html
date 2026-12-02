@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.160</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.162</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1087,78 +1087,89 @@ code {
 
 <section id="db-select" class="page" role="tabpanel">
   <h1>Database Select — engine and conventions</h1>
-  <p class="lead">Mandatory decisions before the model: engine, naming convention, primary key style, soft-delete policy, denormalization rule, migration rule. Defaults declared per line.</p>
+  <p class="lead">Lock the house rules before any table is designed: naming, time, encoding, plus five global locks (engine, PK type, soft delete, denorm, migrations). What to record only — no how-to.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 720 110" width="100%" style="max-width:720px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="sel-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="150" height="44" rx="8" fill="#F4F6F8" stroke="#BF6C0D" stroke-width="2"/>
+      <text x="85" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF6C0D">2 · Inputs</text>
+      <text x="85" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">gate GREEN</text>
+      <line x1="165" y1="52" x2="215" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#sel-arr)"/>
+      <rect x="220" y="30" width="170" height="44" rx="8" fill="#E8F4FC" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="305" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">3 · Select</text>
+      <text x="305" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">lock rules 1–4</text>
+      <line x1="395" y1="52" x2="445" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#sel-arr)"/>
+      <rect x="450" y="30" width="160" height="44" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
+      <text x="530" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#1E7A54">4 · Conceptual</text>
+      <text x="530" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">ERD only after lock</text>
+      <text x="360" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Select = decide once · write down · never mix</text>
+    </svg>
+  </div>
+
   <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Select decisions</div>
+    <div class="pill">1 · Naming — what convention is locked?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>1 · NAMING — What is the naming convention?</strong>
-          <div class="sub">Choose one convention for tables, columns, indexes and constraints, and write it down. Enforce it from day one. The same concept must use the same name everywhere it appears — a user's identifier is always user_id in every table, never uid or cust_no in one place and user_id in another.
-          <span style="display:block;margin-top:.6rem;">
-            <strong style="font-size:.78rem;">Community-agreed conventions (write these down once and never deviate):</strong>
-          </span>
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.35rem;font-size:.8rem;">
-            <span><strong>Case</strong></span><span>Lowercase snake_case everywhere — tables, columns, indexes, constraints. No camelCase in the database layer; translate at the API boundary if the language uses it.</span>
-            <span><strong>Words</strong></span><span>Full words, no cryptic abbreviations. customer_id, not cust_id or cx. transaction_amount, not tx_amt.</span>
-            <span><strong>Tables</strong></span><span>Plural or singular — pick one and write it down. Plural (users, orders) is the most common default. Never mix.</span>
-            <span><strong>Primary key</strong></span><span>Always named id. Every table's own ID column is just id.</span>
-            <span><strong>Foreign key</strong></span><span>Singular entity name + _id. A link to the users table is always user_id, never userId or uid.</span>
-            <span><strong>Timestamps</strong></span><span>Always created_at and updated_at. No variants like createdAt or create_time.</span>
-            <span><strong>Booleans</strong></span><span>Prefix with is_ or has_. is_active, has_verified_email. Never just active or verified, which could be a noun.</span>
-            <span><strong>Reserved words</strong></span><span>Never use SQL reserved words as column or table names (name, order, group, type, value, key). Add a prefix or rename.</span>
-            <span><strong>Indexes &amp; constraints</strong></span><span>Name them explicitly: idx_users_email for an index, fk_orders_user_id for a foreign key. Never leave the database to generate a name.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>8 · CHARACTER ENCODING — What encoding does the database use?</strong>
-          <div class="sub">Character encoding is set when the database is created. It cannot be changed later without recreating the database and re-importing all data. Choose once and enforce everywhere.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Always UTF-8</strong></span><span>Create every database with UTF-8 encoding (<code>UTF8</code> in PostgreSQL, <code>utf8mb4</code> in MySQL). UTF-8 handles every language, emoji, and special character. Any other encoding will cause data loss or corruption when international characters are stored.</span>
-            <span><strong>Collation</strong></span><span>Set the collation alongside the encoding. For PostgreSQL, <code>en_US.UTF-8</code> or <code>C.UTF-8</code> are safe defaults. The collation controls how text is sorted and compared — a mismatch between the database collation and the application's sort expectations causes subtle query bugs.</span>
-            <span><strong>Connection encoding</strong></span><span>The application connection must also declare UTF-8. An ORM configured with the wrong encoding will silently corrupt characters at the boundary. Set <code>client_encoding</code> explicitly in the connection string or SQLAlchemy engine config.</span>
-            <span><strong>Write it down</strong></span><span>Record the chosen encoding and collation in <code>docs/design/database/schema-plan.md</code>. Any future migration tool or DBA will need this to avoid creating tables with a different encoding.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>2 · TIME ZONE — How is time stored?</strong>
-          <div class="sub">All timestamps are stored in UTC, always. UTC is the world's reference time with no daylight-saving shifts. The database stores the objective moment something happened — not the local time where it happened. The app converts to the user's local time zone only when displaying it on screen.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Store in UTC</strong></span><span>Every timestamp column — created_at, updated_at, deleted_at, any event time — is stored in UTC. No exceptions.</span>
-            <span><strong>Use a proper type</strong></span><span>Use the database's native date-time type with timezone support (TIMESTAMP WITH TIME ZONE, or DATETIME in UTC-aware mode). Never store a timestamp as plain text or as a plain integer epoch unless the ORM requires it.</span>
-            <span><strong>Convert only at display</strong></span><span>The front end reads the UTC value and converts it to the user's local time zone when showing it. The database layer never stores a local time.</span>
-            <span><strong>No daylight saving in the database</strong></span><span>Local times shift twice a year, breaking time-based queries and calculations. UTC never shifts. Sorting, filtering, and calculating durations on UTC timestamps always give the correct result.</span>
-            <span><strong>Multi-user rule</strong></span><span>When users are in different time zones, storing local time makes timestamps incomparable. UTC is the common reference — each user's screen shows the same moment in their own time.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>8 · COLUMN NAMING — Is this column named clearly and consistently?</strong>
-          <div class="sub"><div class="grid-2col">
-<span>1. <strong>Use snake_case.</strong> All column names are lowercase with underscores. No camelCase, no PascalCase, no spaces. This matches PostgreSQL and SQLite conventions and avoids quoting requirements.</span>
-<span>2. <strong>Primary key: always id.</strong> Every table's surrogate PK column is named id. Never user_id on the users table, never pk_user. The table name gives the context; id is the convention.</span>
-<span>3. <strong>Foreign key: {referenced_table}_id.</strong> A FK to the users table is user_id. A FK to the orders table is order_id. When a table has two FKs to the same table, add a role prefix: shipping_address_id and billing_address_id, not address_id twice.</span>
-<span>4. <strong>Timestamps: *_at suffix.</strong> created_at, updated_at, deleted_at, published_at, confirmed_at. The _at suffix signals a moment in time (TIMESTAMPTZ). Never use created, creation_time, or timestamp alone.</span>
-<span>5. <strong>Booleans: is_* or has_* prefix.</strong> is_active, is_deleted, has_verified_email. The prefix makes the column's boolean nature readable in queries and in code. Never use a bare noun (active, deleted) for a boolean.</span>
-<span>6. <strong>Money in minor units: *_cents or *_{unit} suffix.</strong> If storing money as a BIGINT of smallest currency units, name the column amount_cents, price_pence, fee_fils. The unit is part of the contract — never store cents in a column named amount.</span>
-<span>7. <strong>Avoid abbreviations.</strong> Write quantity, not qty. Write description, not desc (desc is also a SQL keyword). Write maximum, not max, unless the abbreviation is universally understood. Ambiguous abbreviations become bugs.</span>
-<span>8. <strong>Avoid type encoding in the name.</strong> Do not name a column user_id_int or email_text. The schema shows the type; the name should convey meaning, not implementation.</span>
-<span>9. <strong>Name constraint objects too.</strong> Every PRIMARY KEY, UNIQUE, FK, and CHECK constraint should have an explicit name: pk_&lt;table&gt;, uq_&lt;table&gt;_&lt;column&gt;, fk_&lt;child&gt;_&lt;parent&gt;, chk_&lt;table&gt;_&lt;description&gt;. Auto-named constraints produce unreadable error messages and are hard to drop.</span>
-<span>10. <strong>Be consistent across tables.</strong> A concept that appears in multiple tables uses the same column name everywhere. If status means order status in one table, it should not mean something different in another. Inconsistency is technical debt that compounds.</span>
-</div></div>
-        </div>
-      </li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Case locked: lowercase snake_case for tables, columns, indexes, constraints — no camelCase in the DB layer.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">Words locked: full words only — customer_id not cust_id; transaction_amount not tx_amt.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Table plurality locked: plural (users, orders) OR singular — one choice, never mixed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Primary key column name locked: always id on every table.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Foreign key name locked: {referenced_table}_id — user_id, not userId or uid.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Two FKs to the same table: role prefix locked — shipping_address_id and billing_address_id.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Timestamps locked: created_at, updated_at, deleted_at — no createdAt, create_time, or bare timestamp.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">Booleans locked: is_ or has_ prefix — is_active, has_verified_email; never bare active or verified.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9</strong><div class="sub">Reserved words banned: never name tables/columns name, order, group, type, value, key — rename or prefix.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10</strong><div class="sub">Money columns locked: minor units + unit in name when used — amount_cents, price_pence; never bare amount for cents.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11</strong><div class="sub">No type encoding in names: never user_id_int or email_text — type lives in the schema, not the name.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12</strong><div class="sub">Index and constraint names locked: idx_users_email, fk_orders_user_id, pk_users, uq_users_email, chk_* — never auto-generated names.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13</strong><div class="sub">Cross-table consistency rule: same concept = same column name everywhere (status never means two things).</div></div></li>
     </ul>
   </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">2 · Time zone — how is time stored?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">UTC lock: every timestamp column stores UTC — created_at, updated_at, deleted_at, event times. No exceptions.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Type lock: native datetime with timezone (TIMESTAMPTZ or UTC-aware DATETIME) — not plain text, not bare epoch unless ORM forces it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Display-only local: front end converts UTC to user local time — DB never stores local wall time.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">No DST in database: local times shift twice a year and break duration math — UTC does not.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Multi-user rule: UTC is the shared reference so timestamps from all zones stay comparable.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="pill">3 · Character encoding — what encoding is locked?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">UTF-8 at create: PostgreSQL UTF8 or MySQL utf8mb4 — any other encoding risks data loss; cannot change without rebuild.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Collation locked with encoding: e.g. en_US.UTF-8 or C.UTF-8 — mismatch causes sort/compare bugs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Connection encoding UTF-8: client/ORM declares UTF-8 (client_encoding) so the boundary does not corrupt text.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Write encoding + collation into the schema plan doc so migrations and DBAs create tables the same way.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;">
+    <div class="pill">5 · Global locks — what is decided once for every table?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Engine locked: chosen DBMS (e.g. PostgreSQL) written down, or explicit “pending” with owner and date.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">PK type default locked: bigint identity · UUID v7 · natural — one style for the project; never mix across tables.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Soft-delete default locked: deleted_at + unique-ignores-deleted, OR hard delete — one policy; per-table exceptions named later in Logical.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Denormalization rule locked: normalize by default (3NF); denorm only on measured need with written reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Change rule locked: schema changes ship only as versioned migration files — no hand DDL in shared/prod environments.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;">
+    <div class="pill">6 · Output &amp; lock</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Every Select line has a written value or explicit default — no blank convention.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub">Conventions recorded in one place (schema-plan / design doc) — engine, naming, time, encoding, global locks together.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub">Owner signed with date. After this: Conceptual follows the lock; changes = new version of Select.</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Gate: 1.1–1.13 + 2.1–2.5 + 3.1–3.4 + 5.1–5.5 + 6.1–6.3 all ticked → open <strong>Conceptual</strong>. Detail stays in later tabs: ON DELETE and key detail in Logical; money/index/audit columns in Physical; migration procedure in Migrations; proof in Verification.</p>
 </section>
 
 <section id="db-conceptual" class="page" role="tabpanel">
