@@ -1,0 +1,2300 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>App Architecture Map — Implementation</title>
+<style>a.nav-tab{text-decoration:none;cursor:pointer;}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ── TOKENS ── clean technical palette: dark ink, warm neutral bg, electric teal accent */
+:root {
+  --bg:         #F7F8FA;
+  --bg-card:    #FFFFFF;
+  --bg-code:    #EFF1F5;
+  --fg:         #1A1D23;
+  --fg-muted:   #5A6072;
+  --border:     #DDE1EA;
+  --accent:     #0D7FBF;
+  --accent-soft:#E6F3FA;
+  --accent2:    #2B9E6E;      /* green: front end */
+  --accent2-soft:#E6F5EE;
+  --accent3:    #9B5FBF;      /* purple: database */
+  --accent3-soft:#F3EEFB;
+  --accent4:    #BF6C0D;      /* amber: background jobs */
+  --accent4-soft:#FAF2E6;
+  --docs-accent:    #6B4FA0;      /* purple: documentation */
+  --docs-accent-soft:#EDE8F5;
+  --test-accent:    #BF2D6E;      /* pink: testing */
+  --test-accent-soft:#FCEEF4;
+  --danger:     #C0392B;
+  --shadow:     0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #12151C;
+    --bg-card:    #1C2030;
+    --bg-code:    #252A38;
+    --fg:         #E8EAF0;
+    --fg-muted:   #8891A8;
+    --border:     #2D3348;
+    --accent:     #3DAEE9;
+    --accent-soft:#1A2D3D;
+    --accent2:    #3FCC8A;
+    --accent2-soft:#182D23;
+    --accent3:    #BD8FEF;
+    --accent3-soft:#261D36;
+    --accent4:    #EDA940;
+    --accent4-soft:#2D2010;
+    --docs-accent:    #A07BD0;
+    --docs-accent-soft:#251A38;
+    --test-accent:    #E8619A;
+    --test-accent-soft:#3A0D22;
+    --shadow:     0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:         #12151C;
+  --bg-card:    #1C2030;
+  --bg-code:    #252A38;
+  --fg:         #E8EAF0;
+  --fg-muted:   #8891A8;
+  --border:     #2D3348;
+  --accent:     #3DAEE9;
+  --accent-soft:#1A2D3D;
+  --accent2:    #3FCC8A;
+  --accent2-soft:#182D23;
+  --accent3:    #BD8FEF;
+  --accent3-soft:#261D36;
+  --accent4:    #EDA940;
+  --accent4-soft:#2D2010;
+  --docs-accent:    #A07BD0;
+  --docs-accent-soft:#251A38;
+  --test-accent:    #E8619A;
+  --test-accent-soft:#3A0D22;
+  --shadow:     0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 3rem;
+}
+
+/* ── NAV ── */
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.site-header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: .75rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.site-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.nav-tabs {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nav-tab {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  padding: .3rem .7rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.nav-tab:hover { background: var(--accent-soft); color: var(--accent); }
+.nav-tab.active { background: var(--accent); color: #fff; }
+
+/* ── TAB GROUPS ── */
+.tab-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .2rem .35rem;
+  border-radius: 8px;
+  align-items: center;
+}
+.tab-group-planning {
+  background: rgba(234, 179, 8, 0.12);
+  border: 1px solid rgba(234, 179, 8, 0.28);
+}
+.tab-group-impl {
+  background: rgba(99, 102, 241, 0.10);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+.tab-group-subnav {
+  display: none;
+  background: rgba(13, 127, 191, 0.10);
+  border: 1px solid rgba(13, 127, 191, 0.30);
+}
+.tab-group-subnav.on {
+  display: flex;
+}
+.tab-group-subnav .nav-tab[hidden] {
+  display: none;
+}
+.tab-group-universal {
+  background: rgba(100, 116, 139, 0.14);
+  border: 1px solid rgba(100, 116, 139, 0.34);
+}
+.tab-group-universal .nav-tab[data-page^="phase-"] {
+  border: 1px solid rgba(13, 127, 191, 0.45);
+}
+.tab-group-universal .nav-tab[data-page="phase-review"],
+.tab-group-universal .nav-tab[data-page="phase-release"] {
+  border: 1px solid rgba(192, 57, 43, 0.65);
+  color: #C0392B;
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .tab-group-universal { background: rgba(148,163,184,.12); border-color: rgba(148,163,184,.28); }
+}
+@media (prefers-color-scheme: dark) {
+  .tab-group-planning { background: rgba(234,179,8,.10); border-color: rgba(234,179,8,.22); }
+  .tab-group-impl     { background: rgba(99,102,241,.10); border-color: rgba(99,102,241,.22); }
+}
+
+/* ── LAYOUT ── */
+.page { display: none; max-width: 900px; margin: 0 auto; padding-top: 2rem; }
+.page.visible { display: block; }
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  margin-bottom: .5rem;
+}
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  margin-bottom: .75rem;
+  margin-top: 2rem;
+}
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin-bottom: .5rem;
+  margin-top: 1.5rem;
+}
+p { margin-bottom: .75rem; color: var(--fg); }
+.lead { font-size: 1rem; color: var(--fg-muted); margin-bottom: 1.5rem; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+.card-row {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+@media (min-width: 580px) { .card-row.cols-3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 580px) { .card-row.cols-2 { grid-template-columns: repeat(2, 1fr); } }
+
+.card-accent-green  { border-left: 4px solid var(--accent2); }
+.card-accent-blue   { border-left: 4px solid var(--accent); }
+.card-accent-purple { border-left: 4px solid var(--accent3); }
+.card-accent-amber  { border-left: 4px solid var(--accent4); }
+.card-accent-teal   { border-left: 4px solid #14B8A6; }
+.card-accent-pink   { border-left: 4px solid #BF2D6E; }
+
+.pill {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  padding: .15rem .55rem;
+  border-radius: 20px;
+  margin-bottom: .6rem;
+  letter-spacing: .02em;
+}
+.pill-green  { background: var(--accent2-soft); color: var(--accent2); }
+.pill-pink    { background: #FCEEF4; color: #BF2D6E; }
+.pill-blue   { background: var(--accent-soft);  color: var(--accent); }
+.pill-purple { background: var(--accent3-soft); color: var(--accent3); }
+.pill-amber  { background: var(--accent4-soft); color: var(--accent4); }
+.pill-teal   { background: rgba(20,184,166,.15); color: #0f766e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill-teal { color: #2dd4bf; } }
+:root[data-theme="dark"] .pill-teal { color: #2dd4bf; }
+
+.card h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: .4rem;
+}
+.card p { font-size: .88rem; }
+
+/* ── STEP LIST ── */
+.step-list { list-style: none; padding: 0; }
+.step-list li {
+  display: flex;
+  gap: .9rem;
+  align-items: flex-start;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.step-list li:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.step-content strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  display: block;
+  margin-bottom: .15rem;
+}
+.step-content span { font-size: .86rem; color: var(--fg-muted); }
+
+/* ── CHECKLIST ── */
+.check-list { list-style: none; padding: 0; }
+.check-list li {
+  display: flex;
+  gap: .75rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+  font-size: .9rem;
+}
+.check-list li:last-child { border-bottom: none; }
+.check-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid var(--accent);
+  margin-top: 2px;
+}
+.check-label { flex: 1; min-width: 0; }
+.check-label strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  display: block;
+}
+.check-label .sub { font-size: .82rem; color: var(--fg-muted); margin-top: .15rem; }
+.check-where {
+  font-size: .75rem;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-code);
+  color: var(--fg-muted);
+  padding: .15rem .4rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 1px;
+}
+
+/* ── FLOW DIAGRAM ── */
+.flow-wrap { overflow-x: auto; }
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 540px;
+  padding: 1.5rem 1rem;
+  position: relative;
+}
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  flex: 1;
+}
+.flow-box {
+  width: 100%;
+  min-width: 80px;
+  max-width: 120px;
+  border-radius: 8px;
+  padding: .6rem .5rem;
+  text-align: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 2px solid transparent;
+}
+.flow-box-fe  { background: var(--accent2-soft); border-color: var(--accent2); color: var(--accent2); }
+.flow-box-be  { background: var(--accent-soft);  border-color: var(--accent);  color: var(--accent); }
+.flow-box-db  { background: var(--accent3-soft); border-color: var(--accent3); color: var(--accent3); }
+.flow-box-sc  { background: var(--accent4-soft); border-color: var(--accent4); color: var(--accent4); }
+.flow-label { font-size: .7rem; color: var(--fg-muted); text-align: center; max-width: 90px; }
+
+.flow-arrow {
+  flex-shrink: 0;
+  width: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.flow-arrow-line {
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  position: relative;
+}
+.flow-arrow-line::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left: 7px solid var(--border);
+}
+.flow-arrow-label { font-size: .65rem; color: var(--fg-muted); white-space: nowrap; }
+
+/* background side branch */
+.flow-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  position: relative;
+}
+.flow-side-line {
+  width: 2px;
+  height: 32px;
+  background: var(--accent4);
+  opacity: .6;
+}
+.flow-side-label { font-size: .65rem; color: var(--accent4); font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+
+/* ── LAYER TABLE ── */
+.layer-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .88rem; }
+.layer-table th {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--fg-muted);
+  padding: .5rem .75rem;
+  border-bottom: 2px solid var(--border);
+  text-align: left;
+}
+.layer-table td {
+  padding: .65rem .75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.layer-table tr:last-child td { border-bottom: none; }
+.layer-table td:first-child {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+}
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .82em;
+  background: var(--bg-code);
+  padding: .1em .35em;
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+/* ── STACK BADGES ── */
+.stack-grid {
+  display: grid;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+@media (min-width: 480px) { .stack-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 700px) { .stack-grid { grid-template-columns: repeat(4, 1fr); } }
+.stack-badge {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .9rem 1rem;
+  box-shadow: var(--shadow);
+}
+.stack-badge-role {
+  font-size: .7rem;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--fg-muted);
+  margin-bottom: .3rem;
+}
+.stack-badge-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+.stack-badge-note { font-size: .78rem; color: var(--fg-muted); margin-top: .2rem; }
+
+/* ── RULE CALLOUT ── */
+.rule {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: .9rem 1.1rem;
+  margin: 1rem 0;
+  font-size: .9rem;
+}
+.rule strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  display: block;
+  margin-bottom: .3rem;
+  color: var(--accent);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* ── CONTRACT TABLE ── */
+.contract-block {
+  background: var(--bg-code);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: .75rem 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .82rem;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.contract-block .k { color: var(--accent); font-weight: 500; }
+.contract-block .v { color: var(--accent2); }
+.contract-block .c { color: var(--fg-muted); }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 2rem 0 1.25rem;
+  color: var(--fg-muted);
+}
+.section-divider::before,
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.section-divider span {
+  font-size: .72rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.muted { color: var(--fg-muted); font-size: .88rem; }
+.section-divider.dg-a span { color: #2B9E6E; }
+.section-divider.dg-b span { color: #0D7FBF; }
+.section-divider.dg-c span { color: #9B5FBF; }
+.section-divider.dg-d span { color: #BF6C0D; }
+.section-divider.dg-e span { color: #BF2D6E; }
+
+.group-panel { border: 1px solid var(--border); border-left: 4px solid; border-radius: 10px; padding: .7rem 1rem 1.1rem; margin: 0 0 1.5rem; background: var(--bg-card); }
+.group-panel .section-divider { margin-top: .2rem; }
+.gp-a { border-left-color: #2B9E6E; background: rgba(43,158,110,.05); }
+.gp-b { border-left-color: #0D7FBF; background: rgba(13,127,191,.05); }
+.gp-c { border-left-color: #9B5FBF; background: rgba(155,95,191,.05); }
+.gp-d { border-left-color: #BF6C0D; background: rgba(191,108,13,.06); }
+.gp-e { border-left-color: #BF2D6E; background: rgba(191,45,110,.05); }
+.section-divider.dg-f span { color: #14B8A6; }
+.gp-f { border-left-color: #14B8A6; background: rgba(20,184,166,.06); }
+
+/* ── COLORED NAV TABS per section ── */
+.nav-tab[data-page="overview"].active   { background: var(--fg); color: var(--bg); }
+.nav-tab[data-page="backend"].active    { background: var(--accent); color: #fff; }
+.nav-tab[data-page="frontend"].active   { background: var(--accent2); color: #fff; }
+.nav-tab[data-page="contract"].active   { background: var(--accent3); color: #fff; }
+.nav-tab[data-page="contractbuild"].active { background: #0E7490; color: #fff; }
+.nav-tab[data-page="buildorder"].active { background: var(--accent4); color: #fff; }
+.nav-tab[data-page="database"].active  { background: #1A7F7F; color: #fff; }
+.nav-tab[data-page="testing"].active   { background: var(--test-accent); color: #fff; }
+.nav-tab[data-page="docs"].active      { background: var(--docs-accent); color: #fff; }
+.nav-tab[data-page="stack"].active      { background: var(--fg); color: var(--bg); }
+
+.nav-tab[data-page="backend"]:hover    { background: var(--accent-soft);  color: var(--accent); }
+.nav-tab[data-page="frontend"]:hover   { background: var(--accent2-soft); color: var(--accent2); }
+.nav-tab[data-page="contract"]:hover   { background: var(--accent3-soft); color: var(--accent3); }
+.nav-tab[data-page="contractbuild"]:hover { background: #E0F2F2; color: #0E7490; }
+.nav-tab[data-page="buildorder"]:hover { background: var(--accent4-soft); color: var(--accent4); }
+.nav-tab[data-page="database"]:hover  { background: #E0F2F2; color: #1A7F7F; }
+.nav-tab[data-page="testing"]:hover   { background: var(--test-accent-soft); color: var(--test-accent); }
+.nav-tab[data-page="docs"]:hover      { background: var(--docs-accent-soft); color: var(--docs-accent); }
+
+/* ── COLORED SECTION DIVIDERS per page ── */
+#backend    .section-divider span { color: var(--accent); }
+#backend    .section-divider::before,
+#backend    .section-divider::after { background: var(--accent); opacity: .25; }
+
+#frontend   .section-divider span { color: var(--accent2); }
+#frontend   .section-divider::before,
+#frontend   .section-divider::after { background: var(--accent2); opacity: .25; }
+
+#contract   .section-divider span { color: var(--accent3); }
+#contract   .section-divider::before,
+#contract   .section-divider::after { background: var(--accent3); opacity: .25; }
+
+#buildorder .section-divider span { color: var(--accent4); }
+#buildorder .section-divider::before,
+#buildorder .section-divider::after { background: var(--accent4); opacity: .25; }
+
+#database   .section-divider span { color: #1A7F7F; }
+#database   .section-divider::before,
+#database   .section-divider::after { background: #1A7F7F; opacity: .25; }
+
+#testing    .section-divider span { color: var(--test-accent); }
+#testing    .section-divider::before,
+#testing    .section-divider::after { background: var(--test-accent); opacity: .25; }
+
+#docs       .section-divider span { color: var(--docs-accent); }
+#docs       .section-divider::before,
+#docs       .section-divider::after { background: var(--docs-accent); opacity: .25; }
+
+/* ── COLORED RULE CALLOUTS per page ── */
+#frontend   .rule { border-color: var(--accent2); background: var(--accent2-soft); }
+#frontend   .rule strong { color: var(--accent2); }
+
+#contract   .rule { border-color: var(--accent3); background: var(--accent3-soft); }
+#contract   .rule strong { color: var(--accent3); }
+
+#buildorder .rule { border-color: var(--accent4); background: var(--accent4-soft); }
+#buildorder .rule strong { color: var(--accent4); }
+
+#database   .rule { border-color: #1A7F7F; background: color-mix(in srgb, #1A7F7F 12%, var(--bg)); }
+#database   .rule strong { color: #1A7F7F; }
+
+#testing    .rule { border-color: var(--test-accent); background: var(--test-accent-soft); }
+#testing    .rule strong { color: var(--test-accent); }
+
+#docs       .rule { border-color: var(--docs-accent); background: var(--docs-accent-soft); }
+#docs       .rule strong { color: var(--docs-accent); }
+
+/* ── COLORED h1 accent bar ── */
+#backend    h1::after,
+#frontend   h1::after,
+#contract   h1::after,
+#buildorder h1::after,
+#testing    h1::after,
+#docs       h1::after { content: ''; display: block; height: 3px; border-radius: 2px; margin-top: .4rem; width: 48px; }
+#backend    h1::after { background: var(--accent); }
+#frontend   h1::after { background: var(--accent2); }
+#contract   h1::after { background: var(--accent3); }
+#buildorder h1::after { background: var(--accent4); }
+#testing    h1::after { background: var(--test-accent); }
+#docs       h1::after { background: var(--docs-accent); }
+
+/* ── CONTRACT — colored part badges ── */
+.ct-part-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-family: 'Space Grotesk', sans-serif; font-size: .7rem; font-weight: 700;
+  flex-shrink: 0;
+  background: var(--accent3); color: #fff;
+}
+.ct-part-row {
+  display: flex; align-items: center; gap: .55rem; margin-bottom: .4rem;
+}
+.ct-part-row strong { font-family: 'Space Grotesk', sans-serif; font-size: .9rem; font-weight: 700; }
+
+/* ── CONTRACT 2/3/4 colored header strips ── */
+.ct2-header { background: rgba(168,85,247,.1); border-radius: 6px 6px 0 0; padding: .3rem .7rem; margin: -.8rem -1rem .6rem; border-bottom: 1px solid rgba(168,85,247,.2); }
+.ct3-header { background: rgba(34,197,94,.08); border-radius: 6px 6px 0 0; padding: .3rem .7rem; margin: -.8rem -1rem .6rem; border-bottom: 1px solid rgba(34,197,94,.2); }
+.ct4-header { background: rgba(20,184,166,.08); border-radius: 6px 6px 0 0; padding: .3rem .7rem; margin: -.8rem -1rem .6rem; border-bottom: 1px solid rgba(20,184,166,.2); }
+
+/* ── STEP NUM colors per page ── */
+#buildorder .step-num { background: var(--accent4); }
+#backend    .step-num { background: var(--accent); }
+
+</style>
+
+<style>html.workshop-embedded .site-header{display:none!important}html.workshop-embedded .site-header:has(.tab-group-subnav.on){display:block!important}</style>
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<header class="site-header">
+  <div class="site-header-inner">
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.160</span>
+    </div>
+</header>
+
+<section id="phase-impl" class="page" role="tabpanel">
+  <h1>Phase — Implementation</h1>
+  <p class="lead">Code is written here — one vertical slice at a time: database, back end, front end for a single feature, working end-to-end before the next feature starts.</p>
+  <h2>Entry gate</h2>
+  <ul class="check-list">
+    <li><div class="check-icon"></div><div class="check-label"><strong>Design exit gate ticked</strong><div class="sub">Pages, contract, tables, design review all recorded.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Requirements exit gate ticked</strong><div class="sub">Feature IDs + acceptance criteria approved. Both phases closed — neither alone unlocks this phase.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Issue opened per feature</strong><div class="sub">Work starts from a written issue, never from a chat message alone.</div></div></li>
+  </ul>
+  <h2>Exit gate</h2>
+  <ul class="check-list">
+    <li><div class="check-icon"></div><div class="check-label"><strong>Feature works end-to-end</strong><div class="sub">DB → API → UI verified against the contract.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>Automated tests exist per layer</strong><div class="sub">At least one test each for repository, service, controller, page logic.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>CI green on the branch</strong><div class="sub">No merge with red builds.</div></div></li>
+  </ul>
+  <h2>Fed by these tabs</h2>
+  <p class="muted">Foundation · Contract Build · FE Build · BE Build · DB Build · CI/CD · Build Order</p>
+</section>
+
+<section id="stack" class="page" role="tabpanel">
+
+  <h1>Chosen Stack</h1>
+  <p class="lead">These tools are fixed for your projects. Chosen for reliability, free tiers, industry adoption, and AI agent compatibility.</p>
+
+  <div class="stack-grid">
+    <div class="stack-badge">
+      <div class="stack-badge-role">Front End</div>
+      <div class="stack-badge-name">Flutter</div>
+      <div class="stack-badge-note">Web · Android · iOS · Desktop — one codebase</div>
+    </div>
+    <div class="stack-badge">
+      <div class="stack-badge-role">Back End</div>
+      <div class="stack-badge-name">FastAPI</div>
+      <div class="stack-badge-note">Python · auto API docs · used by Uber, Netflix, Revolut, JP Morgan</div>
+    </div>
+    <div class="stack-badge">
+      <div class="stack-badge-role">Database</div>
+      <div class="stack-badge-name">SQLite → PostgreSQL</div>
+      <div class="stack-badge-note">Start with SQLite (zero setup). Migrate to PostgreSQL when needed.</div>
+    </div>
+    <div class="stack-badge">
+      <div class="stack-badge-role">Data Analysis</div>
+      <div class="stack-badge-name">pandas + NumPy</div>
+      <div class="stack-badge-note">Python libraries for financial calculations and data processing</div>
+    </div>
+  </div>
+
+  <div class="stack-grid" style="margin-top:.25rem;">
+    <div class="stack-badge">
+      <div class="stack-badge-role">Design</div>
+      <div class="stack-badge-name">Google Stitch</div>
+      <div class="stack-badge-note">AI design tool · exports to Flutter/Figma · ~350 free gens/month</div>
+    </div>
+    <div class="stack-badge">
+      <div class="stack-badge-role">Code Visualization</div>
+      <div class="stack-badge-name">Understand Anything</div>
+      <div class="stack-badge-note">Open source · ~90k GitHub stars · MIT license · knowledge graph of existing code</div>
+    </div>
+    <div class="stack-badge">
+      <div class="stack-badge-role">Agent Orchestration</div>
+      <div class="stack-badge-name">Herdr</div>
+      <div class="stack-badge-note">Terminal multiplexer — run multiple CLI agents (Claude Code, Codex, Cursor)</div>
+    </div>
+    <div class="stack-badge">
+      <div class="stack-badge-role">Free Tier AI</div>
+      <div class="stack-badge-name">web-model-bridge</div>
+      <div class="stack-badge-note">Open source — connects CLI agents to web chat free tiers (Claude, ChatGPT, Gemini, Kimi)</div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span>Python-only Back End</span></div>
+
+  <div class="card card-accent-blue">
+    <h4>Why Python for everything back end?</h4>
+    <p>FastAPI (back end API) + pandas/NumPy (financial analysis) + scrapers all run in the same Python environment. No context switching between languages. AI agents work best in a single-language back end. Python is the dominant language for finance and data.</p>
+  </div>
+
+  <div class="section-divider"><span>What is a full stack app?</span></div>
+
+  <div class="card-row cols-2">
+    <div class="card card-accent-green">
+      <div class="pill pill-green">Web App</div>
+      <h4>Runs in a browser</h4>
+      <p>Both user and developer access it through a URL. Front end is HTML/CSS/JS or Flutter Web. Back end runs on a server. Database is on the server.</p>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="pill pill-blue">Desktop App (.exe / .app)</div>
+      <h4>Same stack, packaged differently</h4>
+      <p>Flutter builds to desktop executables from the same code as your web app. The back end can be bundled locally or still run on a server. Full stack = same three parts, just distributed differently.</p>
+    </div>
+  </div>
+
+  <div class="rule">
+    <strong>The only thing that changes between web and desktop</strong>
+    Where the back end runs. In a web app: back end is on a remote server. In a desktop app: back end can be on the user's machine (bundled) or still on a server. The three-part architecture is the same.
+  </div>
+
+</section>
+
+<section id="foundation" class="page" role="tabpanel">
+
+  <h1>Foundation Build</h1>
+  <p class="lead">Built once, before the first feature. It is the shared base every feature reuses: the repo scaffold, the front end theme, navigation, API client and state basics, the back end skeleton, and the database baseline. It locks after the first feature.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>Foundation rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.1 &middot; Repo scaffold comes first</strong>
+          <div class="sub">Folders from the Overview tab, .gitignore, .env.example, the toolchain version file and a README with run steps, all before any feature code.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.2 &middot; Front end theme and tokens</strong>
+          <div class="sub">Built from the locked design system. No raw colour, size or spacing value below the token layer.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.3 &middot; Front end navigation shell</strong>
+          <div class="sub">Every page in the Feature Inventory has a placeholder route. Deep links are decided here.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.4 &middot; Front end API client, set up once</strong>
+          <div class="sub">Base URL from config, one place that adds the auth header, one place that maps errors to the shared format, and timeouts set.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.5 &middot; Form and state basics</strong>
+          <div class="sub">One chosen state management approach, one form and validation pattern, and shared loading, empty and error widgets.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.6 &middot; Back end skeleton and shared parts</strong>
+          <div class="sub">Entry point, config loader, shared error handler, request logging with a request ID, and a health endpoint.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.7 &middot; Database connection and baseline migration</strong>
+          <div class="sub">The baseline applies to an empty database with one command, locally and in CI.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.8 &middot; One hello slice proves the wiring</strong>
+          <div class="sub">A trivial endpoint is called from the Flutter app and reads from the database before feature one starts.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FND.9 &middot; The foundation locks after the first feature</strong>
+          <div class="sub">Later changes need a decision record. Features never rebuild foundation parts.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="buildorder" class="page" role="tabpanel">
+
+  <h1>Build Order: Vertical Slice</h1>
+  <p class="lead">The industry-proven build order for apps built with AI agents. Build one complete vertical slice at a time — all three parts of one feature, before moving to the next feature.</p>
+
+  <!-- ── ANIMATED DIAGRAM ── -->
+  <style>
+    #buildorder .flow-diagram { display:flex; flex-direction:column; gap:1.5rem; margin:1.25rem 0 2rem; }
+    .flow-part-label { font-family:'Space Grotesk',sans-serif; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:.5rem; }
+    .flow-nodes { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+    #buildorder .flow-node {
+      display:inline-flex; align-items:center; justify-content:center; text-align:center;
+      padding:.45rem .85rem; border-radius:8px; font-size:.78rem; font-weight:600;
+      font-family:'Space Grotesk',sans-serif; line-height:1.2;
+      opacity:0; transform:translateY(8px);
+      transition:opacity .4s ease, transform .4s ease, box-shadow .3s;
+    }
+    #buildorder .flow-node.fn-green  { background:rgba(34,197,94,.15); border:1.5px solid rgba(34,197,94,.5); color:#16a34a; }
+    #buildorder .flow-node.fn-blue   { background:rgba(59,130,246,.15); border:1.5px solid rgba(59,130,246,.5); color:#2563eb; }
+    #buildorder .flow-node.fn-amber  { background:rgba(245,158,11,.15); border:1.5px solid rgba(245,158,11,.5); color:#b45309; }
+    #buildorder .flow-node.fn-purple { background:rgba(168,85,247,.15); border:1.5px solid rgba(168,85,247,.5); color:#7c3aed; }
+    #buildorder .flow-node.fn-teal   { background:rgba(20,184,166,.15); border:1.5px solid rgba(20,184,166,.5); color:#0f766e; }
+    #buildorder .flow-node.fn-rose   { background:rgba(244,63,94,.15);  border:1.5px solid rgba(244,63,94,.5);  color:#be123c; }
+    #buildorder .flow-node.fn-locked { background:rgba(100,116,139,.12); border:1.5px solid rgba(100,116,139,.4); color:var(--fg-muted); }
+    @media (prefers-color-scheme: dark) {
+      #buildorder .flow-node.fn-green  { color:#4ade80; }
+      #buildorder .flow-node.fn-blue   { color:#60a5fa; }
+      #buildorder .flow-node.fn-amber  { color:#fcd34d; }
+      #buildorder .flow-node.fn-purple { color:#c084fc; }
+      #buildorder .flow-node.fn-teal   { color:#2dd4bf; }
+      #buildorder .flow-node.fn-rose   { color:#fb7185; }
+    }
+    :root[data-theme="dark"] #buildorder .flow-node.fn-green  { color:#4ade80; }
+    :root[data-theme="dark"] #buildorder .flow-node.fn-blue   { color:#60a5fa; }
+    :root[data-theme="dark"] #buildorder .flow-node.fn-amber  { color:#fcd34d; }
+    :root[data-theme="dark"] #buildorder .flow-node.fn-purple { color:#c084fc; }
+    :root[data-theme="dark"] #buildorder .flow-node.fn-teal   { color:#2dd4bf; }
+    :root[data-theme="dark"] #buildorder .flow-node.fn-rose   { color:#fb7185; }
+    #buildorder .flow-node.visible { opacity:1; transform:translateY(0); }
+    #buildorder .flow-node.pulse   { box-shadow:0 0 0 4px rgba(99,102,241,.35); }
+    #buildorder .flow-arrow { font-size:1rem; color:var(--fg-muted); flex-shrink:0; opacity:0; transition:opacity .3s ease; }
+    #buildorder .flow-arrow.visible { opacity:1; }
+    .flow-back-arrow { width:100%; display:flex; align-items:center; gap:.5rem; font-size:.75rem; color:var(--fg-muted); margin-top:.2rem; opacity:0; transition:opacity .4s ease; }
+    .flow-back-arrow.visible { opacity:1; }
+    .flow-back-line { flex:1; height:1px; background:currentColor; opacity:.35; }
+    .flow-back-label { font-size:.7rem; font-style:italic; }
+    .flow-locked-note { font-size:.72rem; color:var(--fg-muted); margin-top:.3rem; display:flex; align-items:center; gap:.35rem; opacity:0; transition:opacity .5s ease; }
+    .flow-locked-note.visible { opacity:1; }
+    .lock-icon { font-size:.8rem; }
+    .flow-repeat-badge {
+      display:inline-flex; align-items:center; gap:.3rem; padding:.25rem .6rem;
+      border-radius:99px; font-size:.7rem; font-weight:700; font-family:'Space Grotesk',sans-serif;
+      background:rgba(99,102,241,.12); border:1.5px solid rgba(99,102,241,.4); color:#4f46e5;
+      opacity:0; transition:opacity .4s ease;
+    }
+    @media (prefers-color-scheme: dark) { .flow-repeat-badge { color:#818cf8; } }
+    :root[data-theme="dark"] .flow-repeat-badge { color:#818cf8; }
+    .flow-repeat-badge.visible { opacity:1; }
+    .flow-section-wrap { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:1.1rem 1.25rem 1rem; }
+  </style>
+
+  <div class="flow-diagram">
+
+    <!-- PART 1: DESIGN STAGE -->
+    <div class="flow-section-wrap">
+      <div class="flow-part-label">Part 1 — Design Stage (do once before building)</div>
+      <div class="flow-nodes" id="design-flow">
+        <div class="flow-node fn-blue"   data-delay="0">📋 Page<br>functions</div>
+        <div class="flow-arrow"          data-delay="150">→</div>
+        <div class="flow-node fn-green"  data-delay="300">⚙️ 7 Essentials<br>(first version)</div>
+        <div class="flow-arrow"          data-delay="450">→</div>
+        <div class="flow-node fn-purple" data-delay="600">📄 Page<br>checklist ×6</div>
+        <div class="flow-arrow"          data-delay="750">→</div>
+        <div class="flow-node fn-teal"   data-delay="900">🧩 Component<br>checklist ×6</div>
+        <div class="flow-arrow"          data-delay="1050">→</div>
+        <div class="flow-node fn-amber"  data-delay="1200">📝 Contract<br>drafted</div>
+      </div>
+      <div class="flow-back-arrow" id="design-back" data-delay="1450">
+        <div class="flow-back-line"></div>
+        <div class="flow-back-label">↩ gap found in essentials? update once, continue</div>
+        <div class="flow-back-line"></div>
+      </div>
+      <div class="flow-locked-note" id="design-lock" data-delay="1700">
+        <span class="lock-icon">🔒</span> Design locked when every page and component checklist is complete.
+      </div>
+    </div>
+
+    <!-- PART 2: BUILD STAGE -->
+    <div class="flow-section-wrap">
+      <div class="flow-part-label">Part 2 — Build Stage (loop per feature)</div>
+
+      <!-- One-time essentials row -->
+      <div style="font-size:.72rem;font-weight:600;color:var(--fg-muted);margin-bottom:.4rem;">Build once — universal foundation</div>
+      <div class="flow-nodes" id="build-essentials">
+        <div class="flow-node fn-green" data-delay="1900">🎨 Theme &amp;<br>design tokens</div>
+        <div class="flow-arrow"         data-delay="2050">+</div>
+        <div class="flow-node fn-green" data-delay="2200">🗺️ Navigation<br>shell</div>
+        <div class="flow-arrow"         data-delay="2350">+</div>
+        <div class="flow-node fn-green" data-delay="2500">🌐 API<br>setup (Dio)</div>
+        <div class="flow-arrow"         data-delay="2650">+</div>
+        <div class="flow-node fn-green" data-delay="2800">📋 Form &amp;<br>state basics</div>
+      </div>
+      <div class="flow-locked-note" id="essentials-lock" data-delay="3000">
+        <span class="lock-icon">🔒</span> Essentials locked after first feature. Every feature reuses them — never rebuilt.
+      </div>
+
+      <!-- Per-feature loop -->
+      <div style="font-size:.72rem;font-weight:600;color:var(--fg-muted);margin:1rem 0 .4rem;">Per feature — repeat this loop</div>
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;">
+        <div class="flow-repeat-badge" id="repeat-badge" data-delay="3200">↺ Feature loop</div>
+      </div>
+      <div class="flow-nodes" id="build-flow">
+        <div class="flow-node fn-amber"  data-delay="3400">📝 Confirm<br>contract</div>
+        <div class="flow-arrow"          data-delay="3550">→</div>
+        <div class="flow-node fn-blue"   data-delay="3700">🗄️ Database<br>table</div>
+        <div class="flow-arrow"          data-delay="3850">→</div>
+        <div class="flow-node fn-purple" data-delay="4000">⚙️ Back end<br>Repo→Svc→Ctrl</div>
+        <div class="flow-arrow"          data-delay="4150">→</div>
+        <div class="flow-node fn-teal"   data-delay="4300">📱 Front end<br>pages</div>
+        <div class="flow-arrow"          data-delay="4450">→</div>
+        <div class="flow-node fn-teal"   data-delay="4600">🧩 Components</div>
+        <div class="flow-arrow"          data-delay="4750">→</div>
+        <div class="flow-node fn-rose"   data-delay="4900">✅ Test &amp;<br>commit</div>
+        <div class="flow-arrow"          data-delay="5050">→</div>
+        <div class="flow-node fn-locked" data-delay="5200">Next<br>feature ↺</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (function(){
+    function animateFlow() {
+      var container = document.getElementById('buildorder');
+      if (!container) return;
+      var allNodes   = container.querySelectorAll('.flow-node[data-delay]');
+      var allArrows  = container.querySelectorAll('.flow-arrow[data-delay]');
+      var backArrow  = document.getElementById('design-back');
+      var designLock = document.getElementById('design-lock');
+      var essLock    = document.getElementById('essentials-lock');
+      var repeatBadge= document.getElementById('repeat-badge');
+      var triggered  = false;
+
+      function reveal() {
+        if (triggered) return;
+        triggered = true;
+        allNodes.forEach(function(n) {
+          setTimeout(function(){ n.classList.add('visible'); }, parseInt(n.dataset.delay)||0);
+        });
+        allArrows.forEach(function(a) {
+          setTimeout(function(){ a.classList.add('visible'); }, parseInt(a.dataset.delay)||0);
+        });
+        if (backArrow)   setTimeout(function(){ backArrow.classList.add('visible'); },   1450);
+        if (designLock)  setTimeout(function(){ designLock.classList.add('visible'); },  1700);
+        if (essLock)     setTimeout(function(){ essLock.classList.add('visible'); },     3000);
+        if (repeatBadge) setTimeout(function(){ repeatBadge.classList.add('visible'); }, 3200);
+
+        // Pulse the "7 Essentials" node after all visible, then again at build
+        var essNode = container.querySelector('#design-flow .fn-green');
+        if (essNode) {
+          setTimeout(function(){ essNode.classList.add('pulse'); setTimeout(function(){ essNode.classList.remove('pulse'); }, 700); }, 2000);
+        }
+        var buildEssNodes = container.querySelectorAll('#build-essentials .fn-green');
+        if (buildEssNodes.length) {
+          setTimeout(function(){
+            buildEssNodes.forEach(function(n){ n.classList.add('pulse'); });
+            setTimeout(function(){ buildEssNodes.forEach(function(n){ n.classList.remove('pulse'); }); }, 700);
+          }, 3100);
+        }
+      }
+
+      // Trigger when the Build Order tab is active
+      var tab = document.querySelector('[data-page="buildorder"]');
+      if (tab) {
+        tab.addEventListener('click', function(){ setTimeout(reveal, 200); });
+      }
+      // Also trigger if already on this page
+      if (container.classList.contains('visible')) {
+        setTimeout(reveal, 400);
+      }
+    }
+    // Run after DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', animateFlow);
+    } else {
+      animateFlow();
+    }
+  })();
+  </script>
+
+  <div class="rule">
+    <strong>What is a vertical slice?</strong>
+    A vertical slice cuts through all three parts of the app for one feature. You build the database table, then the back end (all three layers), then the front end for that one feature — and it works end-to-end before you start the next feature. This reduces AI agent token usage by 8–33× compared to building all of one layer before another.
+  </div>
+
+  <h2>The seven steps — repeated per feature</h2>
+
+  <div class="card">
+    <ul class="step-list">
+      <li>
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Requirements</strong>
+          <span>Write in plain language what this feature must do. Answer the checklist for each page and component in this feature. No code yet.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Design</strong>
+          <span>Design every page and component in Google Stitch. All four states (working, loading, empty, error) go in the design file. Hidden rules go in a written note.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Contract</strong>
+          <span>Write the API contract for every endpoint this feature needs. Agree on method, address, request shape, success response, and all error responses before writing any code.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>Database</strong>
+          <span>Create the table(s) this feature needs. Apply the "how many?" rule to decide columns vs. new tables. Write the migration.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <strong>Back End</strong>
+          <span>Build the feature folder: Repository → Service → Controller. Build in that order (deepest layer first). Test each layer before the next.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <strong>Front End</strong>
+          <span>Build the Flutter page and components matching the design. Connect to the back end using the agreed contract. Handle all four states.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">7</div>
+        <div class="step-content">
+          <strong>Test &amp; Commit</strong>
+          <span>Manually verify the feature works end-to-end. Write at least one automated test per layer. Commit. Then start the next feature's step 1.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>How to give the AI agent one task at a time</span></div>
+
+  <h2>Front end (Flutter)</h2>
+  <div class="card">
+    <ul class="step-list">
+      <li>
+        <div class="step-num">→</div>
+        <div class="step-content">
+          <strong>One component at a time</strong>
+          <span>"Convert the BondCard component to Flutter. It shows [fields]. It has [states]. It calls [endpoint]. Add a test. Commit."</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <h2>Back end (FastAPI)</h2>
+  <div class="card">
+    <ul class="step-list">
+      <li>
+        <div class="step-num">→</div>
+        <div class="step-content">
+          <strong>One layer at a time</strong>
+          <span>"Build the Repository for the orders feature. It needs: [list SQL operations]. Use SQLite. Add a test. Commit."</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">→</div>
+        <div class="step-content">
+          <strong>Then the next layer</strong>
+          <span>"Build the Service for the orders feature. It calls the Repository. It applies these rules: [rules]. Add a test. Commit."</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="rule">
+    <strong>Key principle for AI agent cost</strong>
+    Give the agent one narrow task. Start a fresh session for each task. Keep a short project notes file (not the entire codebase) as the agent's context. Ask free web chats (Claude, ChatGPT, Gemini) for design decisions before committing tokens to code. Never let an agent session grow so long it needs to re-read everything.
+  </div>
+
+
+  <div class="section-divider"><span>Per-feature checklist — every box ticked before the next feature starts</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.1 &middot; Requirements</strong>
+          <div class="sub">The feature spec has acceptance criteria. Every page and component in this feature has its checklist answered. The feature has a row in the traceability matrix.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.2 &middot; Design</strong>
+          <div class="sub">All four states are designed in Stitch: working, loading, empty and error. Hidden rules are written in a note.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.3 &middot; Contract</strong>
+          <div class="sub">Every endpoint has request, success response and every error case written. The spec status is Approved and the contract index lists it.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.4 &middot; Database</strong>
+          <div class="sub">The tables are added to the master ER diagram and the data dictionary. The migration is written, applied to an empty database, and notes whether it can be rolled back.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.5 &middot; Back end</strong>
+          <div class="sub">Repository, then service, then controller. Each layer is tested before the next. Layers keep their boundaries. Validation comes from the contract.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.6 &middot; Front end</strong>
+          <div class="sub">Pages and components match the design. All four states are handled. API calls live only in the data layer. The page ran against the mock back end first.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BO.7 &middot; Test and commit</strong>
+          <div class="sub">Contract tests pass. There is at least one automated test per layer. The end-to-end flow was checked by hand. The traceability row and the spec status are updated. CI is green.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 1rem;">The foundation parts are not repeated per feature. Build them once in the Foundation tab, then lock them.</p>
+
+</section>
+
+<section id="contractbuild" class="page" role="tabpanel">
+
+  <h1>Contract Build</h1>
+  <p class="lead">The skeleton and shared rules are frozen in the Contract tab. This tab is where each feature's four-level contract is written and locked, one feature at a time, just before that feature is built, and then built against. The spec file is the single source of truth &mdash; code is generated from it, both sides are tested against it, and a test failure means the implementation is wrong, not the spec.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <!-- PER-FEATURE CONTRACT -->
+  <div class="section-divider"><span>Per-feature contract — four levels, written right before each feature is built</span></div>
+
+  <p style="font-size:.9rem;color:var(--fg-muted);margin:0 0 1rem;">Write the four levels for one feature, in order. Level 1 comes first because it is the main formal contract that the front end and back end both build against. Start with a short spec for the first endpoints and grow it. A feature's levels are Locked before Execution begins.</p>
+
+  <!-- ══════════════════════════════════════
+       PER-FEATURE CONTRACT — LEVEL 1
+  ══════════════════════════════════════ -->
+  <div style="border:2px solid var(--accent);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:.25rem .6rem;border-radius:6px;">Level 1</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--accent);">Front End &harr; Controller</span>
+      <span style="font-size:.8rem;color:var(--fg-muted);margin-left:.25rem;">&mdash; the main formal contract</span>
+    </div>
+
+    <!-- Part 1: Thinking -->
+    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);">Part 1 &mdash; Thinking</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T1 &middot; State what this feature does and who uses it</strong><div class="sub">One sentence, taken directly from the Feature Inventory entry for this feature. The sentence is complete: it names the action and the actor.</div></div>
+          <div class="check-where">feature inventory</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T2 &middot; List every communication style considered and why each was or was not suitable</strong><div class="sub">Consider at minimum: REST (simple request-response over HTTP, standard for most client-server features), GraphQL (client asks for exactly the fields it needs, suitable when different screens need different shapes of the same data), WebSocket (one persistent connection, both sides send messages at any time, suitable for real-time push such as live updates), gRPC (binary protocol, low latency, suitable for high-frequency internal service-to-service calls). For each considered style, one sentence: chosen or not chosen and why.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T3 &middot; State the chosen style and write one line saying why it fits this feature</strong><div class="sub">The reason names the specific constraint that determined the choice &mdash; not a generic preference. Example: &ldquo;REST &mdash; this feature fetches a list of records and writes one at a time; no real-time push or flexible field selection is needed.&rdquo;</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T4 &middot; The chosen style and reason are recorded in the Feature Inventory before any contract file is created</strong><div class="sub">The Feature Inventory entry for this feature is updated with the chosen style and the one-line reason. No contract file is created before this record exists.</div></div>
+          <div class="check-where">feature inventory</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T5 &middot; List which shared conventions this contract uses and confirm none is redefined locally</strong><div class="sub">Shared conventions are decisions made once for the whole app: ID format, timestamp format (UTC ISO 8601), pagination shape, standard error envelope, and common type names. For this feature, list each shared convention the contract references. If the contract defines something that already exists in Shared Conventions under a different name, that is a conflict &mdash; align to the shared name before the contract file is created.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T6 &middot; List which domain entities and rules this contract touches and confirm names and fields match the Domain Model</strong><div class="sub">The Domain Model is the agreed vocabulary for the whole app &mdash; entity names, attribute names, and business rules. For this feature, name every entity the contract references. If the contract uses a different name or attribute from the Domain Model (for example &ldquo;purchase&rdquo; where the Domain Model says &ldquo;order&rdquo;), that is a naming conflict &mdash; use the Domain Model term in the contract, not a local invention.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.T7 &middot; Confirm this contract covers exactly one feature</strong><div class="sub">This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Part 2: Format -->
+    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);">Part 2 &mdash; Format</p>
+      <p style="margin:0 0 .5rem;font-size:.84rem;">Every Level 1 contract file follows this structure. No section is omitted. The readable contract is written first, before the spec file is generated.</p>
+      <div class="contract-block">
+<span class="c"># File naming: FEAT-NNN-[feature-name].openapi.yaml (or .asyncapi.yaml / .proto / .graphql)</span>
+
+<span class="k">FEATURE</span>:    [FEAT-NNN &mdash; one-sentence description from Feature Inventory]
+<span class="k">STYLE</span>:      [REST / GraphQL / WebSocket / gRPC / other &mdash; reason in one line]
+<span class="k">STATUS</span>:     [Draft | Approved | Implemented | Locked]
+
+<span class="k">READABLE CONTRACT</span>  <span class="c"># written in plain language before the spec file</span>
+  <span class="k">Operation</span>:  [what this feature does &mdash; one sentence]
+  <span class="k">Request</span>:    [field-name &middot; type &middot; required | optional]  <span class="c"># one line per field</span>
+  <span class="k">Success</span>:    [field-name &middot; type]                        <span class="c"># one line per field returned</span>
+  <span class="k">Errors</span>:     [error category &middot; when it occurs]          <span class="c"># one line per case</span>
+  <span class="k">Rules</span>:      [idempotency / rate limit / business rule]  <span class="c"># anything the spec cannot express</span>
+
+<span class="k">SPEC FILE</span>:  [path to FEAT-NNN-[feature-name].[format] in the contract folder]</div>
+      <p style="margin:.5rem 0 0;font-size:.82rem;color:var(--fg-muted);">The spec file is generated from the readable contract &mdash; never hand-written from scratch. The linter runs on the spec file before status is set to Approved. Both files must match; if one changes, the other is updated in the same pull request.</p>
+    </div>
+
+    <!-- Part 3: Checkpoints -->
+    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:.5rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);">Part 3 &mdash; Checkpoints</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.1 &middot; File name follows the rule: FEAT-NNN-[feature-name].[style-ext]</strong><div class="sub">The contract file name starts with the feature&rsquo;s stable ID, followed by its name in lowercase with hyphens, followed by the format extension that matches the chosen style. A file name that does not follow this rule is renamed before the spec is approved.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.2 &middot; File format matches the chosen style</strong><div class="sub">REST uses .openapi.yaml. WebSocket and event-driven use .asyncapi.yaml. gRPC uses .proto. GraphQL uses .graphql. No other extension is used for a machine-readable contract spec. A mismatch between style and format is corrected before approval.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.3 &middot; Readable contract is written before the spec file is generated</strong><div class="sub">The readable contract section is complete &mdash; operation, request, success, errors, and rules &mdash; before any spec file is created. A spec file created before its readable contract is a contract without a source of truth.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.4 &middot; Spec file passes the linter with zero errors</strong><div class="sub">The spec file is validated by a linter (Spectral for OpenAPI/AsyncAPI, buf for Protobuf, or equivalent) before status is set to Approved. Zero errors is the bar &mdash; warnings are reviewed and either fixed or explicitly waived with a written reason.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.5 &middot; Readable contract and spec file say the same thing</strong><div class="sub">Every field in the readable contract appears in the spec file with the same name, type, and required/optional status. Every error case in the readable contract has a matching error definition in the spec. A discrepancy between the two is resolved before approval &mdash; one is wrong.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.6 &middot; Every field has an explicit type &mdash; no implied or ambiguous types</strong><div class="sub">Dates are UTC datetime or plain date &mdash; never &ldquo;string&rdquo;. Money is an integer in the smallest currency unit plus a currency code &mdash; never a decimal. IDs follow the agreed ID format from Shared Conventions. Text fields state a maximum length. No field is typed as &ldquo;any&rdquo; or &ldquo;object&rdquo; without a schema defined alongside it.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.7 &middot; Every endpoint operation is typed: read, create, replace, partial update, or delete</strong><div class="sub">Each operation is labelled by what it does, not only by its method. A GET is a read and changes nothing. A POST that creates returns the created resource and its location. A PUT replaces the whole resource. A PATCH changes only the stated fields. A DELETE removes the resource. The operation type is stated in the readable contract and consistent with the spec method.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.8 &middot; Every write operation states its idempotency behaviour</strong><div class="sub">Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.9 &middot; Authentication and permission are stated for every operation</strong><div class="sub">Each operation is marked open (no login required) or protected (login required). Protected operations name the permission or role required. An operation with no auth marking is treated as a gap.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.10 &middot; Every list operation states its paging, sort order, and allowed filters</strong><div class="sub">A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.11 &middot; Every error case names its category and when it occurs</strong><div class="sub">Each error entry names its category (from Shared Conventions: invalid input, not logged in, forbidden, not found, conflict, rate limited, server error, timeout) and the specific condition that triggers it. A generic &ldquo;500 on failure&rdquo; with no condition is not an error case.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.12 &middot; Contract is versioned, and a breaking change produces a new version</strong><div class="sub">The contract file carries a version. Any change that removes a field, renames a field, changes a type, or removes an operation is a breaking change and produces a new version. The old version remains accessible for the deprecation window stated in Shared Conventions. A change committed without a version bump is not a versioned change.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.13 &middot; The finished contract covers exactly one feature</strong><div class="sub">The finished contract covers exactly one feature — no more. The contract file name, the FEAT-NNN prefix, and the Feature Inventory entry all name the same feature. If the implementation added fields or operations from a second feature, those are removed and placed in a separate contract.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.14 &middot; Every shared convention referenced in this contract exists in Shared Conventions and is not redefined locally</strong><div class="sub">Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.15 &middot; Every entity and term in the finished contract matches the Domain Model</strong><div class="sub">Every entity, attribute, and term in the finished contract matches the Domain Model. No local synonym or renamed field was introduced during implementation.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.16 &middot; An automatic check verifies that the spec file is valid on every pull request</strong><div class="sub">The linter runs in CI on every pull request. A failure blocks the pull request from merging. A linter that runs only locally or only before an approval gate does not count &mdash; the check must be automatic and must block release.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.17 &middot; A breaking change at this boundary is caught before it reaches any other layer</strong><div class="sub">A breaking change is a removed field, a renamed field, a changed type, or a removed operation. The linter or a schema diff tool catches it during development, not after the app is live. If the type system or linter is not strict enough to catch this, a contract test covers it.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.18 &middot; The tool used to validate this contract may change; the rule does not</strong><div class="sub">Switching from one linter to another, changing the spec format, or adopting a new validation tool does not change the contract rule. The rule is: one written source, validated automatically, breaking changes caught early. Any change to the rule itself requires a decision record. A tooling change without a rule change does not.</div></div>
+          <div class="check-where">conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.19 &middot; No convention used in this contract is redefined locally</strong><div class="sub">Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.20 &middot; A breaking change to any convention used here triggers a version bump and notifies this contract</strong><div class="sub">When an agreed convention changes in a way that affects this contract &mdash; a renamed error code, a changed timestamp format, a new required idempotency header &mdash; the contract version is bumped and the change is recorded. No silent convention change reaches this contract.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.21 &middot; The error shape is the agreed envelope with no local variation</strong><div class="sub">Every error response from this boundary uses the agreed error envelope: a stable machine code, a human message, and a trace ID. No operation introduces a local error shape, a different field name, or an extra wrapper.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.22 &middot; Error codes name categories, not transport codes</strong><div class="sub">Error codes name what went wrong &mdash; invalid input, not authenticated, forbidden, not found, conflict, rate limited, server error, timeout &mdash; not the HTTP status that carries them. How each category maps to a transport code is decided once in the conventions.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.23 &middot; Every list operation states its paging style, sort order, page size limit, and allowed filters</strong><div class="sub">One paging style is used across all list operations. Each list operation declares its sort order, its maximum page size, and the complete set of allowed filters. No list operation uses an undeclared filter or an ad-hoc sort.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.24 &middot; Auth and permission naming follows the agreed convention</strong><div class="sub">The name of the authentication scheme and the names of roles and permissions are taken from the agreed convention. Every operation is marked open or protected. A protected operation names the exact permission it requires.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.25 &middot; A written compatibility policy states what counts as a breaking change at this boundary</strong><div class="sub">The compatibility policy for this contract level is written and versioned. It states which changes are breaking, what the deprecation notice period is, and that consumers must ignore fields they do not recognise.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.26 &middot; Every write operation accepts an idempotency key with the agreed name and window</strong><div class="sub">One idempotency key name is used for all write operations. Every operation that creates or changes data accepts it. The server remembers the key for the stated window and returns the first result when it sees the same key again.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.27 &middot; Every response carries a unique request ID that also appears in the server log</strong><div class="sub">Every response &mdash; success or error &mdash; carries a request ID. The same ID appears in the server log and in the error trace field. A test confirms the ID is present in both a success response and an error response.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.28 &middot; Every updatable resource carries a version marker, and a stale marker returns the conflict error</strong><div class="sub">Every resource that can be updated carries a version marker. An update request must include the marker it last read. If the marker is stale, the response is the conflict error category, not a silent overwrite.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.29 &middot; Slow operations return an accepted response with a status reference rather than waiting</strong><div class="sub">Any operation that may exceed the stated latency limit returns an accepted response immediately, with a reference to a status resource. The status resource has a fixed set of states and is kept for the stated retention period.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.30 &middot; Rate limits and retry rules are stated for every operation group</strong><div class="sub">Every group of operations has a stated rate limit. A rate-limited response includes a header or field saying when to retry. The conventions name which error categories are safe to retry automatically.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.31 &middot; Permission is checked per record and per returned field, input sizes are capped, and errors expose no internals</strong><div class="sub">Permission is enforced per record and per field, not only per operation. Input sizes and list counts have stated maximums. Error responses never include stack traces, internal identifiers, or other system details. Sensitive data classes are listed and excluded from logs and events.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.32 &middot; Every enum field is open: consumers must handle values they do not recognise</strong><div class="sub">A new enum value is an additive change, not a breaking one. Every enum in this contract is marked as open. Consumers are tested to confirm they handle an unrecognised enum value without crashing.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>1.33 &middot; Real-time and event messages carry a unique ID, a type, a timestamp, and an ordering rule</strong><div class="sub">Every message delivered over a real-time channel carries a unique message ID, a type field, a UTC timestamp, and a stated ordering rule. Consumers are tested to confirm they handle duplicate delivery and out-of-order delivery correctly.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PER-FEATURE CONTRACT — LEVEL 2
+  ══════════════════════════════════════ -->
+  <div style="border:2px solid var(--accent3);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent3);color:#fff;padding:.25rem .6rem;border-radius:6px;">Level 2</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--accent3);">Controller &harr; Service</span>
+      <span style="font-size:.8rem;color:var(--fg-muted);margin-left:.25rem;">&mdash; the inner layer contract</span>
+    </div>
+
+    <!-- Part 1: Thinking -->
+    <div class="card" style="border-left:4px solid var(--accent3);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent3);">Part 1 &mdash; Thinking</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.T1 &middot; State what data or action the controller hands to the service for this feature</strong><div class="sub">One sentence: what the controller receives from the web request, strips of transport details, and passes to the service. No HTTP codes or headers are named here &mdash; only the data shape and the action.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.T2 &middot; State what the service returns to the controller for this feature</strong><div class="sub">One sentence: the result object the service gives back &mdash; the success value or the plain domain error. The controller translates that into the HTTP response; the service never does.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.T3 &middot; Confirm no business logic is in the controller and no HTTP detail is in the service</strong><div class="sub">The controller only receives, validates input shape, calls the service, and maps the result to a response. The service only applies business rules. If any business rule is in the controller, or any HTTP status code is in the service, that is a boundary violation for this feature.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.T4 &middot; List which shared conventions this contract uses and confirm none is redefined locally</strong><div class="sub">Shared conventions are decisions made once for the whole app: ID format, timestamp format (UTC ISO 8601), pagination shape, standard error envelope, and common type names. For this feature, list each shared convention the contract references. If the contract defines something that already exists in Shared Conventions under a different name, that is a conflict &mdash; align to the shared name before the contract file is created.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.T5 &middot; List which domain entities and rules this contract touches and confirm names and fields match the Domain Model</strong><div class="sub">The Domain Model is the agreed vocabulary for the whole app &mdash; entity names, attribute names, and business rules. For this feature, name every entity the contract references. If the contract uses a different name or attribute from the Domain Model (for example &ldquo;purchase&rdquo; where the Domain Model says &ldquo;order&rdquo;), that is a naming conflict &mdash; use the Domain Model term in the contract, not a local invention.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.T6 &middot; Confirm this contract covers exactly one feature</strong><div class="sub">This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Part 2: Format -->
+    <div class="card" style="border-left:4px solid var(--accent3);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent3);">Part 2 &mdash; Format</p>
+      <div class="contract-block">
+<span class="c"># File naming: FEAT-NNN-[feature-name].dto.[ts|py|dart]</span>
+
+<span class="k">FEATURE</span>:    [FEAT-NNN]
+<span class="k">BOUNDARY</span>:   Controller &rarr; Service
+
+<span class="k">DTO IN</span>:     [field-name &middot; type &middot; required | optional]  <span class="c"># one line per field the service receives</span>
+<span class="k">DTO OUT</span>:    [field-name &middot; type]                        <span class="c"># one line per field the controller receives back</span>
+<span class="k">ERRORS</span>:     [plain domain error name &middot; when it occurs] <span class="c"># no HTTP codes &mdash; e.g. &quot;item-not-found&quot;</span>
+<span class="k">TRANSACTION</span>:[yes | no]                                 <span class="c"># if yes: list the steps that belong together</span></div>
+    </div>
+
+    <!-- Part 3: Checkpoints -->
+    <div class="card" style="border-left:4px solid var(--accent3);margin-bottom:.5rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent3);">Part 3 &mdash; Checkpoints</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.1 &middot; File name follows the rule: FEAT-NNN-[feature-name].dto.[ext]</strong><div class="sub">The DTO file name starts with the feature&rsquo;s stable ID, followed by its name in lowercase with hyphens, followed by .dto and the language extension. A file name that does not follow this rule is renamed before the contract is approved.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.2 &middot; The controller passes only a typed DTO to the service &mdash; never a raw request object</strong><div class="sub">The service function signature accepts the DTO type, not the framework&rsquo;s request type. This keeps the service testable without a web framework and prevents transport details from leaking into business logic.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.3 &middot; The service raises plain domain errors &mdash; no HTTP status codes</strong><div class="sub">Service errors are named in domain language: &ldquo;item-not-found&rdquo;, &ldquo;insufficient-balance&rdquo;, &ldquo;duplicate-entry&rdquo;. The controller catches each domain error and maps it to the correct HTTP status. A service that raises an HTTP exception directly is a boundary violation.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.4 &middot; Transactions are managed by the service &mdash; never by the controller or repository</strong><div class="sub">When a feature requires multiple writes to succeed together, the service starts and ends the transaction. The repository performs individual reads and writes inside it. The controller knows nothing about transactions. A transaction started in the controller or the repository is a boundary violation.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.5 &middot; The finished contract covers exactly one feature</strong><div class="sub">The finished contract covers exactly one feature — no more. The contract file name, the FEAT-NNN prefix, and the Feature Inventory entry all name the same feature. If the implementation added fields or operations from a second feature, those are removed and placed in a separate contract.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.6 &middot; Every shared convention referenced in this contract exists in Shared Conventions and is not redefined locally</strong><div class="sub">Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.7 &middot; Every entity and term in the finished contract matches the Domain Model</strong><div class="sub">Every entity, attribute, and term in the finished contract matches the Domain Model. No local synonym or renamed field was introduced during implementation.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.8 &middot; An automatic check verifies that the controller-to-service boundary is respected on every pull request</strong><div class="sub">A type check, a linter rule, or an automated test confirms that the controller passes only a typed DTO to the service and that the service raises only domain errors. The check runs in CI. A failure blocks the pull request from merging. A check that is optional or advisory does not count.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.9 &middot; Breaking changes at this boundary are caught before they reach production</strong><div class="sub">A breaking change at the controller-service boundary is a changed DTO shape, a renamed function, a removed parameter, or a new required argument. The type system or automated tests catch the break during development &mdash; not after the app is live. If the type system is not strict enough to catch this, a contract test covers it.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.10 &middot; No convention used in this contract is redefined locally</strong><div class="sub">Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.11 &middot; A breaking change to any convention used here triggers a version bump and notifies this contract</strong><div class="sub">When an agreed convention changes in a way that affects this contract, the contract version is bumped and the change is recorded. No silent convention change reaches this boundary.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.12 &middot; The error shape is the agreed envelope with no local variation</strong><div class="sub">Every error raised at this boundary uses the agreed error envelope. No service method introduces a local exception shape that differs from the envelope the controller expects.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.13 &middot; Error codes name categories, not transport codes</strong><div class="sub">Service-layer errors name what went wrong &mdash; invalid input, not authenticated, forbidden, not found, conflict, rate limited, server error &mdash; not the HTTP status that will carry them. The controller maps categories to transport codes; the service does not.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.14 &middot; Every list method states its paging style, sort order, maximum page size, and allowed filters</strong><div class="sub">One paging style is used across all list methods at this boundary. Each list method declares its sort order, its maximum page size, and the complete set of allowed filter parameters. No list method accepts an undeclared filter.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.15 &middot; Auth and permission naming follows the agreed convention</strong><div class="sub">Permission names and role names passed between the controller and service are taken from the agreed convention. Every service method that checks a permission names the exact permission it requires.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.16 &middot; A written compatibility policy states what counts as a breaking change at this boundary</strong><div class="sub">The compatibility policy for this contract level is written and versioned. It states which changes are breaking &mdash; a removed method, a renamed parameter, a changed return type &mdash; and what the deprecation notice period is.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.17 &middot; Every write method accepts an idempotency key with the agreed name and window</strong><div class="sub">One idempotency key name is used for all write methods. Every method that creates or changes data accepts it. The service remembers the key for the stated window and returns the first result when it sees the same key again.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.18 &middot; Every response or return value carries a correlation ID that traces back to the originating request</strong><div class="sub">The request ID received from the controller is passed through to the service layer and appears in every log entry for that operation. Errors returned by the service include the correlation ID.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.19 &middot; Every updatable domain object carries a version marker, and a stale marker raises the conflict error</strong><div class="sub">Every domain object that can be updated carries a version marker. An update call must pass the marker it last read. If the marker is stale, the service raises the conflict error, not a silent overwrite.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.20 &middot; Slow service operations signal an in-progress state rather than blocking</strong><div class="sub">Any service method that may exceed the stated latency limit returns immediately with an in-progress or accepted state. The caller polls a status method. The status has a fixed set of states and is kept for the stated retention period.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.21 &middot; Permission is checked per domain object and per returned field, and errors expose no internals</strong><div class="sub">Permission is enforced per object and per field, not only per method. Error return values never include stack traces, internal identifiers, or system details. Sensitive data classes are listed and excluded from log output.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.22 &middot; Every enum field is open: consumers must handle values they do not recognise</strong><div class="sub">A new enum value is an additive change. Every enum in service method signatures and return types is marked as open. Consumers are tested to confirm they handle an unrecognised value without crashing.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>2.23 &middot; Event messages from this layer carry a unique ID, a type, a timestamp, and an ordering rule</strong><div class="sub">Every domain event emitted at this boundary carries a unique message ID, a type, a UTC timestamp, and a stated ordering rule. Consumers are tested to confirm they handle duplicate and out-of-order delivery correctly.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PER-FEATURE CONTRACT — LEVEL 3
+  ══════════════════════════════════════ -->
+  <div style="border:2px solid var(--accent4);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent4);color:#fff;padding:.25rem .6rem;border-radius:6px;">Level 3</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--accent4);">Service &harr; Repository</span>
+      <span style="font-size:.8rem;color:var(--fg-muted);margin-left:.25rem;">&mdash; the data operations contract</span>
+    </div>
+
+    <!-- Part 1: Thinking -->
+    <div class="card" style="border-left:4px solid var(--accent4);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent4);">Part 1 &mdash; Thinking</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.T1 &middot; List every data operation this feature needs</strong><div class="sub">From the five standard operations &mdash; read one record by ID, read a list with optional filters, create a new record, update an existing record, delete a record &mdash; list only the ones this feature actually uses. An operation not listed here is not implemented in the repository for this feature.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.T2 &middot; Confirm none of the listed operations contains business logic or validation</strong><div class="sub">Each operation reads or writes exactly what the service tells it to. It applies no rules, makes no decisions, and raises no domain errors. If any operation filters by a business rule or rejects input based on a condition, that logic is moved to the service before this check is ticked.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.T3 &middot; State what the repository returns when a record is not found</strong><div class="sub">The standard is to return None (or null / empty optional &mdash; whichever the language uses). The service receives None and decides whether that is an error for this feature. The repository never raises a &ldquo;not found&rdquo; error itself.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.T4 &middot; List which shared conventions this contract uses and confirm none is redefined locally</strong><div class="sub">Shared conventions are decisions made once for the whole app: ID format, timestamp format (UTC ISO 8601), pagination shape, standard error envelope, and common type names. For this feature, list each shared convention the contract references. If the contract defines something that already exists in Shared Conventions under a different name, that is a conflict &mdash; align to the shared name before the contract file is created.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.T5 &middot; List which domain entities and rules this contract touches and confirm names and fields match the Domain Model</strong><div class="sub">The Domain Model is the agreed vocabulary for the whole app &mdash; entity names, attribute names, and business rules. For this feature, name every entity the contract references. If the contract uses a different name or attribute from the Domain Model (for example &ldquo;purchase&rdquo; where the Domain Model says &ldquo;order&rdquo;), that is a naming conflict &mdash; use the Domain Model term in the contract, not a local invention.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.T6 &middot; Confirm this contract covers exactly one feature</strong><div class="sub">This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Part 2: Format -->
+    <div class="card" style="border-left:4px solid var(--accent4);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent4);">Part 2 &mdash; Format</p>
+      <div class="contract-block">
+<span class="c"># File naming: FEAT-NNN-[feature-name].repository.[ts|py|dart]</span>
+
+<span class="k">FEATURE</span>:    [FEAT-NNN]
+<span class="k">BOUNDARY</span>:   Service &rarr; Repository
+
+<span class="k">OPERATIONS</span>:  <span class="c"># list only the ones this feature uses</span>
+  get_one(id)         &rarr; [ReturnType | None]
+  get_list(filters)   &rarr; [list of ReturnType]
+  create(data)        &rarr; [ReturnType]
+  update(id, data)    &rarr; [ReturnType | None]
+  delete(id)          &rarr; [bool]
+
+<span class="k">NOT-FOUND</span>:  returns None &mdash; service decides if that is an error
+<span class="k">RETURN TYPE</span>:[name of the domain object returned &mdash; not a raw database row]</div>
+    </div>
+
+    <!-- Part 3: Checkpoints -->
+    <div class="card" style="border-left:4px solid var(--accent4);margin-bottom:.5rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent4);">Part 3 &mdash; Checkpoints</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.1 &middot; File name follows the rule: FEAT-NNN-[feature-name].repository.[ext]</strong><div class="sub">The repository file name starts with the feature&rsquo;s stable ID, followed by its name in lowercase with hyphens, followed by .repository and the language extension. A file name that does not follow this rule is renamed before the contract is approved.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.2 &middot; The repository returns typed domain objects &mdash; not raw database rows</strong><div class="sub">The service receives a typed object in the domain&rsquo;s language. It never sees column names, raw tuples, or ORM internals. The repository handles the translation. Switching databases later changes the repository only; the service is unaffected.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.3 &middot; When a record is not found, the repository returns None &mdash; it never raises a not-found error</strong><div class="sub">None is data, not an exception. The service receives it and decides what to do. A repository that raises &ldquo;not found&rdquo; directly is making a business decision that belongs to the service.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.4 &middot; The repository contains no business logic or validation</strong><div class="sub">No conditional branching on data values, no calculation, no enforcement of business rules. The repository reads and writes. If any line in the repository says &ldquo;if the status is X, do Y&rdquo;, that line belongs in the service.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.5 &middot; The finished contract covers exactly one feature</strong><div class="sub">The finished contract covers exactly one feature — no more. The contract file name, the FEAT-NNN prefix, and the Feature Inventory entry all name the same feature. If the implementation added fields or operations from a second feature, those are removed and placed in a separate contract.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.6 &middot; Every shared convention referenced in this contract exists in Shared Conventions and is not redefined locally</strong><div class="sub">Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.7 &middot; Every entity and term in the finished contract matches the Domain Model</strong><div class="sub">Every entity, attribute, and term in the finished contract matches the Domain Model. No local synonym or renamed field was introduced during implementation.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.8 &middot; An automatic check verifies that the service-to-repository boundary is respected on every pull request</strong><div class="sub">A type check, a linter rule, or an automated test confirms that the repository returns typed domain objects, returns None on not-found, and contains no business logic. The check runs in CI. A failure blocks the pull request from merging. A check that is optional or advisory does not count.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.9 &middot; Breaking changes at this boundary are caught before they reach production</strong><div class="sub">A breaking change at the service-repository boundary is a renamed method, a changed return type, a removed operation, or a new required argument. The type system or automated tests catch the break during development &mdash; not after the app is live. If the type system is not strict enough to catch this, a contract test covers it.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.10 &middot; No convention used in this contract is redefined locally</strong><div class="sub">Every shared pattern used at this boundary &mdash; timestamp format, naming style, error shape &mdash; comes from the agreed conventions. No local variant is introduced in the repository interface.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.11 &middot; A breaking change to any convention used here triggers a version bump and notifies this contract</strong><div class="sub">When an agreed convention changes in a way that affects this boundary, the contract version is bumped and the change is recorded. No silent convention change reaches this repository interface.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.12 &middot; The error shape returned by this boundary uses the agreed domain error categories</strong><div class="sub">The repository raises domain errors using the agreed error categories &mdash; not found, conflict, server error. No repository method introduces a local exception type that differs from the agreed categories.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.13 &middot; Every list method states its paging style, sort order, maximum page size, and allowed filters</strong><div class="sub">One paging style is used for all list methods at this boundary. Each list method declares its sort order, its maximum page size, and the complete set of allowed filter parameters.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.14 &middot; A written compatibility policy states what counts as a breaking change at this boundary</strong><div class="sub">The compatibility policy for this contract level is written and versioned. It states which changes are breaking &mdash; a removed method, a renamed parameter, a changed return type, a removed filter &mdash; and what the deprecation notice period is.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.15 &middot; Every updatable domain object returned by this boundary carries a version marker</strong><div class="sub">Every domain object that can be updated includes a version marker in its return type. The marker is passed back on update calls. If the marker is stale, the repository raises the conflict domain error.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.16 &middot; Permission is checked per record and per returned field before data leaves this boundary</strong><div class="sub">The repository enforces that only records the caller is permitted to read are returned. Field-level permission is applied before the return value is constructed. No internal system detail appears in returned objects.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>3.17 &middot; Every enum field is open: consumers must handle values they do not recognise</strong><div class="sub">A new enum value in a domain object is an additive change. Every enum in repository method signatures and return types is marked as open. Consumers are tested to confirm they handle an unrecognised value without crashing.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PER-FEATURE CONTRACT — LEVEL 4
+  ══════════════════════════════════════ -->
+  <div style="border:2px solid var(--accent2);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent2);color:#fff;padding:.25rem .6rem;border-radius:6px;">Level 4</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--accent2);">Repository &harr; Database</span>
+      <span style="font-size:.8rem;color:var(--fg-muted);margin-left:.25rem;">&mdash; the schema</span>
+    </div>
+
+    <!-- Part 1: Thinking -->
+    <div class="card" style="border-left:4px solid var(--accent2);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent2);">Part 1 &mdash; Thinking</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.T1 &middot; List every table this feature reads or writes</strong><div class="sub">Name each table. If this feature only reads a table, say so. If it writes, say so. If it creates a new table, that table needs a migration file. If it only reads an existing table, no migration is needed for that table.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.T2 &middot; State every new column, foreign key, or constraint this feature introduces, with the delete rule for each foreign key</strong><div class="sub">For each foreign key: CASCADE means deleting the parent also deletes the linked rows. RESTRICT means deletion is blocked while linked rows exist. SET NULL means the foreign key column is set to null when the parent is deleted. The wrong rule causes silent data loss or blocked deletes. Each choice is stated before the migration is written.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.T3 &middot; Confirm every schema change for this feature is written as a migration file &mdash; no direct edits to the database</strong><div class="sub">A migration file is committed alongside the code that depends on it, in the same pull request. No schema change is applied directly in a database tool. If a tool was used to make a change, that change is reversed and a migration file is written instead before this check is ticked.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.T4 &middot; List which shared conventions this contract uses and confirm none is redefined locally</strong><div class="sub">Shared conventions are decisions made once for the whole app: ID format, timestamp format (UTC ISO 8601), pagination shape, standard error envelope, and common type names. For this feature, list each shared convention the contract references. If the contract defines something that already exists in Shared Conventions under a different name, that is a conflict &mdash; align to the shared name before the contract file is created.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.T5 &middot; List which domain entities and rules this contract touches and confirm names and fields match the Domain Model</strong><div class="sub">The Domain Model is the agreed vocabulary for the whole app &mdash; entity names, attribute names, and business rules. For this feature, name every entity the contract references. If the contract uses a different name or attribute from the Domain Model (for example &ldquo;purchase&rdquo; where the Domain Model says &ldquo;order&rdquo;), that is a naming conflict &mdash; use the Domain Model term in the contract, not a local invention.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.T6 &middot; Confirm this contract covers exactly one feature</strong><div class="sub">This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Part 2: Format -->
+    <div class="card" style="border-left:4px solid var(--accent2);margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent2);">Part 2 &mdash; Format</p>
+      <div class="contract-block">
+<span class="c"># File naming: YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].[sql|py]</span>
+
+<span class="k">FEATURE</span>:    [FEAT-NNN]
+<span class="k">BOUNDARY</span>:   Repository &rarr; Database
+
+<span class="k">TABLE</span>: [table-name]
+  [column-name]   [TYPE]        [NOT NULL | NULL]   [default: value]
+  [column-name]   [TYPE FK &rarr; table.id]  [ON DELETE CASCADE | RESTRICT | SET NULL]
+
+<span class="k">MIGRATION UP</span>:   [what this migration adds or changes &mdash; one line per change]
+<span class="k">MIGRATION DOWN</span>: [how to reverse it] | [IRREVERSIBLE &mdash; backup required before running]</div>
+    </div>
+
+    <!-- Part 3: Checkpoints -->
+    <div class="card" style="border-left:4px solid var(--accent2);margin-bottom:.5rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent2);">Part 3 &mdash; Checkpoints</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.1 &middot; File name follows the rule: YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].[ext]</strong><div class="sub">The migration file name starts with a UTC timestamp in YYYYMMDDHHMMSS format, followed by the feature&rsquo;s stable ID, its name, and a short description of the change, all in lowercase with hyphens. The extension is .sql or .py depending on the migration tool. A file name that does not follow this rule is renamed before the migration runs.</div></div>
+          <div class="check-where">database</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.2 &middot; Every table has a primary key that is auto-generated and never reused</strong><div class="sub">The primary key is an integer or UUID generated by the database, never supplied by the application. It is never updated or reused after a row is deleted. All foreign keys in other tables that reference this table use this primary key.</div></div>
+          <div class="check-where">database</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.3 &middot; Every foreign key states its delete rule explicitly</strong><div class="sub">CASCADE, RESTRICT, or SET NULL is stated for every foreign key in the migration file. No foreign key is added without a delete rule. The default behaviour of the database engine is never relied on without a written record of what it is.</div></div>
+          <div class="check-where">database</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.4 &middot; The migration file states whether it can be reversed, and how</strong><div class="sub">The migration file contains a down section that either describes the reversal steps or states IRREVERSIBLE. A migration that drops a column or deletes rows is irreversible and requires a backup checkpoint before running. A migration with no down section is treated as irreversible.</div></div>
+          <div class="check-where">database</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.5 &middot; The migration file is committed in the same pull request as the code that depends on it</strong><div class="sub">No application code that requires a schema change is merged before the migration that creates that schema change. The pull request contains both. A migration committed separately, before or after the code, is a gap.</div></div>
+          <div class="check-where">database</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.6 &middot; The finished contract covers exactly one feature</strong><div class="sub">The finished contract covers exactly one feature — no more. The contract file name, the FEAT-NNN prefix, and the Feature Inventory entry all name the same feature. If the implementation added fields or operations from a second feature, those are removed and placed in a separate contract.</div></div>
+          <div class="check-where">database</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.7 &middot; Every shared convention referenced in this contract exists in Shared Conventions and is not redefined locally</strong><div class="sub">Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.8 &middot; Every entity and term in the finished contract matches the Domain Model</strong><div class="sub">Every entity, attribute, and term in the finished contract matches the Domain Model. No local synonym or renamed field was introduced during implementation.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.9 &middot; An automatic check verifies that the database schema matches the migration files on every pull request</strong><div class="sub">The migration tool or a schema diff check confirms that the database schema applied from the migration files matches the schema the application expects. The check runs in CI against a fresh database. A failure blocks the pull request from merging. A check that runs only manually or only in production does not count.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.10 &middot; Breaking changes to the schema are caught before they reach production</strong><div class="sub">A breaking change to the schema is a dropped column, a renamed column, a changed type, a removed table, or a constraint that rejects existing data. The migration file is reviewed in the pull request before it is merged. The CI check runs the migration against a copy of the production schema to confirm it applies without error. No migration reaches production without both reviews.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.11 &middot; No convention used in this schema is redefined locally</strong><div class="sub">Timestamp formats, naming styles, and shared column patterns follow the agreed conventions. No table introduces a local variant of an agreed convention.</div></div>
+          <div class="check-where">schema</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.12 &middot; A breaking change to any convention used here triggers a schema version bump</strong><div class="sub">When an agreed convention changes in a way that affects the schema &mdash; a renamed timestamp format, a changed ID convention &mdash; the schema version is bumped and the change is recorded as a migration.</div></div>
+          <div class="check-where">schema</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.13 &middot; A written compatibility policy states what counts as a breaking change to this schema</strong><div class="sub">The compatibility policy for this schema is written and versioned. It states which changes are breaking &mdash; a dropped column, a renamed column, a changed type, a removed table, a new NOT NULL constraint on existing rows &mdash; and that every breaking change requires a migration reviewed before merge.</div></div>
+          <div class="check-where">schema</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.14 &middot; Every enum column is designed to be open: the application handles values it does not recognise</strong><div class="sub">Adding a new valid value to an enum column is an additive change. The application layer is written to handle an unrecognised enum value without crashing. The schema definition does not enforce a closed enum at the database level unless the agreed convention explicitly requires it.</div></div>
+          <div class="check-where">schema</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+
+
+
+  <!-- ══════════════════════════════════════
+       EXECUTION GROUP
+  ══════════════════════════════════════ -->
+  <div class="section-divider"><span>Execution &mdash; Contract Implementation</span></div>
+
+  <div style="border:2px solid #0E7490;border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#0E7490;color:#fff;padding:.25rem .6rem;border-radius:6px;">Execution</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:#0E7490;">Contract Implementation</span>
+      <span style="font-size:.8rem;color:var(--fg-muted);margin-left:.25rem;">&mdash; building against the locked contract</span>
+    </div>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .75rem;">The contract is already designed and locked in the four levels above. Execution does not change the contract &mdash; it builds against it. The spec file is the single source of truth. Code is generated from it. Both sides are tested against it. A test failure means the implementation is wrong, not the spec.</p>
+
+    <!-- Part 1: Thinking -->
+    <div class="card" style="border-left:4px solid #0E7490;margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0E7490;">Part 1 &mdash; Thinking</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T1 &middot; Confirm the spec file for this feature is Locked and linted with zero errors</strong><div class="sub">The spec file status is Locked. The linter has run and reports zero errors. No code generation starts before this is true. A spec that is still Draft or has lint errors is not ready for execution.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T2 &middot; State which tool generates the mock server from the spec file</strong><div class="sub">Name the tool: Prism for OpenAPI, Mockoon, Postman mock, or equivalent. The mock is generated directly from the spec file &mdash; never hand-written. The front end builds against the mock while the back end is under development.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T3 &middot; State which tool verifies the real back end against the spec file in CI</strong><div class="sub">Name the tool: Dredd, Schemathesis, or equivalent. The tool runs the real back end against the spec file on every pull request. A failure blocks the merge. The check is automatic &mdash; it does not run only when someone remembers to run it.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T4 &middot; Confirm both the front end and back end are building against the same spec file version</strong><div class="sub">The spec file version used to generate the mock and the spec file version used to generate or verify the back end are the same. A front end built against an older spec version than the back end is a contract mismatch waiting to surface in production.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T5 &middot; List which shared conventions this contract uses and confirm none is redefined locally</strong><div class="sub">Shared conventions are decisions made once for the whole app: ID format, timestamp format (UTC ISO 8601), pagination shape, standard error envelope, and common type names. For this feature, list each shared convention the contract references. If the contract defines something that already exists in Shared Conventions under a different name, that is a conflict &mdash; align to the shared name before the contract file is created.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T6 &middot; List which domain entities and rules this contract touches and confirm names and fields match the Domain Model</strong><div class="sub">The Domain Model is the agreed vocabulary for the whole app &mdash; entity names, attribute names, and business rules. For this feature, name every entity the contract references. If the contract uses a different name or attribute from the Domain Model (for example &ldquo;purchase&rdquo; where the Domain Model says &ldquo;order&rdquo;), that is a naming conflict &mdash; use the Domain Model term in the contract, not a local invention.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T7 &middot; Confirm this contract covers exactly one feature</strong><div class="sub">Both the front end and back end have been confirmed to cover the same single feature. The scope has not expanded during implementation. If additional work was added during implementation that belongs to a different feature, it is split into its own FEAT-NNN.</div></div>
+          <div class="check-where">contract file</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.T8 &middot; Confirm that any output generated from the spec file is treated as a reviewable snapshot, not a source of truth</strong><div class="sub">Generated Markdown, HTML docs, SDK stubs, and similar artefacts are build outputs derived from the spec file. The spec file is the authority. Generated outputs are not committed as source of truth, are not edited directly, and are regenerated whenever the spec changes. If generated docs have drifted from the spec, the docs are wrong &mdash; not the spec.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Part 2: Format -->
+    <div class="card" style="border-left:4px solid #0E7490;margin-bottom:.75rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0E7490;">Part 2 &mdash; Format</p>
+      <p style="margin:0 0 .5rem;font-size:.84rem;">One execution record per feature, stored alongside the spec file in the contract folder.</p>
+      <div class="contract-block">
+<span class="c"># File naming: FEAT-NNN-[feature-name].execution.md</span>
+
+<span class="k">FEATURE</span>:        [FEAT-NNN]
+<span class="k">SPEC FILE</span>:      [path &mdash; must be status: Locked]
+<span class="k">SPEC VERSION</span>:   [version number both sides are building against]
+
+<span class="k">MOCK SERVER</span>
+  Tool:           [Prism | Mockoon | Postman mock | other]
+  Generated from: [spec file path]
+  Purpose:        Front end builds and tests against this before the real back end exists
+
+<span class="k">CODE GENERATION</span> <span class="c"># generated output is a build artifact &mdash; never hand-edited</span>
+  Tool:           [openapi-generator | buf | graphql-codegen | other]
+  Output:         [file paths of generated stubs / client / server interfaces]
+
+<span class="k">CONTRACT TEST</span>
+  Tool:           [Dredd | Schemathesis | other]
+  Runs on:        Every pull request
+  Failure action: Blocks merge &mdash; fix the implementation, not the spec
+
+<span class="k">BUNDLE FILE</span>:    [FEAT-NNN-[feature-name].bundle.yaml &mdash; single bundled spec for tools]</div>
+    </div>
+
+    <!-- Part 3: Checkpoints -->
+    <div class="card" style="border-left:4px solid #0E7490;margin-bottom:.5rem;">
+      <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0E7490;">Part 3 &mdash; Checkpoints</p>
+      <ul class="check-list">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.1 &middot; Execution record file name follows the rule: FEAT-NNN-[feature-name].execution.md</strong><div class="sub">The execution record file name starts with the feature&rsquo;s stable ID, followed by its name in lowercase with hyphens, followed by .execution.md. It lives in the contract folder alongside the spec file. A file name that does not follow this rule is renamed before execution begins.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.2 &middot; The spec file is linted and status is Locked before any code generation runs</strong><div class="sub">Code generated from a spec that is still Draft or has lint errors will embed those errors into the codebase. The lint step and the status check are gates: neither the mock server nor the code generator runs until both pass.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.3 &middot; The mock server is generated from the spec file &mdash; never hand-written</strong><div class="sub">A hand-written mock can drift from the spec without anyone noticing. A generated mock cannot &mdash; it is rebuilt from the spec every time. The front end is not permitted to build against a hand-written mock.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.4 &middot; Generated code is treated as a build artifact &mdash; never edited by hand</strong><div class="sub">Client stubs, server interfaces, and type definitions generated from the spec file are regenerated whenever the spec changes. Hand-editing a generated file means the next regeneration overwrites the edit. Generated files are excluded from code review for style; they are reviewed only for correctness of the generation step.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.5 &middot; Contract tests run on every pull request and block merge on failure</strong><div class="sub">The contract test tool runs the real back end against the spec file. The test is part of CI. A failure stops the pull request from merging. A contract test that is optional or advisory is not a contract test.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.6 &middot; A failing contract test is fixed by correcting the implementation &mdash; not by weakening the spec</strong><div class="sub">When a contract test fails, the question is: does the spec correctly describe what the feature must do? If yes, the implementation is wrong &mdash; fix the implementation. If the spec is wrong, it is updated through the full review and versioning process, not edited to make the test pass. Weakening the spec to clear a test failure defeats the purpose of the contract.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.7 &middot; The bundled spec file is the single file used by all tools</strong><div class="sub">If the spec is split across multiple files for authoring convenience, a bundler produces one combined file before any tool (mock server, code generator, contract tester) runs. All tools consume the same bundled file. No tool reads individual fragments directly.</div></div>
+          <div class="check-where">contract</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.8 &middot; Front end and back end are verified against the same spec file version</strong><div class="sub">The spec file version used to generate the front end&rsquo;s mock and the version used to generate or verify the back end are identical. A mismatch is a contract breach &mdash; one side is building against a different agreement than the other. Version alignment is checked before any integration test runs.</div></div>
+          <div class="check-where">CI</div>
+        </li>
+
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.9 &middot; The implemented feature matches the spec scope — no second feature was added under this FEAT-NNN</strong><div class="sub">The implemented feature matches the spec file scope. No code was added for a second feature under this FEAT-NNN. The contract test covers this feature only.</div></div>
+          <div class="check-where">code review</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.10 &middot; Every shared convention used in the spec exists in Shared Conventions and was not redefined in the generated code</strong><div class="sub">Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.</div></div>
+          <div class="check-where">shared conventions</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.11 &middot; Every entity and term in the generated code matches the Domain Model</strong><div class="sub">Every entity, attribute, and term in the finished contract matches the Domain Model. No local synonym or renamed field was introduced during implementation.</div></div>
+          <div class="check-where">domain model</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>E.12 &middot; The tool used to generate, mock, or verify the contract may change; the rule does not</strong><div class="sub">Switching from one code generator to another, changing the mock server tool, or replacing the contract test runner does not change the rule. The rule is: one spec file, generated artifacts are never edited, contract tests block merge. Any change to the rule itself requires a decision record. A tooling change without a rule change does not.</div></div>
+          <div class="check-where">conventions</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+<section id="dbbuild" class="page" role="tabpanel">
+
+  <h1>Database Build</h1>
+  <p class="lead">The Database planning tab covers schema design decisions. This tab is for building — setting up migrations, following the SQLite-to-PostgreSQL path, and keeping schema changes versioned and reversible.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <!-- ── SQLITE TO POSTGRESQL PATH ── -->
+  <div class="section-divider"><span>SQLite &rarr; PostgreSQL Migration Path</span></div>
+
+  <div class="card" style="border-left:4px solid #0E7490;margin-bottom:1rem;">
+    <p style="margin:0 0 .5rem;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0E7490;">Start with SQLite &mdash; migrate when the app is real</p>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .75rem;">SQLite requires zero infrastructure. Build with it locally. The only code that changes when moving to PostgreSQL is the database URL in <code>.env</code> and the Alembic dialect setting. No business logic changes.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.83rem;">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem;">
+        <p style="margin:0 0 .4rem;font-weight:700;color:#1A7F3C;">SQLite (dev &amp; solo)</p>
+        <code style="font-size:.78rem;color:var(--fg-muted);">DATABASE_URL=sqlite:///./app.db</code>
+        <p style="margin:.5rem 0 0;font-size:.8rem;color:var(--fg-muted);">No server. File on disk. Zero setup. Alembic runs the same migrations.</p>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem;">
+        <p style="margin:0 0 .4rem;font-weight:700;color:#1D4ED8;">PostgreSQL (production)</p>
+        <code style="font-size:.78rem;color:var(--fg-muted);">DATABASE_URL=postgresql+asyncpg://user:pass@host/db</code>
+        <p style="margin:.5rem 0 0;font-size:.8rem;color:var(--fg-muted);">Same migrations, same models. Only the URL changes. No other code change.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BUILD RULES ── -->
+  <div class="section-divider"><span>Build Rules — before writing the first migration</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.1 &middot; Alembic is set up before the first table is created</strong>
+          <div class="sub">Run <code>alembic init migrations</code> and configure <code>env.py</code> to point at the SQLAlchemy metadata before any model is defined. The first migration creates the first table. No table is created with a raw SQL file or by editing the database directly.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.2 &middot; Every migration file has both upgrade() and downgrade()</strong>
+          <div class="sub">A migration with no <code>downgrade()</code> is a one-way door. Every revision must be reversible. Run <code>alembic downgrade -1</code> after every new migration in development to verify the rollback works before merging.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.3 &middot; Auto-generate, then review — never apply blind</strong>
+          <div class="sub">Use <code>alembic revision --autogenerate -m "description"</code> to generate the diff from the ORM models. Always read the generated file before running <code>alembic upgrade head</code>. Auto-generate misses some things (indexes on expressions, partial indexes, CHECK constraints) — add those manually.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.4 &middot; Schema changes are committed with the code that depends on them</strong>
+          <div class="sub">The migration file and the service or repository code that uses the new column go in the same pull request. A merged migration with no code using it, or code merged before its migration, are both defects.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.5 &middot; Seeds never run in production</strong>
+          <div class="sub">Dev and test seed files live in <code>seeds/</code>. They are run with an explicit command only in a local or test environment. The Dockerfile and CI pipeline never call a seed script on the production database URL.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.6 &middot; The database URL is always an environment variable</strong>
+          <div class="sub">No URL, password, or host is in source code or committed files. <code>.env.example</code> documents the variable name and format. <code>.env</code> is in <code>.gitignore</code> and never committed.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.7 &middot; Switching from SQLite to PostgreSQL is a URL change only</strong>
+          <div class="sub">Write every model, query, and migration to be database-agnostic from the start. Avoid SQLite-only pragmas or PostgreSQL-only syntax in ORM models. Test that the full migration chain runs against PostgreSQL before the first production deploy.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.8 &middot; A connection pool sits in front of PostgreSQL before the first production deploy</strong>
+          <div class="sub">PostgreSQL has a hard limit on simultaneous connections. Without a connection pool, each FastAPI worker opens its own connection and the database runs out under load. Configure PgBouncer or use SQLAlchemy's built-in pool (<code>pool_size</code>, <code>max_overflow</code>) before the first deploy. Never use the default pool settings without reviewing them against expected concurrency.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>DBB.9 &middot; Database monitoring is wired up before the first production deploy</strong>
+          <div class="sub">The database must be observable before it handles real traffic. At minimum: slow query logging enabled (log queries over 100ms), connection count tracked, and disk usage alerted. For PostgreSQL, enable <code>pg_stat_statements</code> and connect a monitoring tool (Datadog, pganalyze, or Grafana with postgres_exporter). An unmonitored database in production is a risk — problems are invisible until they cause downtime.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<section id="bebuild" class="page" role="tabpanel">
+
+  <h1>Back End Build</h1>
+  <p class="lead">The Back End planning tab covers contracts and service decisions. This tab is for building — setting up the FastAPI project layout, wiring routers to services to repositories, and running the real API against the locked contract.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  </section>
+
+<section id="febuild" class="page" role="tabpanel">
+
+  <h1>Front End Build</h1>
+  <p class="lead">The Front End tab covers planning and design decisions. This tab is for building — setting up the Flutter project, wiring features to the agreed contracts, and running against the mock back end before the real one exists.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  </section>
+
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab:not(.phase-link)');
+  var pages = document.querySelectorAll('.page');
+  var KEY = 'arch-map-implementation.html';
+  function show(id) {
+    if (id === 'docs') id = 'docs-handoff';
+    pages.forEach(function(p) { p.classList.remove('visible'); });
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    var target = document.getElementById(id);
+    if (target) target.classList.add('visible');
+    tabs.forEach(function(t) { if (t.dataset.page === id) t.classList.add('active'); });
+    if (id.indexOf('docs-') === 0) {
+      tabs.forEach(function(t) { if (t.dataset.page === 'docs') t.classList.add('active'); });
+    }
+    var dn = document.getElementById('docsubnav');
+    if (dn) {
+      if (id.indexOf('docs-') === 0) dn.classList.add('on');
+      else dn.classList.remove('on');
+    }
+    try { localStorage.setItem(KEY, id); } catch(e) {}
+    try {
+      if (window.parent !== window) {
+        var vis = document.querySelector('.page.visible');
+        window.parent.postMessage({ source: 'workshop-phase', file: (location.pathname||'').replace(/\\/g,'/').split('/').slice(-2).join('/'), section: vis ? vis.id : '' }, '*');
+      }
+    } catch (err) {}
+  }
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() { show(tab.dataset.page); });
+  });
+  var initial = 'stack';
+  var hash = (location.hash || '').replace(/^#/, '');
+  if (hash === 'docs') hash = 'docs-handoff';
+  if (hash === 'funspec') hash = 'spec-overview';
+  if (hash && document.getElementById(hash)) initial = hash;
+  else {
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved && document.getElementById(saved)) initial = saved;
+    } catch(e) {}
+  }
+  show(initial);
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h === 'docs') h = 'docs-handoff';
+    if (h === 'funspec') h = 'spec-overview';
+    if (h && document.getElementById(h)) show(h);
+  });
+  window.addEventListener('message', function (e) {
+    var d = e && e.data;
+    if (!d || !d.workshopNav) return;
+    var w = d.workshopNav;
+    if (w === 'docs') w = 'docs-handoff';
+    if (w === 'funspec') w = 'spec-overview';
+    if (document.getElementById(w)) show(w);
+  });
+})();
+</script>
+
+</body>
+</html>
