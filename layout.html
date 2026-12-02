@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>App Architecture Map — Layout</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2129;
+    --panel2: #232c36;
+    --fg: #e7ecf1;
+    --muted: #9aa7b5;
+    --line: #2e3945;
+    --accent: #38bdf8;
+    --r1: #3b82f6;
+    --r2: #22c55e;
+    --active-bg: #e7ecf1;
+    --active-fg: #0f1419;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  header.shell {
+    flex: 0 0 auto;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px 10px;
+    z-index: 2;
+  }
+  .shell-inner {
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .brand strong {
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  .brand .ver {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .brand .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1100px;
+  }
+  /* secondary row uses full shell width so long tab sets stay on one line */
+  #primary-row { max-width: 1100px; }
+  #secondary-row {
+    max-width: 100%;
+    width: 100%;
+    padding: 0 4px;
+  }
+  .row + .row { margin-top: 8px; }
+  .row-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    width: 100%;
+    margin-bottom: 2px;
+    text-align: center;
+  }
+  .row#secondary-row[hidden] { display: none; }
+  button.tab {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  button.tab:hover { border-color: var(--accent); color: var(--accent); }
+  button.tab.active {
+    background: var(--active-bg);
+    color: var(--active-fg);
+    border-color: var(--active-bg);
+    font-weight: 600;
+  }
+  button.tab.phase.primary.active {
+    background: var(--r1);
+    border-color: var(--r1);
+    color: #fff;
+  }
+  button.tab.phase.secondary.active {
+    background: var(--r2);
+    border-color: var(--r2);
+    color: #fff;
+  }
+  main.frame-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  iframe#content {
+    flex: 1 1 auto;
+    width: 100%;
+    border: 0;
+    background: var(--bg);
+    min-height: 0;
+  }
+</style>
+</head>
+<body>
+<header class="shell">
+  <div class="shell-inner">
+  <div class="brand">
+    <strong>App Architecture Map</strong>
+    <span class="ver">2.5.160</span>
+    <span class="hint">Primary + secondary live here · deeper rows stay in the page</span>
+  </div>
+
+  <div class="row" id="primary-row" role="tablist" aria-label="Phases">
+    <span class="row-label">Primary</span>
+    <!-- filled by script -->
+  </div>
+
+  <div class="row" id="secondary-row" role="tablist" aria-label="Detail" hidden>
+    <span class="row-label">Secondary</span>
+    <!-- filled by script -->
+  </div>
+  </div>
+</header>
+
+<main class="frame-wrap">
+  <iframe id="content" title="Phase content" src="Workshop/overview/overview.html"></iframe>
+</main>
+
+<script>
+(function () {
+  var PRIMARY = [
+    { id: "overview", label: "Overview", path: "Workshop/overview/overview.html" },
+    { id: "folders", label: "Folders", path: "Workshop/folders/folders.html" },
+    { id: "design", label: "Design", path: "Workshop/design/overview.html" },
+    { id: "requirements", label: "Requirements", path: "Workshop/requirements/requirements.html" },
+    { id: "implementation", label: "Implementation", path: "Workshop/implementation/implementation.html" },
+    { id: "testing", label: "Testing", path: "Workshop/testing/testing.html" },
+    { id: "review", label: "Review", path: "Workshop/review/review.html" },
+    { id: "release", label: "Release", path: "Workshop/release/release.html" },
+    { id: "maintenance", label: "Maintenance", path: "Workshop/maintenance/maintenance.html" }
+  ];
+
+  var DESIGN_SECONDARY = [
+    { id: "design-overview", label: "Overview", path: "Workshop/design/overview.html" },
+    { id: "frontend", label: "Front End", path: "Workshop/design/frontend.html" },
+    { id: "contract", label: "Contract", path: "Workshop/design/contract.html" },
+    { id: "database", label: "Database", path: "Workshop/database/database.html" },
+    { id: "backend", label: "Back End", path: "Workshop/design/backend.html" },
+    { id: "sysarch", label: "System Architecture", path: "Workshop/design/sysarch.html" },
+    { id: "secdesign", label: "Security Design", path: "Workshop/design/secdesign.html" },
+    { id: "intdesign", label: "Integration Design", path: "Workshop/design/intdesign.html" },
+    { id: "depdesign", label: "Deployment Design", path: "Workshop/design/depdesign.html" },
+    { id: "nfdesign", label: "Non-functional Design", path: "Workshop/design/nfdesign.html" },
+    { id: "obsdesign", label: "Observability Design", path: "Workshop/design/obsdesign.html" }
+  ];
+
+  var SECTION_SECONDARY = {
+    requirements: [
+      { id: "phase-req", label: "Overview", section: "phase-req" },
+      { id: "docs", label: "Documentation", section: "docs" },
+      { id: "security", label: "Security", section: "security" },
+      { id: "testplan", label: "Test Plan", section: "testplan" },
+      { id: "nonfuncreq", label: "Non-functional Requirements", section: "nonfuncreq" },
+      { id: "intreq", label: "Interface Requirements", section: "intreq" },
+      { id: "descon", label: "Design Constraints", section: "descon" },
+      { id: "funspec", label: "Feature Spec", section: "funspec" },
+      { id: "docs-check", label: "Handoff Checklist", section: "docs-check" }
+    ],
+    implementation: [
+      { id: "phase-impl", label: "Overview", section: "phase-impl" },
+      { id: "stack", label: "Stack", section: "stack" },
+      { id: "foundation", label: "Foundation", section: "foundation" },
+      { id: "buildorder", label: "Build Order", section: "buildorder" },
+      { id: "contractbuild", label: "Contract Build", section: "contractbuild" },
+      { id: "dbbuild", label: "DB Build", section: "dbbuild" },
+      { id: "bebuild", label: "BE Build", section: "bebuild" },
+      { id: "febuild", label: "FE Build", section: "febuild" }
+    ],
+    testing: [
+      { id: "phase-test", label: "Overview", section: "phase-test" },
+      { id: "testing", label: "Testing & Logging", section: "testing" },
+      { id: "cicd", label: "CI/CD", section: "cicd" },
+      { id: "unittest", label: "Unit Testing", section: "unittest" },
+      { id: "inttest", label: "Integration Testing", section: "inttest" },
+      { id: "e2etest", label: "E2E Testing", section: "e2etest" }
+    ],
+    review: [
+      { id: "phase-review", label: "Overview", section: "phase-review" },
+      { id: "codereview", label: "Code Review", section: "codereview" },
+      { id: "secreview", label: "Security Review", section: "secreview" },
+      { id: "mergeapproval", label: "Merge Approval", section: "mergeapproval" }
+    ],
+    release: [
+      { id: "phase-release", label: "Overview", section: "phase-release" },
+      { id: "environments", label: "Environments", section: "environments" },
+      { id: "deployment", label: "Deployment", section: "deployment" },
+      { id: "envbuild", label: "Env Setup", section: "envbuild" },
+      { id: "deploybuild", label: "Deploy", section: "deploybuild" },
+      { id: "relcheck", label: "Release Checklist", section: "relcheck" },
+      { id: "rollback", label: "Rollback Plan", section: "rollback" },
+      { id: "changemgmt", label: "Change Management", section: "changemgmt" }
+    ],
+    maintenance: [
+      { id: "phase-maint", label: "Overview", section: "phase-maint" },
+      { id: "monitoring", label: "Monitoring", section: "monitoring" },
+      { id: "monbuild", label: "Monitor Setup", section: "monbuild" },
+      { id: "incidentmgmt", label: "Incident Management", section: "incidentmgmt" },
+      { id: "patchmgmt", label: "Patch Management", section: "patchmgmt" },
+      { id: "backuprestore", label: "Backup & Restore", section: "backuprestore" }
+    ]
+  };
+
+  var pathToPrimary = {};
+  PRIMARY.forEach(function (p) { pathToPrimary[p.path] = p.id; });
+  var designPathToId = {};
+  DESIGN_SECONDARY.forEach(function (s) { designPathToId[s.path] = s.id; });
+
+  var frame = document.getElementById("content");
+  var primaryRow = document.getElementById("primary-row");
+  var secondaryRow = document.getElementById("secondary-row");
+  var state = { primary: "overview", secondary: null };
+
+  function bust(path, section) {
+    var q = "v=" + Date.now();
+    return path + "?" + q + (section ? "#" + section : "");
+  }
+
+  function clearSecondary() {
+    secondaryRow.hidden = true;
+    secondaryRow.querySelectorAll("button.tab").forEach(function (b) { b.remove(); });
+    state.secondary = null;
+  }
+
+  function setSecondary(items, activeId) {
+    if (!items || !items.length) {
+      clearSecondary();
+      return;
+    }
+    secondaryRow.hidden = false;
+    secondaryRow.querySelectorAll("button.tab").forEach(function (b) { b.remove(); });
+    items.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab phase secondary" + (item.id === activeId ? " active" : "");
+      b.textContent = item.label;
+      b.dataset.id = item.id;
+      b.addEventListener("click", function () {
+        goSecondary(item);
+      });
+      secondaryRow.appendChild(b);
+    });
+    state.secondary = activeId || (items[0] && items[0].id) || null;
+  }
+
+  function markPrimary(id) {
+    primaryRow.querySelectorAll("button.tab").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.id === id);
+    });
+    state.primary = id;
+  }
+
+  function loadFrame(path, section) {
+    frame.src = bust(path, section);
+  }
+
+  function goPrimary(p) {
+    markPrimary(p.id);
+    if (p.id === "design") {
+      setSecondary(DESIGN_SECONDARY, "design-overview");
+      loadFrame(p.path, null);
+      return;
+    }
+    if (p.id === "overview" || p.id === "folders") {
+      clearSecondary();
+      loadFrame(p.path, null);
+      return;
+    }
+    var secs = SECTION_SECONDARY[p.id] || [];
+    setSecondary(secs, secs[0] && secs[0].id);
+    loadFrame(p.path, secs[0] && secs[0].section);
+  }
+
+  function goSecondary(item) {
+    if (state.primary === "design") {
+      markPrimary("design");
+      setSecondary(DESIGN_SECONDARY, item.id);
+      loadFrame(item.path, null);
+      return;
+    }
+    var p = PRIMARY.find(function (x) { return x.id === state.primary; });
+    if (!p) return;
+    setSecondary(SECTION_SECONDARY[state.primary] || [], item.id);
+    loadFrame(p.path, item.section);
+  }
+
+  function syncFromChild(file, section) {
+    if (!file) return;
+    // file is "folder/name.html" e.g. "design/overview.html", "database/database.html"
+    var rel = "Workshop/" + file;
+    var primaryId = null;
+    var designId = null;
+
+    PRIMARY.forEach(function (p) {
+      if (p.path === rel) primaryId = p.id;
+    });
+    DESIGN_SECONDARY.forEach(function (s) {
+      if (s.path === rel) {
+        primaryId = "design";
+        designId = s.id;
+      }
+    });
+    if (!primaryId) return;
+
+    markPrimary(primaryId);
+
+    if (primaryId === "design") {
+      setSecondary(DESIGN_SECONDARY, designId || "design-overview");
+      return;
+    }
+    if (primaryId === "overview" || primaryId === "folders") {
+      clearSecondary();
+      return;
+    }
+    var secs = SECTION_SECONDARY[primaryId] || [];
+    var active = null;
+    if (section) {
+      secs.forEach(function (s) {
+        if (s.section === section || s.id === section) active = s.id;
+        if (section.indexOf("docs-") === 0 && s.id === "docs") active = "docs";
+        if (section.indexOf("spec-") === 0 && s.id === "funspec") active = "funspec";
+      });
+    }
+    setSecondary(secs, active || (secs[0] && secs[0].id));
+  }
+
+  PRIMARY.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab phase primary" + (p.id === "overview" ? " active" : "");
+    b.textContent = p.label;
+    b.dataset.id = p.id;
+    b.addEventListener("click", function () { goPrimary(p); });
+    primaryRow.appendChild(b);
+  });
+
+  window.addEventListener("message", function (e) {
+    var d = e && e.data;
+    if (d && d.source === "workshop-phase") {
+      syncFromChild(d.file, d.section);
+    }
+  });
+
+  // initial
+  markPrimary("overview");
+  clearSecondary();
+  frame.src = bust("Workshop/overview/overview.html", null);
+})();
+</script>
+</body>
+</html>

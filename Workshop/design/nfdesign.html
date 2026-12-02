@@ -653,38 +653,15 @@ code {
 #backend    .step-num { background: var(--accent); }
 
 </style>
+
+<style>html.workshop-embedded .site-header{display:none!important}html.workshop-embedded .site-header:has(.tab-group-subnav.on){display:block!important}</style>
 </head>
 <body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.155</span>
-    <nav class="nav-tabs" role="tablist">
-      <div class="tab-group tab-group-universal" role="group" aria-label="Phases">
-        <a class="nav-tab phase-link" data-page="overview" href="../overview/overview.html" role="tab">Overview</a>
-        <a class="nav-tab phase-link" data-page="folders" href="../folders/folders.html" role="tab">Folders</a>
-        <a class="nav-tab phase-link active" data-page="phase-design" href="../design/overview.html" role="tab">Design</a>
-        <a class="nav-tab phase-link" data-page="phase-req" href="../requirements/requirements.html" role="tab">Requirements</a>
-        <a class="nav-tab phase-link" data-page="phase-impl" href="../implementation/implementation.html" role="tab">Implementation</a>
-        <a class="nav-tab phase-link" data-page="phase-test" href="../testing/testing.html" role="tab">Testing</a>
-        <a class="nav-tab phase-link" data-page="phase-review" href="../review/review.html" role="tab">Review</a>
-        <a class="nav-tab phase-link" data-page="phase-release" href="../release/release.html" role="tab">Release</a>
-        <a class="nav-tab phase-link" data-page="phase-maint" href="../maintenance/maintenance.html" role="tab">Maintenance</a>
-      </div>
-
-      <div class="tab-group tab-group-subnav on" id="subnav" role="group" aria-label="Detail">
-        <a class="nav-tab phase-link" data-page="phase-design" href="../design/overview.html" role="tab">Overview</a>
-        <a class="nav-tab phase-link" data-page="frontend" href="../design/frontend.html" role="tab">Front End</a>
-        <a class="nav-tab phase-link" data-page="contract" href="../design/contract.html" role="tab">Contract</a>
-        <a class="nav-tab phase-link" data-page="database" href="../database/database.html" role="tab">Database</a>
-        <a class="nav-tab phase-link" data-page="backend" href="../design/backend.html" role="tab">Back End</a>
-        <a class="nav-tab phase-link" data-page="sysarch" href="../design/sysarch.html" role="tab">System Architecture</a>
-        <a class="nav-tab phase-link" data-page="secdesign" href="../design/secdesign.html" role="tab">Security Design</a>
-        <a class="nav-tab phase-link" data-page="intdesign" href="../design/intdesign.html" role="tab">Integration Design</a>
-        <a class="nav-tab phase-link" data-page="depdesign" href="../design/depdesign.html" role="tab">Deployment Design</a>
-        <a class="nav-tab phase-link active" data-page="nfdesign" href="../design/nfdesign.html" role="tab">Non-functional Design</a>
-        <a class="nav-tab phase-link" data-page="obsdesign" href="../design/obsdesign.html" role="tab">Observability Design</a>
-      </div>    </nav>
-  </div>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.160</span>
+    </div>
 </header>
 
 <section id="nfdesign" class="page" role="tabpanel">
@@ -910,16 +887,42 @@ code {
       tabs.forEach(function(t) { if (t.dataset.page === 'contract') t.classList.add('active'); });
     }
     try { localStorage.setItem(KEY, id); } catch(e) {}
+    try {
+      if (window.parent !== window) {
+        var vis = document.querySelector('.page.visible');
+        window.parent.postMessage({ source: 'workshop-phase', file: (location.pathname||'').replace(/\\/g,'/').split('/').slice(-2).join('/'), section: vis ? vis.id : '' }, '*');
+      }
+    } catch (err) {}
   }
   tabs.forEach(function(tab) {
     tab.addEventListener('click', function() { show(tab.dataset.page); });
   });
   var initial = 'nfdesign';
-  try {
-    var saved = localStorage.getItem(KEY);
-    if (saved && document.getElementById(saved)) initial = saved;
-  } catch(e) {}
+  var hash = (location.hash || '').replace(/^#/, '');
+  if (hash === 'docs') hash = 'docs-handoff';
+  if (hash === 'funspec') hash = 'spec-overview';
+  if (hash && document.getElementById(hash)) initial = hash;
+  else {
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved && document.getElementById(saved)) initial = saved;
+    } catch(e) {}
+  }
   show(initial);
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h === 'docs') h = 'docs-handoff';
+    if (h === 'funspec') h = 'spec-overview';
+    if (h && document.getElementById(h)) show(h);
+  });
+  window.addEventListener('message', function (e) {
+    var d = e && e.data;
+    if (!d || !d.workshopNav) return;
+    var w = d.workshopNav;
+    if (w === 'docs') w = 'docs-handoff';
+    if (w === 'funspec') w = 'spec-overview';
+    if (document.getElementById(w)) show(w);
+  });
 })();
 </script>
 

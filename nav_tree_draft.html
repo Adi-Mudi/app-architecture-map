@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DRAFT — Workshop Nav Row Tree</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2129;
+    --panel2: #232c36;
+    --fg: #e7ecf1;
+    --muted: #9aa7b5;
+    --line: #2e3945;
+    --r1: #3b82f6;
+    --r2: #22c55e;
+    --r3: #eab308;
+    --r4: #f97316;
+    --r5: #ef4444;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.45;
+    padding: 24px 20px 64px;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 28px 0 10px; color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.92rem; max-width: 900px; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 14px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 20px;
+    font-size: 0.85rem; color: var(--muted);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    background: var(--panel2); border: 1px solid var(--line); color: var(--fg);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .d1 { background: var(--r1); } .d2 { background: var(--r2); }
+  .d3 { background: var(--r3); } .d4 { background: var(--r4); }
+  .d5 { background: var(--r5); }
+  .global {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 22px;
+  }
+  .global .label {
+    font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    padding: 6px 12px; border-radius: 8px; font-size: 0.88rem;
+    background: var(--panel2); border: 1px solid var(--line); color: var(--fg);
+  }
+  .tab.r1 { border-color: var(--r1); box-shadow: inset 0 0 0 1px rgba(59,130,246,.35); }
+  .tab.r2 { border-color: var(--r2); box-shadow: inset 0 0 0 1px rgba(34,197,94,.35); }
+  .tab.r3 { border-color: var(--r3); box-shadow: inset 0 0 0 1px rgba(234,179,8,.35); }
+  .tab.r4 { border-color: var(--r4); box-shadow: inset 0 0 0 1px rgba(249,115,22,.35); }
+  .tab.r5 { border-color: var(--r5); box-shadow: inset 0 0 0 1px rgba(239,68,68,.35); }
+  .tab.active { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .file {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .file > summary {
+    cursor: pointer; font-weight: 600; list-style: none;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .file > summary::-webkit-details-marker { display: none; }
+  .file > summary::before {
+    content: "▸"; color: var(--accent); font-size: 0.9em;
+  }
+  .file[open] > summary::before { content: "▾"; }
+  .path { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
+  .badge {
+    font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+    background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .badge.max { border-color: var(--r5); color: #fecaca; }
+  .depth { margin-top: 10px; display: grid; gap: 8px; }
+  .row {
+    border-left: 3px solid var(--line);
+    padding: 8px 10px 10px 12px;
+    background: rgba(0,0,0,.18);
+    border-radius: 0 8px 8px 0;
+  }
+  .row.r1 { border-left-color: var(--r1); }
+  .row.r2 { border-left-color: var(--r2); }
+  .row.r3 { border-left-color: var(--r3); }
+  .row.r4 { border-left-color: var(--r4); }
+  .row.r5 { border-left-color: var(--r5); }
+  .row .meta {
+    font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  .row .meta strong { color: var(--fg); font-weight: 600; }
+  .row .tabs { margin-top: 2px; }
+  .note {
+    margin-top: 6px; font-size: 0.82rem; color: var(--muted);
+  }
+  .note code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    background: var(--panel2); padding: 1px 5px; border-radius: 4px;
+  }
+  .depth-map {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px; margin-bottom: 8px;
+  }
+  .depth-card {
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; font-size: 0.85rem;
+  }
+  .depth-card b { display: block; margin-bottom: 4px; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+  <h1>DRAFT — Workshop navigation row tree</h1>
+  <p class="sub">
+    Read-only draft built from the 19 live HTML files.
+    Shows every nav row: primary → secondary → third → fourth → fifth.
+    Not a lesson page. Not part of the ten-phase content set.
+  </p>
+
+  <div class="legend">
+    <span class="chip"><span class="dot d1"></span> Row 1 · Primary (Phases)</span>
+    <span class="chip"><span class="dot d2"></span> Row 2 · Detail / secondary</span>
+    <span class="chip"><span class="dot d3"></span> Row 3 · Section row</span>
+    <span class="chip"><span class="dot d4"></span> Row 4 · Sub-section row</span>
+    <span class="chip"><span class="dot d5"></span> Row 5 · Path row (deepest)</span>
+  </div>
+
+  <div class="global">
+    <div class="label">Row 1 · PRIMARY — identical in all 19 files · aria-label="Phases" · class="tab-group-universal"</div>
+    <div class="tabs">
+      <span class="tab r1 active">Overview</span>
+      <span class="tab r1">Folders</span>
+      <span class="tab r1">Design</span>
+      <span class="tab r1">Requirements</span>
+      <span class="tab r1">Implementation</span>
+      <span class="tab r1">Testing</span>
+      <span class="tab r1">Review</span>
+      <span class="tab r1">Release</span>
+      <span class="tab r1">Maintenance</span>
+    </div>
+    <p class="note">Database is <strong>not</strong> a primary link. Reach it: Design → Design Detail → Database.</p>
+  </div>
+
+  <h2>Depth map</h2>
+  <div class="depth-map">
+    <div class="depth-card"><b>1 row only</b>overview · folders</div>
+    <div class="depth-card"><b>2 rows</b>9 design files (except contract) · impl · test · review · release · maint</div>
+    <div class="depth-card"><b>3 rows</b>design/contract · requirements (3a/3b conditional)</div>
+    <div class="depth-card"><b>5 rows (max)</b>database/database.html</div>
+  </div>
+
+  <h2>Per-file tree</h2>
+
+  <details class="file" open>
+    <summary><span class="path">Workshop/overview/overview.html</span> <span class="badge">1 row</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary · aria=Phases</div>
+        <div class="tabs">
+          <span class="tab r1 active">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+        <p class="note">No secondary / third / fourth row.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/folders/folders.html</span> <span class="badge">1 row</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1 active">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+        <p class="note">No secondary / third / fourth row.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/design/*.html</span> — 9 files without stage row <span class="badge">2 rows</span></summary>
+    <p class="note" style="margin-top:10px">
+      Files: <code>overview · frontend · backend · sysarch · secdesign · intdesign · depdesign · nfdesign · obsdesign</code>
+      — each opens one content section; secondary is shared cross-file links.
+    </p>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1 active">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav · aria=Detail · cross-file links</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Front End</span>
+          <span class="tab r2">Contract</span>
+          <span class="tab r2">Database</span>
+          <span class="tab r2">Back End</span>
+          <span class="tab r2">System Architecture</span>
+          <span class="tab r2">Security Design</span>
+          <span class="tab r2">Integration Design</span>
+          <span class="tab r2">Deployment Design</span>
+          <span class="tab r2">Non-functional Design</span>
+          <span class="tab r2">Observability Design</span>
+        </div>
+        <p class="note">No row 3+ on these nine files.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/design/contract.html</span> <span class="badge">3 rows</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1 active">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span><span class="tab r2">Front End</span><span class="tab r2 active">Contract</span><span class="tab r2">Database</span><span class="tab r2">Back End</span><span class="tab r2">System Architecture</span><span class="tab r2">Security Design</span><span class="tab r2">Integration Design</span><span class="tab r2">Deployment Design</span><span class="tab r2">Non-functional Design</span><span class="tab r2">Observability Design</span>
+        </div>
+      </div>
+      <div class="row r3">
+        <div class="meta"><strong>Row 3</strong> · Contract sections · id=contractsubnav · aria=Contract sections</div>
+        <div class="tabs">
+          <span class="tab r3">Overview</span>
+          <span class="tab r3">Inputs</span>
+          <span class="tab r3">Stage 0 · Selection</span>
+          <span class="tab r3">Stage 1 · External API</span>
+          <span class="tab r3">Stage 2 · Internal Layers</span>
+          <span class="tab r3">Stage 3 · Inter-service</span>
+          <span class="tab r3">Stage 4 · Async</span>
+          <span class="tab r3">Stage 5 · Third-party</span>
+          <span class="tab r3">Stage 6 · Component</span>
+          <span class="tab r3">Contract Verification</span>
+        </div>
+        <p class="note">No row 4+ on contract.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file" open>
+    <summary><span class="path">Workshop/database/database.html</span> <span class="badge max">5 rows · deepest</span></summary>
+    <p class="note" style="margin-top:10px">
+      Only file with rows 1–5. Entry: Design Detail → Database. Contract row sits in DOM too (shared design subnav machinery).
+    </p>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1 active">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Design Detail · id=subnav · Database active</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span><span class="tab r2">Front End</span><span class="tab r2">Contract</span><span class="tab r2 active">Database</span><span class="tab r2">Back End</span><span class="tab r2">System Architecture</span><span class="tab r2">Security Design</span><span class="tab r2">Integration Design</span><span class="tab r2">Deployment Design</span><span class="tab r2">Non-functional Design</span><span class="tab r2">Observability Design</span>
+        </div>
+      </div>
+      <div class="row r3">
+        <div class="meta"><strong>Row 3a</strong> · Contract sections · id=contractsubnav · present in DOM</div>
+        <div class="tabs">
+          <span class="tab r3">Overview</span><span class="tab r3">Inputs</span><span class="tab r3">Stage 0 · Selection</span><span class="tab r3">Stage 1 · External API</span><span class="tab r3">Stage 2 · Internal Layers</span><span class="tab r3">Stage 3 · Inter-service</span><span class="tab r3">Stage 4 · Async</span><span class="tab r3">Stage 5 · Third-party</span><span class="tab r3">Stage 6 · Component</span><span class="tab r3">Contract Verification</span>
+        </div>
+      </div>
+      <div class="row r4">
+        <div class="meta"><strong>Row 3b / 4</strong> · Database sections · id=dbsubnav · aria=Database sections</div>
+        <div class="tabs">
+          <span class="tab r4 active">Overview</span>
+          <span class="tab r4">Inputs</span>
+          <span class="tab r4">Select</span>
+          <span class="tab r4">Conceptual</span>
+          <span class="tab r4">Logical</span>
+          <span class="tab r4">Physical</span>
+          <span class="tab r4">Migrations</span>
+          <span class="tab r4">Verification</span>
+        </div>
+        <p class="note">Content sections inside file: Database Design · Path A · Path B · Select · Conceptual · Logical · Physical · Migrations · Verification.</p>
+      </div>
+      <div class="row r5">
+        <div class="meta"><strong>Row 5</strong> · Inputs paths · id=dbinputsubnav · aria=Inputs sections</div>
+        <div class="tabs">
+          <span class="tab r5">Path A</span>
+          <span class="tab r5">Path B</span>
+        </div>
+        <p class="note">Path A = direct database checklist · Path B = with requirements checklist.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/requirements/requirements.html</span> <span class="badge">3 rows (conditional)</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1 active">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav · aria=Detail</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Documentation</span>
+          <span class="tab r2">Security</span>
+          <span class="tab r2">Test Plan</span>
+          <span class="tab r2">Non-functional Requirements</span>
+          <span class="tab r2">Interface Requirements</span>
+          <span class="tab r2">Design Constraints</span>
+          <span class="tab r2">Feature Spec</span>
+          <span class="tab r2">Handoff Checklist</span>
+        </div>
+      </div>
+      <div class="row r3">
+        <div class="meta"><strong>Row 3a</strong> · Documentation sections · id=docsubnav · shows when Documentation active</div>
+        <div class="tabs">
+          <span class="tab r3">Handoff</span>
+          <span class="tab r3">Feature Inventory</span>
+          <span class="tab r3">Component Inventory</span>
+          <span class="tab r3">Feature-Comp Map</span>
+          <span class="tab r3">Domain Model</span>
+          <span class="tab r3">Traceability</span>
+          <span class="tab r3">Glossary</span>
+          <span class="tab r3">Issues &amp; Gate</span>
+          <span class="tab r3">User Docs</span>
+        </div>
+      </div>
+      <div class="row r3">
+        <div class="meta"><strong>Row 3b</strong> · Feature Spec sections · id=specsubnav · shows when Feature Spec active</div>
+        <div class="tabs">
+          <span class="tab r3">Overview</span>
+          <span class="tab r3">Functional</span>
+          <span class="tab r3">Requirement Rules</span>
+          <span class="tab r3">Impact &amp; Launch</span>
+          <span class="tab r3">Review &amp; Approval</span>
+        </div>
+        <p class="note">3a and 3b are mutually exclusive. No row 4.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/implementation/implementation.html</span> <span class="badge">2 rows</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1 active">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav · in-page buttons</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Stack</span>
+          <span class="tab r2">Foundation</span>
+          <span class="tab r2">Build Order</span>
+          <span class="tab r2">Contract Build</span>
+          <span class="tab r2">DB Build</span>
+          <span class="tab r2">BE Build</span>
+          <span class="tab r2">FE Build</span>
+        </div>
+        <p class="note">No row 3+.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/testing/testing.html</span> <span class="badge">2 rows</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1 active">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Testing &amp; Logging</span>
+          <span class="tab r2">CI/CD</span>
+          <span class="tab r2">Unit Testing</span>
+          <span class="tab r2">Integration Testing</span>
+          <span class="tab r2">E2E Testing</span>
+        </div>
+        <p class="note">No row 3+.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/review/review.html</span> <span class="badge">2 rows</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1 active">Review</span><span class="tab r1">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Code Review</span>
+          <span class="tab r2">Security Review</span>
+          <span class="tab r2">Merge Approval</span>
+        </div>
+        <p class="note">No row 3+.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/release/release.html</span> <span class="badge">2 rows</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1 active">Release</span><span class="tab r1">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Environments</span>
+          <span class="tab r2">Deployment</span>
+          <span class="tab r2">Env Setup</span>
+          <span class="tab r2">Deploy</span>
+          <span class="tab r2">Release Checklist</span>
+          <span class="tab r2">Rollback Plan</span>
+          <span class="tab r2">Change Management</span>
+        </div>
+        <p class="note">No row 3+.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="file">
+    <summary><span class="path">Workshop/maintenance/maintenance.html</span> <span class="badge">2 rows</span></summary>
+    <div class="depth">
+      <div class="row r1">
+        <div class="meta"><strong>Row 1</strong> · Primary</div>
+        <div class="tabs">
+          <span class="tab r1">Overview</span><span class="tab r1">Folders</span><span class="tab r1">Design</span><span class="tab r1">Requirements</span><span class="tab r1">Implementation</span><span class="tab r1">Testing</span><span class="tab r1">Review</span><span class="tab r1">Release</span><span class="tab r1 active">Maintenance</span>
+        </div>
+      </div>
+      <div class="row r2">
+        <div class="meta"><strong>Row 2</strong> · Detail · id=subnav</div>
+        <div class="tabs">
+          <span class="tab r2">Overview</span>
+          <span class="tab r2">Monitoring</span>
+          <span class="tab r2">Monitor Setup</span>
+          <span class="tab r2">Incident Management</span>
+          <span class="tab r2">Patch Management</span>
+          <span class="tab r2">Backup &amp; Restore</span>
+        </div>
+        <p class="note">No row 3+.</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Draft only · source = live HTML nav groups (tab-group-universal / subnav / contractsubnav / dbsubnav / dbinputsubnav / docsubnav / specsubnav) · delete when done.
+  </footer>
+</body>
+</html>
