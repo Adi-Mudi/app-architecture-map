@@ -660,8 +660,20 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.176</span>
-    </div>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.178</span>
+    <nav class="nav-tabs" role="tablist">
+      <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
+        <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
+        <button class="nav-tab" data-page="be-inputs" role="tab">Inputs</button>
+        <button class="nav-tab" data-page="be-layers" role="tab">Layers</button>
+        <button class="nav-tab" data-page="be-api" role="tab">API</button>
+        <button class="nav-tab" data-page="be-auth" role="tab">Auth &amp; security</button>
+        <button class="nav-tab" data-page="be-integrations" role="tab">Integrations</button>
+        <button class="nav-tab" data-page="be-errors" role="tab">Errors &amp; logs</button>
+        <button class="nav-tab" data-page="be-gate" role="tab">Output &amp; gate</button>
+      </div>
+    </nav>
+  </div>
 </header>
 
 <section id="backend" class="page" role="tabpanel">
@@ -675,9 +687,10 @@ code {
     <div class="pill pill-blue">Output Files</div>
     <h4>Output Files — what this design stage produces</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">File format of the design output — to be decided in discussion.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">How many files, and their naming rule — to be decided in discussion.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub">Folder where design outputs live — to be decided in discussion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">Layer diagram (Mermaid) · API contract (OpenAPI/YAML or Markdown) · feature-folder map · error/log shape notes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">1 layer diagram · 1 API contract file · 1 errors-and-logs note · folders named by feature (controller/service/repository).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub"><code>docs/backend/</code> in git beside app code · migrations/DB design already in <code>docs/db/</code>.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Tabs frozen</strong><div class="sub">Overview · Inputs · Layers · API · Auth &amp; security · Integrations · Errors &amp; logs · Output &amp; gate — structure only; deep dive next.</div></div></li>
     </ul>
   </div>
 
@@ -708,6 +721,70 @@ code {
       <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Controller</span> &middot; <span style="color:#0D7FBF;">B Service</span> &middot; <span style="color:#9B5FBF;">C Repository</span></div>
     </div>
   </div>
+
+  <p class="muted" style="font-size:.85rem;">Use the tabs above: Inputs · Layers · API · Auth · Integrations · Errors · Gate. Deep dive fills the stub tabs next.</p>
+</section>
+
+
+<section id="be-inputs" class="page" role="tabpanel">
+  <h1>Backend Inputs</h1>
+  <p class="lead">What you settle before designing features and layers. Moved from Overview — deep dive later.</p>
+
+<h2>What counts as a "feature"?</h2>
+  <p>A feature is a thing your user cares about — not a technical concept. Features match pages or major workflows in your app. If a user would say "I want to <em>track my orders</em>" or "<em>see my customers</em>", those are features.</p>
+
+  <div class="rule">
+    <strong>Rule</strong>
+    One feature = one folder. One folder = three layers (controller, service, repository). Never let one layer call another feature's layer directly — go through the other feature's service.
+  </div>
+
+  <div id="be-l2" class="section-divider"><span>Level 2 — Each feature (one checklist per feature)</span></div>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Scope</span> <span style="color:var(--fg-muted);">BE2.1 &ndash; BE2.3 &middot; ID, contract, tables</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Behavior</span> <span style="color:var(--fg-muted);">BE2.4 &ndash; BE2.7 &middot; validation, errors, auth, transactions</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Output</span> <span style="color:var(--fg-muted);">BE2.8 &ndash; BE2.10 &middot; logging, tests, performance</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>A · Scope</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.1 &middot; SCOPE &mdash; the feature ID and acceptance criteria are fixed</strong><div class="sub">The feature carries a FEAT-NNN ID and Given/When/Then criteria from the Requirements stage. Design starts only with both present.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.2 &middot; CONTRACT &mdash; every endpoint this feature needs is written</strong><div class="sub">Method, path, request shape, success and each error case exist in the OpenAPI file before code begins.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.3 &middot; TABLES &mdash; tables and migration are sketched</strong><div class="sub">Which tables this feature reads or writes, which are new, which are shared. The migration is drafted with its rollback note.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>B · Behavior</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.4 &middot; VALIDATION INPUTS &mdash; which fields, which rules</strong><div class="sub">List each input and its validation: type, range, format. Shape rules go to the controller, business rules to the service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.5 &middot; ERROR CASES &mdash; every contract error has an owner</strong><div class="sub">Each error in the contract maps to the condition that raises it and the layer that raises it. No error exists without a cause.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.6 &middot; AUTHORIZATION &mdash; who can call each endpoint, on whose records</strong><div class="sub">Roles and record ownership decided per endpoint. Public endpoints are stated explicitly.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.7 &middot; TRANSACTIONS &mdash; what must commit together</strong><div class="sub">Name the operations that succeed or fail as one unit. Anything outside the unit may be eventually consistent.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>C · Output</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.8 &middot; LOGGING &mdash; which events and errors are recorded</strong><div class="sub">Significant actions produce structured log entries with a correlation ID. No sensitive data is ever logged.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.9 &middot; TESTS &mdash; one test planned per layer</strong><div class="sub">Unit test for the service rules, integration test for repository SQL, contract test for each endpoint. Planned before code, written with code.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.10 &middot; PERFORMANCE &mdash; which queries must stay fast</strong><div class="sub">Name the hot paths and their index support. A feature that reads a table without an index plan is not designed yet.</div></div></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section id="be-layers" class="page" role="tabpanel">
+  <h1>Backend Layers</h1>
+  <p class="lead">Three layers in every feature folder — structure, boundaries, controller/service/repository. Moved from Overview.</p>
 
   <div id="be-l1" class="section-divider"><span>Level 1 — Whole back end (decided once)</span></div>
 
@@ -760,49 +837,6 @@ code {
     <ul class="check-list">
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.11 &middot; CACHING &mdash; decide once what may be cached</strong><div class="sub">State the caching policy before the first feature: which data is cacheable, where it lives (client, API layer, database), its time-to-live, and its invalidation rule. Default is uncached. Every cache entry must have an eviction story &mdash; a cache without an invalidation plan is stale data waiting to happen.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>BE1.12 &middot; BACKGROUND JOBS &mdash; long work never runs inside a request</strong><div class="sub">Scrapers, exports, notifications and imports run in background workers, not on the request path. Each job defines: input, retry policy, idempotency (running twice must not corrupt data), and failure alerting. The request only enqueues the job and returns immediately.</div></div></li>
-    </ul>
-  </div>
-</div>
-
-<div id="be-l2" class="section-divider"><span>Level 2 — Each feature (one checklist per feature)</span></div>
-
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Scope</span> <span style="color:var(--fg-muted);">BE2.1 &ndash; BE2.3 &middot; ID, contract, tables</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Behavior</span> <span style="color:var(--fg-muted);">BE2.4 &ndash; BE2.7 &middot; validation, errors, auth, transactions</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Output</span> <span style="color:var(--fg-muted);">BE2.8 &ndash; BE2.10 &middot; logging, tests, performance</span></div>
-  </div>
-
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Scope</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.1 &middot; SCOPE &mdash; the feature ID and acceptance criteria are fixed</strong><div class="sub">The feature carries a FEAT-NNN ID and Given/When/Then criteria from the Requirements stage. Design starts only with both present.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.2 &middot; CONTRACT &mdash; every endpoint this feature needs is written</strong><div class="sub">Method, path, request shape, success and each error case exist in the OpenAPI file before code begins.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.3 &middot; TABLES &mdash; tables and migration are sketched</strong><div class="sub">Which tables this feature reads or writes, which are new, which are shared. The migration is drafted with its rollback note.</div></div></li>
-    </ul>
-  </div>
-</div>
-
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Behavior</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.4 &middot; VALIDATION INPUTS &mdash; which fields, which rules</strong><div class="sub">List each input and its validation: type, range, format. Shape rules go to the controller, business rules to the service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.5 &middot; ERROR CASES &mdash; every contract error has an owner</strong><div class="sub">Each error in the contract maps to the condition that raises it and the layer that raises it. No error exists without a cause.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.6 &middot; AUTHORIZATION &mdash; who can call each endpoint, on whose records</strong><div class="sub">Roles and record ownership decided per endpoint. Public endpoints are stated explicitly.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.7 &middot; TRANSACTIONS &mdash; what must commit together</strong><div class="sub">Name the operations that succeed or fail as one unit. Anything outside the unit may be eventually consistent.</div></div></li>
-    </ul>
-  </div>
-</div>
-
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Output</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.8 &middot; LOGGING &mdash; which events and errors are recorded</strong><div class="sub">Significant actions produce structured log entries with a correlation ID. No sensitive data is ever logged.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.9 &middot; TESTS &mdash; one test planned per layer</strong><div class="sub">Unit test for the service rules, integration test for repository SQL, contract test for each endpoint. Planned before code, written with code.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.10 &middot; PERFORMANCE &mdash; which queries must stay fast</strong><div class="sub">Name the hot paths and their index support. A feature that reads a table without an index plan is not designed yet.</div></div></li>
     </ul>
   </div>
 </div>
@@ -867,14 +901,6 @@ backend/
     </div>
   </div>
 
-  <h2>What counts as a "feature"?</h2>
-  <p>A feature is a thing your user cares about — not a technical concept. Features match pages or major workflows in your app. If a user would say "I want to <em>track my orders</em>" or "<em>see my customers</em>", those are features.</p>
-
-  <div class="rule">
-    <strong>Rule</strong>
-    One feature = one folder. One folder = three layers (controller, service, repository). Never let one layer call another feature's layer directly — go through the other feature's service.
-  </div>
-
   <h2>When to add more layers</h2>
   <p>Always start with three layers. Add a fourth only when a specific layer grows too large to read in one screen. Industries use three layers for the vast majority of applications — including at Netflix, Uber, Amazon. More layers = more complexity, only justified when three is genuinely not enough.</p>
 
@@ -897,8 +923,52 @@ backend/
       </tbody>
     </table>
   </div>
+</section>
 
-  </section>
+<section id="be-api" class="page" role="tabpanel">
+  <h1>Backend API</h1>
+  <p class="lead">Routes, request/response, versioning, status codes. Structure frozen — deep dive next.</p>
+  <div class="card" style="border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">Pending deep dive</div>
+    <p class="muted" style="margin:0;">OpenAPI/contract checklist arrives in the deep-dive pass.</p>
+  </div>
+</section>
+
+<section id="be-auth" class="page" role="tabpanel">
+  <h1>Backend Auth &amp; security</h1>
+  <p class="lead">Who may call, tokens, validation, rate limits. Structure frozen — deep dive next.</p>
+  <div class="card" style="border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">Pending deep dive</div>
+    <p class="muted" style="margin:0;">Security checklist arrives in the deep-dive pass.</p>
+  </div>
+</section>
+
+<section id="be-integrations" class="page" role="tabpanel">
+  <h1>Backend Integrations</h1>
+  <p class="lead">Email, payment, other systems — timeouts and retries. Structure frozen — deep dive next.</p>
+  <div class="card" style="border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">Pending deep dive</div>
+    <p class="muted" style="margin:0;">Integration checklist arrives in the deep-dive pass.</p>
+  </div>
+</section>
+
+<section id="be-errors" class="page" role="tabpanel">
+  <h1>Backend Errors &amp; logs</h1>
+  <p class="lead">Error shape, logging, correlation id. Structure frozen — deep dive next.</p>
+  <div class="card" style="border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">Pending deep dive</div>
+    <p class="muted" style="margin:0;">Error/log checklist arrives in the deep-dive pass.</p>
+  </div>
+</section>
+
+<section id="be-gate" class="page" role="tabpanel">
+  <h1>Backend Output &amp; gate</h1>
+  <p class="lead">Deliverables and exit gate before the next Design tab. Structure frozen — deep dive next.</p>
+  <div class="card" style="border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">Pending deep dive</div>
+    <p class="muted" style="margin:0;">Gate checklist arrives in the deep-dive pass.</p>
+  </div>
+</section>
 
 <script>
 (function() {
@@ -927,6 +997,11 @@ backend/
     }
     if (id === 'contract-inputs' || id.indexOf('contract-t') === 0 || id === 'contract-verify') {
       tabs.forEach(function(t) { if (t.dataset.page === 'contract') t.classList.add('active'); });
+    }
+    var bn = document.getElementById('besubnav');
+    if (bn) {
+      if (id === 'backend' || id.indexOf('be-') === 0) bn.classList.add('on');
+      else bn.classList.remove('on');
     }
     try { localStorage.setItem(KEY, id); } catch(e) {}
     try {
