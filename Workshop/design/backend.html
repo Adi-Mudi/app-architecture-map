@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.193</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.195</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -813,231 +813,281 @@ code {
 
 <section id="be-layers" class="page" role="tabpanel">
   <h1>Backend Layers</h1>
-  <p class="lead">Three layers in every feature folder — structure, boundaries, controller/service/repository. Moved from Overview.</p>
+  <p class="lead">Work in <strong>level order</strong>: Level 1 decides how many layers (standard = 3). Level 2 designs each layer. Level 3 sets cross-cutting. Levels 4–5 only after 1–3.</p>
 
-  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
-    <div class="pill" style="background:#7C5CFC;color:#fff;">How many layers? — decision flow (animated)</div>
-    <p style="font-size:.85rem;color:var(--fg-muted);margin:.2rem 0 .6rem;"><strong>LOCKED: always 3 layers</strong> — Controller → Service → Repository. Criteria below are for rare re-evaluation only; default never changes.</p>
-    <div style="overflow-x:auto;">
-      <svg viewBox="0 0 980 280" width="100%" style="max-width:980px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <marker id="lc-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
-          <marker id="lc-yes" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#BF6C0D"/></marker>
-          <marker id="lc-no" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0D7FBF"/></marker>
-        </defs>
 
-        <line x1="120" y1="48" x2="280" y2="48" stroke="#5A6072" stroke-width="2" stroke-dasharray="6 4"/>
-        <circle r="4" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M120,48 L280,48"/></circle>
-
-        <rect x="20" y="24" width="200" height="48" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
-        <text x="120" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">Start: default 3 layers</text>
-        <text x="120" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">Controller→Service→Repo</text>
-
-        <rect x="230" y="24" width="220" height="48" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
-        <text x="340" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0D7FBF">Q1 · Mostly CRUD?</text>
-        <text x="340" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">validate → save → read</text>
-
-        <line x1="450" y1="48" x2="520" y2="48" stroke="#0D7FBF" stroke-width="2" marker-end="url(#lc-no)"/>
-        <text x="485" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#0D7FBF">NO</text>
-        <line x1="340" y1="72" x2="340" y2="120" stroke="#BF6C0D" stroke-width="2" marker-end="url(#lc-yes)"/>
-        <text x="360" y="100" font-size="10" font-weight="700" fill="#BF6C0D">YES</text>
-
-        <rect x="230" y="120" width="220" height="48" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
-        <text x="340" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#1E7A54">Stay at 3 layers</text>
-        <text x="340" y="156" text-anchor="middle" font-size="10" fill="#1A1D23">ship · do not over-design</text>
-
-        <rect x="530" y="24" width="220" height="48" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
-        <text x="640" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#BF6C0D">Q2 · Why leave 3?</text>
-        <text x="640" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">pick the ONE reason</text>
-
-        <line x1="640" y1="72" x2="640" y2="110" stroke="#5A6072" stroke-width="2" marker-end="url(#lc-arr)"/>
-
-        <rect x="480" y="110" width="320" height="100" rx="8" fill="#fff" stroke="#BF6C0D" stroke-width="2"/>
-        <text x="640" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#BF6C0D">Criteria (any ONE is enough)</text>
-        <text x="495" y="148" font-size="10" fill="#1A1D23">A · Service too big to read in one screen → split Use-Case/Application</text>
-        <text x="495" y="166" font-size="10" fill="#1A1D23">B · Many entry points (HTTP+CLI+queue) → shared Use-Case layer</text>
-        <text x="495" y="184" font-size="10" fill="#1A1D23">C · Domain rules complex → isolate Domain (Clean/Hex)</text>
-        <text x="495" y="202" font-size="10" fill="#1A1D23">D · 2nd client shape diverges → BFF / adapter (edge, not mid)</text>
-
-        <line x1="640" y1="210" x2="640" y2="236" stroke="#5A6072" stroke-width="2" marker-end="url(#lc-arr)"/>
-
-        <rect x="480" y="236" width="320" height="36" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
-        <text x="640" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#BF2D6E">Max 4–5 layers · stop adding</text>
-
-        <rect x="20" y="200" width="180" height="72" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
-        <text x="110" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2E9E6B">Anti-goals</text>
-        <text x="35" y="242" font-size="10" fill="#1A1D23">• no layer for “future”</text>
-        <text x="35" y="258" font-size="10" fill="#1A1D23">• no DTO-only fake layer</text>
-        <text x="35" y="272" font-size="10" fill="#1A1D23">• skip sinkhole pass-through</text>
-
-        <text x="490" y="16" text-anchor="middle" font-size="10" fill="#5A6472">Default wins until a criterion is TRUE · write the reason before adding a layer</text>
-      </svg>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('be-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">How many layers?</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Decide the count first. Standard is <strong>3</strong> (Controller → Service → Repository). Extra layers only if written criteria fire.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('be-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Each layer — what to include</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Design the three layers <strong>in order</strong>: Controller → Service → Repository. One layer at a time; each has its own checklist.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('be-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Cross-cutting defaults</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">After the three layers: validation split, cache, jobs, correlation, logs, rate limit, audit, timeouts, gate to API.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('be-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Extra layers (only if criteria fire)</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Skip unless Level 1 criteria A–D fire. 4th = Use-Case · 5th = Domain · edges = Gateway/BFF (not mid-stack).</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('be-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry points &amp; indexes</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Doors (HTTP, CLI, queue, webhook…) reach Service — never extra layers. Index ownership stays with Physical.</div>
     </div>
   </div>
 
 
-  <div
+    <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;box-shadow:0 1px 0 rgba(0,0,0,.03);">
+  <div id="be-lvl1" class="section-divider" style="margin-top:.5rem;"><span style="color:#7C5CFC;">Level 1 — How many layers? (decide first · standard = 3)</span></div>
 
-  </div>
+    <p class="muted" style="margin:-.5rem 0 1rem;">Answer this once for the system. Never start Level 2 until the count is locked.</p>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
-    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Layer selection — constant three</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Three layers locked for this system: <strong>Controller → Service → Repository</strong> — every request follows this order.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">No fourth layer without a written reason (service unreadable in one screen · many entry points · complex domain · second divergent client).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Feature folder rule: one feature = one folder = exactly these three files/roles (grow files, not layer count).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Cross-feature calls only service→service — never controller-to-controller or repo-to-repo.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Anti-goals recorded: no “future” layer · no DTO-only fake layer · no controller→repository sinkhole.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">If criteria A–D ever fire, re-open this decision with owner + date — do not silently add layers.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Dependency rule: each layer calls only the layer directly below — controller never touches the repository.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">No circular dependencies between layers — arrows point one way only.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.9</strong><div class="sub">Presentation (controller) never accesses the data store directly — all I/O goes through service → repository.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.10</strong><div class="sub">Fit test recorded: app is mostly CRUD / stable rules → 3-layer layered style chosen (or note why still 3 despite complexity).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.11</strong><div class="sub">Decision written once for the system (architecture note / ADR path) — names, order, and dependency rule are not re-litigated per feature.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.12</strong><div class="sub">Dependency direction enforced as a <strong>CI test</strong>, not a wiki page — ArchUnit / dependency-cruiser / ESLint boundaries named and green in pipeline (ties Contract 1.5).</div></div></li>
-    </ul>
+      <div class="pill" style="background:#7C5CFC;color:#fff;">How many layers? — decision flow (animated)</div>
+      <p style="font-size:.85rem;color:var(--fg-muted);margin:.2rem 0 .6rem;"><strong>LOCKED: always 3 layers</strong> — Controller → Service → Repository. Criteria below are for rare re-evaluation only; default never changes.</p>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 980 280" width="100%" style="max-width:980px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="lc-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+            <marker id="lc-yes" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#BF6C0D"/></marker>
+            <marker id="lc-no" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0D7FBF"/></marker>
+          </defs>
+
+          <line x1="120" y1="48" x2="280" y2="48" stroke="#5A6072" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle r="4" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M120,48 L280,48"/></circle>
+
+          <rect x="20" y="24" width="200" height="48" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+          <text x="120" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">Start: default 3 layers</text>
+          <text x="120" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">Controller→Service→Repo</text>
+
+          <rect x="230" y="24" width="220" height="48" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+          <text x="340" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0D7FBF">Q1 · Mostly CRUD?</text>
+          <text x="340" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">validate → save → read</text>
+
+          <line x1="450" y1="48" x2="520" y2="48" stroke="#0D7FBF" stroke-width="2" marker-end="url(#lc-no)"/>
+          <text x="485" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#0D7FBF">NO</text>
+          <line x1="340" y1="72" x2="340" y2="120" stroke="#BF6C0D" stroke-width="2" marker-end="url(#lc-yes)"/>
+          <text x="360" y="100" font-size="10" font-weight="700" fill="#BF6C0D">YES</text>
+
+          <rect x="230" y="120" width="220" height="48" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
+          <text x="340" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#1E7A54">Stay at 3 layers</text>
+          <text x="340" y="156" text-anchor="middle" font-size="10" fill="#1A1D23">ship · do not over-design</text>
+
+          <rect x="530" y="24" width="220" height="48" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+          <text x="640" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#BF6C0D">Q2 · Why leave 3?</text>
+          <text x="640" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">pick the ONE reason</text>
+
+          <line x1="640" y1="72" x2="640" y2="110" stroke="#5A6072" stroke-width="2" marker-end="url(#lc-arr)"/>
+
+          <rect x="480" y="110" width="320" height="100" rx="8" fill="#fff" stroke="#BF6C0D" stroke-width="2"/>
+          <text x="640" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#BF6C0D">Criteria (any ONE is enough)</text>
+          <text x="495" y="148" font-size="10" fill="#1A1D23">A · Service too big to read in one screen → split Use-Case/Application</text>
+          <text x="495" y="166" font-size="10" fill="#1A1D23">B · Many entry points (HTTP+CLI+queue) → shared Use-Case layer</text>
+          <text x="495" y="184" font-size="10" fill="#1A1D23">C · Domain rules complex → isolate Domain (Clean/Hex)</text>
+          <text x="495" y="202" font-size="10" fill="#1A1D23">D · 2nd client shape diverges → BFF / adapter (edge, not mid)</text>
+
+          <line x1="640" y1="210" x2="640" y2="236" stroke="#5A6072" stroke-width="2" marker-end="url(#lc-arr)"/>
+
+          <rect x="480" y="236" width="320" height="36" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+          <text x="640" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#BF2D6E">Max 4–5 layers · stop adding</text>
+
+          <rect x="20" y="200" width="180" height="72" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+          <text x="110" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2E9E6B">Anti-goals</text>
+          <text x="35" y="242" font-size="10" fill="#1A1D23">• no layer for “future”</text>
+          <text x="35" y="258" font-size="10" fill="#1A1D23">• no DTO-only fake layer</text>
+          <text x="35" y="272" font-size="10" fill="#1A1D23">• skip sinkhole pass-through</text>
+
+          <text x="490" y="16" text-anchor="middle" font-size="10" fill="#5A6472">Default wins until a criterion is TRUE · write the reason before adding a layer</text>
+        </svg>
+      </div>
+    </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Layer selection — constant three</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Three layers locked for this system: <strong>Controller → Service → Repository</strong> — every request follows this order.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">No fourth layer without a written reason (service unreadable in one screen · many entry points · complex domain · second divergent client).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Feature folder rule: one feature = one folder = exactly these three files/roles (grow files, not layer count).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Cross-feature calls only service→service — never controller-to-controller or repo-to-repo.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Anti-goals recorded: no “future” layer · no DTO-only fake layer · no controller→repository sinkhole.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">If criteria A–D ever fire, re-open this decision with owner + date — do not silently add layers.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Dependency rule: each layer calls only the layer directly below — controller never touches the repository.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">No circular dependencies between layers — arrows point one way only.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.9</strong><div class="sub">Presentation (controller) never accesses the data store directly — all I/O goes through service → repository.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.10</strong><div class="sub">Fit test recorded: app is mostly CRUD / stable rules → 3-layer layered style chosen (or note why still 3 despite complexity).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.11</strong><div class="sub">Decision written once for the system (architecture note / ADR path) — names, order, and dependency rule are not re-litigated per feature.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>1.12</strong><div class="sub">Dependency direction enforced as a <strong>CI test</strong>, not a wiki page — ArchUnit / dependency-cruiser / ESLint boundaries named and green in pipeline (ties Contract 1.5).</div></div></li>
+      </ul>
+    </div>
   </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;box-shadow:0 1px 0 rgba(0,0,0,.03);">
+  <div id="be-lvl2" class="section-divider" style="margin-top:.5rem;"><span style="color:#0D7FBF;">Level 2 — Each layer: what to include (in order)</span></div>
+
+    <p class="muted" style="margin:-.5rem 0 1rem;">Design one layer at a time: <strong>Controller → Service → Repository</strong>. Finish each checklist before the next.</p>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
-    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Controller — thin HTTP edge</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Thin only: parse HTTP → call one service → map response — no business rules, no SQL, no transactions.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Shape validation at the edge: type, required, length, format (DTO/FormRequest) — fail fast before service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">DTO in / DTO out — never leak database entities or secrets to the client.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Errors mapped to the shared contract envelope (status + error_code + request_id) — controller does not invent formats.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Authenticate the caller at this edge (who is calling) before invoking the service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">One endpoint → one service operation — no multi-step orchestration inside the controller.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Status map recorded: 400 syntax · 401 unauth · 403 forbidden · 404 not found · 409 conflict · 422 business validation · 500 unexpected — never 200 for failures.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.8</strong><div class="sub">401 = not authenticated · 403 = authenticated but not allowed at this edge — split kept (record-level authz stays in service).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.9</strong><div class="sub">Central exception handler: services throw typed errors; handler maps to status + envelope — controller does not format every case.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.10</strong><div class="sub">Correlation/request id on the response (body and/or header) and in logs — same id end-to-end.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.11</strong><div class="sub">Content-type and body size checked before service: wrong type → 415 · too large → 413 · malformed JSON → 400.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.12</strong><div class="sub">No side effects in controller: no email, no file export, no queue publish beyond delegating to service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.13</strong><div class="sub">Cancellation/timeout passed through to service so client disconnect stops work — no orphan queries.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.14</strong><div class="sub">Unsafe writes (POST/PUT) accept an <strong>Idempotency-Key</strong> header and pass it to the service — controller never invents its own dedupe (ties 3.9).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.15</strong><div class="sub">Gate: groups 1–2 ticked (selection + controller) → continue to Service (group 3) on this tab; contract detail lives in API tab.</div></div></li>
-    </ul>
-  </div>
-
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Controller — thin HTTP edge</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Thin only: parse HTTP → call one service → map response — no business rules, no SQL, no transactions.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Shape validation at the edge: type, required, length, format (DTO/FormRequest) — fail fast before service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">DTO in / DTO out — never leak database entities or secrets to the client.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Errors mapped to the shared contract envelope (status + error_code + request_id) — controller does not invent formats.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Authenticate the caller at this edge (who is calling) before invoking the service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">One endpoint → one service operation — no multi-step orchestration inside the controller.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Status map recorded: 400 syntax · 401 unauth · 403 forbidden · 404 not found · 409 conflict · 422 business validation · 500 unexpected — never 200 for failures.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.8</strong><div class="sub">401 = not authenticated · 403 = authenticated but not allowed at this edge — split kept (record-level authz stays in service).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.9</strong><div class="sub">Central exception handler: services throw typed errors; handler maps to status + envelope — controller does not format every case.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.10</strong><div class="sub">Correlation/request id on the response (body and/or header) and in logs — same id end-to-end.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.11</strong><div class="sub">Content-type and body size checked before service: wrong type → 415 · too large → 413 · malformed JSON → 400.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.12</strong><div class="sub">No side effects in controller: no email, no file export, no queue publish beyond delegating to service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.13</strong><div class="sub">Cancellation/timeout passed through to service so client disconnect stops work — no orphan queries.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.14</strong><div class="sub">Unsafe writes (POST/PUT) accept an <strong>Idempotency-Key</strong> header and pass it to the service — controller never invents its own dedupe (ties 3.9).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>2.15</strong><div class="sub">Gate: groups 1–2 ticked (selection + controller) → continue to Service (group 3) on this tab; contract detail lives in API tab.</div></div></li>
+      </ul>
+    </div>
   <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
-    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Service — business + transactions</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Business rules live here (or in domain objects the service calls) — not in controller or repository.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Authorize on records: can this caller touch this row — after controller authenticated the caller.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Transaction boundary owned here: unit of work commits or rolls back together; repo only executes statements.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Optimistic locking default: expected version check; conflict → contract error. Pessimistic lock only with timeout + reason.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">No HTTP types (Request/Response) inside the service — transport-agnostic so tests and jobs can call it.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Long work (export, scrape, notify) enqueued to background — never blocks the request path.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Service methods stay readable (split when a method handles distinct workflows or grows past one screen).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.8</strong><div class="sub">Typed domain exceptions thrown from service (e.g. OrderNotFound, StockTooLow) — central handler maps them (ties Controller 2.9).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.9</strong><div class="sub">Idempotent wherever retries exist (queue, job, payment POST): same input twice is safe or rejected by idempotency key — not double-applied.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.10</strong><div class="sub">Depends on repository/integration <strong>interfaces</strong>, not concrete classes — unit tests run without live DB or third parties.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.11</strong><div class="sub">Stateless: no per-request fields stored on the service instance — each call carries what it needs.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.12</strong><div class="sub">Events/notifications only <strong>after</strong> successful commit (or explicit “none”) — never before the transaction succeeds.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.13</strong><div class="sub">If events must survive a crash: <strong>outbox</strong> written in the same transaction, relayed after commit — or explicit “in-process only” note (extends 3.12).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.14</strong><div class="sub">Gate: group 3 ticked (3.1–3.13) → open <strong>Repository</strong> (group 4) on this tab.</div></div></li>
-    </ul>
-  </div>
-
+      <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Service — business + transactions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Business rules live here (or in domain objects the service calls) — not in controller or repository.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Authorize on records: can this caller touch this row — after controller authenticated the caller.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Transaction boundary owned here: unit of work commits or rolls back together; repo only executes statements.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Optimistic locking default: expected version check; conflict → contract error. Pessimistic lock only with timeout + reason.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">No HTTP types (Request/Response) inside the service — transport-agnostic so tests and jobs can call it.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Long work (export, scrape, notify) enqueued to background — never blocks the request path.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Service methods stay readable (split when a method handles distinct workflows or grows past one screen).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.8</strong><div class="sub">Typed domain exceptions thrown from service (e.g. OrderNotFound, StockTooLow) — central handler maps them (ties Controller 2.9).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.9</strong><div class="sub">Idempotent wherever retries exist (queue, job, payment POST): same input twice is safe or rejected by idempotency key — not double-applied.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.10</strong><div class="sub">Depends on repository/integration <strong>interfaces</strong>, not concrete classes — unit tests run without live DB or third parties.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.11</strong><div class="sub">Stateless: no per-request fields stored on the service instance — each call carries what it needs.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.12</strong><div class="sub">Events/notifications only <strong>after</strong> successful commit (or explicit “none”) — never before the transaction succeeds.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.13</strong><div class="sub">If events must survive a crash: <strong>outbox</strong> written in the same transaction, relayed after commit — or explicit “in-process only” note (extends 3.12).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>3.14</strong><div class="sub">Gate: group 3 ticked (3.1–3.13) → open <strong>Repository</strong> (group 4) on this tab.</div></div></li>
+      </ul>
+    </div>
   <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
-    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Repository — data access only</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Data access only: retrieve, store, remove — no business outcomes, no “if price then discount” rules.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Single responsibility per method: one query intent — service composes; repo does not orchestrate workflows.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Persistence mapping isolated here (rows ↔ domain) — SQL/ORM details do not leak upward.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Mockable interface for unit tests of the service — no live DB required for rule tests.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Table rule applied when sketching storage: one table per entity — “one parent has how many?” one→column, many→table.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Indexes and migrations stay owned by Database/Physical design — repo does not invent schema policy here.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">Interface lives with domain/application; concrete SQL/ORM implementation lives in infrastructure — swap without touching service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.8</strong><div class="sub">Returns domain objects — never ORM entities or raw database rows to callers.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.9</strong><div class="sub">One repository per feature/aggregate root — not one per table by default (child data via parent).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.10</strong><div class="sub">Unit of Work: multi-table writes commit once at the service boundary — each repo method does not auto-commit its own transaction.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.11</strong><div class="sub">Complex filters = named methods or specifications — no SQL strings living in the service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.12</strong><div class="sub">Testing split: fakes/mocks of repo interface for service unit tests · integration tests against the real repository + database.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.13</strong><div class="sub"><strong>No N+1</strong> — batch loads and includes for related rows; loop-of-queries smell flagged in review (perf + indexes tie Physical).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.14</strong><div class="sub">No generic <code>Repository&lt;T&gt;</code> CRUD dump and no ORM leak — never return <code>IQueryable</code>/QuerySet to callers; methods stay named and intentional.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.15</strong><div class="sub"><strong>Parameterized SQL only</strong> — bind values, never string-concat user input into queries (injection rule, OWASP).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.16</strong><div class="sub">No unbounded reads — every list method has limit/page (or named “full export” path); silent full-table loads rejected.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.17</strong><div class="sub">Domain model ≠ persistence model — ORM/entity rows mapped at the repo edge; domain objects never carry framework annotations (extends 4.3/4.8).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.18</strong><div class="sub">Gate: group 4 ticked (4.1–4.17) → open <strong>Cross-cutting</strong> (group 5).</div></div></li>
-    </ul>
+      <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Repository — data access only</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Data access only: retrieve, store, remove — no business outcomes, no “if price then discount” rules.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Single responsibility per method: one query intent — service composes; repo does not orchestrate workflows.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Persistence mapping isolated here (rows ↔ domain) — SQL/ORM details do not leak upward.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Mockable interface for unit tests of the service — no live DB required for rule tests.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Table rule applied when sketching storage: one table per entity — “one parent has how many?” one→column, many→table.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Indexes and migrations stay owned by Database/Physical design — repo does not invent schema policy here.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">Interface lives with domain/application; concrete SQL/ORM implementation lives in infrastructure — swap without touching service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.8</strong><div class="sub">Returns domain objects — never ORM entities or raw database rows to callers.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.9</strong><div class="sub">One repository per feature/aggregate root — not one per table by default (child data via parent).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.10</strong><div class="sub">Unit of Work: multi-table writes commit once at the service boundary — each repo method does not auto-commit its own transaction.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.11</strong><div class="sub">Complex filters = named methods or specifications — no SQL strings living in the service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.12</strong><div class="sub">Testing split: fakes/mocks of repo interface for service unit tests · integration tests against the real repository + database.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.13</strong><div class="sub"><strong>No N+1</strong> — batch loads and includes for related rows; loop-of-queries smell flagged in review (perf + indexes tie Physical).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.14</strong><div class="sub">No generic <code>Repository&lt;T&gt;</code> CRUD dump and no ORM leak — never return <code>IQueryable</code>/QuerySet to callers; methods stay named and intentional.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.15</strong><div class="sub"><strong>Parameterized SQL only</strong> — bind values, never string-concat user input into queries (injection rule, OWASP).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.16</strong><div class="sub">No unbounded reads — every list method has limit/page (or named “full export” path); silent full-table loads rejected.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.17</strong><div class="sub">Domain model ≠ persistence model — ORM/entity rows mapped at the repo edge; domain objects never carry framework annotations (extends 4.3/4.8).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>4.18</strong><div class="sub">Gate: group 4 ticked (4.1–4.17) → open <strong>Cross-cutting</strong> (group 5).</div></div></li>
+      </ul>
+    </div>
   </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;box-shadow:0 1px 0 rgba(0,0,0,.03);">
+  <div id="be-lvl3" class="section-divider" style="margin-top:.5rem;"><span style="color:#BF2D6E;">Level 3 — Cross-cutting defaults (after the three layers)</span></div>
+
+    <p class="muted" style="margin:-.5rem 0 1rem;">Rules that surround every feature: validation split, cache, jobs, logs, audit, timeouts — then the gate to API.</p>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
-    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Cross-cutting + gate</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Validation split: shape→controller · business→service · persistence constraints→repo/DB.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Caching policy decided once: what is cacheable, where, TTL — before first feature ships.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Background jobs defined: input, retry, idempotency — separate from request path.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Feature folder tree matches BE1.2 layout — same three roles in every feature.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Cross-cutting defaults set — if ever adding layer 4/5, see groups 6–7 first; gate is 7.8.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Correlation id on every request, response, log line, and trace — one id end-to-end (ties Controller 2.10).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Structured (machine-readable) logs; never log secrets, tokens, passwords, or raw PII.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.8</strong><div class="sub">Rate-limit default recorded (limits + 429/Retry-After) or explicit “defer to Auth tab” with owner.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.9</strong><div class="sub">Audit rule: which sensitive actions are logged (who/what/when), retention, shipped off the DB host.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.10</strong><div class="sub">Every external call has a timeout and bounded retry — no infinite waits; retries safe with 3.9 idempotency.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.11</strong><div class="sub">Placement rule: HTTP-level → middleware · method-level → decorator/pipeline · rules → service — cross-cuts surround the use case, never bury inside it.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.12</strong><div class="sub">Gate: groups 1–5 ticked → follow 7.8 → open <strong>API</strong> (contract detail per feature).</div></div></li>
-    </ul>
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Cross-cutting + gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Validation split: shape→controller · business→service · persistence constraints→repo/DB.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Caching policy decided once: what is cacheable, where, TTL — before first feature ships.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Background jobs defined: input, retry, idempotency — separate from request path.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Feature folder tree matches BE1.2 layout — same three roles in every feature.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Cross-cutting defaults set — if ever adding layer 4/5, see groups 6–7 first; gate is 7.8.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Correlation id on every request, response, log line, and trace — one id end-to-end (ties Controller 2.10).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Structured (machine-readable) logs; never log secrets, tokens, passwords, or raw PII.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.8</strong><div class="sub">Rate-limit default recorded (limits + 429/Retry-After) or explicit “defer to Auth tab” with owner.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.9</strong><div class="sub">Audit rule: which sensitive actions are logged (who/what/when), retention, shipped off the DB host.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.10</strong><div class="sub">Every external call has a timeout and bounded retry — no infinite waits; retries safe with 3.9 idempotency.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.11</strong><div class="sub">Placement rule: HTTP-level → middleware · method-level → decorator/pipeline · rules → service — cross-cuts surround the use case, never bury inside it.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>5.12</strong><div class="sub">Gate: groups 1–5 ticked → follow 7.8 → open <strong>API</strong> (contract detail per feature).</div></div></li>
+      </ul>
+    </div>
   </div>
-  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
-    <div class="pill" style="background:#BF6C0D;color:#fff;">6 · Fourth layer — when and what</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Fourth layer is <strong>Application / Use-Case</strong> — sits between Controller and Service/Domain. Only added when 1.2 criteria fire.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub"><strong>Why it appears:</strong> (a) Service grew past one screen with mixed workflows · (b) Same operation driven by HTTP + CLI + queue — shared orchestration needed.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub"><strong>What to design:</strong> one use-case class = one public method (e.g. PlaceOrder.execute) that loads → calls domain rules → saves → dispatches events.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.4</strong><div class="sub"><strong>Boundaries:</strong> Controller maps HTTP→use-case input; use-case has no HTTP types and no raw SQL; repository still only stores.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.5</strong><div class="sub"><strong>Do not add</strong> a use-case layer for a single CRUD path — ceremony costs more than it returns (industry rule of thumb).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.6</strong><div class="sub">If added, folder shape becomes: controller → use-case → (domain/service) → repository — still one feature folder.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.7</strong><div class="sub">Trigger: second write must commit with the first (multi-resource unit of work) → consider the use-case layer.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.8</strong><div class="sub">Smell: same flow copy-pasted in controller + CLI/queue → extract one shared use-case before the copies drift.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.9</strong><div class="sub">Use-case <strong>orchestrates only</strong> — business rules stay in domain/entity (or domain service), not in the use-case body.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.10</strong><div class="sub">Transaction opens and closes in the application/use-case layer — never only in controller or only in repository (no partial commits).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.11</strong><div class="sub">All inbound adapters (HTTP, CLI, queue consumer, job) call the same use-case — one path for the operation.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.12</strong><div class="sub">Naming vocabulary chosen: ApplicationService (the layer) vs UseCase (one verb) — one set, used consistently.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.13</strong><div class="sub">Tests: use-case unit tests use fake repository — no HTTP stack in those tests.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.14</strong><div class="sub">If 4th not used → stay at 3 (group 1). If used → 6.1–6.13 all ticked → open <strong>group 7</strong>.</div></div></li>
-    </ul>
-  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;box-shadow:0 1px 0 rgba(0,0,0,.03);">
+  <div id="be-lvl4" class="section-divider" style="margin-top:.5rem;"><span style="color:#BF6C0D;">Level 4 — Extra layers (only if Level 1 criteria fire)</span></div>
 
+    <p class="muted" style="margin:-.5rem 0 1rem;">Default is skip. Add 4th or 5th only with written criteria from Level 1 — then follow these checklists.</p>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 · Fourth layer — when and what</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Fourth layer is <strong>Application / Use-Case</strong> — sits between Controller and Service/Domain. Only added when 1.2 criteria fire.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub"><strong>Why it appears:</strong> (a) Service grew past one screen with mixed workflows · (b) Same operation driven by HTTP + CLI + queue — shared orchestration needed.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub"><strong>What to design:</strong> one use-case class = one public method (e.g. PlaceOrder.execute) that loads → calls domain rules → saves → dispatches events.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.4</strong><div class="sub"><strong>Boundaries:</strong> Controller maps HTTP→use-case input; use-case has no HTTP types and no raw SQL; repository still only stores.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.5</strong><div class="sub"><strong>Do not add</strong> a use-case layer for a single CRUD path — ceremony costs more than it returns (industry rule of thumb).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.6</strong><div class="sub">If added, folder shape becomes: controller → use-case → (domain/service) → repository — still one feature folder.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.7</strong><div class="sub">Trigger: second write must commit with the first (multi-resource unit of work) → consider the use-case layer.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.8</strong><div class="sub">Smell: same flow copy-pasted in controller + CLI/queue → extract one shared use-case before the copies drift.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.9</strong><div class="sub">Use-case <strong>orchestrates only</strong> — business rules stay in domain/entity (or domain service), not in the use-case body.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.10</strong><div class="sub">Transaction opens and closes in the application/use-case layer — never only in controller or only in repository (no partial commits).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.11</strong><div class="sub">All inbound adapters (HTTP, CLI, queue consumer, job) call the same use-case — one path for the operation.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.12</strong><div class="sub">Naming vocabulary chosen: ApplicationService (the layer) vs UseCase (one verb) — one set, used consistently.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.13</strong><div class="sub">Tests: use-case unit tests use fake repository — no HTTP stack in those tests.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>6.14</strong><div class="sub">If 4th not used → stay at 3 (group 1). If used → 6.1–6.13 all ticked → open <strong>group 7</strong>.</div></div></li>
+      </ul>
+    </div>
   <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
-    <div class="pill" style="background:#BF2D6E;color:#fff;">7 · Fifth layer + edge layers — when and what</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.1</strong><div class="sub"><strong>Fifth layer = Domain isolation</strong> (Clean/Hex rings) — only when business rules are complex (pricing, state machines, regulations).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.2</strong><div class="sub"><strong>What to design:</strong> pure domain (entities + rules) with zero framework/HTTP/ORM imports; dependencies point inward; repo implements a domain interface.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.3</strong><div class="sub"><strong>Why fifth:</strong> domain must survive framework swap and be unit-tested without DB — not because “more layers = better”.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.4</strong><div class="sub"><strong>Edge layers are NOT mid-stack count:</strong> API Gateway, BFF, middleware, DTO/mappers sit at the border or are helpers — do not count them as layer 4/5.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.5</strong><div class="sub"><strong>BFF rule:</strong> add only when a second client shape truly diverges; still not a business layer in the middle.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.6</strong><div class="sub"><strong>Hard cap:</strong> stop at 5 mid-stack layers. Six+ = process/team problem — fix ownership before adding boxes.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.7</strong><div class="sub"><strong>Kind catalog:</strong> 4th = Use-Case · 5th = Domain · edges = Gateway/BFF/Middleware · helpers = DTO/Mapper (not layers).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.8</strong><div class="sub">Gate: groups 1–7 ticked (3-layer locked OR 4/5 with written criteria) → open <strong>API</strong>.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.9</strong><div class="sub">Dependency rule: source dependencies point <strong>inward only</strong> — domain never imports HTTP, ORM, or framework packages.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.10</strong><div class="sub">Rich domain, not anemic: invariants live on entities/value objects — not drained into use-cases or controllers.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.11</strong><div class="sub">Domain inventory: entities · value objects · domain services · domain events · domain errors · repository <strong>interfaces</strong> (impl stays in infrastructure).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.12</strong><div class="sub">Skip 5th when: MVP · few endpoints · admin CRUD · glue service · team will not enforce boundaries — stay at 3 (or 4 if criteria fire).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.13</strong><div class="sub">Gateway: routing, authn, TLS, rate limit only — no business logic or client aggregation in gateway config.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.14</strong><div class="sub">BFF: thin shaping for <strong>one</strong> client experience · no domain rules · one BFF per experience (web/mobile), not per microservice.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.15</strong><div class="sub">Edge is not the authz system — fine-grained record authorization stays in the service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.16</strong><div class="sub">Hex vocabulary (port/adapter) optional — documented if used; do not force five vertical rings on a small app.</div></div></li>
-    </ul>
+      <div class="pill" style="background:#BF2D6E;color:#fff;">7 · Fifth layer + edge layers — when and what</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.1</strong><div class="sub"><strong>Fifth layer = Domain isolation</strong> (Clean/Hex rings) — only when business rules are complex (pricing, state machines, regulations).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.2</strong><div class="sub"><strong>What to design:</strong> pure domain (entities + rules) with zero framework/HTTP/ORM imports; dependencies point inward; repo implements a domain interface.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.3</strong><div class="sub"><strong>Why fifth:</strong> domain must survive framework swap and be unit-tested without DB — not because “more layers = better”.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.4</strong><div class="sub"><strong>Edge layers are NOT mid-stack count:</strong> API Gateway, BFF, middleware, DTO/mappers sit at the border or are helpers — do not count them as layer 4/5.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.5</strong><div class="sub"><strong>BFF rule:</strong> add only when a second client shape truly diverges; still not a business layer in the middle.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.6</strong><div class="sub"><strong>Hard cap:</strong> stop at 5 mid-stack layers. Six+ = process/team problem — fix ownership before adding boxes.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.7</strong><div class="sub"><strong>Kind catalog:</strong> 4th = Use-Case · 5th = Domain · edges = Gateway/BFF/Middleware · helpers = DTO/Mapper (not layers).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.8</strong><div class="sub">Gate: groups 1–7 ticked (3-layer locked OR 4/5 with written criteria) → open <strong>API</strong>.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.9</strong><div class="sub">Dependency rule: source dependencies point <strong>inward only</strong> — domain never imports HTTP, ORM, or framework packages.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.10</strong><div class="sub">Rich domain, not anemic: invariants live on entities/value objects — not drained into use-cases or controllers.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.11</strong><div class="sub">Domain inventory: entities · value objects · domain services · domain events · domain errors · repository <strong>interfaces</strong> (impl stays in infrastructure).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.12</strong><div class="sub">Skip 5th when: MVP · few endpoints · admin CRUD · glue service · team will not enforce boundaries — stay at 3 (or 4 if criteria fire).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.13</strong><div class="sub">Gateway: routing, authn, TLS, rate limit only — no business logic or client aggregation in gateway config.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.14</strong><div class="sub">BFF: thin shaping for <strong>one</strong> client experience · no domain rules · one BFF per experience (web/mobile), not per microservice.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.15</strong><div class="sub">Edge is not the authz system — fine-grained record authorization stays in the service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>7.16</strong><div class="sub">Hex vocabulary (port/adapter) optional — documented if used; do not force five vertical rings on a small app.</div></div></li>
+      </ul>
+    </div>
   </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;box-shadow:0 1px 0 rgba(0,0,0,.03);">
+  <div id="be-lvl5" class="section-divider" style="margin-top:.5rem;"><span style="color:#0D7FBF;">Level 5 — Entry points &amp; indexes (doors, not layers)</span></div>
+
+    <p class="muted" style="margin:-.5rem 0 1rem;">Every door reaches Service. Indexes stay owned by Physical. The 3-layer lock never changes here.</p>
+
   <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
-    <div class="pill" style="background:#0D7FBF;color:#fff;">8 · Entry points &amp; indexes — not extra layers</div>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.1</strong><div class="sub">Scheduler / queue worker / CLI = <strong>entry points, not layers</strong> — they replace the controller as the door; still Service → Repository.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.2</strong><div class="sub">Job/cron code holds no business rules and no SQL — only triggers and calls the feature’s service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.3</strong><div class="sub">Long jobs: idempotent, retry, timeout — same job twice must not double-apply.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.4</strong><div class="sub">Many doors + fat shared flow → then 4th Use-Case (group 6). Scheduler alone never forces a new layer.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.5</strong><div class="sub">Indexes owned by Physical/Database for named queries — repository uses them; jobs never CREATE INDEX in cron.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.6</strong><div class="sub">Job query patterns named in Inputs/Physical so the index plan covers batch reads.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.7</strong><div class="sub">Gate remains item 7.8 — entry points do not change the 3-layer lock.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.8</strong><div class="sub">Every door named in Inputs: REST · gRPC · GraphQL · CLI · queue · webhook · WebSocket/SSE · scheduler · file watcher — each reaches Service; none is a layer by itself.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.9</strong><div class="sub">Sync doors: timeout on every outbound call + circuit breaker / fail-fast on dependency (ties Contract Stage 2 1.5) — no silent hang at the door.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.10</strong><div class="sub">Async failure path comes from Contract Stage 4 1.8 (retry → DLQ → alert) — Layers only require the job still calls Service; never drop messages silently.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.11</strong><div class="sub">Health / readiness endpoint = ops entry, not a business layer — infrastructure only; never counted in the 3-layer lock (ties Contract 1.8).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.12</strong><div class="sub">Index DDL ships only as migrations — never ad-hoc in app boot, cron, or hotfix (extends 8.5; ties Migrations 1.2 / 3.x).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.13</strong><div class="sub">Unused-index review on a schedule (~30 days no use → list for drop) — shape stays Physical; Layers only require the review runs.</div></div></li>
-    </ul>
+      <div class="pill" style="background:#0D7FBF;color:#fff;">8 · Entry points &amp; indexes — not extra layers</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.1</strong><div class="sub">Scheduler / queue worker / CLI = <strong>entry points, not layers</strong> — they replace the controller as the door; still Service → Repository.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.2</strong><div class="sub">Job/cron code holds no business rules and no SQL — only triggers and calls the feature’s service.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.3</strong><div class="sub">Long jobs: idempotent, retry, timeout — same job twice must not double-apply.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.4</strong><div class="sub">Many doors + fat shared flow → then 4th Use-Case (group 6). Scheduler alone never forces a new layer.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.5</strong><div class="sub">Indexes owned by Physical/Database for named queries — repository uses them; jobs never CREATE INDEX in cron.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.6</strong><div class="sub">Job query patterns named in Inputs/Physical so the index plan covers batch reads.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.7</strong><div class="sub">Gate remains item 7.8 — entry points do not change the 3-layer lock.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.8</strong><div class="sub">Every door named in Inputs: REST · gRPC · GraphQL · CLI · queue · webhook · WebSocket/SSE · scheduler · file watcher — each reaches Service; none is a layer by itself.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.9</strong><div class="sub">Sync doors: timeout on every outbound call + circuit breaker / fail-fast on dependency (ties Contract Stage 2 1.5) — no silent hang at the door.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.10</strong><div class="sub">Async failure path comes from Contract Stage 4 1.8 (retry → DLQ → alert) — Layers only require the job still calls Service; never drop messages silently.</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.11</strong><div class="sub">Health / readiness endpoint = ops entry, not a business layer — infrastructure only; never counted in the 3-layer lock (ties Contract 1.8).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.12</strong><div class="sub">Index DDL ships only as migrations — never ad-hoc in app boot, cron, or hotfix (extends 8.5; ties Migrations 1.2 / 3.x).</div></div></li>
+        <li><div class="check-icon"></div><div class="check-label"><strong>8.13</strong><div class="sub">Unused-index review on a schedule (~30 days no use → list for drop) — shape stays Physical; Layers only require the review runs.</div></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 
