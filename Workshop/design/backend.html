@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.207</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.208</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -1401,10 +1401,111 @@ code {
 
 <section id="be-integrations" class="page" role="tabpanel">
   <h1>Backend Integrations</h1>
-  <p class="lead">Email, payment, other systems — timeouts and retries. Structure frozen — deep dive next.</p>
-  <div class="card" style="border:2px solid #BF2D6E;background:#FCEEF4;">
-    <div class="pill" style="background:#BF2D6E;color:#fff;">Pending deep dive</div>
-    <p class="muted" style="margin:0;">Integration checklist arrives in the deep-dive pass.</p>
+  <p class="lead">Five levels: inventory → outbound resilience → webhooks → vendor change → operate. Sources: integration playbooks · OWASP Webhook · Stripe/GitHub practice · ACL pattern. Vendor contract document lives in <strong>Contract Stage 5</strong>.</p>
+
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Integration levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">INT L1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Inventory &amp; ownership</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What vendors · what data crosses · SLA/sandbox · who owns and who to call.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">INT L2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Outbound calls</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Timeouts · bounded retries · circuit breaker · rate limits · idempotency · ACL · fallback.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">INT L3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Webhooks in &amp; out</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">HMAC · timestamp · dedupe · fast 2xx + queue · secret rotation · SSRF on send.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">INT L4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Vendor change</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Version + EOL buffer · contract tests · sandbox ≠ prod · changelog watch.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">INT L5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Operate &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Metrics · gap alerts · runbooks · reconciliation · gate to Errors.</div>
+    </div>
+  </div>
+
+  <div class="level-box" data-level="INT L1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="int-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">INT L1 — Inventory &amp; ownership (first)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Know every integration before you code it. Unowned or undocumented integrations become silent outages.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">INT L1 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.1</strong><div class="sub"><strong>Integration inventory</strong> — each vendor: purpose · direction (out / in / both) · owner · auth type recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.2</strong><div class="sub"><strong>Data minimization</strong> — exact fields crossing the boundary · PII/legal basis · retention noted.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.3</strong><div class="sub"><strong>Vendor readiness</strong> — SLA · status page URL · deprecation policy · sandbox availability checked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.4</strong><div class="sub"><strong>Escalation path</strong> — vendor contact + internal on-call named for this integration.</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="INT L2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="int-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">INT L2 — Outbound calls (resilience)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Assume the vendor will be slow, down, or lying about success. Bound every call and every retry.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">INT L2 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.5</strong><div class="sub"><strong>Timeouts</strong> — connect + response budgets written for every outbound call; no infinite waits.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.6</strong><div class="sub"><strong>Bounded retries</strong> — exponential backoff + jitter · retry budget · only when idempotent (ties Layers 5.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.7</strong><div class="sub"><strong>Circuit breaker</strong> — open after N failures · fail fast · half-open probe on recovery.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.8</strong><div class="sub"><strong>Rate limits</strong> — honor 429 + Retry-After · client-side throttle · concurrency cap.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.9</strong><div class="sub"><strong>Write idempotency</strong> — idempotency key or dedupe so retries never double-charge or double-write.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.10</strong><div class="sub"><strong>Anti-corruption adapter</strong> — vendor types never enter the domain; stable internal interface only (ACL).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.11</strong><div class="sub"><strong>Validate responses</strong> — schema check at the edge · keep raw vendor error code · map to internal errors.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.12</strong><div class="sub"><strong>Fallback path</strong> — when vendor is down: queue · cache · feature-off · clear client error — written, not improvised.</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="INT L3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="int-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">INT L3 — Webhooks in &amp; out</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Inbound: prove the sender and never process twice. Outbound: sign, allowlist, and prove delivery. (OWASP Webhook · Stripe/GitHub practice.)</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">INT L3 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.13</strong><div class="sub"><strong>HMAC verify</strong> — HMAC-SHA256 over the <strong>raw body</strong> · constant-time compare · fail before parse/side effects.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.14</strong><div class="sub"><strong>Timestamp window</strong> — signed timestamp · reject outside ~5 min · reject future times · NTP-synced clocks.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.15</strong><div class="sub"><strong>Dedupe + replay store</strong> — unique event id constraint · store delivery id for at least the replay window.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.16</strong><div class="sub"><strong>Fast 2xx, then queue</strong> — durable store first · ack quickly · process async so sender never times out mid-work.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.17</strong><div class="sub"><strong>Idempotent handler</strong> — same event twice = one effect (keyed on event id or business key).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.18</strong><div class="sub"><strong>Secret rotation</strong> — webhook signing secret rotated with overlap · old secret valid until window drains.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.19</strong><div class="sub"><strong>Status policy</strong> — 4xx permanent (bad signature/schema) stop · 5xx temporary so sender retries.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.20</strong><div class="sub"><strong>Outbound webhooks</strong> — sign payloads · destination allowlist (SSRF) · delivery evidence retained (ties AU.25).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="INT L4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="int-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">INT L4 — Vendor change (survive upgrades)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Vendors change without asking. Buffer EOL dates and test only the assumptions you actually depend on.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">INT L4 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.21</strong><div class="sub"><strong>Version + EOL buffer</strong> — active vendor version recorded · migration lead time before announced EOL.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.22</strong><div class="sub"><strong>Contract tests</strong> — scheduled checks on fields · status codes · rate headers you rely on (sandbox or recorded fixtures).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.23</strong><div class="sub"><strong>Sandbox ≠ prod</strong> — differences noted (limits, latency, data) · never copy production PII into sandbox.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.24</strong><div class="sub"><strong>Changelog watch</strong> — vendor release notes monitored · breaking-change plan (adapter + pin version) ready.</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="INT L5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="int-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">INT L5 — Operate &amp; ship gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">An integration is done when you can see it fail, explain it, and recover it.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">INT L5 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.25</strong><div class="sub"><strong>Integration metrics</strong> — timeout rate · retry volume · circuit state · fallback usage · vendor 4xx/5xx · quota.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.26</strong><div class="sub"><strong>Gap alerts</strong> — missing expected events (e.g. daily file absent) · latency drift · circuit open → page owner.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.27</strong><div class="sub"><strong>Runbooks</strong> — vendor outage · leaked webhook secret · quarterly replay drill — written and accessible.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.28</strong><div class="sub"><strong>Reconciliation</strong> — periodic compare of our state vs vendor state · gaps found, owned, and fixed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.29</strong><div class="sub"><strong>Gate:</strong> IN.1–IN.28 ticked → open <strong>Errors</strong> (then Output).</div></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 
