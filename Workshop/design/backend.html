@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.201</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.202</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -1260,10 +1260,112 @@ code {
 
 <section id="be-auth" class="page" role="tabpanel">
   <h1>Backend Auth &amp; security</h1>
-  <p class="lead">Who may call, tokens, validation, rate limits. Structure frozen — deep dive next.</p>
-  <div class="card" style="border:2px solid #BF6C0D;background:#FAF2E6;">
-    <div class="pill" style="background:#BF6C0D;color:#fff;">Pending deep dive</div>
-    <p class="muted" style="margin:0;">Security checklist arrives in the deep-dive pass.</p>
+  <p class="lead">Five levels: choose the method → harden tokens → authorize every object → stop abuse → verify and ship. Sources: OWASP API Top 10 2023 · OWASP Cheat Sheets · ASVS · NIST SP 800-63B · OAuth 2.1.</p>
+
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Auth levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Auth L1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Choose auth method</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">OAuth 2.1 / OIDC for users · API keys for apps · no custom schemes · MFA when risk demands it.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Auth L2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Tokens &amp; sessions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Short JWTs · strict claim checks · refresh rotation · revocation · key hashing/scopes/rotation.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Auth L3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Authorization</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Deny by default · object + function + field checks · least-privilege scopes · server-side only.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Auth L4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Abuse, secrets &amp; transport</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Login rate limits · NIST lockout · password rules · vault secrets · HTTPS · safe CORS.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Auth L5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Verify &amp; ship</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Auth logs · attack tests · security sign-off · gate to Integrations.</div>
+    </div>
+  </div>
+
+  <div class="level-box" data-level="Auth L1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="auth-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Auth L1 — Choose auth method (first)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">How callers prove identity. OWASP: OAuth is not authentication by itself; API keys are not authentication for users. Pick proven libraries only.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">Auth L1 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.1</strong><div class="sub"><strong>Method per audience</strong> — users → OAuth 2.1 + OIDC (ID token) · apps/partners → API keys or mTLS · services → short-lived tokens; no custom auth schemes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.2</strong><div class="sub"><strong>Endpoint inventory</strong> — every path marked public · authenticated · admin; unlisted paths default to authenticated (deny by default).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.3</strong><div class="sub"><strong>No security questions</strong> — ASVS excludes knowledge-based auth; recovery uses bound authenticators (current password / passkey).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.4</strong><div class="sub"><strong>MFA when risk demands</strong> — admin, payments, PII export require MFA; phishing-resistant (FIDO2/passkeys) preferred for high AAL (NIST 800-63B).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.5</strong><div class="sub"><strong>Transport first</strong> — HTTPS only on every auth endpoint; credentials never in URL, query, or referrer (ties BE2.48).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Auth L2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="auth-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Auth L2 — Tokens &amp; sessions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Tokens prove identity for a short time. Validate hard on every request; rotate and revoke like production credentials.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">Auth L2 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.6</strong><div class="sub"><strong>Access token ≤ 15 min</strong> — short-lived JWT; longer is a liability; refresh 60s before expiry (not after 401).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.7</strong><div class="sub"><strong>Refresh rotation</strong> — new refresh token on every use; reuse detected → revoke session family (OWASP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.8</strong><div class="sub"><strong>JWT validation on every call</strong> — signature · exp · iss · aud · nbf; reject <code>alg:none</code> and weak algorithms (OWASP API2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.9</strong><div class="sub"><strong>Revocation path</strong> — logout / high-risk event denylists <code>jti</code> (or forces short TTL); password reset revokes sessions + refresh tokens.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.10</strong><div class="sub"><strong>API keys hashed + scoped</strong> — store hash only · one key per consumer · least-privilege scopes · never share across consumers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.11</strong><div class="sub"><strong>Key rotation with grace</strong> — overlap window, then revoke (mark revoked, keep for audit); signing keys on a rotation schedule.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.12</strong><div class="sub"><strong>Never log or URL tokens</strong> — Authorization header only; full key/value redacted in logs and error bodies.</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Auth L3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="auth-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Auth L3 — Authorization (who may touch what)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Authentication = who you are. Authorization = what you may do. Most API breaches are missing authZ checks, not bad crypto.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">Auth L3 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.13</strong><div class="sub"><strong>Deny by default</strong> — no allow rule → deny; public endpoints listed explicitly (ties BE2.6 / AU.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.14</strong><div class="sub"><strong>Object-level check (BOLA)</strong> — every record read/write verifies ownership or permission on that id; changing the id must not leak another user’s data (OWASP API1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.15</strong><div class="sub"><strong>Function-level check (BFLA)</strong> — admin/privileged actions require the role even if the caller is authenticated (OWASP API5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.16</strong><div class="sub"><strong>Field-level authz</strong> — response allowlist; clients never receive fields their role cannot see (ties BE2.49 / OWASP API3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.17</strong><div class="sub"><strong>Server-side only</strong> — all checks in service layer or gateway; client-side “hidden” buttons are not security (OWASP ASVS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.18</strong><div class="sub"><strong>Model named</strong> — RBAC or ABAC written down: roles/attributes, scope→permission map, reviewed when features ship.</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Auth L4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="auth-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Auth L4 — Abuse, secrets &amp; transport</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Stop brute force, keep secrets out of git, and lock the wire.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">Auth L4 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.19</strong><div class="sub"><strong>Login/token rate limits</strong> — stricter than general API limits on auth endpoints; 429 + Retry-After (ties BE2.23 / BE2.47).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.20</strong><div class="sub"><strong>Lockout policy</strong> — consecutive failed attempts limited (NIST 800-63B-4: ≤100 ceiling; teams often 5–10); observation window + duration recorded.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.21</strong><div class="sub"><strong>Password rules (NIST)</strong> — length ≥12 (support ≥64) · blocklist of common/leaked passwords · no forced periodic rotation · no security questions.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.22</strong><div class="sub"><strong>Secrets in vault/env</strong> — client secrets, JWT keys, DB creds never in git or images; rotation owner named (ties Inputs 5.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.23</strong><div class="sub"><strong>CORS safe</strong> — explicit origins; never <code>*</code> with credentials (ties Contract 1.8 / BE2.48).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.24</strong><div class="sub"><strong>CSRF only if cookies</strong> — Bearer headers are not auto-sent cross-site; cookie sessions need CSRF tokens + SameSite.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.25</strong><div class="sub"><strong>SSRF guard on outbound</strong> — user-supplied URLs allowlisted (HTTPS only); block link-local/metadata IPs (OWASP API7).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Auth L5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="auth-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Auth L5 — Verify &amp; ship</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Auth is done when it is logged, tested under attack, and signed off.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">Auth L5 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.26</strong><div class="sub"><strong>Auth event logs</strong> — success + failure authN/authZ with caller id, ip, path; never log passwords/tokens/PII (ties BE2.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.27</strong><div class="sub"><strong>Attack tests in CI</strong> — alg:none · expired token · wrong aud · IDOR/BOLA · privilege escalation cases must fail closed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.28</strong><div class="sub"><strong>Security scan</strong> — OWASP ZAP (or equiv.) clean on public endpoints before release (ties BE2.55 stages).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.29</strong><div class="sub"><strong>Key/scope audit</strong> — unused or over-scoped keys listed for revocation; issuance/rotation/revocation audited.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.30</strong><div class="sub"><strong>Gate:</strong> AU.1–AU.29 ticked → open <strong>Integrations</strong> (then Errors → Output).</div></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 
