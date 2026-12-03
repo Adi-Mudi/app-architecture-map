@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.178</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.184</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -728,209 +728,302 @@ code {
 
 <section id="be-inputs" class="page" role="tabpanel">
   <h1>Backend Inputs</h1>
-  <p class="lead">What you settle before designing features and layers. Moved from Overview — deep dive later.</p>
+  <p class="lead">Entry gate: documents and decisions you must have <strong>before</strong> designing layers or endpoints. What to receive only — no how-to. Industry checklist (ISO 29148 · SRS · API planning guides).</p>
 
-<h2>What counts as a "feature"?</h2>
-  <p>A feature is a thing your user cares about — not a technical concept. Features match pages or major workflows in your app. If a user would say "I want to <em>track my orders</em>" or "<em>see my customers</em>", those are features.</p>
-
-  <div class="rule">
-    <strong>Rule</strong>
-    One feature = one folder. One folder = three layers (controller, service, repository). Never let one layer call another feature's layer directly — go through the other feature's service.
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 720 110" width="100%" style="max-width:720px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="bei-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="160" height="44" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+      <text x="90" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2E9E6B">Database done</text>
+      <text x="90" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">ERD + Select</text>
+      <line x1="175" y1="52" x2="225" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#bei-arr)"/>
+      <rect x="230" y="30" width="170" height="44" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+      <text x="315" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">BE Inputs</text>
+      <text x="315" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">docs received</text>
+      <line x1="405" y1="52" x2="455" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#bei-arr)"/>
+      <rect x="460" y="30" width="170" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="545" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">Layers</text>
+      <text x="545" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">then API…</text>
+      <text x="360" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Missing document → STOP · pending with owner · never start Layers on blanks</text>
+    </svg>
   </div>
 
-  <div id="be-l2" class="section-divider"><span>Level 2 — Each feature (one checklist per feature)</span></div>
-
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Scope</span> <span style="color:var(--fg-muted);">BE2.1 &ndash; BE2.3 &middot; ID, contract, tables</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Behavior</span> <span style="color:var(--fg-muted);">BE2.4 &ndash; BE2.7 &middot; validation, errors, auth, transactions</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Output</span> <span style="color:var(--fg-muted);">BE2.8 &ndash; BE2.10 &middot; logging, tests, performance</span></div>
-  </div>
-
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Scope</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.1 &middot; SCOPE &mdash; the feature ID and acceptance criteria are fixed</strong><div class="sub">The feature carries a FEAT-NNN ID and Given/When/Then criteria from the Requirements stage. Design starts only with both present.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.2 &middot; CONTRACT &mdash; every endpoint this feature needs is written</strong><div class="sub">Method, path, request shape, success and each error case exist in the OpenAPI file before code begins.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.3 &middot; TABLES &mdash; tables and migration are sketched</strong><div class="sub">Which tables this feature reads or writes, which are new, which are shared. The migration is drafted with its rollback note.</div></div></li>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Upstream documents — received with version?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Requirements / SRS or Feature Spec for this slice — version + date (ISO 29148-quality: testable, not vague).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">NFR register with <strong>numbers</strong> (latency, availability, security) — not “fast/secure”.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Database design received: ERD + dictionary + migration plan path (<code>docs/db/</code>).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Select rules locked (engine, naming, time, PK style) — backend follows them, does not re-decide.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Stack / hosting constraint recorded (from TRD or Select): language, runtime, deploy target.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Compliance / data class (PHI/PCI/GDPR or none) forwarded from Inputs/Security — drives auth and logging.</div></div></li>
     </ul>
   </div>
-</div>
 
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Behavior</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.4 &middot; VALIDATION INPUTS &mdash; which fields, which rules</strong><div class="sub">List each input and its validation: type, range, format. Shape rules go to the controller, business rules to the service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.5 &middot; ERROR CASES &mdash; every contract error has an owner</strong><div class="sub">Each error in the contract maps to the condition that raises it and the layer that raises it. No error exists without a cause.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.6 &middot; AUTHORIZATION &mdash; who can call each endpoint, on whose records</strong><div class="sub">Roles and record ownership decided per endpoint. Public endpoints are stated explicitly.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.7 &middot; TRANSACTIONS &mdash; what must commit together</strong><div class="sub">Name the operations that succeed or fail as one unit. Anything outside the unit may be eventually consistent.</div></div></li>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Product &amp; people — who and what for?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Scope + out-of-scope for this feature written — what the backend will NOT do.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">User roles received (from Requirements): who calls which capability.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">One realistic consumer flow written end-to-end (web or mobile path through this API).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Acceptance criteria for the feature (Given/When/Then) fixed before design.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Integrations list (if any): email, payment, webhooks — owner and failure expectation named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Who signs API/security decisions (product + tech) named — pre-dev review done or scheduled.</div></div></li>
     </ul>
   </div>
-</div>
 
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Output</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.8 &middot; LOGGING &mdash; which events and errors are recorded</strong><div class="sub">Significant actions produce structured log entries with a correlation ID. No sensitive data is ever logged.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.9 &middot; TESTS &mdash; one test planned per layer</strong><div class="sub">Unit test for the service rules, integration test for repository SQL, contract test for each endpoint. Planned before code, written with code.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.10 &middot; PERFORMANCE &mdash; which queries must stay fast</strong><div class="sub">Name the hot paths and their index support. A feature that reads a table without an index plan is not designed yet.</div></div></li>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">3 · Feature brief — this slice only</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Feature ID (FEAT-NNN) + one-line outcome (“user can track orders”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">What counts as a feature (plain): a thing the user cares about — not a technical module.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Consumers listed: which clients (web, mobile, partner) will call this backend.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Rough endpoint count / resources named (detail lives in API tab after Layers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">Dependency on other features/services noted (or “none”).</div></div></li>
     </ul>
   </div>
-</div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">4 · Gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Every line above: received · or “pending” with owner + date — no silent blanks.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Any missing upstream doc blocks Layers — STOP, do not design on guesses.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Receipt logged: document name · version · date · who provided it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Gate: groups 1–5 ticked (or pendings owned) → open <strong>Layers</strong>.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Entry policies — decided before Layers?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Auth mechanism chosen: session · bearer token · OAuth/OIDC · API key — one primary path recorded (how, not only who).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">PII / sensitive inventory for this feature: fields or “none” — beyond compliance flag alone.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Environments + secrets plan: dev/staging/prod; secrets via env or secret manager — never in git.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Rate-limit / abuse policy stated (or explicit “defer to Auth tab with owner”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Versioning / backward-compat policy stated (or “defer to API tab”) — oldest client must keep working.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Cost / timeline / milestone constraint from discovery recorded (budget or date, not blank).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Data residency / retention / consent noted (or “not applicable” with reason) if 1.6 applies to this feature.</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC/IEEE 29148 · discovery/SRS packages · API design-before-code checklists · secure API guides. Per-feature endpoint design (BE2.x) lives in the <strong>API</strong> tab.</p>
 </section>
 
 <section id="be-layers" class="page" role="tabpanel">
   <h1>Backend Layers</h1>
   <p class="lead">Three layers in every feature folder — structure, boundaries, controller/service/repository. Moved from Overview.</p>
 
-  <div id="be-l1" class="section-divider"><span>Level 1 — Whole back end (decided once)</span></div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">How many layers? — decision flow (animated)</div>
+    <p style="font-size:.85rem;color:var(--fg-muted);margin:.2rem 0 .6rem;"><strong>LOCKED: always 3 layers</strong> — Controller → Service → Repository. Criteria below are for rare re-evaluation only; default never changes.</p>
+    <div style="overflow-x:auto;">
+      <svg viewBox="0 0 980 280" width="100%" style="max-width:980px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="lc-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+          <marker id="lc-yes" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#BF6C0D"/></marker>
+          <marker id="lc-no" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0D7FBF"/></marker>
+        </defs>
 
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A · Layer Structure</span> <span style="color:var(--fg-muted);">BE1.1 &ndash; BE1.5 &middot; folder tree &middot; feature rules</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B · Boundaries</span> <span style="color:var(--fg-muted);">BE1.6 &ndash; BE1.9 &middot; BE1.13 &middot; validation / errors / transactions / auth / locking</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C · Data Rule</span> <span style="color:var(--fg-muted);">BE1.10 &middot; column vs table</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#BF6C0D;font-weight:700;">D · Background &amp; Cache</span> <span style="color:var(--fg-muted);">BE1.11 &middot; caching &nbsp; BE1.12 &middot; background jobs</span></div>
-  </div>
+        <line x1="120" y1="48" x2="280" y2="48" stroke="#5A6072" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle r="4" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M120,48 L280,48"/></circle>
 
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Layer Structure</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.1 &middot; LAYER ORDER &mdash; Controller &rarr; Service &rarr; Repository, never skipped</strong><div class="sub">Every request travels the full path in order. No layer reaches past its neighbour: the controller never talks to the repository, the service never handles HTTP objects.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.2 &middot; FEATURE FOLDERS &mdash; one feature = one folder = three layers</strong><div class="sub">Each feature owns one folder holding its controller, service and repository. The folder tree in the reference section below is the shape every feature follows.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.3 &middot; WHAT COUNTS AS A FEATURE &mdash; a thing the user cares about</strong><div class="sub">Features match pages or major workflows. &ldquo;Track my orders&rdquo; is a feature; a technical concept like a serializer is not.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.4 &middot; CROSS-FEATURE CALLS &mdash; through the other feature&rsquo;s service only</strong><div class="sub">A feature never touches another feature&rsquo;s controller or repository. Communication crosses feature boundaries only service to service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.5 &middot; WHEN TO ADD A LAYER &mdash; start with three, grow only under pressure</strong><div class="sub">Add a fourth layer only when an existing layer grows too large to read in one screen. Three layers cover the vast majority of production systems.</div></div></li>
-    </ul>
-  </div>
-</div>
+        <rect x="20" y="24" width="200" height="48" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+        <text x="120" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">Start: default 3 layers</text>
+        <text x="120" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">Controller→Service→Repo</text>
 
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Boundaries</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.6 &middot; VALIDATION &mdash; shape at the edge, rules in the service</strong><div class="sub">The controller validates the shape of input: types, required fields, length. The service validates the business rules. The repository validates nothing.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.7 &middot; ERROR HANDLING &mdash; layers raise, controller maps to the contract envelope</strong><div class="sub">Lower layers raise typed errors; the controller converts them to the shared error format from the Contract tab. No layer invents its own error shape.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.8 &middot; TRANSACTIONS &mdash; the business transaction lives in the service</strong><div class="sub">A unit of work that must commit or roll back together is owned by the service. The repository executes statements; it never decides transaction boundaries.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.9 &middot; AUTHORIZATION &mdash; authenticate at the edge, verify ownership in the service</strong><div class="sub">The controller checks who is calling; the service checks whether this caller may touch this specific record. Neither check is ever skipped.</div></div></li>
-          <li><div class="check-icon"></div><div class="check-label"><strong>BE1.13 &middot; RECORD LOCKING &mdash; the service owns the lock scope</strong><div class="sub">Optimistic version checks are the default: the service compares the expected version and surfaces the contract conflict error on a miss. Pessimistic locks are taken only inside a service method, never across an HTTP call, never across a call to another feature, and always with a timeout. Transactions stay short: no external requests, no queue publishes, no slow work while a lock is held.</div></div></li>
-</ul>
-  </div>
-</div>
+        <rect x="230" y="24" width="220" height="48" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+        <text x="340" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0D7FBF">Q1 · Mostly CRUD?</text>
+        <text x="340" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">validate → save → read</text>
 
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Data Rule</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.10 &middot; TABLE DESIGN RULE &mdash; one table per real-world entity</strong><div class="sub">Ask: &ldquo;how many of this thing does one parent have?&rdquo; One &rarr; column. Many &rarr; a new table with a foreign key. Full detail in the reference section below and in the Database tab.</div></div></li>
-    </ul>
-  </div>
-</div>
+        <line x1="450" y1="48" x2="520" y2="48" stroke="#0D7FBF" stroke-width="2" marker-end="url(#lc-no)"/>
+        <text x="485" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#0D7FBF">NO</text>
+        <line x1="340" y1="72" x2="340" y2="120" stroke="#BF6C0D" stroke-width="2" marker-end="url(#lc-yes)"/>
+        <text x="360" y="100" font-size="10" font-weight="700" fill="#BF6C0D">YES</text>
 
-<div class="group-panel gp-d">
-  <div class="section-divider dg-d"><span>D · Background &amp; Cache</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.11 &middot; CACHING &mdash; decide once what may be cached</strong><div class="sub">State the caching policy before the first feature: which data is cacheable, where it lives (client, API layer, database), its time-to-live, and its invalidation rule. Default is uncached. Every cache entry must have an eviction story &mdash; a cache without an invalidation plan is stale data waiting to happen.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE1.12 &middot; BACKGROUND JOBS &mdash; long work never runs inside a request</strong><div class="sub">Scrapers, exports, notifications and imports run in background workers, not on the request path. Each job defines: input, retry policy, idempotency (running twice must not corrupt data), and failure alerting. The request only enqueues the job and returns immediately.</div></div></li>
-    </ul>
-  </div>
-</div>
+        <rect x="230" y="120" width="220" height="48" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
+        <text x="340" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#1E7A54">Stay at 3 layers</text>
+        <text x="340" y="156" text-anchor="middle" font-size="10" fill="#1A1D23">ship · do not over-design</text>
 
-<div id="be-l3" class="section-divider"><span>Level 3 — Each layer (design checks per layer)</span></div>
+        <rect x="530" y="24" width="220" height="48" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+        <text x="640" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#BF6C0D">Q2 · Why leave 3?</text>
+        <text x="640" y="60" text-anchor="middle" font-size="10" fill="#1A1D23">pick the ONE reason</text>
 
-    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Controller</span> <span style="color:var(--fg-muted);">BE3.1 &ndash; BE3.2 &middot; does / never</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Service</span> <span style="color:var(--fg-muted);">BE3.3 &ndash; BE3.4 &middot; does / never</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Repository</span> <span style="color:var(--fg-muted);">BE3.5 &ndash; BE3.6 &middot; does / never</span></div>
-  </div>
+        <line x1="640" y1="72" x2="640" y2="110" stroke="#5A6072" stroke-width="2" marker-end="url(#lc-arr)"/>
 
-<div class="group-panel gp-a">
-  <div class="section-divider dg-a"><span>A · Controller</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE3.1 &middot; CONTROLLER does</strong><div class="sub">Reads the request, validates input shape, checks authentication, calls exactly one service method, maps the result to the contract response, converts raised errors to the shared error envelope.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE3.2 &middot; CONTROLLER never</strong><div class="sub">Contains business rules. Writes SQL. Calls the repository directly. Holds state between requests. Formats domain objects itself &mdash; it uses the DTO from the contract.</div></div></li>
-    </ul>
-  </div>
-</div>
+        <rect x="480" y="110" width="320" height="100" rx="8" fill="#fff" stroke="#BF6C0D" stroke-width="2"/>
+        <text x="640" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#BF6C0D">Criteria (any ONE is enough)</text>
+        <text x="495" y="148" font-size="10" fill="#1A1D23">A · Service too big to read in one screen → split Use-Case/Application</text>
+        <text x="495" y="166" font-size="10" fill="#1A1D23">B · Many entry points (HTTP+CLI+queue) → shared Use-Case layer</text>
+        <text x="495" y="184" font-size="10" fill="#1A1D23">C · Domain rules complex → isolate Domain (Clean/Hex)</text>
+        <text x="495" y="202" font-size="10" fill="#1A1D23">D · 2nd client shape diverges → BFF / adapter (edge, not mid)</text>
 
-<div class="group-panel gp-b">
-  <div class="section-divider dg-b"><span>B · Service</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE3.3 &middot; SERVICE does</strong><div class="sub">Owns business rules and decisions. Validates business conditions. Owns the transaction boundary. Calls the repository through its interface. Calls other features only through their service.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE3.4 &middot; SERVICE never</strong><div class="sub">Knows HTTP or status codes. Formats responses. Touches another feature&rsquo;s repository. Decides logging format &mdash; it raises events, the platform logs them.</div></div></li>
-    </ul>
-  </div>
-</div>
+        <line x1="640" y1="210" x2="640" y2="236" stroke="#5A6072" stroke-width="2" marker-end="url(#lc-arr)"/>
 
-<div class="group-panel gp-c">
-  <div class="section-divider dg-c"><span>C · Repository</span></div>
-  <div class="card" style="margin-bottom:.75rem;">
-    <ul class="check-list">
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE3.5 &middot; REPOSITORY does</strong><div class="sub">Executes parameterized SQL only. Returns domain objects or typed errors. Uses the indexes agreed in the Database tab. One method per query the service needs.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>BE3.6 &middot; REPOSITORY never</strong><div class="sub">Contains business rules. Validates business conditions. Returns raw database rows to upper layers. Knows about HTTP, sessions, or users.</div></div></li>
-    </ul>
-  </div>
-</div>
+        <rect x="480" y="236" width="320" height="36" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+        <text x="640" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#BF2D6E">Max 4–5 layers · stop adding</text>
 
-  <div class="section-divider"><span>Reference — feature anatomy &amp; table rule (original detail)</span></div>
+        <rect x="20" y="200" width="180" height="72" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+        <text x="110" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2E9E6B">Anti-goals</text>
+        <text x="35" y="242" font-size="10" fill="#1A1D23">• no layer for “future”</text>
+        <text x="35" y="258" font-size="10" fill="#1A1D23">• no DTO-only fake layer</text>
+        <text x="35" y="272" font-size="10" fill="#1A1D23">• skip sinkhole pass-through</text>
 
-  <h2>Feature Folders</h2>
-  <p>Every feature gets its own folder. Inside each folder are the same three files (or more as the feature grows).</p>
-
-  <div class="card" style="padding:1rem 1.25rem;">
-    <div class="contract-block">
-<span class="c"># Back end file structure</span>
-backend/
-├── <span class="k">orders/</span>               <span class="c"># one feature</span>
-│   ├── <span class="v">controller.py</span>
-│   ├── <span class="v">service.py</span>
-│   └── <span class="v">repository.py</span>
-├── <span class="k">customers/</span>           <span class="c"># another feature</span>
-│   ├── <span class="v">controller.py</span>
-│   ├── <span class="v">service.py</span>
-│   └── <span class="v">repository.py</span>
-└── <span class="k">main.py</span>              <span class="c"># app entry point</span>
+        <text x="490" y="16" text-anchor="middle" font-size="10" fill="#5A6472">Default wins until a criterion is TRUE · write the reason before adding a layer</text>
+      </svg>
     </div>
   </div>
 
-  <h2>When to add more layers</h2>
-  <p>Always start with three layers. Add a fourth only when a specific layer grows too large to read in one screen. Industries use three layers for the vast majority of applications — including at Netflix, Uber, Amazon. More layers = more complexity, only justified when three is genuinely not enough.</p>
 
-  <h2>Database: Table Design Rule</h2>
-  <p>One table per real-world entity. To decide if something is a column or a new table, ask:</p>
+  <div
 
-  <div class="rule">
-    <strong>Table Design Rule</strong>
-    "One order has HOW MANY of this thing?" — If the answer is <strong>one</strong>, it is a column. If the answer is <strong>many</strong>, it is a new table with a foreign key back to the parent.
   </div>
 
-  <div class="card" style="padding:0;overflow:hidden;">
-    <table class="layer-table">
-      <thead><tr><th>Question</th><th>Answer</th><th>Result</th></tr></thead>
-      <tbody>
-        <tr><td>One customer has how many names?</td><td>One</td><td>Column: <code>name</code></td></tr>
-        <tr><td>One product has how many prices over time?</td><td>Many</td><td>New table: <code>price_history</code></td></tr>
-        <tr><td>One product has how many suppliers?</td><td>One</td><td>Column: <code>supplier</code></td></tr>
-        <tr><td>One customer has how many orders?</td><td>Many</td><td>New table: <code>orders</code></td></tr>
-      </tbody>
-    </table>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Layer selection — constant three</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1</strong><div class="sub">Three layers locked for this system: <strong>Controller → Service → Repository</strong> — every request follows this order.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2</strong><div class="sub">No fourth layer without a written reason (service unreadable in one screen · many entry points · complex domain · second divergent client).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3</strong><div class="sub">Feature folder rule: one feature = one folder = exactly these three files/roles (grow files, not layer count).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Cross-feature calls only service→service — never controller-to-controller or repo-to-repo.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Anti-goals recorded: no “future” layer · no DTO-only fake layer · no controller→repository sinkhole.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">If criteria A–D ever fire, re-open this decision with owner + date — do not silently add layers.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Controller — thin HTTP edge</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">Thin only: parse HTTP → call one service → map response — no business rules, no SQL, no transactions.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">Shape validation at the edge: type, required, length, format (DTO/FormRequest) — fail fast before service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">DTO in / DTO out — never leak database entities or secrets to the client.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Errors mapped to the shared contract envelope (status + error_code + request_id) — controller does not invent formats.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Authenticate the caller at this edge (who is calling) before invoking the service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">One endpoint → one service operation — no multi-step orchestration inside the controller.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Service — business + transactions</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1</strong><div class="sub">Business rules live here (or in domain objects the service calls) — not in controller or repository.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Authorize on records: can this caller touch this row — after controller authenticated the caller.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Transaction boundary owned here: unit of work commits or rolls back together; repo only executes statements.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Optimistic locking default: expected version check; conflict → contract error. Pessimistic lock only with timeout + reason.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">No HTTP types (Request/Response) inside the service — transport-agnostic so tests and jobs can call it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Long work (export, scrape, notify) enqueued to background — never blocks the request path.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Service methods stay readable (split when a method handles distinct workflows or grows past one screen).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Repository — data access only</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1</strong><div class="sub">Data access only: retrieve, store, remove — no business outcomes, no “if price then discount” rules.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2</strong><div class="sub">Single responsibility per method: one query intent — service composes; repo does not orchestrate workflows.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3</strong><div class="sub">Persistence mapping isolated here (rows ↔ domain) — SQL/ORM details do not leak upward.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Mockable interface for unit tests of the service — no live DB required for rule tests.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Table rule applied when sketching storage: one table per entity — “one parent has how many?” one→column, many→table.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Indexes and migrations stay owned by Database/Physical design — repo does not invent schema policy here.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Cross-cutting + gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Validation split: shape→controller · business→service · persistence constraints→repo/DB.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2</strong><div class="sub">Caching policy decided once: what is cacheable, where, TTL — before first feature ships.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Background jobs defined: input, retry, idempotency — separate from request path.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Feature folder tree matches BE1.2 layout — same three roles in every feature.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Cross-cutting defaults set — if ever adding layer 4/5, see groups 6–7 first; gate is 7.8.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">6 · Fourth layer — when and what</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Fourth layer is <strong>Application / Use-Case</strong> — sits between Controller and Service/Domain. Only added when 1.2 criteria fire.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub"><strong>Why it appears:</strong> (a) Service grew past one screen with mixed workflows · (b) Same operation driven by HTTP + CLI + queue — shared orchestration needed.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub"><strong>What to design:</strong> one use-case class = one public method (e.g. PlaceOrder.execute) that loads → calls domain rules → saves → dispatches events.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4</strong><div class="sub"><strong>Boundaries:</strong> Controller maps HTTP→use-case input; use-case has no HTTP types and no raw SQL; repository still only stores.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5</strong><div class="sub"><strong>Do not add</strong> a use-case layer for a single CRUD path — ceremony costs more than it returns (industry rule of thumb).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6</strong><div class="sub">If added, folder shape becomes: controller → use-case → (domain/service) → repository — still one feature folder.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">7 · Fifth layer + edge layers — when and what</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1</strong><div class="sub"><strong>Fifth layer = Domain isolation</strong> (Clean/Hex rings) — only when business rules are complex (pricing, state machines, regulations).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2</strong><div class="sub"><strong>What to design:</strong> pure domain (entities + rules) with zero framework/HTTP/ORM imports; dependencies point inward; repo implements a domain interface.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3</strong><div class="sub"><strong>Why fifth:</strong> domain must survive framework swap and be unit-tested without DB — not because “more layers = better”.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4</strong><div class="sub"><strong>Edge layers are NOT mid-stack count:</strong> API Gateway, BFF, middleware, DTO/mappers sit at the border or are helpers — do not count them as layer 4/5.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5</strong><div class="sub"><strong>BFF rule:</strong> add only when a second client shape truly diverges; still not a business layer in the middle.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6</strong><div class="sub"><strong>Hard cap:</strong> stop at 5 mid-stack layers. Six+ = process/team problem — fix ownership before adding boxes.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7</strong><div class="sub"><strong>Kind catalog:</strong> 4th = Use-Case · 5th = Domain · edges = Gateway/BFF/Middleware · helpers = DTO/Mapper (not layers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8</strong><div class="sub">Gate: groups 1–7 ticked (3-layer locked OR 4/5 with written criteria) → open <strong>API</strong>.</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">8 · Entry points &amp; indexes — not extra layers</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1</strong><div class="sub">Scheduler / queue worker / CLI = <strong>entry points, not layers</strong> — they replace the controller as the door; still Service → Repository.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2</strong><div class="sub">Job/cron code holds no business rules and no SQL — only triggers and calls the feature’s service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3</strong><div class="sub">Long jobs: idempotent, retry, timeout — same job twice must not double-apply.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4</strong><div class="sub">Many doors + fat shared flow → then 4th Use-Case (group 6). Scheduler alone never forces a new layer.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5</strong><div class="sub">Indexes owned by Physical/Database for named queries — repository uses them; jobs never CREATE INDEX in cron.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6</strong><div class="sub">Job query patterns named in Inputs/Physical so the index plan covers batch reads.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.7</strong><div class="sub">Gate remains item 7.8 — entry points do not change the 3-layer lock.</div></div></li>
+    </ul>
   </div>
 </section>
 
 <section id="be-api" class="page" role="tabpanel">
-  <h1>Backend API</h1>
-  <p class="lead">Routes, request/response, versioning, status codes. Structure frozen — deep dive next.</p>
-  <div class="card" style="border:2px solid #2E9E6B;background:#E6F5EE;">
-    <div class="pill" style="background:#2E9E6B;color:#fff;">Pending deep dive</div>
-    <p class="muted" style="margin:0;">OpenAPI/contract checklist arrives in the deep-dive pass.</p>
+  <h1>Backend API — per-feature design checks</h1>
+  <p class="lead">After Layers: endpoints, contract, validation, errors, authz, transactions, logging, tests, performance — one checklist per feature. Moved from Inputs (BE2.x).</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 720 110" width="100%" style="max-width:720px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="bea-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="160" height="44" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+      <text x="90" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#7C5CFC">Inputs</text>
+      <text x="90" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">docs in</text>
+      <line x1="175" y1="52" x2="225" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#bea-arr)"/>
+      <rect x="230" y="30" width="160" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="310" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">Layers</text>
+      <text x="310" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">3 layers</text>
+      <line x1="395" y1="52" x2="445" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#bea-arr)"/>
+      <rect x="450" y="30" width="170" height="44" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+      <text x="535" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2E9E6B">API</text>
+      <text x="535" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">BE2 · contract</text>
+      <text x="360" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Contract first · every error has an owner · one test per layer</text>
+    </svg>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">Per-feature checklist — BE2.1–BE2.10</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.1</strong><div class="sub"><strong>SCOPE</strong> — feature ID and Given/When/Then acceptance criteria fixed from Requirements.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.2</strong><div class="sub"><strong>CONTRACT</strong> — every endpoint: method, path, request, success + each error case in OpenAPI before code.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.3</strong><div class="sub"><strong>TABLES</strong> — tables this feature reads/writes sketched; migration drafted with rollback note (ties Database).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.4</strong><div class="sub"><strong>VALIDATION INPUTS</strong> — each field: type, range, format; shape→controller, business rules→service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.5</strong><div class="sub"><strong>ERROR CASES</strong> — every contract error maps to cause + raising layer; no orphan errors.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.6</strong><div class="sub"><strong>AUTHORIZATION</strong> — who may call each endpoint, on whose records; public endpoints explicit.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.7</strong><div class="sub"><strong>TRANSACTIONS</strong> — what commits together; outside the unit may be eventually consistent.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.8</strong><div class="sub"><strong>LOGGING</strong> — structured events + correlation ID; never log secrets/PII.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.9</strong><div class="sub"><strong>TESTS</strong> — one plan per layer: unit (service) · integration (repo) · contract (endpoint).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.10</strong><div class="sub"><strong>PERFORMANCE</strong> — hot paths named + index support; no index plan = not designed yet.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">Gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.11</strong><div class="sub">OpenAPI (or equivalent) file updated and reviewed for this feature — version pinned.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>BE2.12</strong><div class="sub">Gate: BE2.1–BE2.11 ticked → open <strong>Auth &amp; security</strong> (then Integrations → Errors → Output).</div></div></li>
+    </ul>
   </div>
 </section>
 
