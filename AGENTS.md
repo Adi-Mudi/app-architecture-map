@@ -73,6 +73,7 @@ Workshop/
 - When a checkpoint reveals a document gap, the agent proposes an upgrade and waits for approval before editing.
 - **Self-contained tabs:** every tab carries ALL details needed to complete it (flowchart, path-specific checks, shared checks, gate). Duplicate shared checklists across sibling tabs instead of making the reader navigate back. Duplication is preferred over cross-navigation or references. Each section = one complete unit.
 - **Checklist numbering format:** every checklist item uses `group.item` decimal numbering — `1.1, 1.2, 2.1, 3.4…`. No letter prefixes (`C1.1`, `L1.1`, `T1.P1` are retired). Group titles use plain numbers (`1 · Controller`). Freeze gate continues the sequence as the last group.
+- **Industrial ID rule (mandatory):** checkpoint IDs are **sequential in document order**. Inside each level/group, display order must be strictly ascending with no jumps (never `1, 2, 13, 14` or `16, 17, 3, 4`). The exit/freeze **gate is always the last ID** in the final section (highest number). Flat prefixes (`BE2.*`, `AU.*`, `IN.*`, `ERR.*`, `OUT.*`) number `1..max` top-to-bottom across levels; after any insert, **renumber the tab** so display order = ID order, then update cross-references.
 
 ## Teaching protocol
 
