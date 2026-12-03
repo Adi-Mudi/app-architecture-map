@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.214</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.215</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -1548,10 +1548,114 @@ code {
 
 <section id="be-errors" class="page" role="tabpanel">
   <h1>Backend Errors &amp; logs</h1>
-  <p class="lead">Error shape, logging, correlation id. Structure frozen — deep dive next.</p>
-  <div class="card" style="border:2px solid #7C5CFC;background:#F4F1FE;">
-    <div class="pill" style="background:#7C5CFC;color:#fff;">Pending deep dive</div>
-    <p class="muted" style="margin:0;">Error/log checklist arrives in the deep-dive pass.</p>
+  <p class="lead">Five levels: error contract → taxonomy → logging standards → pipeline/tracking → operate. Sources: RFC 9457/9110 · structured-logging guides · SIEM/Sentry practice · SRE error budgets. API/auth already carry one-row checks — this tab is the full system.</p>
+
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Error/log levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('err-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">ERR L1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Error contract</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">RFC 9457 body · stable codes · status map · field errors · no internals · id in response.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('err-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">ERR L2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Taxonomy &amp; ownership</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Client vs server vs dependency · raising layer · central handler · one registry.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('err-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">ERR L3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Logging standards</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">JSON schema · levels · correlation · redact at source · UTC · security events.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('err-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">ERR L4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Pipeline &amp; tracking</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Centralize · retention · sampling · error tracker groups · cost · access.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('err-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">ERR L5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Operate &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Dashboards by code · spike alerts · runbook · post-incident · gate to Output.</div>
+    </div>
+  </div>
+
+  <div class="level-box" data-level="ERR L1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="err-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">ERR L1 — Error contract (what clients see)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">One shape for every failure. Clients branch on stable codes, never on message text. (RFC 9457 · RFC 9110.)</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">ERR L1 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.1</strong><div class="sub"><strong>RFC 9457 body</strong> — every 4xx/5xx uses <code>application/problem+json</code>: type · title · status · detail · instance.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.2</strong><div class="sub"><strong>Stable machine <code>code</code></strong> — e.g. <code>VALIDATION_FAILED</code>; clients branch on code only; codes versioned like schemas (ties BE2.45).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.3</strong><div class="sub"><strong>Status correctness</strong> — 400/401/403/404/409/413/415/422/429/5xx used correctly · never 200 with an error body (RFC 9110).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.4</strong><div class="sub"><strong>Field-level detail</strong> — validation errors list field + issue pointer; max entries documented; order stable.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.5</strong><div class="sub"><strong>No internals to clients</strong> — no stack traces, SQL, hostnames, or raw vendor dumps in responses (ties BE2.20).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.6</strong><div class="sub"><strong>Correlation id in response</strong> — same id in body/headers and in logs (ties BE2.8 · Layers 2.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.7</strong><div class="sub"><strong>Error catalog published</strong> — every public code documented with cause + retryable yes/no for consumers.</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="ERR L2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="err-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">ERR L2 — Taxonomy &amp; ownership (how errors are born)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Know who raises what and where it becomes HTTP. One registry; no orphan errors.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">ERR L2 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.8</strong><div class="sub"><strong>Three buckets</strong> — client (4xx) · dependency/transient (mapped to 502/503/504) · own fault (500); classified before mapping.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.9</strong><div class="sub"><strong>Raising layer named</strong> — domain/service throws typed errors · controller/central handler maps to status (ties Layers 3.8 / 2.9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.10</strong><div class="sub"><strong>Central exception handler</strong> — one mapper to HTTP + envelope; controllers do not format each case.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.11</strong><div class="sub"><strong>Severity scale</strong> — info/warn/error/critical defined for ops (distinct from HTTP status).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.12</strong><div class="sub"><strong>One error registry</strong> — single list of codes + owners; new code requires registry entry (no ad-hoc strings).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.13</strong><div class="sub"><strong>No orphan errors</strong> — every contract error maps to a cause and a raising layer (ties BE2.5).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="ERR L3" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="err-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">ERR L3 — Logging standards (what we write)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Same shape on every line so search and SIEM work. Redact before the write, never after.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">ERR L3 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.14</strong><div class="sub"><strong>Structured JSON</strong> — consistent field schema across services (timestamp · level · service · event · ids).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.15</strong><div class="sub"><strong>Level meanings fixed</strong> — ERROR = failed · WARN = degraded · INFO = lifecycle · DEBUG = dev only; documented once.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.16</strong><div class="sub"><strong>Correlation on every line</strong> — request/trace id on all related logs; one id end-to-end (ties Layers 5.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.17</strong><div class="sub"><strong>Redact at source</strong> — passwords, tokens, PII stripped in the logger before disk (never rely on pipeline alone).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.18</strong><div class="sub"><strong>UTC + ISO-8601 timestamps</strong> — synced clocks; stable message templates with variables in fields, not string concat.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.19</strong><div class="sub"><strong>High-value events logged</strong> — authN/authZ decisions · deploy · data changes · failures (ties AU.26).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.20</strong><div class="sub"><strong>Never log secrets/PII</strong> — tokens, cookies, passwords, raw bodies with sensitive fields (ties BE2.8).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="ERR L4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="err-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">ERR L4 — Pipeline &amp; tracking (where logs go)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Logs that only exist on one host are lost in an incident. Central, retained, grouped, affordable.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">ERR L4 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.21</strong><div class="sub"><strong>Central store</strong> — all app logs shipped to one queryable platform (ELK/Loki/Cloud Logging/SIEM).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.22</strong><div class="sub"><strong>Retention policy</strong> — hot/cold windows written by compliance + investigation lag; not infinite, not zero.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.23</strong><div class="sub"><strong>Sampling + volume control</strong> — sample high-volume known noise (e.g. 429s); dynamic levels for debug; monitor log volume after deploys.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.24</strong><div class="sub"><strong>Error tracker grouping</strong> — Sentry-class (or equiv.) groups by stable code/fingerprint, not free-text message.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.25</strong><div class="sub"><strong>Access control</strong> — RBAC on log views; audit who queried sensitive streams; encrypt sensitive logs at rest.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.26</strong><div class="sub"><strong>Cost guard</strong> — log spend tracked; index/retention tuned; alert on unexpected volume spikes (ties IN.62 pattern).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="ERR L5" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="err-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">ERR L5 — Operate &amp; ship gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">An error system is done when on-call can see, find, and fix with evidence.</p>
+    <div class="card" style="margin-bottom:.35rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">ERR L5 · checklist</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.27</strong><div class="sub"><strong>Error dashboards</strong> — rate by code · by endpoint · by dependency on one page (ties BE2.53 / OB1.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.28</strong><div class="sub"><strong>Spike alerts</strong> — error-rate burn / new-code spike → page owner; not only “process down”.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.29</strong><div class="sub"><strong>On-call runbook</strong> — “errors spiking”: search by correlation id · common codes · rollback / feature-off steps.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.30</strong><div class="sub"><strong>Post-incident loop</strong> — incident → new alert + runbook line + (if needed) new error code in registry.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.31</strong><div class="sub"><strong>Error budget link</strong> — critical-path error rate tied to SLO/error budget (ties IN.61 / BE2.54).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ERR.32</strong><div class="sub"><strong>Gate:</strong> ERR.1–ERR.31 ticked → open <strong>Output &amp; gate</strong> (final Backend tab).</div></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 
