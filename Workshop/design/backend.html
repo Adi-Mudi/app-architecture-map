@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.203</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.204</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -1273,7 +1273,7 @@ code {
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl2').scrollIntoView({behavior:'smooth'})">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Auth L2</div>
       <strong style="display:block;margin-bottom:.35rem;">Tokens &amp; sessions</strong>
-      <div style="font-size:.85rem;color:var(--fg-muted);">Short JWTs · strict claim checks · refresh rotation · revocation · key hashing/scopes/rotation.</div>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Short JWTs · alg pin + JWKS · claim/type checks · session timeouts · fail closed · key lifecycle.</div>
     </div>
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('auth-lvl3').scrollIntoView({behavior:'smooth'})">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Auth L3</div>
@@ -1324,6 +1324,13 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>AU.10</strong><div class="sub"><strong>API keys hashed + scoped</strong> — store hash only · one key per consumer · least-privilege scopes · never share across consumers.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>AU.11</strong><div class="sub"><strong>Key rotation with grace</strong> — overlap window, then revoke (mark revoked, keep for audit); signing keys on a rotation schedule.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>AU.12</strong><div class="sub"><strong>Never log or URL tokens</strong> — Authorization header only; full key/value redacted in logs and error bodies.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.36</strong><div class="sub"><strong>Algorithm allowlist pinned</strong> — RS256/ES256 preferred for multi-service · never trust <code>alg</code> from the token alone · block HS256-with-public-key confusion (RFC 8725 · ASVS V9.1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.37</strong><div class="sub"><strong>JWKS rotation</strong> — resolve by <code>kid</code> · publish new key <strong>before</strong> signing with it · keep old key until its tokens expire · refresh cache on unknown kid · never hardcode a single key.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.38</strong><div class="sub"><strong>Token type separation</strong> — check <code>typ</code>; ID token never accepted as an access token; access-token validator separate from ID-token rules (RFC 8725 / 9068).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.39</strong><div class="sub"><strong>Session timeouts</strong> — server-side <strong>idle + absolute</strong> limits documented · re-auth after idle/absolute (cookie sessions; ties OWASP Session · ASVS V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.40</strong><div class="sub"><strong>Concurrent sessions + id rotation</strong> — max parallel sessions per account documented · new session token issued on login and re-authentication (ASVS 5.0 V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.41</strong><div class="sub"><strong>Minimal JWT payload</strong> — identifiers only; no passwords, PII, or full account numbers in claims; claim allowlist written.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>AU.42</strong><div class="sub"><strong>Fail closed</strong> — missing claim · unknown <code>kid</code> · JWKS fetch failure → <strong>reject</strong>; never “allow on error” or fail-open verification.</div></div></li>
       </ul>
     </div>
   </div>
