@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.209</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.210</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -1414,7 +1414,7 @@ code {
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl2').scrollIntoView({behavior:'smooth'})">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">INT L2</div>
       <strong style="display:block;margin-bottom:.35rem;">Outbound calls</strong>
-      <div style="font-size:.85rem;color:var(--fg-muted);">Timeouts · bounded retries · circuit breaker · rate limits · idempotency · ACL · fallback.</div>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Timeouts · retries+class · breaker · bulkhead · deadlines · ACL · size/pagination guards · tests.</div>
     </div>
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl3').scrollIntoView({behavior:'smooth'})">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">INT L3</div>
@@ -1467,6 +1467,13 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>IN.10</strong><div class="sub"><strong>Anti-corruption adapter</strong> — vendor types never enter the domain; stable internal interface only (ACL).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>IN.11</strong><div class="sub"><strong>Validate responses</strong> — schema check at the edge · keep raw vendor error code · map to internal errors.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>IN.12</strong><div class="sub"><strong>Fallback path</strong> — when vendor is down: queue · cache · feature-off · clear client error — written, not improvised.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.37</strong><div class="sub"><strong>Bulkhead per dependency</strong> — separate pool/concurrency per vendor; one slow vendor must not starve the others (resilience pattern set).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.38</strong><div class="sub"><strong>End-to-end deadline</strong> — total budget wraps attempts + backoff · caller abort <strong>cancels</strong> the outbound call (no orphan work).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.39</strong><div class="sub"><strong>Retry classification</strong> — retry only transient (connect fail · 429 after Retry-After · 502/503/504) · never 400/401/403/404.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.40</strong><div class="sub"><strong>Outbound transport</strong> — TLS 1.2+ · disable redirects <strong>or</strong> revalidate each hop · never forward <code>Authorization</code> across hosts (OWASP SSRF/egress).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.41</strong><div class="sub"><strong>Response size caps</strong> — max bytes + decompression guard · unexpected content-type rejected.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.42</strong><div class="sub"><strong>Pagination guards</strong> — max pages · stop on empty/repeated cursor · stable-id dedupe when pulling vendor lists.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.43</strong><div class="sub"><strong>Resilience failure tests</strong> — timeout · breaker open · bulkhead full · fallback path exercised in staging.</div></div></li>
       </ul>
     </div>
   </div>
@@ -1510,7 +1517,7 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>IN.26</strong><div class="sub"><strong>Gap alerts</strong> — missing expected events (e.g. daily file absent) · latency drift · circuit open → page owner.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>IN.27</strong><div class="sub"><strong>Runbooks</strong> — vendor outage · leaked webhook secret · quarterly replay drill — written and accessible.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>IN.28</strong><div class="sub"><strong>Reconciliation</strong> — periodic compare of our state vs vendor state · gaps found, owned, and fixed.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.29</strong><div class="sub"><strong>Gate:</strong> IN.1–IN.36 ticked → open <strong>Errors</strong> (then Output).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.29</strong><div class="sub"><strong>Gate:</strong> IN.1–IN.43 ticked → open <strong>Errors</strong> (then Output).</div></div></li>
       </ul>
     </div>
   </div>
