@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.184</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.187</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -889,6 +889,11 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>1.4</strong><div class="sub">Cross-feature calls only service→service — never controller-to-controller or repo-to-repo.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.5</strong><div class="sub">Anti-goals recorded: no “future” layer · no DTO-only fake layer · no controller→repository sinkhole.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">If criteria A–D ever fire, re-open this decision with owner + date — do not silently add layers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Dependency rule: each layer calls only the layer directly below — controller never touches the repository.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">No circular dependencies between layers — arrows point one way only.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9</strong><div class="sub">Presentation (controller) never accesses the data store directly — all I/O goes through service → repository.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10</strong><div class="sub">Fit test recorded: app is mostly CRUD / stable rules → 3-layer layered style chosen (or note why still 3 despite complexity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11</strong><div class="sub">Decision written once for the system (architecture note / ADR path) — names, order, and dependency rule are not re-litigated per feature.</div></div></li>
     </ul>
   </div>
 
@@ -901,6 +906,14 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Errors mapped to the shared contract envelope (status + error_code + request_id) — controller does not invent formats.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Authenticate the caller at this edge (who is calling) before invoking the service.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">One endpoint → one service operation — no multi-step orchestration inside the controller.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Status map recorded: 400 syntax · 401 unauth · 403 forbidden · 404 not found · 409 conflict · 422 business validation · 500 unexpected — never 200 for failures.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8</strong><div class="sub">401 = not authenticated · 403 = authenticated but not allowed at this edge — split kept (record-level authz stays in service).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9</strong><div class="sub">Central exception handler: services throw typed errors; handler maps to status + envelope — controller does not format every case.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10</strong><div class="sub">Correlation/request id on the response (body and/or header) and in logs — same id end-to-end.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11</strong><div class="sub">Content-type and body size checked before service: wrong type → 415 · too large → 413 · malformed JSON → 400.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12</strong><div class="sub">No side effects in controller: no email, no file export, no queue publish beyond delegating to service.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.13</strong><div class="sub">Cancellation/timeout passed through to service so client disconnect stops work — no orphan queries.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.14</strong><div class="sub">Gate: groups 1–2 ticked (selection + controller) → continue to Service (group 3) on this tab; contract detail lives in API tab.</div></div></li>
     </ul>
   </div>
 
@@ -914,6 +927,12 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>3.5</strong><div class="sub">No HTTP types (Request/Response) inside the service — transport-agnostic so tests and jobs can call it.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.6</strong><div class="sub">Long work (export, scrape, notify) enqueued to background — never blocks the request path.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.7</strong><div class="sub">Service methods stay readable (split when a method handles distinct workflows or grows past one screen).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8</strong><div class="sub">Typed domain exceptions thrown from service (e.g. OrderNotFound, StockTooLow) — central handler maps them (ties Controller 2.9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9</strong><div class="sub">Idempotent wherever retries exist (queue, job, payment POST): same input twice is safe or rejected by idempotency key — not double-applied.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10</strong><div class="sub">Depends on repository/integration <strong>interfaces</strong>, not concrete classes — unit tests run without live DB or third parties.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11</strong><div class="sub">Stateless: no per-request fields stored on the service instance — each call carries what it needs.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12</strong><div class="sub">Events/notifications only <strong>after</strong> successful commit (or explicit “none”) — never before the transaction succeeds.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.13</strong><div class="sub">Gate: group 3 ticked (3.1–3.12) → open <strong>Repository</strong> (group 4) on this tab.</div></div></li>
     </ul>
   </div>
 
