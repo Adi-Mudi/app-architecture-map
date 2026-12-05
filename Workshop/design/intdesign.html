@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.260</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.261</span>
     <nav class="nav-tabs" role="tablist" aria-label="Integration Design sections">
       <div class="tab-group tab-group-subnav on" id="id-subnav" role="group">
         <button class="nav-tab active" data-page="intdesign" role="tab">Overview</button>
@@ -869,6 +869,7 @@ code {
       <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Collection rules</span> <span style="color:var(--fg-muted);">ID3.7 &ndash; ID3.9 &middot; compliance, parsing, quarantine</span></div>
   </div>
 
+
 <div class="group-panel gp-a">
   <div class="section-divider dg-a"><span>A · Inbound webhooks</span></div>
   <div class="card" style="margin-bottom:.75rem;">
@@ -876,6 +877,11 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.1 &middot; SIGNATURE VERIFIED FIRST</strong><div class="sub">HMAC or provider signature checked before parsing the body; unsigned or bad-signature requests are rejected with a generic 401.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.2 &middot; REPLAY PROTECTION</strong><div class="sub">Timestamp window plus delivery-ID dedupe table: a captured old webhook cannot be replayed into your system.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.3 &middot; ACK FAST, PROCESS ASYNC</strong><div class="sub">Respond 200 immediately after verification; heavy work goes to the background worker (ties to BE1.12). Long work inside a webhook times out.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.10 &middot; CONSTANT-TIME VERIFY + CLOCK SYNC</strong><div class="sub">Signature compared in constant time; server clock synced; timestamp tolerance documented per provider (webhook security practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.11 &middot; WEBHOOK SECRET LIFECYCLE</strong><div class="sub">Signing secret issued once at endpoint registration, stored in vault, rotated on schedule; rotation tested without downtime (provider docs · secrets manager).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.12 &middot; ENDPOINT REGISTERED + TEST MODE FIRST</strong><div class="sub">Webhook URL registered with the provider; test/probe delivery passes before production traffic (provider production checklist).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.13 &middot; INBOUND IS AT-LEAST-ONCE</strong><div class="sub">Same delivery-ID dedupe table as outbound events — provider retries must not double-apply (webhook best practices · ID3.5 aligned).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.14 &middot; HANDLER TIMEOUT EXPLICIT</strong><div class="sub">All work after the 200 is queued with its own timeout — long jobs never run inside the webhook handler (fast-ack pattern).</div></div></li>
     </ul>
   </div>
 </div>
@@ -887,6 +893,10 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.4 &middot; EVENT SCHEMA VERSIONED</strong><div class="sub">Each published event carries a name and schema version; consumers ignore unknown fields; breaking changes get a new event version.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.5 &middot; AT-LEAST-ONCE + CONSUMER IDEMPOTENCY</strong><div class="sub">Delivery may repeat — consumers dedupe by event ID. Exactly-once is not promised by any real queue.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.6 &middot; ORDERING GUARANTEES STATED</strong><div class="sub">Where order matters (money, sequence numbers) the key that preserves order is named; where it does not, the event says so.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.15 &middot; SCHEMA REGISTRY + COMPATIBILITY IN CI</strong><div class="sub">Events registered with BACKWARD or FULL compatibility; incompatible schema change fails CI (EDA 2026 · schema registry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.16 &middot; TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH</strong><div class="sub">DB write and event publish commit together (outbox) or the single durable publish path is written down — no lost events on crash (queue reliability baseline).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.17 &middot; CONSUMER DLQ MONITORED + REPLAY PATH</strong><div class="sub">Consumer dead-letter depth alerted; replay procedure built before the first poison incident (baseline · DLQ monitoring).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.18 &middot; DOMAIN VS INTEGRATION EVENTS</strong><div class="sub">Internal domain events stay in context; published integration events are versioned APIs with consumers listed (EDA practice).</div></div></li>
     </ul>
   </div>
 </div>
@@ -898,9 +908,12 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.7 &middot; COMPLIANCE &amp; THROTTLE</strong><div class="sub">Respect robots.txt and terms of service; polite rate limit; identifiable user agent; crawl windows if the source asks.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.8 &middot; DEFENSIVE PARSING</strong><div class="sub">Parsers assume the page changed: schema-check extracted fields, tolerate missing ones, never eval content from the page.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.9 &middot; QUARANTINE + RE-RUN</strong><div class="sub">Failed or suspicious fetches land in quarantine for inspection; the job is safe to re-run without duplicating rows (idempotent upserts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.19 &middot; COLLECTION ALLOW-LIST + RETENTION POINTER</strong><div class="sub">Sources on an allow-list with legal basis; raw-page retention is governed in Data tab — pointer only (compliance · self-contained rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.20 &middot; EXIT — all ID3.1&ndash;19 present before leaving Webhooks & events</strong><div class="sub">Exit gate for this subtab — last ID. Not ready for Integration Lock until ticked.</div></div></li>
     </ul>
   </div>
 </div>
+
 </section>
 <section id="id-lock" class="page" role="tabpanel">
   <div class="section-divider" style="color:#2B9E6E;"><span>Integration Lock — before the first external call ships</span></div>
