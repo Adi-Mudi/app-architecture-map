@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.226</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.245</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -795,7 +795,7 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ERD</strong><div class="sub">Entity Relationship Diagram = a <strong>picture</strong> of data. Boxes = things you store (Customer, Order). Lines = how they connect (Customer places Order). Not code — a map so people agree before tables exist.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Tool</strong><div class="sub">A program or website that <strong>draws the map or writes the SQL for you</strong>. You do not paint boxes in Word.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Step 1–2 · List + rules</strong><div class="sub">Write the nouns (what you store). Lock house rules once (engine, names, time) — Select stays locked for later features.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Step 3 · Draw</strong><div class="sub">Mermaid or dbdiagram.io → boxes and lines → <strong>ERD</strong> (Conceptual).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Step 3 · Draw</strong><div class="sub"><strong>DrawDB</strong> → boxes and lines → <strong>ERD</strong> (Conceptual + Logical). Export PNG/SQL when the map is stable.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Step 4–5 · Tables + real types</strong><div class="sub">Each box becomes a table; each line a link column. Pick real types and indexes (Logical → Physical).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Step 6 · Numbered change files</strong><div class="sub">Save as <code>001_create_customers.sql</code> style migrations (Flyway / Alembic) — never hand-edit production.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Step 7–8 · Prove + ship</strong><div class="sub">Bad data must fail; backup restore tested; then run the files on the real server (Verification → GO → Prod).</div></div></li>
@@ -836,10 +836,12 @@ tyle="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1p
     <div class="pill pill-blue">Output Files</div>
     <h4>Output Files — what this design stage produces</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">ERD diagram (Mermaid <code>.mmd</code> or DBML) · data dictionary (Markdown <code>.md</code>) · schema DDL + migrations (SQL <code>.sql</code>) · optional HTML/PDF export for reviewers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">ERD diagram (<strong>DrawDB</strong> project + PNG export) · data dictionary (Markdown <code>.md</code>) · schema DDL + migrations (SQL <code>.sql</code> from Liquibase changelog) · optional HTML/PDF export for reviewers.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">One ERD per level (conceptual / logical / physical) · one dictionary per schema · one migration file per change (V001__description.sql) · never edit an applied file.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub"><code>docs/db/er.mmd</code> · <code>docs/db/dictionary.md</code> · <code>db/migrate/V*.sql</code> beside the app code in git — not only on a laptop.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Tools (plain names)</strong><div class="sub">Draw ERD: <strong>Mermaid</strong> or <strong>dbdiagram.io</strong> · browse live DB: <strong>DBeaver</strong> / <strong>pgAdmin</strong> · docs site: <strong>SchemaSpy</strong> or <strong>DbSchema</strong> · ship changes: <strong>Flyway</strong> / <strong>Alembic</strong>.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 · DRAWDB IN USE — Conceptual + Logical ERD</strong><div class="sub">Chosen draw tool. Tick when every ERD in this project is drawn in DrawDB and no other diagram tool is used.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 · LIQUIBASE IN USE — Physical to migrations</strong><div class="sub">Chosen migration tool. Tick when every schema change ships as a Liquibase changelog and no other migrator is used.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 · BROWSE TOOL NAMED — DBeaver or pgAdmin only</strong><div class="sub">Read and inspect the live DB with a named client. SchemaSpy or DbSchema optional for docs export.</div></div></li>
     </ul>
   </div>
 
@@ -1156,12 +1158,12 @@ tyle="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1p
 
   <div class="section-divider"><span>Mandatory minimum — both paths must reach GREEN before Select</span></div>
   <ul class="check-list">
-    <li><div class="check-icon"></div><div class="check-label"><strong>Scope + entities + business rules</strong><div class="sub">What is owned vs read, nouns to store, what must never happen.</div></div></li>
-    <li><div class="check-icon"></div><div class="check-label"><strong>Volume, growth, retention</strong><div class="sub">Rows now / in 1 year, keep-how-long, legal minimums.</div></div></li>
-    <li><div class="check-icon"></div><div class="check-label"><strong>Queries + access pattern</strong><div class="sub">Top questions the DB must answer; who reads/writes; read-heavy or write-heavy.</div></div></li>
-    <li><div class="check-icon"></div><div class="check-label"><strong>Workload + cardinality + keys + sensitive data</strong><div class="sub">OLTP/OLAP/hybrid/streaming · 1:1/1:N/M:N · natural/surrogate/open · PII classes or “none”.</div></div></li>
-    <li><div class="check-icon"></div><div class="check-label"><strong>Security, roles, audit, compliance</strong><div class="sub">Who sees what; change log; PHI/PCI/GDPR or none; UTC timestamps.</div></div></li>
-    <li><div class="check-icon"></div><div class="check-label"><strong>Source + owner on every line</strong><div class="sub">No blank inputs. Owner signs with date. Changes = new version.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>1.1 · Scope + entities + business rules</strong><div class="sub">What is owned vs read, nouns to store, what must never happen.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>1.2 · Volume, growth, retention</strong><div class="sub">Rows now / in 1 year, keep-how-long, legal minimums.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>1.3 · Queries + access pattern</strong><div class="sub">Top questions the DB must answer; who reads/writes; read-heavy or write-heavy.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>1.4 · Workload + cardinality + keys + sensitive data</strong><div class="sub">OLTP/OLAP/hybrid/streaming · 1:1/1:N/M:N · natural/surrogate/open · PII classes or “none”.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>1.5 · Security, roles, audit, compliance</strong><div class="sub">Who sees what; change log; PHI/PCI/GDPR or none; UTC timestamps.</div></div></li>
+    <li><div class="check-icon"></div><div class="check-label"><strong>1.6 · Source + owner on every line</strong><div class="sub">No blank inputs. Owner signs with date. Changes = new version.</div></div></li>
   </ul>
 
   <div class="section-divider" style="color:#0D7FBF;"><span>Gate → Select</span></div>
@@ -1329,7 +1331,7 @@ tyle="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1p
       <li><div class="check-icon"></div><div class="check-label"><strong>4.4</strong><div class="sub">Deliverables in repo: ERD file + Entity Definition list (name, purpose, owner) beside migrations path.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Traceability: each entity/relationship maps back to Inputs scope or a requirement ID (or “derived — why”).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Version pinned: CDM version + date; mid-design changes = new version, not silent edits.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub">Gate: groups 1–5 all ticked → open <strong>Logical</strong> (tables, keys, ON DELETE, 3NF).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub"><strong>DrawDB in use</strong> — Conceptual ERD drawn and maintained in DrawDB; export only after this level locks (chosen draw tool).</div></div></li>
     </ul>
   </div>
 
@@ -1342,6 +1344,7 @@ tyle="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1p
       <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Entity and relationship names match Glossary / Inputs terms — no synonyms (Customer not Client if Glossary says Customer).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Inclusion / filter rules recorded when they change meaning (only completed orders; only active tenants) — business rule next to the relationship or entity.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Relationship attributes kept minimal (e.g. Enrollment date) — only when they define the link; full attributes stay in Logical.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Gate: groups 1–5 all ticked → open <strong>Logical</strong> (tables, keys, ON DELETE, 3NF). Last ID in this subtab.</div></div></li>
     </ul>
   </div>
 
@@ -1452,7 +1455,8 @@ tyle="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1p
       <li><div class="check-icon"></div><div class="check-label"><strong>6.4</strong><div class="sub">Cardinality and verb language match Conceptual — no silent rule changes.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>6.5</strong><div class="sub">Stakeholder / data review done: name, role, date; defects re-checked.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>6.6</strong><div class="sub">Version pinned: LDM version + date; mid-design changes = new version.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.7</strong><div class="sub">Gate: groups 1–6 ticked → open <strong>Physical</strong> (engine types, indexes, storage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7</strong><div class="sub"><strong>DrawDB in use</strong> — LDM continued in the same DrawDB project; SQL export only after this level locks (chosen draw tool).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8</strong><div class="sub">Gate: groups 1–6 ticked → open <strong>Physical</strong> (engine types, indexes, storage). Last ID in this subtab.</div></div></li>
     </ul>
   </div>
 
@@ -1606,7 +1610,7 @@ tyle="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1p
   <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
     <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Tool &amp; history — who applies and remembers?</div>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.1</strong><div class="sub">One tool chosen: Flyway · Liquibase · Alembic · goose · framework migrator — pick one, stay on it.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 · LIQUIBASE CHOSEN — one migration tool only</strong><div class="sub">This project ships schema with <strong>Liquibase</strong> (Flyway · Alembic · goose not used). Changelog in git beside the app. Tick only when Liquibase is the sole tool.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.2</strong><div class="sub">History/ledger table used (e.g. flyway_schema_history / DATABASECHANGELOG) — version, checksum, when, who.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Checksums enforced: edited applied file → tool fails deploy (immutability guardrail).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">Apply order enforced by tool — out-of-order lower version after higher is rejected or explicitly baselined.</div></div></li>

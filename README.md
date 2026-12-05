@@ -15,3 +15,21 @@ Checkpoint IDs are **sequential in document order**.
 | Group style (`X.Y`) | groups ascending; within group `Y = 1..n` no gaps |
 
 Violations are audit **HIGH** findings (display order broken for learners).
+
+## Design tabs (frozen)
+
+11 secondary tabs, order fixed in `layout.html`:
+
+1. Overview
+2. Front End
+3. Contract
+4. Database
+5. Back End
+6. System Architecture
+7. Security Design
+8. Integration Design
+9. Deployment Design
+10. Non-functional Design
+11. Observability Design
+
+No add/remove/rename without fresh approval. Level count per tab is not fixed. Checkpoint IDs are sequential in document order; exit lock/gate is last.
