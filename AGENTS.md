@@ -95,6 +95,8 @@ Workshop/
 - **Industrial ID rule (mandatory):** checkpoint IDs are **sequential in document order**. Inside each level/group, display order must be strictly ascending with no jumps (never `1, 2, 13, 14` or `16, 17, 3, 4`). The exit/freeze **gate is always the last ID** in the final section (highest number). Flat prefixes (`BE2.*`, `AU.*`, `IN.*`, `ERR.*`, `OUT.*`) number `1..max` top-to-bottom across levels; after any insert, **renumber the tab** so display order = ID order, then update cross-references.
 - **Design tabs FROZEN (11):** Overview · Front End · Contract · Database · Back End · System Architecture · Security Design · Integration Design · Deployment Design · Non-functional Design · Observability Design. Order fixed as in `layout.html` Design secondary row. No add/remove/rename/move without fresh user approval. Level count per tab is **not** fixed (industry-driven; may grow or stop). Checkpoint IDs **must** be sequential in document order; exit lock/gate is always last.
 
+- **Security Design subtabs FROZEN (6, 2026-12-05):** Overview · Identity & access · Data & transport · Application & API · DevSecOps & threat model · Security Lock. Order fixed. **Add-only:** never edit existing SEC/LOCK checkpoint content or IDs; new checkpoints append with next free IDs. Exit/lock gate always last. Level count may grow.
+
 ## Teaching protocol
 
 - One tab or one question per round
