@@ -97,6 +97,8 @@ Workshop/
 
 - **Security Design subtabs FROZEN (6, 2026-12-05):** Overview · Identity & access · Data & transport · Application & API · DevSecOps & threat model · Security Lock. Order fixed. **Add-only:** never edit existing SEC/LOCK checkpoint content or IDs; new checkpoints append with next free IDs. Exit/lock gate always last. Level count may grow.
 
+- **Integration Design subtabs FROZEN (5, 2026-12-05):** Overview · Foundations · Per integration · Webhooks & events · Integration Lock. Order fixed. **Add-only:** never edit existing ID/LOCK checkpoint content or IDs; new checkpoints append with next free IDs. Exit/lock gate always last. Level count may grow.
+
 - **Tab structure hierarchy (standard, 2026-12-05):** One Design tab = one HTML file. Structure is nested, always in this order:
   1. **Tab** (file) — optional **frozen subtabs** as separate `section.page` blocks (nav inside `site-header`, switch via `show()`). Examples: System Architecture (6), Security Design (6). Freezing a new subtab list requires user approval first.
   2. **Level / layer card** per subtab — `Level N — …` divider (count not fixed; industry-driven).
@@ -159,7 +161,7 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Design · Back End                                                | ✅ complete                                      | 3 levels BE1–BE3, panels A–D                                                                             | v2.5.40–42  |
 | Design · System Architecture                                     | 🔄 ongoing — deep dive one-by-one                 | 6 subtabs, 106 IDs — AUDIT CLOSE-OUT (Overview 18 + Context 15 + Containers 19 + Decisions 15 + Quality 20 + Lock 19) after agy 56-STD gap audit; bugs B1-B6 fixed, pillars G1-G5+G7+G11 added, tightenings applied | v2.5.245    |
 | Design · Security                                                | ✅ deep dive complete — all 6 subtabs            | SEC0–SEC3 + Lock full industrial; 6 frozen subtabs; exit gates last on every tab | v2.5.255    |
-| Design · Integration                                             | ✅ complete                                      | ID1–3, Integration Lock                                                                                  | v2.5.45     |
+| Design · Integration                                             | 🔄 subtabs frozen — content not deep-dived       | 5 frozen subtabs; existing ID1–3 + LOCK move-only; next deep dive after freeze | v2.5.256    |
 | Design · Deployment                                              | ✅ complete                                      | DP1–3, Deployment Lock                                                                                   | v2.5.48     |
 | Design · Non-functional                                          | ✅ complete                                      | NF1–3, NFR Lock                                                                                          | v2.5.49     |
 | Design · Observability                                           | ✅ complete                                      | OB1–3, Observability Lock                                                                                | v2.5.50     |
