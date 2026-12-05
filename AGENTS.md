@@ -17,6 +17,25 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 7. **Hash aliases.** Shell secondary may send `#docs` / `#funspec`. Every content file resolves those to `docs-handoff` / `spec-overview` before `getElementById` (hash + hashchange + message). Without this, Documentation/Feature Spec appear dead.
 8. **Shell state on refresh.** `layout.html` saves primary/secondary/section to localStorage + URL hash `#primary/secondary/section`; refresh restores the same view.
 
+## Git workflow (mandatory — do not improvise)
+
+User phrases like “open PR then merge with dev, add tag+suffix, then sync local” mean **exactly this sequence — nothing extra**:
+
+1. **Push** the work branch (`learning`) to origin.
+2. **PR:** `learning` → `development` only (`gh pr create --base development --head learning`).
+3. **Merge the PR** into `development` (`gh pr merge --merge`).
+4. **Tag:** create `v{version}-{kebab-suffix}` **on the merge commit that lands on development** (the new commit after the PR), not on the pre-PR branch tip. Push the tag. Match existing tag style (e.g. `v2.5.245-sysarch-audit-closeout`).
+5. **Sync local:** `git fetch`; fast-forward `development` to origin; **fast-forward `learning` to `development`** (`git merge --ff-only development`). Never merge `development` back into `learning` unless the user explicitly asks.
+
+Hard rules:
+
+- **Never** merge `development` → `learning` (or any reverse merge) unless the user says so.
+- **Never** invent extra steps (no extra merges, no rebase, no branch delete) beyond the five steps above.
+- **Never** force-push unless the user explicitly asks to undo a bad push.
+- Before every commit: `foundation-guard` PASS (restore `.fleet/config.json` via git if missing).
+- Commit message: `v{version} - {what changed}` plus bullet list.
+- After any git mistake: STOP, report what went wrong, wait for the user — do not silently “fix” with more merges.
+
 ## Structure
 
 ```
@@ -91,6 +110,7 @@ Workshop/
 - Self-contained path pages (duplicate shared checks) — user rule, now in project rules.
 - Database split to `database.html` + agy verify 4/4 — clean separation.
 - Chart-first rule: every tab opens with a flow before detail.
+- **Git (corrected):** PR #1 `learning`→`development` merged; tag `v2.5.245-sysarch-audit-closeout` on merge commit `d02a1ad`; both branches FF-synced to origin; tree clean.
 
 **Went wrong**
 
@@ -98,6 +118,10 @@ Workshop/
 - Child tabs placed beside parent row instead of under it — force full-width rows.
 - Editing shared tabs (Inputs/Path A) repeatedly caused rework — apply the self-contained rule first time.
 - Letter IDs (C1, L1) and cross-references ("ties to X") — user banned both; decimal IDs only, zero references.
+- **Git (2026-12-05):** merged `development` into `learning` when user only asked PR → merge to dev → tag → FF sync. Wrong. Reverse merge undid with reset + force-push.
+- **Git:** tagged the pre-PR tip instead of the new merge commit. User wanted tag on the commit that just landed.
+- **Git:** `.fleet/config.json` deleted → `foundation-guard` blocked commits until restored from git.
+- Lesson locked in **Git workflow** section above — follow those five steps only.
 
 ## Progress summary (format details)
 
