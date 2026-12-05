@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.263</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.264</span>
     <nav class="nav-tabs" role="tablist" aria-label="Integration Design sections">
       <div class="tab-group tab-group-subnav on" id="id-subnav" role="group">
         <button class="nav-tab active" data-page="intdesign" role="tab">Overview</button>
@@ -757,15 +757,12 @@ code {
 </section>
 <section id="id-foundations" class="page" role="tabpanel">
   <div id="ix-l1" class="section-divider"><span>Level 1 — Integration foundations (decided once)</span></div>
-
     <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Third-party registry</span> <span style="color:var(--fg-muted);">ID1.1 &ndash; ID1.3 &middot; inventory, auth, endpoints</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Reliability rules</span> <span style="color:var(--fg-muted);">ID1.4 &ndash; ID1.7 &middot; timeouts, retries, idempotency, breakers</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Data at the seam</span> <span style="color:var(--fg-muted);">ID1.8 &ndash; ID1.10 &middot; validate, distrust, quotas</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Third-party registry</span> <span style="color:var(--fg-muted);">ID1.1&ndash;ID1.21 &middot; registry + reliability + seam (exit ID1.21)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Reliability rules</span> <span style="color:var(--fg-muted);">ID1.4&ndash;ID1.18, ID1.12, ID1.16 &middot; timeouts, retries, breakers, TLS, payload</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Data at the seam</span> <span style="color:var(--fg-muted);">ID1.8&ndash;ID1.21 &middot; validate, distrust, quotas</span></div>
   </div>
-
-
 <div class="group-panel gp-a">
   <div class="section-divider dg-a"><span>A · Third-party registry</span></div>
   <div class="card" style="margin-bottom:.75rem;">
@@ -775,10 +772,10 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.3 &middot; SANDBOX vs PRODUCTION ENDPOINTS</strong><div class="sub">Every provider has a test/sandbox URL; local and CI runs never touch production APIs of third parties.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.11 &middot; DUE DILIGENCE BEFORE CREDENTIALS</strong><div class="sub">Supplier/security assessment closes before any API key or data feed is issued (ISO 27001 A.5.19 supplier relationships).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.13 &middot; TRANSITIVE DEPENDENCIES</strong><div class="sub">Providers the provider depends on are listed — second-order outage paths visible (arc42 tip 3-13).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.20 &middot; SUPPLIER CONTRACT CLAUSES & PROVENANCE</strong><div class="sub">DPA, breach-notification SLA, right-to-audit in agreements; pinned SDK/sub-processor integrity tracked (ISO 27001 A.5.20 · A.5.21).</div></div></li>
     </ul>
   </div>
 </div>
-
 <div class="group-panel gp-b">
   <div class="section-divider dg-b"><span>B · Reliability rules</span></div>
   <div class="card" style="margin-bottom:.75rem;">
@@ -788,10 +785,11 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.6 &middot; IDEMPOTENCY ON WRITES &mdash; running twice must not corrupt</strong><div class="sub">Every non-read call carries an idempotency key. The provider or your handler deduplicates.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.7 &middot; CIRCUIT BREAKER / DEGRADED MODE &mdash; what happens when it keeps failing</strong><div class="sub">After N failures the circuit opens: fail fast instead of hammering. Each integration states its fail-open (serve stale) or fail-closed (reject) choice.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.12 &middot; RETRY POLISH + ISOLATION</strong><div class="sub">Honor Retry-After · retry budget (max % of traffic in retries) · per-operation circuit breakers · bulkhead so one slow provider cannot exhaust the pool (resilience patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.16 &middot; TRANSPORT ENCRYPTION & CERT VALIDATION</strong><div class="sub">TLS 1.2+ (1.3 preferred) on every outbound seam; strict certificate verification; mTLS where the provider supports it (ISO 27001 A.8.24).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.18 &middot; BOUNDED PAYLOAD SIZE & BACKPRESSURE</strong><div class="sub">Max request/response/event body sizes enforced; queue lag throttles ingest so a slow consumer cannot be flooded (EIP · OWASP API4).</div></div></li>
     </ul>
   </div>
 </div>
-
 <div class="group-panel gp-c">
   <div class="section-divider dg-c"><span>C · Data at the seam</span></div>
   <div class="card" style="margin-bottom:.75rem;">
@@ -801,20 +799,23 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.10 &middot; QUOTAS &mdash; their limits and yours</strong><div class="sub">Provider rate limits recorded with headroom math; outbound calls from your side also rate-limited so a bug cannot burn the quota.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.14 &middot; QUALITY AT THE SEAM</strong><div class="sub">p95 latency and availability expectation stated per tier-0 integration (arc42 tip 3-14 quality at external interfaces).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID1.15 &middot; RUNBOOK + EXIT — all ID1.1&ndash;14 present before leaving Foundations</strong><div class="sub">Support path and 3am contact per provider; exit gate for this subtab — last ID. Not ready for Per integration until ticked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.17 &middot; DATA MINIMIZATION & PII/SECRET REDACTION</strong><div class="sub">Least-privilege OAuth/API scopes; PII and tokens scrubbed from logs, fixtures, and DLQ payloads (OWASP · GDPR · INT-47).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.19 &middot; ANTI-CORRUPTION LAYER & WIRE SEMANTICS</strong><div class="sub">Vendor DTOs translate to internal domain models at the edge; UTF-8, ISO-8601 UTC, money in minor units documented (EIP · DDD · arc42).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID1.21 &middot; EXIT — all ID1.1–ID1.20 present before leaving Foundations</strong><div class="sub">Last ID in this subtab. Not ready for Per integration until ticked.</div></div></li>
     </ul>
   </div>
 </div>
-
 </section>
 <section id="id-per" class="page" role="tabpanel">
   <div id="ix-l2" class="section-divider"><span>Level 2 — Per integration (one checklist per external connection)</span></div>
 
     <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Contract</span> <span style="color:var(--fg-muted);">ID2.1 &ndash; ID2.3 &middot; protocol, fixtures, version pin</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Failure handling</span> <span style="color:var(--fg-muted);">ID2.4 &ndash; ID2.6 &middot; downtime mode, queue, alerting</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Observability</span> <span style="color:var(--fg-muted);">ID2.7 &ndash; ID2.9 &middot; metrics, correlation, webhook verify</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Contract</span> <span style="color:var(--fg-muted);">ID2.1&ndash;ID2.13 &middot; contract through pagination</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Failure handling</span> <span style="color:var(--fg-muted);">ID2.4&ndash;ID2.15, ID2.21 &middot; failure handling + runtime drain</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Observability</span> <span style="color:var(--fg-muted);">ID2.7&ndash;ID2.22 &middot; observability, SLO, exit ID2.22 — metrics, correlation, webhook verify</span></div>
   </div>
+
 
 
 <div class="group-panel gp-a">
@@ -841,6 +842,7 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID2.6 &middot; ALERTING THRESHOLD</strong><div class="sub">N consecutive failures or error-rate above X% pages someone (ties to architecture SA4.5 and monitoring).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID2.14 &middot; 429 + RETRY-AFTER PER PROVIDER</strong><div class="sub">This integration honors provider Retry-After and concurrency limits — not only the global retry budget (release checklist · Foundations ID1.12).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID2.15 &middot; UNCERTAIN WRITE RECONCILE</strong><div class="sub">Timeout after send: reconcile with the same idempotency key or a ledger check — never blind retry (release checklist).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID2.21 &middot; MULTI-STEP RUNTIME SEQUENCE & DRAIN</strong><div class="sub">End-to-end call/callback/error flow documented; graceful shutdown drains in-flight integrations (arc42 §6 runtime).</div></div></li>
     </ul>
   </div>
 </div>
@@ -854,6 +856,10 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID2.9 &middot; WEBHOOK SIGNATURE VERIFICATION (when receiving)</strong><div class="sub">Inbound callbacks verified against the provider secret before any processing (details in Level 3).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID2.16 &middot; DLQ DEPTH ALERT + SLI</strong><div class="sub">Page when DLQ depth exceeds zero; track percent of messages processed without entering the DLQ (SRE · DLQ monitoring).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID2.17 &middot; PER-SEAM SLO + EXIT — all ID2.1&ndash;16 present before leaving Per integration</strong><div class="sub">Internal SLO (or vendor SLA) for this connection stated; exit gate for this subtab — last ID. Not ready for Webhooks until ticked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID2.18 &middot; W3C TRACEPARENT ACROSS SYNC & ASYNC</strong><div class="sub">traceparent (and request id) propagated on HTTP calls, queue messages, and webhook deliveries — one trace across seams (W3C · OTel).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID2.19 &middot; INTERNAL SLO + ERROR-BUDGET BURN-RATE ALERTS</strong><div class="sub">Strict internal SLO separate from vendor SLA; multi-window burn-rate paging before the budget is gone (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID2.20 &middot; DLQ INFLOW RATE + CONSUMER LAG SLI</strong><div class="sub">Alert on DLQ inflow velocity and oldest-message age; async 202 poll caps; RFC 8594 Sunset headers on retiring versions (SRE · API governance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID2.22 &middot; EXIT — all ID2.1–ID2.21 present before leaving Per integration</strong><div class="sub">Last ID in this subtab. Not ready for Webhooks until ticked.</div></div></li>
     </ul>
   </div>
 </div>
@@ -864,10 +870,11 @@ code {
 
     <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
     <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Inbound webhooks</span> <span style="color:var(--fg-muted);">ID3.1 &ndash; ID3.3 &middot; verify, replay, fast-ack</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Outbound events</span> <span style="color:var(--fg-muted);">ID3.4 &ndash; ID3.6 &middot; schema, delivery, ordering</span></div>
-      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Collection rules</span> <span style="color:var(--fg-muted);">ID3.7 &ndash; ID3.9 &middot; compliance, parsing, quarantine</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Inbound webhooks</span> <span style="color:var(--fg-muted);">ID3.1&ndash;ID3.22 &middot; inbound verify through flood cap</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Outbound events</span> <span style="color:var(--fg-muted);">ID3.4&ndash;ID3.21 &middot; schema, outbox, SSRF guard</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Collection rules</span> <span style="color:var(--fg-muted);">ID3.7&ndash;ID3.23 &middot; collection + exit ID3.23 — compliance, parsing, quarantine</span></div>
   </div>
+
 
 
 <div class="group-panel gp-a">
@@ -882,6 +889,7 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.12 &middot; ENDPOINT REGISTERED + TEST MODE FIRST</strong><div class="sub">Webhook URL registered with the provider; test/probe delivery passes before production traffic (provider production checklist).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.13 &middot; INBOUND IS AT-LEAST-ONCE</strong><div class="sub">Same delivery-ID dedupe table as outbound events — provider retries must not double-apply (webhook best practices · ID3.5 aligned).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.14 &middot; HANDLER TIMEOUT EXPLICIT</strong><div class="sub">All work after the 200 is queued with its own timeout — long jobs never run inside the webhook handler (fast-ack pattern).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.22 &middot; INBOUND WEBHOOK FLOOD & PAYLOAD CAP</strong><div class="sub">Body-size limit and per-source rate limit enforced before queuing (OWASP API4 · flood defence).</div></div></li>
     </ul>
   </div>
 </div>
@@ -897,6 +905,7 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.16 &middot; TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH</strong><div class="sub">DB write and event publish commit together (outbox) or the single durable publish path is written down — no lost events on crash (queue reliability baseline).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.17 &middot; CONSUMER DLQ MONITORED + REPLAY PATH</strong><div class="sub">Consumer dead-letter depth alerted; replay procedure built before the first poison incident (baseline · DLQ monitoring).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.18 &middot; DOMAIN VS INTEGRATION EVENTS</strong><div class="sub">Internal domain events stay in context; published integration events are versioned APIs with consumers listed (EDA practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.21 &middot; OUTBOUND WEBHOOK SSRF & DELIVERY GUARD</strong><div class="sub">Callback URLs: HTTPS only, block private/metadata IP ranges, DNS rebinding check, backoff, auto-disable dead targets (OWASP API7).</div></div></li>
     </ul>
   </div>
 </div>
@@ -910,6 +919,7 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.9 &middot; QUARANTINE + RE-RUN</strong><div class="sub">Failed or suspicious fetches land in quarantine for inspection; the job is safe to re-run without duplicating rows (idempotent upserts).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.19 &middot; COLLECTION ALLOW-LIST + RETENTION POINTER</strong><div class="sub">Sources on an allow-list with legal basis; raw-page retention is governed in Data tab — pointer only (compliance · self-contained rule).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>ID3.20 &middot; EXIT — all ID3.1&ndash;19 present before leaving Webhooks & events</strong><div class="sub">Exit gate for this subtab — last ID. Not ready for Integration Lock until ticked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>ID3.23 &middot; EXIT — all ID3.1–ID3.22 present before leaving Webhooks & events</strong><div class="sub">Last ID in this subtab. Not ready for Integration Lock until ticked.</div></div></li>
     </ul>
   </div>
 </div>
@@ -918,6 +928,7 @@ code {
 <section id="id-lock" class="page" role="tabpanel">
   <div class="section-divider" style="color:#2B9E6E;"><span>Integration Lock — before the first external call ships</span></div>
   <div id="ix-lock-l1" class="section-divider"><span>Level — Lock gates</span></div>
+
 
 <div class="group-panel gp-a">
   <div class="section-divider dg-a"><span>A · Registry &amp; failure</span></div>
@@ -928,7 +939,6 @@ code {
     </ul>
   </div>
 </div>
-
 
 <div class="group-panel gp-b">
   <div class="section-divider dg-b"><span>B · Delivery evidence</span></div>
@@ -945,7 +955,6 @@ code {
   </div>
 </div>
 
-
 <div class="group-panel gp-c">
   <div class="section-divider dg-c"><span>C · People &amp; decision</span></div>
   <div class="card" style="margin-bottom:.75rem;">
@@ -954,10 +963,11 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.7 &middot; GO / NO-GO RECORDED</strong><div class="sub">Outcome (go, no-go, defer, exception), date, and evidence revision written down (stage-gate · PRR).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.11 &middot; RESIDUAL RISKS NAMED + ACCEPTOR</strong><div class="sub">Open risks listed with likelihood/impact and a named acceptor (release approval · residual risk).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.12 &middot; WAIVER PATH</strong><div class="sub">How non-blocking gaps are waived: who approves, expiry, tracking ticket (readiness exception).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.25 &middot; PERIODIC SUPPLIER SECURITY & SLA REVIEW</strong><div class="sub">Scheduled vendor security/SLA recertification: certifications, incidents, control evidence (ISO 27001 A.5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.26 &middot; PROVIDER EXIT & OFFBOARDING PLAN</strong><div class="sub">Key revocation, data export/deletion, failover exit documented before go-live (ISO 27001 A.5.23).</div></div></li>
     </ul>
   </div>
 </div>
-
 
 <div class="group-panel gp-d">
   <div class="section-divider dg-d"><span>D · After lock &amp; ops</span></div>
@@ -973,7 +983,8 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.21 &middot; EGRESS PATH DOCUMENTED</strong><div class="sub">How calls leave: proxy, VPC, IP allowlist, egress firewall — so network changes do not break seams (arc42 technical context).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.22 &middot; WEBHOOK PAYLOAD RETENTION</strong><div class="sub">How long raw webhook bodies are kept and how they are scrubbed — debugging vs privacy (GDPR · ops).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.23 &middot; PROVIDER CREDENTIAL ACCESS REVIEW</strong><div class="sub">Periodic review of who can use each integration secret — revocation on role change (ISO privileged access).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.24 &middot; EXIT — all LOCK.1&ndash;23 present before first production call</strong><div class="sub">Last ID in this subtab. Missing any item = Integration Design is not locked.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.27 &middot; SELF-CONTAINED SEAM CHECK</strong><div class="sub">TLS, PII redaction, SSRF guard, ACL, and internal SLO evidence verified here without depending on other tabs (self-contained rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>LOCK.28 &middot; EXIT — all LOCK.1–LOCK.27 present before first production call</strong><div class="sub">Last ID in this subtab. Missing any item = Integration Design is not locked.</div></div></li>
     </ul>
   </div>
 </div>
