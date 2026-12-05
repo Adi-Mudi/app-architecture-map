@@ -17,6 +17,25 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 7. **Hash aliases.** Shell secondary may send `#docs` / `#funspec`. Every content file resolves those to `docs-handoff` / `spec-overview` before `getElementById` (hash + hashchange + message). Without this, Documentation/Feature Spec appear dead.
 8. **Shell state on refresh.** `layout.html` saves primary/secondary/section to localStorage + URL hash `#primary/secondary/section`; refresh restores the same view.
 
+## Git workflow (mandatory — do not improvise)
+
+User phrases like “open PR then merge with dev, add tag+suffix, then sync local” mean **exactly this sequence — nothing extra**:
+
+1. **Push** the work branch (`learning`) to origin.
+2. **PR:** `learning` → `development` only (`gh pr create --base development --head learning`).
+3. **Merge the PR** into `development` (`gh pr merge --merge`).
+4. **Tag:** create `v{version}-{kebab-suffix}` **on the merge commit that lands on development** (the new commit after the PR), not on the pre-PR branch tip. Push the tag. Match existing tag style (e.g. `v2.5.245-sysarch-audit-closeout`).
+5. **Sync local:** `git fetch`; fast-forward `development` to origin; **fast-forward `learning` to `development`** (`git merge --ff-only development`). Never merge `development` back into `learning` unless the user explicitly asks.
+
+Hard rules:
+
+- **Never** merge `development` → `learning` (or any reverse merge) unless the user says so.
+- **Never** invent extra steps (no extra merges, no rebase, no branch delete) beyond the five steps above.
+- **Never** force-push unless the user explicitly asks to undo a bad push.
+- Before every commit: `foundation-guard` PASS (restore `.fleet/config.json` via git if missing).
+- Commit message: `v{version} - {what changed}` plus bullet list.
+- After any git mistake: STOP, report what went wrong, wait for the user — do not silently “fix” with more merges.
+
 ## Structure
 
 ```
@@ -76,6 +95,17 @@ Workshop/
 - **Industrial ID rule (mandatory):** checkpoint IDs are **sequential in document order**. Inside each level/group, display order must be strictly ascending with no jumps (never `1, 2, 13, 14` or `16, 17, 3, 4`). The exit/freeze **gate is always the last ID** in the final section (highest number). Flat prefixes (`BE2.*`, `AU.*`, `IN.*`, `ERR.*`, `OUT.*`) number `1..max` top-to-bottom across levels; after any insert, **renumber the tab** so display order = ID order, then update cross-references.
 - **Design tabs FROZEN (11):** Overview · Front End · Contract · Database · Back End · System Architecture · Security Design · Integration Design · Deployment Design · Non-functional Design · Observability Design. Order fixed as in `layout.html` Design secondary row. No add/remove/rename/move without fresh user approval. Level count per tab is **not** fixed (industry-driven; may grow or stop). Checkpoint IDs **must** be sequential in document order; exit lock/gate is always last.
 
+- **Security Design subtabs FROZEN (6, 2026-12-05):** Overview · Identity & access · Data & transport · Application & API · DevSecOps & threat model · Security Lock. Order fixed. **Add-only:** never edit existing SEC/LOCK checkpoint content or IDs; new checkpoints append with next free IDs. Exit/lock gate always last. Level count may grow.
+
+- **Tab structure hierarchy (standard, 2026-12-05):** One Design tab = one HTML file. Structure is nested, always in this order:
+  1. **Tab** (file) — optional **frozen subtabs** as separate `section.page` blocks (nav inside `site-header`, switch via `show()`). Examples: System Architecture (6), Security Design (6). Freezing a new subtab list requires user approval first.
+  2. **Level / layer card** per subtab — `Level N — …` divider (count not fixed; industry-driven).
+  3. **Group panel** inside each level — `A · …`, `B · …` colored panels.
+  4. **Checkpoints** inside each group — numbered IDs only (see Industrial ID rule); exit/lock gate is always the last ID of the subtab.
+  Pattern: `tab → subtab (optional) → level card → group → checkpoint`.
+  Chrome on the tab (and each subtab when present): Output Files → at-a-glance → title cards → levels/groups/checkpoints → exit gate last.
+  **Do not conflict:** this hierarchy does not change frozen Design tabs, frozen Security subtabs, decimal/flat ID rules, add-only policy, or “exit last”. When subtabs exist, **IDs stay ascending inside each group**; global ID order across mixed groups follows the approved layer map (re-grouping is move-only — never rewrite checkpoint text).
+
 ## Teaching protocol
 
 - One tab or one question per round
@@ -91,6 +121,7 @@ Workshop/
 - Self-contained path pages (duplicate shared checks) — user rule, now in project rules.
 - Database split to `database.html` + agy verify 4/4 — clean separation.
 - Chart-first rule: every tab opens with a flow before detail.
+- **Git (corrected):** PR #1 `learning`→`development` merged; tag `v2.5.245-sysarch-audit-closeout` on merge commit `d02a1ad`; both branches FF-synced to origin; tree clean.
 
 **Went wrong**
 
@@ -98,12 +129,16 @@ Workshop/
 - Child tabs placed beside parent row instead of under it — force full-width rows.
 - Editing shared tabs (Inputs/Path A) repeatedly caused rework — apply the self-contained rule first time.
 - Letter IDs (C1, L1) and cross-references ("ties to X") — user banned both; decimal IDs only, zero references.
+- **Git (2026-12-05):** merged `development` into `learning` when user only asked PR → merge to dev → tag → FF sync. Wrong. Reverse merge undid with reset + force-push.
+- **Git:** tagged the pre-PR tip instead of the new merge commit. User wanted tag on the commit that just landed.
+- **Git:** `.fleet/config.json` deleted → `foundation-guard` blocked commits until restored from git.
+- Lesson locked in **Git workflow** section above — follow those five steps only.
 
 ## Progress summary (format details)
 
 Update this block whenever a phase/tab completes. Format per row: `tab — status — structure/counts — version`.
 
-**Document format:** 19 HTML files in `Workshop/` across 10 phase folders (design split into 10 files, database keeps all sections in one file); every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
+**Document format:** 19 HTML files in `Workshop/` across 10 phase folders (design split into 10 files, database keeps all sections in one file). Built-tab chrome: Output Files card → at-a-glance box → title cards → **level/layer cards** (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Tabs with **frozen subtabs** (System Architecture, Security Design) repeat `level → group → checkpoint` **inside each subtab page**; subtab nav lives in the file header. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, LOCK, BE, NF, OB, DP, ID, SA). Hierarchy rule: see **Tab structure hierarchy** under Checkpoint convention.
 
 | Area                                                             | Status                                           | Structure                                                                                                | Built at    |
 | ---------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------- |
@@ -123,7 +158,7 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Design · Database                                                | ✅ complete                                      | 3 levels, Q1–10, Schema Lock                                                                             | v2.5.37–42  |
 | Design · Back End                                                | ✅ complete                                      | 3 levels BE1–BE3, panels A–D                                                                             | v2.5.40–42  |
 | Design · System Architecture                                     | 🔄 ongoing — deep dive one-by-one                 | 6 subtabs, 106 IDs — AUDIT CLOSE-OUT (Overview 18 + Context 15 + Containers 19 + Decisions 15 + Quality 20 + Lock 19) after agy 56-STD gap audit; bugs B1-B6 fixed, pillars G1-G5+G7+G11 added, tightenings applied | v2.5.245    |
-| Design · Security                                                | ✅ complete                                      | SEC1–3, Security Lock                                                                                    | v2.5.44     |
+| Design · Security                                                | ✅ deep dive complete — all 6 subtabs            | SEC0–SEC3 + Lock full industrial; 6 frozen subtabs; exit gates last on every tab | v2.5.255    |
 | Design · Integration                                             | ✅ complete                                      | ID1–3, Integration Lock                                                                                  | v2.5.45     |
 | Design · Deployment                                              | ✅ complete                                      | DP1–3, Deployment Lock                                                                                   | v2.5.48     |
 | Design · Non-functional                                          | ✅ complete                                      | NF1–3, NFR Lock                                                                                          | v2.5.49     |
