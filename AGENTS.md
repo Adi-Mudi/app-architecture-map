@@ -97,6 +97,15 @@ Workshop/
 
 - **Security Design subtabs FROZEN (6, 2026-12-05):** Overview · Identity & access · Data & transport · Application & API · DevSecOps & threat model · Security Lock. Order fixed. **Add-only:** never edit existing SEC/LOCK checkpoint content or IDs; new checkpoints append with next free IDs. Exit/lock gate always last. Level count may grow.
 
+- **Tab structure hierarchy (standard, 2026-12-05):** One Design tab = one HTML file. Structure is nested, always in this order:
+  1. **Tab** (file) — optional **frozen subtabs** as separate `section.page` blocks (nav inside `site-header`, switch via `show()`). Examples: System Architecture (6), Security Design (6). Freezing a new subtab list requires user approval first.
+  2. **Level / layer card** per subtab — `Level N — …` divider (count not fixed; industry-driven).
+  3. **Group panel** inside each level — `A · …`, `B · …` colored panels.
+  4. **Checkpoints** inside each group — numbered IDs only (see Industrial ID rule); exit/lock gate is always the last ID of the subtab.
+  Pattern: `tab → subtab (optional) → level card → group → checkpoint`.
+  Chrome on the tab (and each subtab when present): Output Files → at-a-glance → title cards → levels/groups/checkpoints → exit gate last.
+  **Do not conflict:** this hierarchy does not change frozen Design tabs, frozen Security subtabs, decimal/flat ID rules, add-only policy, or “exit last”. When subtabs exist, **IDs stay ascending inside each group**; global ID order across mixed groups follows the approved layer map (re-grouping is move-only — never rewrite checkpoint text).
+
 ## Teaching protocol
 
 - One tab or one question per round
@@ -129,7 +138,7 @@ Workshop/
 
 Update this block whenever a phase/tab completes. Format per row: `tab — status — structure/counts — version`.
 
-**Document format:** 19 HTML files in `Workshop/` across 10 phase folders (design split into 10 files, database keeps all sections in one file); every built tab follows: Output Files card → at-a-glance box → title cards → 3 levels (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, BE, NF, OB, DP, ID, SA).
+**Document format:** 19 HTML files in `Workshop/` across 10 phase folders (design split into 10 files, database keeps all sections in one file). Built-tab chrome: Output Files card → at-a-glance box → title cards → **level/layer cards** (subgroups A/B/C… + colored group panels + numbered checkpoints) → lock/process box. Tabs with **frozen subtabs** (System Architecture, Security Design) repeat `level → group → checkpoint` **inside each subtab page**; subtab nav lives in the file header. Checkpoint IDs are prefixed per tab (HC, DM, RTM, GL, UD, SEC, LOCK, BE, NF, OB, DP, ID, SA). Hierarchy rule: see **Tab structure hierarchy** under Checkpoint convention.
 
 | Area                                                             | Status                                           | Structure                                                                                                | Built at    |
 | ---------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------- |
