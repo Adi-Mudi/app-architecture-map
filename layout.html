@@ -176,7 +176,7 @@
   var PRIMARY = [
     { id: "overview", label: "Overview", path: "Workshop/overview/overview.html" },
     { id: "folders", label: "Folders", path: "Workshop/folders/folders.html" },
-    { id: "design", label: "Design", path: "Workshop/design/overview.html" },
+    { id: "design", label: "Design", path: "Workshop/design/01_overview/01_design-overview.html" },
     { id: "requirements", label: "Requirements", path: "Workshop/requirements/requirements.html" },
     { id: "implementation", label: "Implementation", path: "Workshop/implementation/01_overview/01_phase-map.html" },
     { id: "testing", label: "Testing", path: "Workshop/testing/testing.html" },
@@ -186,18 +186,18 @@
   ];
 
   var DESIGN_SECONDARY = [
-    { id: "design-overview", label: "Overview", path: "Workshop/design/overview.html" },
-    { id: "frontend", label: "Front End", path: "Workshop/design/frontend.html" },
-    { id: "contract", label: "Contract", path: "Workshop/design/contract.html" },
-    { id: "database", label: "Database", path: "Workshop/database/database.html" },
-    { id: "backend", label: "Back End", path: "Workshop/design/backend.html" },
-    { id: "sysarch", label: "System Architecture", path: "Workshop/design/sysarch.html" },
-    { id: "secdesign", label: "Security Design", path: "Workshop/design/secdesign.html" },
-    { id: "intdesign", label: "Integration Design", path: "Workshop/design/intdesign.html" },
-    { id: "depdesign", label: "Deployment Design", path: "Workshop/design/depdesign.html" },
-    { id: "nfdesign", label: "Non-functional Design", path: "Workshop/design/nfdesign.html" },
-    { id: "obsdesign", label: "Observability Design", path: "Workshop/design/obsdesign.html" },
-    { id: "designgate", label: "Design Gate", path: "Workshop/design/designgate.html" }
+    { id: "design-overview", label: "Overview", dir: "Workshop/design/01_overview", first: "01_design-overview.html" },
+    { id: "frontend", label: "Front End", dir: "Workshop/design/02_front-end", first: "01_overview.html" },
+    { id: "contract", label: "Contract", dir: "Workshop/design/03_contract", first: "01_overview.html" },
+    { id: "database", label: "Database", dir: "Workshop/design/04_database", first: "01_overview.html" },
+    { id: "backend", label: "Back End", dir: "Workshop/design/05_back-end", first: "01_overview.html" },
+    { id: "sysarch", label: "System Architecture", dir: "Workshop/design/06_system-architecture", first: "01_overview.html" },
+    { id: "secdesign", label: "Security Design", dir: "Workshop/design/07_security", first: "01_overview.html" },
+    { id: "intdesign", label: "Integration Design", dir: "Workshop/design/08_integration", first: "01_overview.html" },
+    { id: "depdesign", label: "Deployment Design", dir: "Workshop/design/09_deployment", first: "01_overview.html" },
+    { id: "nfdesign", label: "Non-functional Design", dir: "Workshop/design/10_non-functional", first: "01_overview.html" },
+    { id: "obsdesign", label: "Observability Design", dir: "Workshop/design/11_observability", first: "01_overview.html" },
+    { id: "designgate", label: "Design Gate", dir: "Workshop/design/12_design-gate", first: "01_design-gate.html" }
   ];
 
   var SECTION_SECONDARY = {
@@ -264,12 +264,11 @@
     { id: "contractverify", label: "Contract Verification", dir: "Workshop/implementation/13_contract-verification", first: "01_scope-entry.html" },
     { id: "buildgate", label: "Build Gate", dir: "Workshop/implementation/14_build-gate", first: "01_definition-of-done.html" }
   ];
+  var FOLDER_TABS = { design: DESIGN_SECONDARY, implementation: IMPL_SECONDARY };
   function implPath(item, file) { return item.dir + "/" + (file && /\.html$/.test(file) ? file : item.first); }
 
   var pathToPrimary = {};
   PRIMARY.forEach(function (p) { pathToPrimary[p.path] = p.id; });
-  var designPathToId = {};
-  DESIGN_SECONDARY.forEach(function (s) { designPathToId[s.path] = s.id; });
 
   var frame = document.getElementById("content");
   var primaryRow = document.getElementById("primary-row");
@@ -304,19 +303,13 @@
     var p = PRIMARY.find(function (x) { return x.id === st.primary; });
     if (!p) return false;
     markPrimary(p.id);
-    if (p.id === 'design') {
-      var did = st.secondary || 'design-overview';
-      var d = DESIGN_SECONDARY.find(function (x) { return x.id === did; }) || DESIGN_SECONDARY[0];
-      setSecondary(DESIGN_SECONDARY, d.id);
-      loadFrame(d.path, null);
-      saveState();
-      return true;
-    }
-    if (p.id === 'implementation') {
-      var it = IMPL_SECONDARY.find(function (x) { return x.id === st.secondary; }) || IMPL_SECONDARY[0];
-      setSecondary(IMPL_SECONDARY, it.id);
-      frame.src = bust(implPath(it, st.section), null);
-      state.section = /\.html$/.test(st.section || '') && st.secondary === it.id ? st.section : it.first;
+    if (FOLDER_TABS[p.id]) {
+      var list = FOLDER_TABS[p.id];
+      var it = list.find(function (x) { return x.id === st.secondary; }) || list[0];
+      setSecondary(list, it.id);
+      var keep = /\.html$/.test(st.section || '') && st.secondary === it.id;
+      frame.src = bust(implPath(it, keep ? st.section : null), null);
+      state.section = keep ? st.section : it.first;
       saveState();
       return true;
     }
@@ -388,15 +381,11 @@
 
   function goPrimary(p) {
     markPrimary(p.id);
-    if (p.id === "design") {
-      setSecondary(DESIGN_SECONDARY, "design-overview");
-      loadFrame(p.path, null);
-      return;
-    }
-    if (p.id === "implementation") {
-      setSecondary(IMPL_SECONDARY, IMPL_SECONDARY[0].id);
-      frame.src = bust(implPath(IMPL_SECONDARY[0]), null);
-      state.section = IMPL_SECONDARY[0].first;
+    if (FOLDER_TABS[p.id]) {
+      var list = FOLDER_TABS[p.id];
+      setSecondary(list, list[0].id);
+      frame.src = bust(implPath(list[0]), null);
+      state.section = list[0].first;
       saveState();
       return;
     }
@@ -411,14 +400,8 @@
   }
 
   function goSecondary(item) {
-    if (state.primary === "design") {
-      markPrimary("design");
-      setSecondary(DESIGN_SECONDARY, item.id);
-      loadFrame(item.path, null);
-      return;
-    }
-    if (state.primary === "implementation") {
-      setSecondary(IMPL_SECONDARY, item.id);
+    if (FOLDER_TABS[state.primary]) {
+      setSecondary(FOLDER_TABS[state.primary], item.id);
       frame.src = bust(implPath(item), null);
       state.section = item.first;
       saveState();
@@ -434,34 +417,23 @@
     if (!file) return;
     // file is "folder/name.html" e.g. "design/overview.html", "database/database.html"
     var rel = "Workshop/" + file;
-    if (rel.indexOf("Workshop/implementation/") === 0) {
-      var dir = rel.split("/").slice(0, 3).join("/");
-      var it = IMPL_SECONDARY.find(function (x) { return x.dir === dir; });
+    var parts = rel.split("/");
+    if (parts.length >= 4 && FOLDER_TABS[parts[1]]) {
+      var dir = parts.slice(0, 3).join("/");
+      var it = FOLDER_TABS[parts[1]].find(function (x) { return x.dir === dir; });
       if (!it) return;
-      markPrimary("implementation");
-      setSecondary(IMPL_SECONDARY, it.id);
+      markPrimary(parts[1]);
+      setSecondary(FOLDER_TABS[parts[1]], it.id);
       return;
     }
     var primaryId = null;
-    var designId = null;
-
     PRIMARY.forEach(function (p) {
       if (p.path === rel) primaryId = p.id;
-    });
-    DESIGN_SECONDARY.forEach(function (s) {
-      if (s.path === rel) {
-        primaryId = "design";
-        designId = s.id;
-      }
     });
     if (!primaryId) return;
 
     markPrimary(primaryId);
 
-    if (primaryId === "design") {
-      setSecondary(DESIGN_SECONDARY, designId || "design-overview");
-      return;
-    }
     if (primaryId === "overview" || primaryId === "folders") {
       clearSecondary();
       return;
