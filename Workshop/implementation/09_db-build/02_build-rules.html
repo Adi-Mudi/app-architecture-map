@@ -670,79 +670,105 @@ code {
   </div>
 </header>
 
-<section id="dbbuild-2" class="page visible" role="tabpanel">
+<section id="im-db-build-build-rules" class="page visible" role="tabpanel">
   <h1>DB Build — Build Rules</h1>
-  <!-- ── BUILD RULES ── -->
-  <div class="section-divider"><span>Build Rules — before writing the first migration</span></div>
-
-  <div class="card" style="margin-bottom:1rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.1 &middot; Alembic is set up before the first table is created</strong>
-          <div class="sub">Run <code>alembic init migrations</code> and configure <code>env.py</code> to point at the SQLAlchemy metadata before any model is defined. The first migration creates the first table. No table is created with a raw SQL file or by editing the database directly.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.2 &middot; Every migration file has both upgrade() and downgrade()</strong>
-          <div class="sub">A migration with no <code>downgrade()</code> is a one-way door. Every revision must be reversible. Run <code>alembic downgrade -1</code> after every new migration in development to verify the rollback works before merging.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.3 &middot; Auto-generate, then review — never apply blind</strong>
-          <div class="sub">Use <code>alembic revision --autogenerate -m "description"</code> to generate the diff from the ORM models. Always read the generated file before running <code>alembic upgrade head</code>. Auto-generate misses some things (indexes on expressions, partial indexes, CHECK constraints) — add those manually.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.4 &middot; Schema changes are committed with the code that depends on them</strong>
-          <div class="sub">The migration file and the service or repository code that uses the new column go in the same pull request. A merged migration with no code using it, or code merged before its migration, are both defects.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.5 &middot; Seeds never run in production</strong>
-          <div class="sub">Dev and test seed files live in <code>seeds/</code>. They are run with an explicit command only in a local or test environment. The Dockerfile and CI pipeline never call a seed script on the production database URL.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.6 &middot; The database URL is always an environment variable</strong>
-          <div class="sub">No URL, password, or host is in source code or committed files. <code>.env.example</code> documents the variable name and format. <code>.env</code> is in <code>.gitignore</code> and never committed.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.7 &middot; Switching from SQLite to PostgreSQL is a URL change only</strong>
-          <div class="sub">Write every model, query, and migration to be database-agnostic from the start. Avoid SQLite-only pragmas or PostgreSQL-only syntax in ORM models. Test that the full migration chain runs against PostgreSQL before the first production deploy.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.8 &middot; A connection pool sits in front of PostgreSQL before the first production deploy</strong>
-          <div class="sub">PostgreSQL has a hard limit on simultaneous connections. Without a connection pool, each FastAPI worker opens its own connection and the database runs out under load. Configure PgBouncer or use SQLAlchemy's built-in pool (<code>pool_size</code>, <code>max_overflow</code>) before the first deploy. Never use the default pool settings without reviewing them against expected concurrency.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>DBB.9 &middot; Database monitoring is wired up before the first production deploy</strong>
-          <div class="sub">The database must be observable before it handles real traffic. At minimum: slow query logging enabled (log queries over 100ms), connection count tracked, and disk usage alerted. For PostgreSQL, enable <code>pg_stat_statements</code> and connect a monitoring tool (Datadog, pganalyze, or Grafana with postgres_exporter). An unmonitored database in production is a risk — problems are invisible until they cause downtime.</div>
-        </div>
-      </li>
-    </ul>
+  <p class="lead">Rules every database change follows while features are built: changeset first, rollback tested, generated diffs reviewed, code and schema merged together, seeds kept out of production, secrets out of code, pooling and monitoring in place before the first production deploy.</p>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-build-rules-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Before the first table</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Set-up rules</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-build-rules-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Per change</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Rules for every changeset</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-build-rules-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Before the first production deploy</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Pooling and monitoring</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-build-rules-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Build errors, then the gate</div>
+    </div>
   </div>
-
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="im-db-build-build-rules-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Before the first table</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the rule is met.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; MIGRATION PATH EXIT TICKED</strong><div class="sub">Migration Path subtab closed (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Stage-Gate;background:#fff;">
+      <div class="pill" style="background:Stage-Gate;color:#fff;">2 &middot; Set-up</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; LIQUIBASE SET UP BEFORE THE FIRST TABLE</strong><div class="sub">The master changelog exists and the first table is created by the first changeset; no table is created by a raw SQL file or by editing the database directly (Liquibase · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; DATABASE URL IS AN ENVIRONMENT VARIABLE</strong><div class="sub">No URL, password or host is in source code or committed files; .env.example documents the variable name and format; .env is in .gitignore (Twelve-Factor III · OWASP Secrets Management CS).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="im-db-build-build-rules-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Per change</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm for every schema change.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Every changeset</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; EVERY CHANGESET HAS A ROLLBACK</strong><div class="sub">Each changeset has a rollback block (or an auto-rollback Liquibase supports for that change type); a changeset without one fails review (Liquibase rollback · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; ROLLBACK TESTED BEFORE MERGE</strong><div class="sub">CI runs update, then rollback-count 1, then update again on every pull request with a changeset (Liquibase · NIST SSDF PW.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; GENERATED DIFF REVIEWED, NEVER APPLIED BLIND</strong><div class="sub">A changeset produced by liquibase diff-changelog is read line by line before commit; expression indexes, partial indexes and CHECK constraints are added by hand when the diff misses them (Liquibase diff · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; SCHEMA CHANGE MERGED WITH ITS CODE</strong><div class="sub">The changeset and the repository or service code that uses it are in the same pull request; a changeset with no code using it, or code merged before its changeset, is a defect (IEEE 828 · DORA small batches).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; SEEDS NEVER RUN IN PRODUCTION</strong><div class="sub">Seed changesets carry context dev or test; the production update command runs with context prod only, and CI fails if a seed changeset lacks a context (Liquibase contexts · ISO/IEC 27001:2022 A.8.33).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; PORTABLE SQL UNLESS THE ENGINE IS FIXED</strong><div class="sub">Changesets use Liquibase change types or ISO/IEC 9075 SQL; engine-specific SQL is allowed only inside changesets marked with dbms for the selected engine (ISO/IEC 9075 · Liquibase dbms attribute).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="im-db-build-build-rules-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Before the first production deploy</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with a dated record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Connections</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; POOL SIZE CALCULATED</strong><div class="sub">Pool size per instance × number of instances ≤ engine maximum connections minus reserved admin connections; the numbers are recorded (Little's law · selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; POOL OR PROXY CONFIGURED</strong><div class="sub">A connection pool or pooling proxy sits between the application and the engine; its settings (size, timeout, max lifetime) are recorded, not left at defaults (Google SRE · selected engine docs).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Google SRE · selected engine docs;background:#fff;">
+      <div class="pill" style="background:Google SRE · selected engine docs;color:#fff;">5 &middot; Monitoring</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; SLOW-QUERY LOGGING ON</strong><div class="sub">Queries slower than 100 ms are logged with their normalised text (Google SRE · OpenTelemetry database semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; CONNECTION COUNT ALERTED</strong><div class="sub">An alert fires at 80% of maximum connections (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; DISK USAGE ALERTED</strong><div class="sub">An alert fires at 80% of disk capacity (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; QUERY STATISTICS COLLECTED</strong><div class="sub">Per-query call count and total time are collected by the engine's statistics feature and shown on a dashboard (Example: pg_stat_statements for PostgreSQL, Performance Schema for MySQL) (selected engine docs · OpenTelemetry).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="im-db-build-build-rules-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common DB build errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; CHANGESET WITHOUT ROLLBACK</strong><div class="sub">A changeset merged with no rollback (Liquibase rollback).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; SEED DATA IN PRODUCTION</strong><div class="sub">Seed or test data present in the production database (ISO/IEC 27001:2022 A.8.33).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; DEFAULT POOL SETTINGS</strong><div class="sub">Pool size never calculated, left at the library default (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; UNMONITORED DATABASE</strong><div class="sub">Production traffic reached the database before slow-query logging and alerts existed (Google SRE).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Google SRE;background:#fff;">
+      <div class="pill" style="background:Google SRE;color:#fff;">7 &middot; Build rules exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–6 ticked or marked N/A with a reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; EXIT TICKS</strong><div class="sub">DB build rules in force for every feature (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: Liquibase (changeset, rollback, diff, contexts / labels) · IEEE 828 · ISO/IEC 27001:2022 A.8.9 · A.8.16 · A.8.31 · A.8.33 · Twelve-Factor III · OWASP Secrets Management CS · Google SRE (monitoring) · OpenTelemetry database semantic conventions</p>
 </section>
 
 <script>

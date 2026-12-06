@@ -795,7 +795,7 @@ code {
 │
 ├── [database]/                                 # PLANNING design, IMPLEMENTATION migrations
 │   ├── migrations/                             # one file per schema change, in order, never edited after they run
-│   │   └── [YYYYMMDDHHMMSS-description].[ext]  # tool files (for example Alembic env.py) sit here too
+│   │   └── [YYYYMMDDHHMMSS-description].[ext]  # Liquibase: db.changelog-master.yaml + one changeset file per change
 │   ├── seeds/
 │   │   ├── [reference-data]
 │   │   └── [test-fixtures]
@@ -1123,7 +1123,7 @@ code {
       </li>
       <li>
         <div class="check-icon"></div>
-        <div class="check-label"><strong>PD.6 &middot; docs/ lives in the same repository as the code</strong><div class="sub">Planning documents are version-controlled alongside the Flutter and FastAPI source code. A feature spec change and the code change that depends on it are committed together in the same pull request — they are one change, not separate tasks.</div></div>
+        <div class="check-label"><strong>PD.6 &middot; docs/ lives in the same repository as the code</strong><div class="sub">Planning documents are version-controlled alongside the Flutter and back-end source code. A feature spec change and the code change that depends on it are committed together in the same pull request — they are one change, not separate tasks.</div></div>
         <div class="check-where">planning</div>
       </li>
     </ul>
@@ -1326,7 +1326,7 @@ code {
       </li>
       <li>
         <div class="check-icon"></div>
-        <div class="check-label"><strong>DB.17 &middot; The docs/design/database/ planning documents exist before the first migration is written</strong><div class="sub"><code>docs/design/database/schema-plan.md</code> (all tables, columns, types, relationships), <code>docs/design/database/migration-plan.md</code> (Alembic version order and rollback strategy), and <code>docs/design/database/seed-data-plan.md</code> (dev-only seed data) are all created and approved before any Alembic migration file is generated. No migration is written without a schema plan behind it.</div></div>
+        <div class="check-label"><strong>DB.17 &middot; The docs/design/database/ planning documents exist before the first migration is written</strong><div class="sub"><code>docs/design/database/schema-plan.md</code> (all tables, columns, types, relationships), <code>docs/design/database/migration-plan.md</code> (Liquibase changeset order and rollback strategy), and <code>docs/design/database/seed-data-plan.md</code> (dev-only seed data) are all created and approved before any Liquibase changeset is written. No migration is written without a schema plan behind it.</div></div>
         <div class="check-where">planning</div>
       </li>
       <li>
@@ -1335,7 +1335,7 @@ code {
         <div class="check-where">planning</div>
       </li>
       <li><div class="check-icon"></div><div class="check-label"><strong>DB.19 &middot; Every migration file has a rollback plan</strong><div class="sub">The migration file contains a <code>down</code> section that either lists the reversal steps or states IRREVERSIBLE. Additive changes (add column, add table, add index) roll back by dropping the added object. Destructive changes (drop column, drop table, delete rows) are irreversible and require a logical backup and documented rollback SQL before running. A migration file with no down section is treated as irreversible. The rollback must be tested — an untested rollback is not a rollback.</div></div><div class="check-where">planning</div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>DB.20 &middot; Every migration is tested in staging before it reaches production</strong><div class="sub">No migration runs in production without first running successfully in a staging environment that matches production in schema, row counts, and data volume. Performance matters: a migration that completes in one second on 100 rows may lock a table for minutes on 10 million rows. Lock duration is measured in staging using <code>pg_stat_activity</code> (PostgreSQL) or <code>PRAGMA busy_timeout</code> (SQLite). A migration that locks the table for more than a few seconds at production scale must be rewritten before it proceeds.</div></div><div class="check-where">planning</div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>DB.20 &middot; Every migration is tested in staging before it reaches production</strong><div class="sub">No migration runs in production without first running successfully in a staging environment that matches production in schema, row counts, and data volume. Performance matters: a migration that completes in one second on 100 rows may lock a table for minutes on 10 million rows. Lock duration is measured in staging with the engine’s lock or activity view (Example: <code>pg_stat_activity</code> for PostgreSQL, <code>performance_schema</code> for MySQL). A changeset that holds a table lock for more than 5 seconds at production row counts is rewritten before it proceeds.</div></div><div class="check-where">planning</div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>DB.21 &middot; Breaking schema changes are split across multiple deployments</strong><div class="sub">A breaking change is never made in a single deployment step. Removing a column takes two deployments: first remove all code references to the column, then drop it in a later migration — dropping it first breaks running instances. Renaming a column takes five steps: add the new column, write to both, backfill existing rows, switch all reads to the new column, stop writing to the old column, then drop it in a later migration. Any change that would break a running instance of the application if applied while the app is live follows this multi-step pattern.</div></div><div class="check-where">planning</div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>DB.22 &middot; Backfills on large tables run in batches</strong><div class="sub">Any migration that updates or transforms existing rows processes them in batches of 1,000–10,000 rows, never in a single UPDATE or DELETE across the whole table. Use cursor-based paging (<code>WHERE id &gt; last_processed_id LIMIT n</code>) rather than OFFSET, which degrades as it grows. Add a brief pause between batches to reduce database load. Log progress so an interrupted backfill can resume from where it stopped rather than restarting from zero. A single-statement mass update on a large table is not approved.</div></div><div class="check-where">planning</div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>DB.23 &middot; A backup is taken before any destructive migration runs in production</strong><div class="sub">A destructive migration is any migration that drops a column, drops a table, deletes rows, or changes a type in a way that loses data. Before such a migration runs in production: take a full logical backup, verify the backup restores correctly in an isolated environment, and confirm the rollback SQL is written and tested. The backup and rollback SQL are referenced in the migration file or in its accompanying pull request. No destructive migration runs without a confirmed, tested backup in place.</div></div><div class="check-where">planning</div></li>
@@ -1430,7 +1430,7 @@ code {
       </li>
       <li>
         <div class="check-icon"></div>
-        <div class="check-label"><strong>BE.17 &middot; The docs/design/backend/ planning documents exist before the first route is coded</strong><div class="sub"><code>docs/design/backend/api-route-plan.md</code> (all routes, methods, auth, versioning) and <code>docs/design/backend/service-layer-plan.md</code> (business logic breakdown per feature) are created and approved before any FastAPI route or service is written. Every route in the plan traces to a FEAT-NNN in the Feature Inventory.</div></div>
+        <div class="check-label"><strong>BE.17 &middot; The docs/design/backend/ planning documents exist before the first route is coded</strong><div class="sub"><code>docs/design/backend/api-route-plan.md</code> (all routes, methods, auth, versioning) and <code>docs/design/backend/service-layer-plan.md</code> (business logic breakdown per feature) are created and approved before any endpoint or service is written. Every route in the plan traces to a FEAT-NNN in the Feature Inventory.</div></div>
         <div class="check-where">planning</div>
       </li>
     </ul>
@@ -1504,7 +1504,7 @@ code {
 
   <div class="section-divider"><span>Back end build</span></div>
 
-  <p class="muted" style="margin-bottom:1rem;">These checkpoints are written for a FastAPI layer-first layout (app/api, app/services, app/repositories). The structure card above is feature-first, as the Back End checkpoints require. They are aligned when we review the back end.</p>
+  <p class="muted" style="margin-bottom:1rem;">These checkpoints follow the feature-first structure card above (<code>src/features/[feature]/</code> controller → service → repository), mapped onto the selected back-end framework’s conventions.</p>
 
   <div class="card" style="margin-bottom:1rem;">
     <ul class="check-list">
@@ -1512,49 +1512,49 @@ code {
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>BEB.1 &middot; Create the folder structure before any code</strong>
-          <div class="sub">The <code>app/</code> layout is created once, before the first route is written. All sub-folders exist as empty packages (with <code>__init__.py</code>) before any feature is added.</div>
+          <div class="sub">The <code>src/features/</code> and <code>src/shared/</code> layout from the structure card is created once, before the first endpoint is written, following the selected framework’s package convention (Example: <code>__init__.py</code> packages for Python, modules for Kotlin).</div>
         </div>
       </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>BEB.2 &middot; Routes never touch the database directly</strong>
-          <div class="sub">Every route function calls a service. Every service calls a repository. A route that calls a repository directly, or a service that calls a database session directly, is a build violation. The layers are enforced by convention, enforced in code review.</div>
+          <strong>BEB.2 &middot; Controllers never touch the database directly</strong>
+          <div class="sub">Every controller calls a service; every service calls a repository. A controller that calls a repository, or a service that opens a database session, fails the architecture rule check in CI.</div>
         </div>
       </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>BEB.3 &middot; Schemas are the contract boundary</strong>
-          <div class="sub">Pydantic schemas in <code>app/schemas/</code> define every request body and response. ORM model objects never leave the repository layer. Services and routes work with schema objects, not ORM entities.</div>
+          <strong>BEB.3 &middot; Typed DTOs are the contract boundary</strong>
+          <div class="sub">Request and response DTOs generated from or validated against the frozen OpenAPI 3.1 contract define every body. ORM or entity objects never leave the repository layer (Example: Pydantic models, Kotlin data classes, TypeScript types).</div>
         </div>
       </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>BEB.4 &middot; Settings come from environment variables only</strong>
-          <div class="sub"><code>app/config.py</code> reads all configuration from environment variables via pydantic <code>BaseSettings</code>. No hard-coded URL, secret, or database string anywhere in source code. <code>.env.example</code> documents every variable.</div>
+          <div class="sub"><code>src/shared/config/</code> reads every setting from environment variables once at startup and fails start-up on a missing required variable. No URL, secret or database string in source code. <code>.env.example</code> lists every variable.</div>
         </div>
       </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
           <strong>BEB.5 &middot; Tests mirror the source layout</strong>
-          <div class="sub">A test file for <code>app/services/user_service.py</code> lives at <code>tests/services/test_user_service.py</code>. Tests are never collected in a flat folder. Each layer is tested independently: route tests use a mock service, service tests use a mock repository.</div>
+          <div class="sub">The test for <code>src/features/orders/service.[ext]</code> lives at <code>tests/features/orders/service_test.[ext]</code> (name pattern per the selected test framework). Controller tests use a mock service; service tests use a mock repository.</div>
         </div>
       </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>BEB.6 &middot; The API version prefix is in the router, not in every route</strong>
-          <div class="sub">All v1 routes share the prefix <code>/api/v1</code> set once on the v1 router. No individual route function repeats the version prefix. Adding v2 is adding a new router, not editing existing route strings.</div>
+          <strong>BEB.6 &middot; The API version prefix is set once</strong>
+          <div class="sub">All v1 endpoints share the prefix <code>/api/v1</code> set once on the v1 router or module. No endpoint repeats the prefix. Adding v2 adds a new router, not edits to existing paths.</div>
         </div>
       </li>
       <li>
         <div class="check-icon"></div>
         <div class="check-label">
-          <strong>BEB.7 &middot; Alembic manages every schema change</strong>
-          <div class="sub">Database schema changes are made through Alembic migration files in <code>migrations/versions/</code>. No schema change is made by editing a table directly. The migration file is committed in the same pull request as the code that depends on it.</div>
+          <strong>BEB.7 &middot; Liquibase manages every schema change</strong>
+          <div class="sub">Every schema change is a Liquibase changeset included from <code>[database]/migrations/db.changelog-master.yaml</code>. No table is changed directly. The changeset is committed in the same pull request as the code that depends on it.</div>
         </div>
       </li>
     </ul>
