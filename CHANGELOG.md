@@ -25,3 +25,4 @@ One line per version: `version · what changed · pages touched`. The version nu
 - 2.5.322 · Implementation Overview deep dive (115 → 148 checkpoints) · Workshop/implementation/01_overview/*
 - 2.5.321 · Implementation moved tabs split into subtab pages, text unchanged · Workshop/implementation/02,07,08,09,13/*
 - 2.5.320 · Implementation split into 14 tab folders + new tabs (Source & Branching, Coding Standards & Review, AI-Assisted Build, Secure Build & Supply Chain, Build Gate) · Workshop/implementation/*, layout.html
+- 2.5.343 · Implementation Source & Branching pass 2 (72 → 181 checkpoints): Entry + Plan & order levels, source platform select → ADR → spike → lock, SCM hardening, review policy, enforcement tests, source baseline · implementation/04_source-branching/*
