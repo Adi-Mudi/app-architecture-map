@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.296</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.297</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -944,7 +944,7 @@ code {
     <h4 style="margin:.4rem 0 .5rem;">Stages · Types · API Styles (do not mix them)</h4>
     <ul class="check-list">
       <li><div class="check-icon"></div><div class="check-label"><strong>Steps 1–6 = the work flow</strong><div class="sub">Inputs &rarr; Draw &rarr; Design &rarr; Review/Freeze &rarr; Contract Build &rarr; Verify. Shown on the Overview page animation. Runs once for planning, then 5&ndash;6 repeat per feature.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Stages 1–6 = contract categories</strong><div class="sub">The tabs in this Contract area. Each stage is a different KIND of boundary: External API, Internal Layers, Inter-service, Async, Third-party, Component. Not every app needs all six &#8212; the Inputs (IN.4/IN.5/IN.6) decide which apply.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Stages 1–6 = contract categories</strong><div class="sub">The tabs in this Contract area. Each stage is a different KIND of boundary: External API, Internal Layers, Inter-service, Async, Third-party, Component. Not every app needs all six &#8212; the Inputs (third parties, async jobs, team and repo split) decide which apply.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>API Styles = choices INSIDE a stage</strong><div class="sub">Community term. Stage 1: REST (default) / GraphQL / gRPC. Stage 3: gRPC-protobuf or REST between services. Stage 4: message format JSON Schema / Avro / Protobuf. Stage 2 and 6: no wire style &#8212; code signatures and props. Stage 5: vendor decides, you do not.</div></div></li>
     </ul>
   </div>
@@ -1171,9 +1171,9 @@ code {
     <div class="pill pill-blue">Output Files</div>
     <h4>Output Files — what this design stage produces</h4>
     <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">File format of the design output — to be decided in discussion.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">How many files, and their naming rule — to be decided in discussion.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub">Folder where design outputs live — to be decided in discussion.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">openapi.yaml (OpenAPI 3.1) · asyncapi.yaml (AsyncAPI 3.0) · *.proto when gRPC · layers.md · components.md · vendors.md · CHANGELOG.md.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">One file per contract kind for the whole app; lowercase kebab-case names; no per-feature files.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub">contracts/ at the repo root, owners set in CODEOWNERS.</div></div></li>
     </ul>
   </div>
 
@@ -1210,7 +1210,7 @@ code {
           <div style="font-size:.78rem;font-weight:700;color:var(--accent4);">Sublevels (official AsyncAPI document)</div>
           <div style="font-size:.8rem;color:var(--fg-muted);line-height:1.7;">a &middot; channels (topics / queues) &nbsp; b &middot; messages (payload + headers schema) &nbsp; c &middot; operations (send / receive) &nbsp; d &middot; servers &nbsp; e &middot; bindings (Kafka / AMQP protocol) &nbsp; f &middot; security</div>
         </div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Internal layers are not written contracts</strong><div class="sub">Controller &rarr; Service &rarr; Repository &rarr; Database boundaries are enforced by code: interfaces, types, migrations. Rule: humans outside the team must read it &rarr; written contract. Only the compiler reads it &rarr; code.</div>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Internal layers are code-enforced contracts</strong><div class="sub">Controller &rarr; Service &rarr; Repository &rarr; Database boundaries are enforced by code: interfaces, types, migrations. Rule: humans outside the team must read it &rarr; published spec. Only the compiler reads it &rarr; code. Stage 2 records these as one short layer-rules document checked by a boundary guard &mdash; not a published spec.</div>
         <div style="margin-top:.4rem;padding-left:.9rem;border-left:2px solid var(--accent2);">
           <div style="font-size:.78rem;font-weight:700;color:var(--accent2);">Sublevels (CSR proven pattern &mdash; adjacent layers only)</div>
           <div style="font-size:.8rem;color:var(--fg-muted);line-height:1.7;">a &middot; Controller &harr; Service: method call + DTO objects, no HTTP inside Service<br>b &middot; Service &harr; Repository: interface + dependency injection, Service never sees DB code<br>c &middot; Repository &harr; Database: SQL/ORM + migrations<br>d &middot; Machine guards: ArchUnit / dependency-cruiser / ESLint boundary rules block layer-skipping</div>
@@ -1219,10 +1219,194 @@ code {
     <p style="font-size:.8rem;color:var(--fg-muted);margin:.75rem 0 0;">Real companies upgrade over time: start with <strong>Level A</strong>, add <strong>Level B</strong> when services split, add <strong>Level C</strong> when queues or webhooks appear. Learn all three now so the upgrade path is never a surprise. The four-level model (L1–L4) lives in the Contract Build tab of the feature loop — it is this project's stricter internal discipline, written per feature after the freeze.</p>
   </div>
 
+  <div class="section-divider"><span>Contract Overview — checkpoints</span></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cov-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Scope &amp; ownership</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Inventory every boundary, name owners, consumers and output files.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cov-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Shared rules</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Style guide, data conventions and security baseline — frozen once for all stages.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cov-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Compatibility, lifecycle &amp; review</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Breaking-change rules, deprecation, mobile versions, catalog, reviewers and tooling.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cov-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Typical contract mistakes checked absent, then the Overview gate.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="cov-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Scope &amp; ownership</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Every boundary becomes one owned, machine-readable contract file kept in the repo.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Contract inventory</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; EVERY BOUNDARY LISTED</strong><div class="sub">Every arrow between two parts of the app is one row in the contract inventory: stage type, provider, consumer(s) (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; ONE OWNER PER CONTRACT</strong><div class="sub">Each contract names one owning team or person who approves changes — no orphan contracts (Google AIP-1 &middot; Zalando API guidelines).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; CONSUMERS KNOWN</strong><div class="sub">Every consumer of each contract is listed (Android app, web, admin, partner, worker) so any change can be checked for impact (Consumer-driven contracts &middot; Pact).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; DESIGN-FIRST</strong><div class="sub">The contract is written and reviewed before code; code is checked against the contract, never the reverse (Zalando MUST follow API first &middot; OpenAPI Initiative).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ONE FORMAT PER STAGE</strong><div class="sub">Spec format named per stage: External API = OpenAPI 3.1 (or GraphQL SDL / .proto) · Inter-service = OpenAPI or .proto + pacts · Async = AsyncAPI 3.0 · Third-party = vendor spec pinned · Internal layers = interface notes · Component = props table (OpenAPI 3.1 &middot; AsyncAPI 3.0 &middot; Protocol Buffers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; MACHINE-READABLE</strong><div class="sub">Every external, inter-service and async contract is machine-readable (YAML / JSON / .proto) — a wiki page alone is not a contract (OpenAPI 3.1 &middot; AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; SINGLE SOURCE OF TRUTH</strong><div class="sub">Every contract file lives in the repo under version control; docs, mocks, SDKs and tests are generated from it (OpenAPI 3.1 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; SKELETON NOW, DETAIL PER FEATURE</strong><div class="sub">Skeleton and shared rules are frozen in design; each feature&#39;s operations are added to the same file just before that feature builds (ISO/IEC/IEEE 12207 &middot; Disciplined Agile).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Output files</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; FORMAT</strong><div class="sub">openapi.yaml (OpenAPI 3.1, JSON Schema 2020-12 dialect) · asyncapi.yaml (AsyncAPI 3.0) · *.proto when gRPC · layers.md · components.md · vendors.md (OpenAPI 3.1 &middot; AsyncAPI 3.0 &middot; JSON Schema 2020-12).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; COUNT &amp; NAMING</strong><div class="sub">One file per contract kind for the whole app, lowercase kebab-case names — no per-feature contract files (Zalando API guidelines &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; LOCATION</strong><div class="sub">All contract files in one contracts/ folder at the repo root, with owners set in CODEOWNERS (IEEE 828 &middot; GitHub CODEOWNERS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; VERSION INSIDE THE FILE</strong><div class="sub">Each file carries its own SemVer version (info.version / package vN): MAJOR = breaking, MINOR = additive, PATCH = wording (SemVer 2.0.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; CHANGELOG</strong><div class="sub">contracts/CHANGELOG.md records every change: version, date, breaking or not, consumers told (SemVer 2.0.0 &middot; Keep a Changelog).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; GENERATED FILES NOT HAND-EDITED</strong><div class="sub">Docs, mocks, client code and server stubs are generated; hand edits are blocked in review (OpenAPI Generator &middot; Prism).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="cov-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Shared rules</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decide these once; every stage reuses them word for word.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Style guide &amp; conventions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; STYLE GUIDE ADOPTED</strong><div class="sub">One API style guide named as the base (Zalando, Google AIP or Microsoft Azure) with house exceptions written; MUST / SHOULD wording (Zalando &middot; Google AIP &middot; Azure REST API Guidelines &middot; RFC 2119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; LINT RULESET ENCODES IT</strong><div class="sub">The style guide is written as a Spectral (or equivalent) ruleset; lint runs on every PR and errors block merge (Spectral &middot; Zalando API linter).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; NAMING CASE</strong><div class="sub">One case for JSON fields (camelCase or snake_case), paths in kebab-case plural nouns, enum values UPPER_SNAKE — recorded once (Zalando &middot; Google AIP-122 / AIP-140).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; DATE &amp; TIME</strong><div class="sub">Every timestamp is RFC 3339 in UTC with offset; dates use full-date; durations ISO 8601 (RFC 3339 &middot; ISO 8601).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; MONEY</strong><div class="sub">Amount as decimal string or integer minor units plus ISO 4217 currency code — never a float (ISO 4217 &middot; Zalando money object).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; LARGE NUMBERS &amp; IDS</strong><div class="sub">64-bit integers and IDs travel as strings; IDs are opaque — clients never parse or build them (Google AIP-122 &middot; RFC 8259 &sect;6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; ENUMS EVOLVE SAFELY</strong><div class="sub">Clients accept unknown enum values with a fallback case, so adding a value is not breaking; extensible enums marked (Zalando x-extensible-enum &middot; Google AIP-126).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; NULL VS ABSENT</strong><div class="sub">Rule written: optional = may be absent, nullable = present with null — the two never carry different hidden meanings (JSON Schema 2020-12 &middot; OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; UNKNOWN FIELDS</strong><div class="sub">Server rejects or ignores unknown request fields by one written rule; clients always ignore unknown response fields (tolerant reader) (Zalando robustness principle &middot; Fowler Tolerant Reader).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; ONE ERROR FORMAT</strong><div class="sub">HTTP errors use Problem Details (type, title, status, detail, instance) plus a machine code and trace ID — same shape on every HTTP stage (RFC 9457).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; ONE EVENT ENVELOPE</strong><div class="sub">Events carry CloudEvents attributes (id, source, type, specversion, time, datacontenttype) plus trace context (CloudEvents 1.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; TRACE PROPAGATION</strong><div class="sub">traceparent / tracestate passed on every hop, HTTP and messages alike (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.13 &middot; IDEMPOTENCY &amp; LIMIT HEADERS</strong><div class="sub">Idempotency-Key header named for unsafe writes; RateLimit / RateLimit-Policy headers named for limits (IETF httpapi Idempotency-Key and RateLimit drafts).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Security baseline in every contract</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; SECURITY ON EVERY OPERATION</strong><div class="sub">Each operation declares its security scheme or is marked public on purpose — no silent default (OpenAPI 3.1 security &middot; OWASP API2:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; BOUNDED INPUTS</strong><div class="sub">Every string has maxLength (plus pattern / format where known), every array maxItems, every number min / max, page size has a max (OWASP API4:2023 &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; READ-ONLY / WRITE-ONLY MARKED</strong><div class="sub">Server-set fields (id, createdAt, role, balance) are readOnly; secrets are writeOnly — blocks mass assignment (OWASP API3:2023 &middot; OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; NO SENSITIVE DATA IN URL</strong><div class="sub">Tokens, passwords and personal data never appear in path or query string (OWASP REST Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; OBJECT-LEVEL ACCESS STATED</strong><div class="sub">Every operation that takes an object ID states who may access that object (OWASP API1:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; DATA CLASS PER FIELD</strong><div class="sub">Personal and sensitive fields are tagged (e.g. x-data-class) so logs, caches and exports handle them correctly (GDPR Art. 25 &middot; ISO/IEC 27001 A.5.12).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="cov-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Compatibility, lifecycle &amp; review</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">A contract changes safely only when the rules for change are written before the first change.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Compatibility &amp; lifecycle</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; BREAKING CHANGE DEFINED</strong><div class="sub">Written list: remove or rename a field, add a required input, narrow a type or enum, change a status code or meaning, tighten validation (Google AIP-180 &middot; Zalando compatibility rules).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; DIFF TOOL PER FORMAT</strong><div class="sub">oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR (oasdiff &middot; buf &middot; GraphQL Inspector).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; BREAKING NEEDS NEW MAJOR</strong><div class="sub">A breaking change ships only as a new major version running side by side; any exception is approved by the owner and recorded (SemVer 2.0.0 &middot; Google AIP-185).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; LIFECYCLE STATES</strong><div class="sub">Each contract and operation has a state: draft → review → approved → frozen → deprecated → retired (Google AIP-181 &middot; ISO/IEC/IEEE 12207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; DEPRECATION SIGNALLED IN-BAND</strong><div class="sub">Deprecated operations return the Deprecation header and, when an end date exists, a Sunset header not earlier than the deprecation date; deprecated: true set in the spec (RFC 9745 &middot; RFC 8594).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; DEPRECATION WINDOW</strong><div class="sub">Minimum notice period written, consumers told directly, usage watched down to zero before removal (Zalando deprecation rules &middot; Google AIP-185).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; MOBILE APPS STAY OLD</strong><div class="sub">Installed app versions keep calling old contracts: minimum supported app version, forced-update rule and support window recorded (Google Play in-app updates &middot; Android app compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; CONTRACT CATALOG</strong><div class="sub">Every API listed in one catalog (owner, version, state, spec link); public APIs discoverable at /.well-known/api-catalog (RFC 9727 &middot; OWASP API9:2023).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Roles, review &amp; tooling</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; REVIEWERS NAMED</strong><div class="sub">Every contract change is reviewed by the provider, at least one consumer, and security when auth or data changes (IEEE 1028 &middot; OWASP Threat Modeling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; REVIEW CHECKLIST</strong><div class="sub">Reviews use a written checklist (lint clean, diff clean, examples valid, security declared) — not memory (IEEE 1028 &middot; Zalando API review).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; STYLE DECISIONS AS ADRS</strong><div class="sub">Each style choice (REST vs gRPC, versioning scheme, error format) recorded as an ADR with options and reason (ISO/IEC/IEEE 42010 &middot; Nygard ADR).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; MOCK FROM SPEC</strong><div class="sub">A mock server generated from the spec lets the front end build before the back end exists (Prism).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; CLIENT CODE GENERATED</strong><div class="sub">Front-end client and types generated from the spec; no hand-written client for spec-covered calls (OpenAPI Generator &middot; OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; CONTRACT TESTS BOTH SIDES</strong><div class="sub">Provider verified against the spec (schema checks, Schemathesis) and consumers against the mock or pacts — both in CI (Pact &middot; Schemathesis &middot; AWS DevOps Guidance QA.NT.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; CHANGE CONTROL</strong><div class="sub">After freeze, any change = change request → review → new version → re-run the stage checklist (IEEE 828 &middot; EIA-649).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="cov-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line is a known failure; tick it only when you have checked it is not present.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Common contract errors — checked absent</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; CODE-FIRST DRIFT</strong><div class="sub">Spec generated after the fact from code and no longer matches what runs — fix with design-first plus runtime validation (OpenAPI Initiative design-first &middot; Prism validation proxy).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; CONTRACT ONLY IN CHAT</strong><div class="sub">Endpoints agreed in messages or meetings but never written into the file (Zalando MUST follow API first).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; SILENT BREAKING CHANGE</strong><div class="sub">Field renamed or made required without a new major version — the diff tool catches it (oasdiff &middot; Google AIP-180).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; FIELD REUSED WITH NEW MEANING</strong><div class="sub">Same name, different meaning or unit — fix with a new field and deprecate the old one (Google AIP-180 &middot; Protocol Buffers reserved fields).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; MANY ERROR SHAPES</strong><div class="sub">Each endpoint invents its own error body (RFC 9457).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; UNBOUNDED PAYLOADS</strong><div class="sub">Strings, arrays or pages with no limits (OWASP API4:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; INTERNAL MODEL LEAKED</strong><div class="sub">Database rows or ORM entities exposed as bodies; internal IDs, flags or hashes visible (OWASP API3:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; FLOAT MONEY OR LOCAL TIME</strong><div class="sub">Money as float, or time without offset (ISO 4217 &middot; RFC 3339).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; CHATTY CONTRACT</strong><div class="sub">One screen needs many round trips — shape responses to the screen&#39;s needs (Azure REST API Guidelines &middot; Fowler Remote Facade).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; OLD APP BROKEN BY RELEASE</strong><div class="sub">A server release removes something an installed app version still calls (Android app compatibility &middot; RFC 9745).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">8 &middot; Overview gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; REGISTER APPLIED</strong><div class="sub">Every Contract checkpoint names its standard; the standards come from register C1–C36 below (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; SHARED RULES SIGNED</strong><div class="sub">Groups 1–7 ticked; style guide, conventions, security baseline and compatibility rules signed by front-end, back-end and security leads with date (IEEE 1028 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; GATE</strong><div class="sub">Overview complete → open Inputs (IEEE 1028 entry criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-divider"><span>Industrial standards register — Contract Design (C1&ndash;C36)</span></div>
+  <div class="card" style="margin-bottom:1.5rem;overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <tr><th style="text-align:left;">ID</th><th style="text-align:left;">Standard</th><th style="text-align:left;">What it requires</th><th style="text-align:left;">Status</th></tr>
+        <tr><td>C1</td><td>OpenAPI Specification 3.1</td><td>HTTP API description: paths, operations, schemas, security, examples, webhooks</td><td>Primary</td></tr>
+        <tr><td>C2</td><td>AsyncAPI 3.0</td><td>Event / message API description: channels, operations, messages, bindings</td><td>Primary</td></tr>
+        <tr><td>C3</td><td>Protocol Buffers · gRPC · buf breaking</td><td>Schema-first RPC; field numbers reserved; WIRE_JSON breaking rules</td><td>Primary</td></tr>
+        <tr><td>C4</td><td>GraphQL spec · GraphQL Inspector</td><td>Schema SDL; @deprecated; breaking / dangerous change diff</td><td>Primary</td></tr>
+        <tr><td>C5</td><td>JSON Schema 2020-12</td><td>Payload validation dialect used by OpenAPI 3.1 and AsyncAPI</td><td>Primary</td></tr>
+        <tr><td>C6</td><td>RFC 9110 HTTP Semantics</td><td>Methods, status codes, conditional requests</td><td>Primary</td></tr>
+        <tr><td>C7</td><td>RFC 9457 Problem Details</td><td>One machine-readable error format for HTTP APIs</td><td>Primary</td></tr>
+        <tr><td>C8</td><td>RFC 9745 Deprecation · RFC 8594 Sunset</td><td>In-band deprecation and removal signals</td><td>Primary</td></tr>
+        <tr><td>C9</td><td>RFC 9727 api-catalog</td><td>Well-known URI for API discovery</td><td>Primary</td></tr>
+        <tr><td>C10</td><td>IETF httpapi drafts — Idempotency-Key, RateLimit</td><td>Standard headers for retries and rate limits</td><td>Draft</td></tr>
+        <tr><td>C11</td><td>RFC 3339 · ISO 8601 · ISO 4217 · ISO 3166 · RFC 8259</td><td>Date-time, currency, country codes, JSON number limits</td><td>Primary</td></tr>
+        <tr><td>C12</td><td>CloudEvents 1.0 (CNCF)</td><td>Common event envelope attributes</td><td>Primary</td></tr>
+        <tr><td>C13</td><td>W3C Trace Context</td><td>traceparent / tracestate propagation</td><td>Primary</td></tr>
+        <tr><td>C14</td><td>OWASP API Security Top 10 2023 · REST Security Cheat Sheet</td><td>BOLA, auth, mass assignment, resource limits, inventory</td><td>Primary</td></tr>
+        <tr><td>C15</td><td>OWASP ASVS 5.0</td><td>Verification requirements for API and input handling</td><td>Primary</td></tr>
+        <tr><td>C16</td><td>OAuth 2.1 · RFC 8725 JWT BCP</td><td>Token flows and validation rules declared in contracts</td><td>Primary</td></tr>
+        <tr><td>C17</td><td>Zalando RESTful API &amp; Event Guidelines</td><td>MUST / SHOULD rule set, API first, compatibility, deprecation</td><td>Community</td></tr>
+        <tr><td>C18</td><td>Google API Improvement Proposals (AIP)</td><td>Naming, AIP-180 compatibility, AIP-181 stability, AIP-185 versioning</td><td>Community</td></tr>
+        <tr><td>C19</td><td>Microsoft Azure REST API Guidelines</td><td>Consistency, versioning, long-running operations</td><td>Community</td></tr>
+        <tr><td>C20</td><td>Spectral (Stoplight)</td><td>Lint rulesets that encode a style guide as a CI gate</td><td>Tool</td></tr>
+        <tr><td>C21</td><td>oasdiff</td><td>OpenAPI breaking-change detection and changelog</td><td>Tool</td></tr>
+        <tr><td>C22</td><td>Pact · Pact Broker can-i-deploy</td><td>Consumer-driven contract tests and release gate</td><td>Tool</td></tr>
+        <tr><td>C23</td><td>Prism</td><td>Mock server and validation proxy from the spec</td><td>Tool</td></tr>
+        <tr><td>C24</td><td>Schemathesis</td><td>Property-based tests generated from OpenAPI / GraphQL</td><td>Tool</td></tr>
+        <tr><td>C25</td><td>Schema registry (Confluent / Apicurio)</td><td>Event schema storage and compatibility modes</td><td>Tool</td></tr>
+        <tr><td>C26</td><td>Arazzo 1.x</td><td>Multi-step API workflows over OpenAPI / AsyncAPI</td><td>Primary (optional)</td></tr>
+        <tr><td>C27</td><td>SemVer 2.0.0 · Keep a Changelog</td><td>Contract version numbers and change history</td><td>Primary</td></tr>
+        <tr><td>C28</td><td>ISO/IEC/IEEE 42010 · 12207 · IEEE 1028</td><td>Architecture views, life cycle, reviews and decisions</td><td>Primary</td></tr>
+        <tr><td>C29</td><td>ISO/IEC/IEEE 29148</td><td>Interface requirements and traceability</td><td>Primary</td></tr>
+        <tr><td>C30</td><td>OWASP Threat Modeling · Microsoft SDL</td><td>Data-flow diagram and trust boundaries per arrow</td><td>Primary</td></tr>
+        <tr><td>C31</td><td>ISO/IEC 25010</td><td>Compatibility and interoperability quality</td><td>Primary</td></tr>
+        <tr><td>C32</td><td>Consumer-driven contracts (Fowler / Robinson) · Tolerant Reader</td><td>Consumers state needs; readers ignore unknowns</td><td>Community</td></tr>
+        <tr><td>C33</td><td>Android app compatibility · Google Play in-app updates</td><td>Old installed versions, minimum version, forced update</td><td>Primary (vendor)</td></tr>
+        <tr><td>C34</td><td>Widgetbook / Storybook · W3C Design Tokens (DTCG)</td><td>Component catalogs and token format</td><td>Community</td></tr>
+        <tr><td>C35</td><td>AWS Well-Architected DevOps Guidance QA.NT.7</td><td>Contract testing for service integrations</td><td>Community</td></tr>
+        <tr><td>C36</td><td>IEEE 828 · EIA-649</td><td>Configuration baseline, change control, freeze</td><td>Primary</td></tr>
+    </table>
+  </div>
+
 </section>
 <section id="contract-inputs" class="page" role="tabpanel">
-  <h1>Contract Inputs — 7 things you need before designing</h1>
-  <p class="lead">Design inputs come from Requirements and the Design locks. Gather all 7 first. Then draw the flowchart arrows — every arrow becomes one contract. Do not invent contracts without an input. <strong>Inputs feed Stage 0 (parameter tick-sheet) which selects which Stages you need:</strong> IN.4 vendors &rarr; Stage 5 · IN.5 async jobs &rarr; Stage 4 · IN.6 team/repo split &rarr; Stage 3 · boxes over HTTP &rarr; Stage 1 · layers &rarr; Stage 2 · components &rarr; Stage 6.</p>
+  <h1>Contract Inputs — what you need before designing</h1>
+  <p class="lead">Design inputs come from Requirements and the Design locks. Three levels: collect inputs &rarr; map boundaries &rarr; input quality and gate. <strong>Inputs feed Stage 0 (parameter tick-sheet) which selects which Stages you need:</strong> third parties &rarr; Stage 5 · async jobs &rarr; Stage 4 · team/repo split &rarr; Stage 3 · boxes over HTTP &rarr; Stage 1 · layers &rarr; Stage 2 · components &rarr; Stage 6.</p>
 
   <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #9B5FBF;border-radius:12px;background:#FAFCFE;">
     <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9B5FBF;text-align:center;margin-bottom:.5rem;">Inputs → feeds Stage 0 — flow (chart first, detail below)</div>
@@ -1234,7 +1418,7 @@ code {
       <g>
         <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#9B5FBF" stroke-width="2.5"/>
         <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#9B5FBF" font-family="Space Grotesk,sans-serif">LEVEL 1 — Select</text>
-        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">collect IN.1–IN.7</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">collect inputs 1.1–1.16</text>
       </g>
       <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-inputsfeedsstage0)"/>
       <g>
@@ -1261,32 +1445,101 @@ code {
     </svg>
     <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: Level 1 decisions → Level 2 document ticks → freeze gate. Detail for each step is below this chart.</div>
   </div>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Design Inputs</div>
-    <h4>Before building — collect these 7 inputs</h4>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.1 &middot; Feature list</strong><div class="sub">From Feature Inventory. Kite example: "user places an order".</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.2 &middot; Actors and boxes</strong><div class="sub">From the Overview flowchart: app, back end layers, database, worker. Draw them as boxes.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.3 &middot; Data entities</strong><div class="sub">From Domain Model. Kite example: Order, User, Balance. These tell you what data crosses each arrow.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.4 &middot; Third parties</strong><div class="sub">From Requirements docs. Kite example: Google Sign-In, payment gateway, SMS. These become Stage 5.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.5 &middot; Async jobs</strong><div class="sub">From NFR and design. Kite example: end-of-day report cron, order queue, inbound webhook. These become Stage 4.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.6 &middot; Team and repo split</strong><div class="sub">One team, one repo = never Stage 3. Separate teams on separate services = Stage 3 candidate.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.7 &middot; Tech stack</strong><div class="sub">From the Design locks: Flutter + FastAPI + SQLite (or your chosen stack).</div></div></li>
-    </ul>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cin-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Collect inputs</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Every source document the contract is written from.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cin-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Map boundaries</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Boxes and arrows: every arrow is one typed contract.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('cin-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Input quality &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Inputs sourced and confirmed, common input errors absent, then the gate.</div>
+    </div>
   </div>
-  <div class="card card-accent" style="margin-bottom:1rem;">
-    <div class="pill">How to decide</div>
-    <h4>Which contract type goes on which arrow</h4>
-    <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>Rule</strong><div class="sub">Draw arrows between boxes. Every arrow = one contract. Label each arrow with its type.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Automatic types</strong><div class="sub">App to Controller = Stage 1. Controller/Service/Repository = Stage 2. Page to component = Stage 6. No decision needed.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>Decision types</strong><div class="sub">Stage 3 only if microservices (from IN.6). Stage 4 from IN.5. Stage 5 from IN.4.</div></div></li>
-    </ul>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="cin-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Collect inputs</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Gather all inputs before drawing a single arrow. Do not invent contracts without an input.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Source inputs</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; FEATURE LIST</strong><div class="sub">From Feature Inventory. Kite example: &quot;user places an order&quot;. Every feature has an ID (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; ACTORS AND BOXES</strong><div class="sub">From the Overview flowchart: app, back end layers, database, worker. Draw them as boxes (ISO/IEC/IEEE 42010 context view).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; DATA ENTITIES</strong><div class="sub">From Domain Model. Kite example: Order, User, Balance. These tell you what data crosses each arrow (DAMA-DMBOK2 &middot; DDD ubiquitous language).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; THIRD PARTIES</strong><div class="sub">From Requirements docs. Kite example: Google Sign-In, payment gateway, SMS. These become Stage 5 (ISO/IEC 27001 A.5.19&ndash;A.5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ASYNC JOBS</strong><div class="sub">From NFR and design. Kite example: end-of-day report cron, order queue, inbound webhook. These become Stage 4 (AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; TEAM AND REPO SPLIT</strong><div class="sub">One team, one repo = never Stage 3. Separate teams on separate services = Stage 3 candidate (Conway&#39;s law &middot; microservices.io).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; TECH STACK</strong><div class="sub">From the Design locks: Flutter + FastAPI + SQLite (or your chosen stack) (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; SCREEN DATA NEEDS</strong><div class="sub">From the Front End design: per screen, the data it shows and the actions it sends — each becomes an operation candidate (ISO/IEC/IEEE 29148 &middot; Zalando API first).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; CLIENT TYPES &amp; VERSIONS</strong><div class="sub">Every client listed (Android app, web, admin, partner) with minimum OS / browser and the app update policy (Android app compatibility &middot; Google Play in-app updates).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; INTERFACE REQUIREMENTS</strong><div class="sub">Interface requirements from Requirements: protocols, formats and external interfaces already decided (ISO/IEC/IEEE 29148 &sect;9.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; SECURITY REQUIREMENTS</strong><div class="sub">Auth model, roles, data classification and target ASVS level from the security requirements (OWASP ASVS 5.0 &middot; ISO/IEC 27001).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; NFR NUMBERS</strong><div class="sub">Latency p95, availability, peak requests per second per client, max payload size, offline needs — numbers, not words (ISO/IEC 25010 &middot; ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; GLOSSARY TERMS</strong><div class="sub">Glossary gives the exact names used in paths, fields and events (ISO/IEC 11179 &middot; DDD ubiquitous language).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; COMPLIANCE &amp; RESIDENCY</strong><div class="sub">Laws and residency rules that limit which data may cross which boundary (GDPR Art. 44 &middot; ISO/IEC 27701).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.15 &middot; EXISTING APIS</strong><div class="sub">Brownfield only: current APIs, their consumers and versions inventoried — they constrain the new contract (OWASP API9:2023 &middot; ISO/IEC 25010 compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.16 &middot; DESIGN CONSTRAINTS</strong><div class="sub">Mandated style guide, gateway product, vendor SDK or protocol recorded as constraints (ISO/IEC/IEEE 29148).</div></div></li>
+      </ul>
+    </div>
   </div>
-  <div class="card" style="margin-bottom:1rem;">
-    <div class="pill">Order of work</div>
-    <h4>Before building the contract</h4>
-    <p style="font-size:.84rem;color:var(--fg-muted);margin:0;">1. Collect IN.1–IN.7 &rarr; 2. Draw boxes and arrows in Overview &rarr; 3. Label each arrow with its type &rarr; 4. Open the matching Type tab and write the contract &rarr; 5. After building, run Contract Verification (CV.1–CV.8).</p>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="cin-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Map boundaries</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Draw the boxes from the inputs, then turn every arrow into one labelled contract.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Boxes &amp; arrows</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; EVERY ARROW = ONE CONTRACT</strong><div class="sub">Draw arrows between boxes. Every arrow = one contract. Label each arrow with its type (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; AUTOMATIC TYPES</strong><div class="sub">App to Controller = Stage 1. Controller / Service / Repository = Stage 2. Page to component = Stage 6. No decision needed (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; DECISION TYPES</strong><div class="sub">Stage 3 only if microservices (team and repo split, 1.6). Stage 4 from async jobs (1.5). Stage 5 from third parties (1.4) (microservices.io &middot; AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DIRECTION &amp; INITIATOR</strong><div class="sub">Each arrow shows who starts the call: request / response, or publish / subscribe (C4 model &middot; ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; SYNC OR ASYNC PER ARROW</strong><div class="sub">Each arrow marked synchronous or asynchronous, with the reason (Azure Architecture Center &middot; AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; DATA ON EACH ARROW</strong><div class="sub">Entities and key fields crossing each arrow listed (OWASP Threat Modeling data-flow diagram).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; TRUST BOUNDARY MARKED</strong><div class="sub">Each arrow that crosses a trust boundary (internet, vendor, other team) is marked; authentication is required there (OWASP Threat Modeling &middot; Microsoft SDL).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; DATA CLASS ON ARROW</strong><div class="sub">Highest data class on each arrow recorded: public, internal, confidential, personal (ISO/IEC 27001 A.5.12 &middot; GDPR).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; FEATURE COVERAGE</strong><div class="sub">Every feature maps to at least one arrow and every arrow to at least one feature — no orphan contracts (ISO/IEC/IEEE 29148 traceability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; VOLUME PER ARROW</strong><div class="sub">Expected calls or messages per second and payload size per arrow, from the NFR numbers (ISO/IEC 25010 performance efficiency).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="cin-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Input quality &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Inputs are only usable when each one is sourced, dated and confirmed.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">3 &middot; Input quality</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; SOURCE &amp; VERSION</strong><div class="sub">Each input names its source document, version and date (ISO/IEC/IEEE 29148 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; NO TBD</strong><div class="sub">No input blank or TBD; unknowns logged as assumptions with owner and due date (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; CONFLICTS RESOLVED</strong><div class="sub">Contradictions between inputs (e.g. NFR target vs vendor limit) resolved and recorded (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; STAKEHOLDERS CONFIRMED</strong><div class="sub">Front-end lead, back-end lead, security and each external consumer confirmed the inputs (ISO/IEC/IEEE 29148 &middot; BABOK v3).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Common input errors — checked absent</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; CONTRACT WITHOUT INPUT</strong><div class="sub">An operation invented with no feature or screen behind it (ISO/IEC/IEEE 29148 traceability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; MISSING CONSUMER</strong><div class="sub">A client forgotten — admin tool, partner, worker or an old app version (Consumer-driven contracts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; VENDOR LIMITS UNREAD</strong><div class="sub">Vendor rate limits, payload limits or webhook rules not captured (ISO/IEC 27001 A.5.20).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; WORDS NOT NUMBERS</strong><div class="sub">&quot;Fast&quot; or &quot;large&quot; written instead of numbers (ISO/IEC 25010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; TABLES AS INPUT</strong><div class="sub">Contract shaped from database tables instead of domain entities and screen needs (Zalando API first &middot; OWASP API3:2023).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Output &amp; gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; INPUTS COLLECTED</strong><div class="sub">Group 1 complete — every input present with its source (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; BOXES AND ARROWS DRAWN</strong><div class="sub">Boxes and arrows drawn in one diagram (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; EVERY ARROW LABELLED</strong><div class="sub">Each arrow labelled with its stage type, direction, data class and volume (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; BOUNDARY INVENTORY READY</strong><div class="sub">The labelled arrow list is the input for Stage 0 selection (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; VERIFICATION PLANNED</strong><div class="sub">Contract verification after building is planned: who runs it and when (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; GATE</strong><div class="sub">Groups 1–5 ticked and inputs signed with date → open Stage 0 (IEEE 1028 entry criteria).</div></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 <section id="contract-t0" class="page" role="tabpanel">
