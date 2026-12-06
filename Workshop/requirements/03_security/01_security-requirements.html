@@ -1,185 +1,277 @@
-<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
-<title>App Architecture Map — Requirements · Security · Security Requirements</title>
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Requirements · Security · Security Requirements</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../workshop.css">
 </head>
 <body>
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 
-<section id="security" class="page visible" role="tabpanel">
-
-  <h1>Security Plan</h1>
-  <p class="lead">Security is decided in planning because every layer depends on it. Login shapes the contract, access rules shape the service layer, and secrets handling shapes every environment.</p>
-
-  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
-
-  <div class="section-divider"><span>What to decide</span></div>
-
-  <div class="card" style="margin-bottom:1rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Authentication</strong>
-          <div class="sub">How users prove who they are. Even for a single user, state whether each operation is open or protected. Choose the token type and lifetime, and where the front end stores it.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Session management</strong>
-          <div class="sub">How a logged-in state is kept safe: session or token identifier strength, idle and absolute timeouts, logout invalidation on the server, cookie security flags (HttpOnly, Secure, SameSite). Deleting a cookie on the client never invalidates a stolen session — the server must.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Authorization</strong>
-          <div class="sub">Which roles exist and what each can do. Access is checked in the service layer, not only hidden on screen.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Data protection</strong>
-          <div class="sub">Which data is sensitive. HTTPS everywhere. Passwords stored as slow salted hashes. Sensitive columns protected as the data classification requires.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>API protection</strong>
-          <div class="sub">Input validation at the controller, a rate limit per operation group, a CORS allow-list, and error messages that reveal nothing internal.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Secrets</strong>
-          <div class="sub">Never in code or git. Environment variables locally, a secrets manager or host settings in production.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>External calls and data collection</strong>
-          <div class="sub">Treat collected and third-party data as untrusted. Set timeouts, validate before storing, and respect the source's terms.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Dependencies</strong>
-          <div class="sub">Pin versions and scan for known vulnerabilities in the pipeline.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Abuse cases</strong>
-          <div class="sub">Business-specific attacks no catalogue can guess: refund abuse, credential stuffing on your login, scraping your data at scale, privilege escalation via UI tricks. Written per risk area with the mitigation each one needs — the ASVS way of covering what the standard list misses.</div>
-        </div>
-      </li>
-    </ul>
+<section id="rq-security-security-requirements" class="page visible" role="tabpanel">
+  <h1>Security Plan — Security Requirements</h1>
+  <p class="lead">Security is decided in planning because every layer depends on it: login shapes the contract, access rules shape the service layer, and secrets handling shapes every environment. This tab states what the product must guarantee (the requirements, each with an ID, a source and a verification method); Design · Security decides how. Sources most teams follow: OWASP ASVS 5.0 as the requirement catalogue (level chosen by data risk), OWASP MASVS v2.1 for the Android app, NIST SP 800-63-4 for identity, NIST SSDF PO.1 and ISO/IEC 27001:2022 A.8.26 for having written, approved security requirements, OWASP SAMM v2 Security Requirements practice for the process, and the EU CRA, GDPR and NIS2 where they apply.</p>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rq-security-security-requirements-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before security requirements are written</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rq-security-security-requirements-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Plan &amp; order</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How the security requirements are produced</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rq-security-security-requirements-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">What to decide — requirement areas</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One group per area; each line is a requirement the product must meet</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rq-security-security-requirements-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Verification</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How each security requirement is proven</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rq-security-security-requirements-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Approval &amp; change</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Frozen before build, controlled after</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rq-security-security-requirements-lvl6').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 6</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Security requirement errors, then the gate</div>
+    </div>
   </div>
-
-  <div class="section-divider"><span>Security rules</span></div>
-
-  <div class="card" style="margin-bottom:1rem;">
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.1 &middot; Every operation is marked open or protected</strong>
-          <div class="sub">The mark comes from the contract. A protected operation names the role allowed to call it.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.2 &middot; Authorization is enforced in the service layer</strong>
-          <div class="sub">Hiding a button is not access control. The back end checks on every call.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.3 &middot; Secrets never enter the repository</strong>
-          <div class="sub">.env.example lists names with placeholders only. Real values live in the environment. A secrets scan runs in CI.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.4 &middot; HTTPS only outside local development</strong>
-          <div class="sub">No environment other than a developer's own machine accepts plain HTTP.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.5 &middot; Passwords and tokens</strong>
-          <div class="sub">Passwords are stored only as bcrypt or argon2 hashes. Tokens have a stated lifetime and a way to revoke them.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.6 &middot; All external input is untrusted</strong>
-          <div class="sub">Request bodies, user input and collected data are validated against the contract before use. Database queries are parameterized.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.7 &middot; Error responses never leak internals</strong>
-          <div class="sub">No stack traces, SQL or file paths in a response. Details go to the logs.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.8 &middot; Dependencies are pinned and scanned</strong>
-          <div class="sub">A lock file is committed. A high-severity vulnerability blocks the merge.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.9 &middot; The security approach is frozen before the first feature</strong>
-          <div class="sub">It is part of the build gate in the Planning Overview.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.10 &middot; Session rules are stated once</strong>
-          <div class="sub">Identifier strength (framework-generated, never sequential), idle and absolute timeouts, server-side logout invalidation, and cookie flags for the web build. One written policy every feature follows.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.11 &middot; The ASVS baseline is cited</strong>
-          <div class="sub">One line at the top of this document: &ldquo;Baseline = OWASP ASVS 5.0, Level [1|2|3]&rdquo; chosen by the app&rsquo;s data risk. Every requirement then has a citable source; the level is reviewed when data sensitivity changes.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.12 &middot; Abuse cases are written per risk area</strong>
-          <div class="sub">Beyond the catalogue: name the business-specific attack, the asset it targets, and the mitigation. Reviewed with the threat model (Security Design L3) — new abuse cases appear with every new feature.</div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>SEC.13 &middot; This document has an approval record</strong>
-          <div class="sub">ISO 27001 A.8.26: approver name, approval date, and document version recorded at the top. Changes bump the version and re-approve. Security requirements approved before development — not during it.</div>
-        </div>
-      </li>
-    </ul>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="rq-security-security-requirements-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; PROBLEM STATEMENT AND STAKEHOLDERS BASELINED</strong><div class="sub">The problem statement and stakeholder register exist (ISO/IEC/IEEE 29148 §6.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; REGULATION SCREEN DONE</strong><div class="sub">GDPR, NIS2, EU CRA, PCI DSS and sector rules are each marked applies or not, with reason (GDPR · NIS2 · EU CRA · PCI DSS v4.0.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; DATA INVENTORY DRAFTED</strong><div class="sub">The data the product will hold is listed by type (Example: account, contact, content, location, device identifiers) (GDPR Art. 30 · ISO/IEC 27001:2022 A.5.12).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; SECURITY LEAD NAMED</strong><div class="sub">One person owns the security requirements and has approval rights (ISO/IEC 27001:2022 A.5.2 · OWASP SAMM v2).</div></div></li>
+      </ul>
+    </div>
   </div>
-
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="rq-security-security-requirements-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Plan &amp; order</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the plan or record holds this.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Document and order</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; ONE REQUIREMENTS FILE</strong><div class="sub">`docs/planning/security-requirements.md` holds every security requirement; it carries no implementation choices (ISO/IEC 27001:2022 A.8.26 · NIST SSDF PO.1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; ORDER FIXED</strong><div class="sub">Order recorded: data classification → regulations and baseline level → abuse and risk cases → requirements per area → acceptance criteria per feature → verification plan → approval (OWASP SAMM v2 Security Requirements · NIST SSDF PO.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; REQUIREMENT ATTRIBUTES</strong><div class="sub">Each requirement has ID (SEC-NNN), statement, source (ASVS / MASVS item, regulation clause, abuse case or threat), priority, verification method, owner and status (ISO/IEC/IEEE 29148 §5.2.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; TESTABLE STATEMENTS</strong><div class="sub">Each requirement has one pass condition a test, scan or review can decide; 0 requirements worded as aims (ISO/IEC/IEEE 29148 §5.2.5 · OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; REQUIREMENTS, NOT DESIGNS</strong><div class="sub">Requirements state the guarantee (Example: "tokens are revocable"); token formats, libraries and products are chosen in Design · Security (ISO/IEC/IEEE 29148 §5.2.5 · ISO/IEC 27034).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO/IEC/IEEE 29148 §5.2.5 · ISO/IEC 27034;background:#fff;">
+      <div class="pill" style="background:ISO/IEC/IEEE 29148 §5.2.5 · ISO/IEC 27034;color:#fff;">3 &middot; Baseline level and tailoring</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; THE ASVS BASELINE IS CITED</strong><div class="sub">One line at the top of the document: "Baseline = OWASP ASVS 5.0, Level [1, 2 or 3]", chosen by the app's data risk; every requirement then has a citable source; the level is reviewed when data sensitivity changes (OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; LEVEL RULE WRITTEN</strong><div class="sub">Level 1 only for apps with no personal data; Level 2 for apps with accounts or personal data; Level 3 for apps holding special-category data or running services named critical in the regulation screen (OWASP ASVS 5.0 levels · GDPR Art. 9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; MASVS PROFILE CHOSEN</strong><div class="sub">The Android app names its MAS profile: L1 always, L2 for apps with personal or sensitive data, R added where reverse engineering or tampering is a stated risk (OWASP MASVS v2.1 · MAS testing profiles).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; TAILORING RECORDED</strong><div class="sub">Every ASVS and MASVS item at the chosen level is listed as in scope or not applicable with a reason; 0 items silently skipped (OWASP ASVS 5.0 · ISO/IEC 27001:2022 Statement of Applicability practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; SECURITY BUG BAR</strong><div class="sub">Severity levels for security defects are defined with fix deadlines (Example: critical ≤ 7 days, high ≤ 30 days, medium ≤ 90 days) and what blocks a release (FIRST CVSS 4.0 · NIST SSDF RV.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; EXCEPTION RULE</strong><div class="sub">A requirement not met is accepted only with a written risk acceptance by the security lead, with expiry ≤ 90 days (ISO/IEC 27001:2022 A.5.36 · ISO 31000).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="rq-security-security-requirements-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — What to decide — requirement areas</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the requirement is written with an ID and a number where one applies.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Authentication</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; AUTHENTICATION</strong><div class="sub">How users prove who they are: even for a single user, each operation is stated open or protected; token type and lifetime and where the front end stores it are decided (OWASP ASVS 5.0 V6 · NIST SP 800-63B-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; EVERY OPERATION IS MARKED OPEN OR PROTECTED</strong><div class="sub">The mark comes from the contract; a protected operation names the role allowed to call it (OWASP ASVS 5.0 V8 · OWASP API2:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; PASSWORDS AND TOKENS</strong><div class="sub">Passwords are stored only as salted adaptive hashes (Argon2id preferred, bcrypt allowed, with the parameters written); tokens have a stated lifetime and a way to revoke them (OWASP Password Storage CS · OWASP ASVS 5.0 V6 · V9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; PASSWORD RULES</strong><div class="sub">Minimum length ≥ 15 characters when a password is the only factor and ≥ 8 with a second factor; ≥ 64 characters accepted; no composition rules; no forced change on a schedule (NIST SP 800-63B-4 · OWASP ASVS 5.0 V6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; BREACHED-PASSWORD CHECK</strong><div class="sub">New and changed passwords are checked against a list of known breached passwords (NIST SP 800-63B-4 · OWASP ASVS 5.0 V6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; LOGIN THROTTLING</strong><div class="sub">Failed sign-ins are limited per account to ≤ 100 consecutive failures, with growing delays and no permanent lock that an attacker can trigger (NIST SP 800-63B-4 · OWASP Credential Stuffing Prevention CS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; PHISHING-RESISTANT OPTION</strong><div class="sub">Passkeys (or another phishing-resistant method) are offered; administrators must use multi-factor authentication (NIST SP 800-63B-4 AAL2 / AAL3 · W3C WebAuthn Level 3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; ACCOUNT RECOVERY</strong><div class="sub">Recovery is at least as strong as sign-in, notifies the user and does not reveal whether an account exists (NIST SP 800-63B-4 · OWASP Forgot Password CS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; RE-AUTHENTICATION FOR SENSITIVE ACTIONS</strong><div class="sub">Changing email, password, recovery options or deleting the account requires recent re-authentication (OWASP ASVS 5.0 V6 · V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; APP SIGN-IN STANDARD</strong><div class="sub">The Android and web apps sign in through OAuth 2.1 authorization code with PKCE in the system browser, never an embedded web view (OAuth 2.1 · RFC 8252 · RFC 9700).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid OAuth 2.1 · RFC 8252 · RFC 9700;background:#fff;">
+      <div class="pill" style="background:OAuth 2.1 · RFC 8252 · RFC 9700;color:#fff;">5 &middot; Session management</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; SESSION MANAGEMENT</strong><div class="sub">A logged-in state is kept safe: identifier strength, idle and absolute timeouts, logout invalidation on the server, cookie flags (HttpOnly, Secure, SameSite); deleting a cookie on the client never invalidates a stolen session — the server must (OWASP Session Management CS · OWASP ASVS 5.0 V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; SESSION RULES ARE STATED ONCE</strong><div class="sub">Identifier strength (framework-generated, never sequential), idle and absolute timeouts, server-side logout invalidation and cookie flags for the web build are one written policy every feature follows (OWASP ASVS 5.0 V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; TIMEOUT NUMBERS</strong><div class="sub">Idle and absolute timeouts are written in minutes per role (Example: users 30 min idle and 24 h absolute; administrators 15 min idle and 12 h absolute) (NIST SP 800-63B-4 reauthentication · OWASP ASVS 5.0 V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; SESSION REVOCATION</strong><div class="sub">Password change, account deletion and administrator action revoke all of a user's sessions and refresh tokens (OWASP ASVS 5.0 V7 · RFC 9700).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; TOKEN LIFETIMES</strong><div class="sub">Access tokens live ≤ 15 minutes; refresh tokens rotate on use and a reused refresh token revokes the family (RFC 9700 · OAuth 2.1).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid RFC 9700 · OAuth 2.1;background:#fff;">
+      <div class="pill" style="background:RFC 9700 · OAuth 2.1;color:#fff;">6 &middot; Authorization</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; AUTHORIZATION</strong><div class="sub">Which roles exist and what each can do; access is checked in the service layer, not only hidden on screen (OWASP ASVS 5.0 V8 · OWASP Proactive Controls C1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; AUTHORIZATION IS ENFORCED IN THE SERVICE LAYER</strong><div class="sub">Hiding a button is not access control; the back end checks on every call (OWASP ASVS 5.0 V8 · OWASP API5:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; DENY BY DEFAULT</strong><div class="sub">Any operation, field or record without an explicit rule is denied (OWASP Proactive Controls C1 · NIST SP 800-53 AC-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; OBJECT-LEVEL CHECKS</strong><div class="sub">Every operation that takes a record ID checks the caller may act on that record (OWASP API1:2023 · OWASP ASVS 5.0 V8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; FIELD-LEVEL CHECKS</strong><div class="sub">Fields a role may not read are removed from responses; fields a role may not write are rejected (OWASP API3:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; TENANT ISOLATION</strong><div class="sub">Where more than one customer shares the system, every query is scoped to the caller's tenant (OWASP API1:2023 · ISO/IEC 27001:2022 A.8.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; ROLE MATRIX</strong><div class="sub">A role × operation matrix is written and approved; least privilege is the default for each role (ISO/IEC 27001:2022 A.5.15 · A.8.2).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO/IEC 27001:2022 A.5.15 · A.8.2;background:#fff;">
+      <div class="pill" style="background:ISO/IEC 27001:2022 A.5.15 · A.8.2;color:#fff;">7 &middot; Data protection &amp; privacy</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; DATA PROTECTION</strong><div class="sub">Which data is sensitive; HTTPS everywhere; passwords stored as slow salted hashes; sensitive columns protected as the data classification requires (OWASP ASVS 5.0 V14 · ISO/IEC 27001:2022 A.8.24).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; HTTPS ONLY OUTSIDE LOCAL DEVELOPMENT</strong><div class="sub">No environment other than a developer's own machine accepts plain HTTP (OWASP ASVS 5.0 V12 · RFC 9325).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; DATA CLASSIFICATION SCHEME</strong><div class="sub">Every data type has a class (Example: public, internal, confidential, personal, special category) with the protection each class requires (ISO/IEC 27001:2022 A.5.12 · GDPR Art. 9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; TRANSPORT STRENGTH</strong><div class="sub">Only TLS 1.2 and 1.3 are accepted; HSTS is set on the web; the Android app allows no cleartext traffic (RFC 9325 · OWASP MASVS v2.1 NETWORK).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; ENCRYPTION AT REST</strong><div class="sub">Confidential and personal data are encrypted at rest with keys managed outside the database (NIST SP 800-57 · OWASP ASVS 5.0 V11 · V14).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; APPROVED CRYPTOGRAPHY</strong><div class="sub">Only algorithms on the current approved list are used, and an inventory of cryptographic use is kept for post-quantum migration (NIST SP 800-131A · NIST SP 800-57).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; MINIMISATION AND RETENTION</strong><div class="sub">Each personal-data field has a purpose and a retention period; data past retention is deleted or anonymised (GDPR Art. 5(1)(c) · 5(1)(e) · ISO/IEC 27701).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; DATA SUBJECT RIGHTS</strong><div class="sub">Access, export, correction and deletion of a person's data are supported within 30 days of a request (GDPR Art. 12 · 15–20).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; DPIA WHEN REQUIRED</strong><div class="sub">A DPIA is done before build when processing is high-risk under GDPR Art. 35 (GDPR Art. 35).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; BACKUPS PROTECTED</strong><div class="sub">Backups are encrypted and restore access is limited to named roles (ISO/IEC 27001:2022 A.8.13 · A.8.24).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO/IEC 27001:2022 A.8.13 · A.8.24;background:#fff;">
+      <div class="pill" style="background:ISO/IEC 27001:2022 A.8.13 · A.8.24;color:#fff;">8 &middot; API protection &amp; input handling</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; API PROTECTION</strong><div class="sub">Input validation at the controller, a rate limit per operation group, a CORS allow-list, and error messages that reveal nothing internal (OWASP ASVS 5.0 V4 · OWASP API Top 10 2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; ALL EXTERNAL INPUT IS UNTRUSTED</strong><div class="sub">Request bodies, user input and collected data are validated against the contract before use; database queries are parameterized (OWASP ASVS 5.0 V1 · V2 · CWE-89).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; ERROR RESPONSES NEVER LEAK INTERNALS</strong><div class="sub">No stack traces, SQL or file paths in a response; details go to the logs (OWASP ASVS 5.0 V16 · CWE-209).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; RATE LIMITS AS NUMBERS</strong><div class="sub">Each operation group has a written limit per user and per IP (Example: sign-in 10 per minute per account) and returns 429 with Retry-After (OWASP API4:2023 · RFC 6585).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; OUTPUT ENCODING</strong><div class="sub">Data is encoded for the context it is written into (HTML, URL, SQL, shell); no raw HTML from users is rendered (OWASP ASVS 5.0 V1 · CWE-79).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6 &middot; BROWSER PROTECTIONS</strong><div class="sub">Web responses carry a Content Security Policy without unsafe-inline scripts, frame-ancestors, and the other security headers (OWASP ASVS 5.0 V3 · OWASP Secure Headers Project).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.7 &middot; FILE UPLOADS</strong><div class="sub">Uploads are limited by type, size and count, stored outside the web root and scanned before use (OWASP ASVS 5.0 V5 · OWASP File Upload CS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.8 &middot; SERVER-SIDE REQUEST FORGERY</strong><div class="sub">Any feature that fetches a URL supplied by a user only reaches an allow-list of hosts (OWASP API7:2023 · CWE-918).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.9 &middot; MASS ASSIGNMENT</strong><div class="sub">Clients cannot set server-owned fields (role, owner, status) through any operation (OWASP API3:2023 · CWE-915).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid OWASP API3:2023 · CWE-915;background:#fff;">
+      <div class="pill" style="background:OWASP API3:2023 · CWE-915;color:#fff;">9 &middot; Secrets</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; SECRETS</strong><div class="sub">Never in code or git; environment variables locally, a secrets manager or host settings in production (OWASP Secrets Management CS · NIST SSDF PS.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; SECRETS NEVER ENTER THE REPOSITORY</strong><div class="sub">`.env.example` lists names with placeholders only; real values live in the environment; a secrets scan runs in CI (OWASP Secrets Management CS · OpenSSF SCM best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.3 &middot; NO SECRETS IN THE APP</strong><div class="sub">The Android and web bundles contain 0 secret keys; calls needing a secret go through the back end (OWASP MASVS v2.1 STORAGE · OWASP API8:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.4 &middot; ROTATION PERIODS</strong><div class="sub">Each secret type has a maximum lifetime and is rotated on staff exit or suspected exposure (NIST SP 800-57 · ISO/IEC 27001:2022 A.5.17).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid NIST SP 800-57 · ISO/IEC 27001:2022 A.5.17;background:#fff;">
+      <div class="pill" style="background:NIST SP 800-57 · ISO/IEC 27001:2022 A.5.17;color:#fff;">10 &middot; External calls &amp; data collection</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.1 &middot; EXTERNAL CALLS AND DATA COLLECTION</strong><div class="sub">Collected and third-party data are untrusted: timeouts set, data validated before storing, the source's terms respected (OWASP API10:2023 · OWASP ASVS 5.0 V2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.2 &middot; VENDOR DATA VALIDATED</strong><div class="sub">Every response from a third party is validated against its expected schema before use (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.3 &middot; INBOUND WEBHOOKS VERIFIED</strong><div class="sub">Webhooks are accepted only with a valid signature and a timestamp within the replay window (Example: ≤ 5 minutes) (OWASP Webhook Security CS · Standard Webhooks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.4 &middot; SUPPLIER SECURITY REQUIREMENTS</strong><div class="sub">Each vendor that handles personal data has a signed data-processing agreement and meets the requirements written for its tier (GDPR Art. 28 · ISO/IEC 27001:2022 A.5.19–A.5.21 · OWASP SAMM v2 Supplier Security).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid GDPR Art. 28 · ISO/IEC 27001:2022 A.5.19–A.5.21 · OWASP SAMM v2 Supplier Security;background:#fff;">
+      <div class="pill" style="background:GDPR Art. 28 · ISO/IEC 27001:2022 A.5.19–A.5.21 · OWASP SAMM v2 Supplier Security;color:#fff;">11 &middot; Dependencies &amp; supply chain</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.1 &middot; DEPENDENCIES</strong><div class="sub">Versions pinned and known vulnerabilities scanned in the pipeline (OWASP Top 10 2025 A03 · NIST SSDF PW.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.2 &middot; DEPENDENCIES ARE PINNED AND SCANNED</strong><div class="sub">A lock file is committed; a high-severity vulnerability blocks the merge (NIST SSDF PW.4 · PS.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.3 &middot; SBOM PER RELEASE</strong><div class="sub">Each release has a machine-readable SBOM (EU CRA Annex I Part II · NTIA SBOM minimum elements).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.4 &middot; NO KNOWN EXPLOITABLE VULNERABILITIES AT RELEASE</strong><div class="sub">A release ships with 0 known exploitable vulnerabilities, or each has a VEX statement or waiver (EU CRA Annex I Part I · CISA KEV).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid EU CRA Annex I Part I · CISA KEV;background:#fff;">
+      <div class="pill" style="background:EU CRA Annex I Part I · CISA KEV;color:#fff;">12 &middot; Logging &amp; detection</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.1 &middot; SECURITY EVENTS LOGGED</strong><div class="sub">Sign-in success and failure, permission denials, admin actions, data exports and settings changes produce a log entry with actor, action, target, time and trace ID (OWASP ASVS 5.0 V16 · OWASP Logging Vocabulary).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.2 &middot; NO SENSITIVE DATA IN LOGS</strong><div class="sub">Logs hold 0 passwords, tokens, full card numbers or special-category data (OWASP Logging CS · GDPR Art. 32).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.3 &middot; LOG RETENTION AND PROTECTION</strong><div class="sub">Security logs are kept for a written period (Example: 12 months) and cannot be changed by the application (ISO/IEC 27001:2022 A.8.15 · NIST SP 800-92).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.4 &middot; ALERTING ON ATTACKS</strong><div class="sub">Repeated failed sign-ins, authorization failures and rate-limit hits above a written threshold raise an alert (ISO/IEC 27001:2022 A.8.16 · OWASP ASVS 5.0 V16).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO/IEC 27001:2022 A.8.16 · OWASP ASVS 5.0 V16;background:#fff;">
+      <div class="pill" style="background:ISO/IEC 27001:2022 A.8.16 · OWASP ASVS 5.0 V16;color:#fff;">13 &middot; Android app (MASVS)</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.1 &middot; SECURE STORAGE</strong><div class="sub">Tokens and keys are stored only in the Android Keystore-backed storage; 0 secrets in plain preferences, files or logs (OWASP MASVS v2.1 STORAGE · CRYPTO).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.2 &middot; NETWORK SECURITY</strong><div class="sub">The app allows no cleartext traffic, trusts only system certificate authorities and states whether certificate pinning is used (OWASP MASVS v2.1 NETWORK).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.3 &middot; PLATFORM INTERACTION</strong><div class="sub">Exported components, deep links and web views accept only validated input and expose no sensitive actions (OWASP MASVS v2.1 PLATFORM).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.4 &middot; SENSITIVE SCREENS</strong><div class="sub">Screens with secrets or personal data block screenshots and hide content in the recent-apps view (OWASP MASVS v2.1 PLATFORM · PRIVACY).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.5 &middot; RELEASE BUILD HARDENING</strong><div class="sub">Release builds disable debugging and logging of sensitive data; resilience controls are required only when the R profile is chosen (OWASP MASVS v2.1 CODE · RESILIENCE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.6 &middot; APP PRIVACY</strong><div class="sub">Permissions requested are the minimum for the features, each with a stated purpose; the Play Data safety answers match (OWASP MASVS v2.1 PRIVACY · Google Play Data safety).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid OWASP MASVS v2.1 PRIVACY · Google Play Data safety;background:#fff;">
+      <div class="pill" style="background:OWASP MASVS v2.1 PRIVACY · Google Play Data safety;color:#fff;">14 &middot; Product security obligations</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.1 &middot; SECURE BY DEFAULT</strong><div class="sub">The product ships with secure settings on; users are not asked to switch protections on (EU CRA Annex I Part I · OWASP ASVS 5.0 V13).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.2 &middot; ATTACK SURFACE LIMITED</strong><div class="sub">Debug, test and admin endpoints are off or unreachable in production (EU CRA Annex I Part I · OWASP API9:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.3 &middot; SECURITY UPDATES</strong><div class="sub">Security fixes reach users through the normal update path; the app can require a minimum version (EU CRA Annex I Part I · Google Play in-app updates).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.4 &middot; SUPPORT PERIOD STATED</strong><div class="sub">The period during which security updates are provided is published (Example: ≥ 5 years where the EU CRA applies) (EU CRA Art. 13).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.5 &middot; VULNERABILITY DISCLOSURE</strong><div class="sub">A security contact (security.txt) and a disclosure policy with response times are published (RFC 9116 · ISO/IEC 29147 · ISO/IEC 30111).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.6 &middot; INCIDENT AND BREACH NOTIFICATION</strong><div class="sub">Personal-data breaches are reported to the authority within 72 h; where the EU CRA applies, actively exploited vulnerabilities are reported within 24 h and 72 h (GDPR Art. 33–34 · EU CRA Art. 14 · NIST SP 800-61r3).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid GDPR Art. 33–34 · EU CRA Art. 14 · NIST SP 800-61r3;background:#fff;">
+      <div class="pill" style="background:GDPR Art. 33–34 · EU CRA Art. 14 · NIST SP 800-61r3;color:#fff;">15 &middot; Abuse cases</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>15.1 &middot; ABUSE CASES</strong><div class="sub">Business-specific attacks no catalogue can guess — free-trial abuse, credential stuffing on your login, scraping your data at scale, privilege escalation via UI tricks — written per risk area with the mitigation each one needs (OWASP ASVS 5.0 V2 · OWASP Cornucopia).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>15.2 &middot; ABUSE CASES ARE WRITTEN PER RISK AREA</strong><div class="sub">Each names the business-specific attack, the asset it targets and the mitigation; reviewed with the threat model; new abuse cases appear with every new feature (OWASP ASVS 5.0 · Misuse cases (Sindre &amp; Opdahl)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>15.3 &middot; BUSINESS-FLOW LIMITS</strong><div class="sub">Flows open to automation (sign-up, invitations, content posting, coupon use) have per-account and per-device limits as numbers (OWASP API6:2023).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid OWASP API6:2023;background:#fff;">
+      <div class="pill" style="background:OWASP API6:2023;color:#fff;">16 &middot; AI features (only if the product uses AI models)</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>16.1 &middot; AI FEATURE REQUIREMENTS</strong><div class="sub">If the product uses an AI model: prompt injection handling, no secrets or personal data in prompts without a lawful basis, output treated as untrusted, and usage limits are written as requirements (OWASP Top 10 for LLM Applications 2025 · EU AI Act).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="rq-security-security-requirements-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Verification</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the verification is planned.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">17 &middot; Verification plan</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>17.1 &middot; METHOD PER REQUIREMENT</strong><div class="sub">Each SEC requirement names its method: automated test, scan, code review or penetration test (ISO/IEC/IEEE 29148 §6.4.3 · OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>17.2 &middot; ASVS CHECKLIST MAPPED</strong><div class="sub">Each in-scope ASVS and MASVS item maps to a SEC requirement and a planned check (OWASP ASVS 5.0 · OWASP MASTG).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>17.3 &middot; SECURITY ACCEPTANCE CRITERIA PER FEATURE</strong><div class="sub">Each feature spec lists the SEC requirements it touches as acceptance criteria (ISO/IEC/IEEE 29148 · OWASP SAMM v2 Security Requirements).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>17.4 &middot; SECURITY TESTS IN THE TEST PLAN</strong><div class="sub">The test plan includes static analysis, dependency and secret scans, dynamic scans, authorization tests per role and abuse-case tests (NIST SSDF PW.7 · PW.8 · OWASP WSTG).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>17.5 &middot; INDEPENDENT TEST BEFORE FIRST RELEASE</strong><div class="sub">For ASVS Level 2 or 3, a penetration test by someone outside the build team is planned before the first public release (OWASP ASVS 5.0 · OWASP WSTG · OWASP MASTG).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>17.6 &middot; TRACEABILITY ROWS</strong><div class="sub">Every SEC requirement has a row in the traceability matrix (ISO/IEC/IEEE 29148 §6.5).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="rq-security-security-requirements-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Approval &amp; change</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the approval record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">18 &middot; Approval and change control</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>18.1 &middot; THE SECURITY APPROACH IS FROZEN BEFORE THE FIRST FEATURE</strong><div class="sub">The approved security requirements are part of the requirements baseline that unlocks build (NIST SSDF PO.1 · Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>18.2 &middot; THIS DOCUMENT HAS AN APPROVAL RECORD</strong><div class="sub">Approver name, approval date and document version are recorded at the top; changes bump the version and re-approve; security requirements are approved before development — not during it (ISO/IEC 27001:2022 A.8.26 · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>18.3 &middot; REVIEWERS</strong><div class="sub">Security lead, privacy contact, architect and product owner review the requirements before approval (IEEE 1028 · ISO/IEC 27001:2022 A.5.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>18.4 &middot; REVIEW TRIGGERS</strong><div class="sub">Requirements are reviewed every release and when data sensitivity, regulation or the threat model changes (OWASP SAMM v2 · ISO/IEC 27001:2022 A.5.8).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 6" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="rq-security-security-requirements-lvl6" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 6 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">19 &middot; Common security requirement errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>19.1 &middot; DESIGN WRITTEN AS REQUIREMENT</strong><div class="sub">A library or product named where a guarantee should be (ISO/IEC/IEEE 29148 §5.2.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>19.2 &middot; NO LEVEL CHOSEN</strong><div class="sub">Requirements written with no ASVS level or MASVS profile (OWASP ASVS 5.0 · OWASP MASVS v2.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>19.3 &middot; UI-ONLY ACCESS CONTROL</strong><div class="sub">Access rules enforced only by hiding screens (OWASP API5:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>19.4 &middot; UNTESTABLE WORDING</strong><div class="sub">"The system must be secure" or "strong passwords" with no number (ISO/IEC/IEEE 29148 §5.2.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>19.5 &middot; PRIVACY LEFT OUT</strong><div class="sub">No retention, minimisation or data-subject-rights requirements (GDPR Art. 5 · Art. 25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>19.6 &middot; OBLIGATIONS MISSED</strong><div class="sub">No disclosure contact, support period or breach-notification requirement where the law applies (EU CRA · GDPR Art. 33).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid EU CRA · GDPR Art. 33;background:#fff;">
+      <div class="pill" style="background:EU CRA · GDPR Art. 33;color:#fff;">20 &middot; Security requirements exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>20.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–19 ticked or marked N/A with a reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>20.2 &middot; EXIT TICKS</strong><div class="sub">Security requirements approved and baselined; Design · Security may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: OWASP ASVS 5.0 (V1–V17) · OWASP MASVS v2.1 + MAS profiles · OWASP MASTG · OWASP Top 10 2025 · OWASP API Security Top 10 2023 · OWASP Proactive Controls 2024 · OWASP SAMM v2 (Design › Security Requirements) · OWASP Cheat Sheets · OWASP Cornucopia · CWE Top 25 2025 · NIST SSDF SP 800-218 PO.1 · PW.1 · NIST SP 800-63-4 (63A/63B/63C) · NIST SP 800-53 Rev. 5 · NIST SP 800-57 · NIST SP 800-131A · NIST SP 800-61r3 · RFC 9325 · RFC 9700 · OAuth 2.1 · RFC 9116 · ISO/IEC 27001:2022 A.5.8 · A.5.12 · A.5.34 · A.8.24–A.8.28 · ISO/IEC 27034 · ISO/IEC 27701 · ISO/IEC 29147 · 30111 · GDPR Art. 25 · 32–35 · EU CRA Annex I Parts I–II · NIS2 Art. 21 · PCI DSS v4.0.1 (if card data) · OWASP Top 10 for LLM Applications 2025 (if AI features) · ISO/IEC/IEEE 29148 · IEEE 1028</p>
 </section>
 
 <script>
