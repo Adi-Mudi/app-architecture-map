@@ -1,0 +1,198 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Requirements · Security · Security Requirements</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="security" class="page visible" role="tabpanel">
+
+  <h1>Security Plan</h1>
+  <p class="lead">Security is decided in planning because every layer depends on it. Login shapes the contract, access rules shape the service layer, and secrets handling shapes every environment.</p>
+
+  <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
+
+  <div class="section-divider"><span>What to decide</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Authentication</strong>
+          <div class="sub">How users prove who they are. Even for a single user, state whether each operation is open or protected. Choose the token type and lifetime, and where the front end stores it.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Session management</strong>
+          <div class="sub">How a logged-in state is kept safe: session or token identifier strength, idle and absolute timeouts, logout invalidation on the server, cookie security flags (HttpOnly, Secure, SameSite). Deleting a cookie on the client never invalidates a stolen session — the server must.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Authorization</strong>
+          <div class="sub">Which roles exist and what each can do. Access is checked in the service layer, not only hidden on screen.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Data protection</strong>
+          <div class="sub">Which data is sensitive. HTTPS everywhere. Passwords stored as slow salted hashes. Sensitive columns protected as the data classification requires.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>API protection</strong>
+          <div class="sub">Input validation at the controller, a rate limit per operation group, a CORS allow-list, and error messages that reveal nothing internal.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Secrets</strong>
+          <div class="sub">Never in code or git. Environment variables locally, a secrets manager or host settings in production.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>External calls and data collection</strong>
+          <div class="sub">Treat collected and third-party data as untrusted. Set timeouts, validate before storing, and respect the source's terms.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Dependencies</strong>
+          <div class="sub">Pin versions and scan for known vulnerabilities in the pipeline.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Abuse cases</strong>
+          <div class="sub">Business-specific attacks no catalogue can guess: refund abuse, credential stuffing on your login, scraping your data at scale, privilege escalation via UI tricks. Written per risk area with the mitigation each one needs — the ASVS way of covering what the standard list misses.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Security rules</span></div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.1 &middot; Every operation is marked open or protected</strong>
+          <div class="sub">The mark comes from the contract. A protected operation names the role allowed to call it.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.2 &middot; Authorization is enforced in the service layer</strong>
+          <div class="sub">Hiding a button is not access control. The back end checks on every call.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.3 &middot; Secrets never enter the repository</strong>
+          <div class="sub">.env.example lists names with placeholders only. Real values live in the environment. A secrets scan runs in CI.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.4 &middot; HTTPS only outside local development</strong>
+          <div class="sub">No environment other than a developer's own machine accepts plain HTTP.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.5 &middot; Passwords and tokens</strong>
+          <div class="sub">Passwords are stored only as bcrypt or argon2 hashes. Tokens have a stated lifetime and a way to revoke them.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.6 &middot; All external input is untrusted</strong>
+          <div class="sub">Request bodies, user input and collected data are validated against the contract before use. Database queries are parameterized.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.7 &middot; Error responses never leak internals</strong>
+          <div class="sub">No stack traces, SQL or file paths in a response. Details go to the logs.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.8 &middot; Dependencies are pinned and scanned</strong>
+          <div class="sub">A lock file is committed. A high-severity vulnerability blocks the merge.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.9 &middot; The security approach is frozen before the first feature</strong>
+          <div class="sub">It is part of the build gate in the Planning Overview.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.10 &middot; Session rules are stated once</strong>
+          <div class="sub">Identifier strength (framework-generated, never sequential), idle and absolute timeouts, server-side logout invalidation, and cookie flags for the web build. One written policy every feature follows.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.11 &middot; The ASVS baseline is cited</strong>
+          <div class="sub">One line at the top of this document: &ldquo;Baseline = OWASP ASVS 5.0, Level [1|2|3]&rdquo; chosen by the app&rsquo;s data risk. Every requirement then has a citable source; the level is reviewed when data sensitivity changes.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.12 &middot; Abuse cases are written per risk area</strong>
+          <div class="sub">Beyond the catalogue: name the business-specific attack, the asset it targets, and the mitigation. Reviewed with the threat model (Security Design L3) — new abuse cases appear with every new feature.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>SEC.13 &middot; This document has an approval record</strong>
+          <div class="sub">ISO 27001 A.8.26: approver name, approval date, and document version recorded at the top. Changes bump the version and re-approve. Security requirements approved before development — not during it.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
