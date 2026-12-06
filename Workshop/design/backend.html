@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.295</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.296</span>
     <nav class="nav-tabs" role="tablist">
       <div class="tab-group tab-group-subnav on" id="besubnav" role="group" aria-label="Backend sections">
         <button class="nav-tab active" data-page="backend" role="tab">Overview</button>
@@ -2032,7 +2032,7 @@ code {
 
 <section id="be-integrations" class="page" role="tabpanel">
   <h1>Backend Integrations</h1>
-  <p class="lead">Five levels: inventory → outbound resilience → webhooks → vendor change → operate. Sources: integration playbooks · OWASP Webhook · Stripe/GitHub practice · ACL pattern. Vendor contract document lives in <strong>Contract Stage 5</strong>.</p>
+  <p class="lead">Six levels: inventory → outbound resilience → webhooks → vendor change → web scraping sources → operate. Sources: integration playbooks · OWASP Webhook · Stripe/GitHub practice · ACL pattern. Vendor contract document lives in <strong>Contract Stage 5</strong>.</p>
 
 
   <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Integration levels — do in this order</div>
@@ -2058,7 +2058,12 @@ code {
       <div style="font-size:.85rem;color:var(--fg-muted);">Pin in config · Sunset/Deprecation signals · staged upgrade · fixtures · owner/notice · telemetry.</div>
     </div>
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl5').scrollIntoView({behavior:'smooth'})">
-      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">INT L5</div>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0E7C86;margin-bottom:.4rem;">INT L5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Web scraping sources</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Probe page · browser-like session · headless when needed · pagination · selectors · validate · canary.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('int-lvl6').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">INT L6</div>
       <strong style="display:block;margin-bottom:.35rem;">Operate &amp; gate</strong>
       <div style="font-size:.85rem;color:var(--fg-muted);">SLO · cost/quota · game day · prod smoke · Go/No-Go pack · post-incident → Errors.</div>
     </div>
@@ -2172,30 +2177,121 @@ code {
       </ul>
     </div>
   </div>
-  <div class="level-box" data-level="INT L5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
-  <div id="int-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">INT L5 — Operate &amp; ship gate</span></div>
+  <div class="level-box" data-level="INT L5" style="border:2px solid #0E7C86;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F4F5;">
+  <div id="int-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#0E7C86;">INT L5 — Web scraping sources (make it work)</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">A scraped site is an integration with no contract. Probe how the page gets its data, fetch it the way a browser does, parse from stored pages, and prove each run by its data — not by HTTP 200.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; A &middot; Probe the target page first</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.73 &middot; RAW-HTML TEST DONE</strong><div class="sub">A plain HTTP fetch of the page is searched for a value visible in the browser; found → parse HTML, not found → the page is rendered by JavaScript (scraping community practice &middot; MDN Web Docs — View source).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.74 &middot; NETWORK TAB CHECKED</strong><div class="sub">Browser DevTools → Network (Fetch/XHR) is inspected for the JSON endpoint that feeds the page; if one exists it is called directly instead of parsing HTML (MDN Web Docs — Network monitor &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.75 &middot; EMBEDDED DATA CHECKED</strong><div class="sub">Page is checked for ready-made data before selectors are written: JSON-LD (application/ld+json), microdata, __NEXT_DATA__ / initial-state hydration blobs (W3C JSON-LD 1.1 &middot; schema.org).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.76 &middot; FETCH METHOD RECORDED</strong><div class="sub">Each source records its method — plain HTML, JSON endpoint, or headless browser — with the test result that chose it (ISO/IEC/IEEE 42010 rationale).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.77 &middot; SAMPLE PAGES SAVED</strong><div class="sub">Real pages for every page type (list, detail, empty result, not-found, error) are saved as fixtures before parsing code is written (ISO/IEC/IEEE 29119-3 test data).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; B &middot; Request like one browser session</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.78 &middot; ONE SESSION PER SOURCE</strong><div class="sub">One HTTP client session per source keeps cookies and connections; if the site sets cookies on its landing page, that page is visited first (RFC 6265 cookies &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.79 &middot; CONSISTENT BROWSER HEADERS</strong><div class="sub">User-Agent, Accept, Accept-Language and Referer match a real browser visit to that page; gzip / br responses are decoded (RFC 9110 &middot; MDN Web Docs — HTTP headers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.80 &middot; REDIRECTS + INTERSTITIALS HANDLED</strong><div class="sub">Redirects are followed; cookie-consent, region or age pages are detected and passed the way a user would (RFC 9110 §15.4 &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.81 &middot; ENCODING DECODED</strong><div class="sub">Character set is read from the header or meta tag and decoded to UTF-8 — never assumed (WHATWG Encoding Standard &middot; Unicode UAX #15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.82 &middot; TIMEOUTS ON EVERY REQUEST</strong><div class="sub">Connect and read timeouts are set on every request and every browser navigation (AWS Builders&#39; Library — timeouts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.83 &middot; RESPONSE CLASSIFIED</strong><div class="sub">Each response is labelled OK · not found · blocked (403 / 429 / CAPTCHA page / login wall) · server error · layout changed; blocked stops that source and alerts instead of retrying in a loop (RFC 9110 status codes &middot; Google SRE — handling overload).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; C &middot; Headless browser (only when JavaScript is needed)</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.84 &middot; HEADLESS TOOL CHOSEN</strong><div class="sub">Playwright (or Puppeteer / Selenium) is used; one browser process, a fresh context per job (Playwright docs — browser contexts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.85 &middot; WAIT FOR DATA, NOT TIME</strong><div class="sub">Code waits for the target element or the data response — never a fixed sleep (Playwright docs — auto-waiting, locators).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.86 &middot; CAPTURE THE JSON RESPONSE</strong><div class="sub">Where the page loads data by XHR, the response is captured in the browser instead of reading the rendered DOM (Playwright docs — network events).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.87 &middot; HEAVY RESOURCES BLOCKED</strong><div class="sub">Images, fonts and media are blocked when not needed so pages load faster and use less memory (Playwright docs — route interception).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.88 &middot; SCROLL / LOAD-MORE HANDLED</strong><div class="sub">Infinite scroll or “load more” repeats until no new items appear, with a maximum (Playwright docs &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.89 &middot; FRAMES + SHADOW DOM HANDLED</strong><div class="sub">Content inside iframes or shadow roots is reached with frame-aware / shadow-piercing locators (Playwright docs — frames, locators).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.90 &middot; BROWSER CLEANED UP</strong><div class="sub">Pages and contexts close in a finally block; the browser restarts after a set number of pages to stop memory growth (Playwright docs &middot; scraping community practice).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; D &middot; Crawl &amp; pagination</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.91 &middot; PAGINATION TYPE KNOWN</strong><div class="sub">Paging style is identified (page number, offset, cursor, next link, scroll) with an explicit stop rule: no next link, empty page, or first item repeated (Scrapy docs — following links &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.92 &middot; URL QUEUE DEDUPLICATED</strong><div class="sub">URLs are normalised (scheme, host case, sorted query, no fragments) and a visited set prevents loops (RFC 3986 normalisation &middot; Scrapy docs — dupefilter).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.93 &middot; RESUME AFTER CRASH</strong><div class="sub">Crawl progress is saved so a crash resumes where it stopped instead of starting again (Scrapy docs — jobs: pausing and resuming).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.94 &middot; MAX PAGE GUARD</strong><div class="sub">Each run has a page and time ceiling so a layout bug cannot crawl forever (AWS Builders&#39; Library — limits).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; E &middot; Extraction</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.95 &middot; FETCH AND PARSE SEPARATED</strong><div class="sub">The raw response is stored first (compressed, URL, status, content hash, fetched_at), then parsed in a separate step (scraping community practice — raw storage &middot; DAMA-DMBOK2 lineage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.96 &middot; SELECTOR PRIORITY</strong><div class="sub">Selectors are chosen in order: structured data → id / data-* / itemprop / aria labels → text-label anchors → CSS classes last; no auto-generated class names, no absolute XPath (Playwright docs — locator best practices &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.97 &middot; FALLBACK PER FIELD</strong><div class="sub">Every important field has a primary and a fallback selector; fallback use is counted per run (scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.98 &middot; FIELD CLEANERS</strong><div class="sub">Text is trimmed and whitespace normalised; numbers, currency and dates are parsed with an explicit locale; dates stored in UTC (ISO 8601 &middot; ISO 4217 &middot; Unicode CLDR).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.99 &middot; PARSER TESTS ON FIXTURES</strong><div class="sub">Parser unit tests run against the saved sample pages in CI; a changed page becomes a new fixture (ISO/IEC/IEEE 29119).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; F &middot; Validate &amp; store</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.100 &middot; SCHEMA CHECK PER RECORD</strong><div class="sub">Each record is validated (e.g. Pydantic / JSON Schema); invalid records go to a quarantine table with the reason (JSON Schema 2020-12 &middot; ISO/IEC 25012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.101 &middot; FILL-RATE THRESHOLD</strong><div class="sub">Each required field has a minimum fill rate per run; below it the run is marked failed, not successful (ISO/IEC 25012 completeness &middot; scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.102 &middot; NATURAL-KEY UPSERT</strong><div class="sub">A re-scraped item updates one row (last_seen_at) — never a duplicate (DAMA-DMBOK2 &middot; PostgreSQL docs — INSERT … ON CONFLICT).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.103 &middot; PROVENANCE ON EVERY ROW</strong><div class="sub">Each row keeps source, URL and fetched_at (W3C PROV-O &middot; DAMA-DMBOK2 lineage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.104 &middot; RUN RECORD</strong><div class="sub">Each run stores start, end, pages fetched, items saved, items rejected, blocked count and status (Google SRE monitoring &middot; DAMA-DMBOK2).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; G &middot; Keep it working</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.105 &middot; SAME RUNTIME LOCAL + SERVER</strong><div class="sub">The scraper runs in the same container image locally and on the server (browser binaries, fonts, locale, time zone) — no “works on my laptop” (Twelve-Factor X dev/prod parity &middot; Playwright docs — Docker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.106 &middot; RUNS AS A SCHEDULED JOB</strong><div class="sub">The scraper is a background job with a timeout and a lock so two runs never overlap (Kubernetes CronJob docs &middot; PostgreSQL advisory locks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.107 &middot; CANARY PAGE</strong><div class="sub">Each run first scrapes one known page and compares known values; mismatch stops the run and alerts (scraping community practice — schema canary).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.108 &middot; HTTP 200 IS NOT SUCCESS</strong><div class="sub">Success means item count and fill rates are within the rolling baseline, not that requests returned 200 (scraping community practice &middot; Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.109 &middot; DEBUG ARTIFACTS ON FAILURE</strong><div class="sub">A failed page saves its HTML, a screenshot and a network trace (HAR / Playwright trace) for diagnosis (Playwright docs — trace viewer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.110 &middot; RE-PARSE FROM STORE</strong><div class="sub">After a parser fix, stored raw pages are re-parsed instead of re-fetched (scraping community practice — raw storage).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0E7C86;background:#fff;">
+      <div class="pill" style="background:#0E7C86;color:#fff;">INT L5 &middot; H &middot; Common scraping errors — checked absent</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.111 &middot; NO PLAIN FETCH ON A JS PAGE</strong><div class="sub">Checked absent: HTML parsing used on a page whose data only appears after JavaScript runs (scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.112 &middot; NO FIXED SLEEPS</strong><div class="sub">Checked absent: time.sleep / waitForTimeout used instead of waiting for the element or response (Playwright docs — auto-waiting).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.113 &middot; NO FRAGILE SELECTORS</strong><div class="sub">Checked absent: selectors on generated class names (e.g. css-1x2y3z) or full XPath paths (Playwright docs — locator best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.114 &middot; NO NEW SESSION PER REQUEST</strong><div class="sub">Checked absent: each request starting a fresh client and losing cookies (scraping community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.115 &middot; NO EMPTY FIELDS SAVED AS SUCCESS</strong><div class="sub">Checked absent: a run that stores blank values and reports success (scraping community practice — silent failures).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.116 &middot; NO RETRY LOOP ON BLOCKED</strong><div class="sub">Checked absent: 403 / 429 / CAPTCHA responses retried again and again (RFC 9110 &middot; Google SRE — handling overload).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.117 &middot; NO LEAKING BROWSER</strong><div class="sub">Checked absent: browser pages or contexts left open across a long run (Playwright docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.118 &middot; NO DUPLICATES OR LOCAL TIMES</strong><div class="sub">Checked absent: duplicate rows on re-scrape, or dates stored without a time zone (ISO 8601 &middot; DAMA-DMBOK2).</div></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="level-box" data-level="INT L6" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="int-lvl6" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">INT L6 — Operate &amp; ship gate</span></div>
   <p class="muted" style="margin:-.5rem 0 .85rem;">An integration is done when you can see it fail, explain it, and recover it.</p>
     <div class="card" style="margin-bottom:.35rem;border:2px solid #2E9E6B;background:#fff;">
-      <div class="pill" style="background:#2E9E6B;color:#fff;">INT L5 · checklist</div>
+      <div class="pill" style="background:#2E9E6B;color:#fff;">INT L6 · checklist</div>
       <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.73 &middot; INTEGRATION METRICS</strong><div class="sub">Timeout rate · retry volume · circuit state · fallback usage · vendor 4xx/5xx · quota (Google SRE — four golden signals).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.74 &middot; GAP ALERTS</strong><div class="sub">Missing expected events (e.g. daily file absent) · latency drift · circuit open → page owner (Google SRE monitoring).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.75 &middot; RUNBOOKS</strong><div class="sub">Vendor outage · leaked webhook secret · quarterly replay drill — written and accessible (Google SRE — runbooks).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.76 &middot; RECONCILIATION</strong><div class="sub">Periodic compare of our state vs vendor state · gaps found, owned, and fixed (DAMA-DMBOK2 — data reconciliation).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.77 &middot; INTEGRATION SLO</strong><div class="sub">Availability/latency target on critical vendor paths · error budget reviewed (dependency SLO) (Google SRE — SLOs).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.78 &middot; COST + QUOTA BUDGET</strong><div class="sub">Vendor spend / API quota tracked · alert near limit (FinOps).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.79 &middot; GAME DAY</strong><div class="sub">Simulate vendor outage/timeout in staging · runbook timed and validated (beyond the replay drill) (Principles of Chaos Engineering &middot; Google SRE).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.80 &middot; PROD SMOKE + OBSERVATION</strong><div class="sub">After go-live: real prod endpoint/credential smoke · observation window before full trust (ITIL 4 release management).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.81 &middot; GO/NO-GO EVIDENCE PACK</strong><div class="sub">Named decider · links to dashboards/runbooks/tests · accepted risks with owner (Stage-Gate — community &middot; IEEE 1028).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.82 &middot; POST-INCIDENT LOOP</strong><div class="sub">Incident → runbook + contract test + alert updated · quarterly dependency SLO review (Google SRE — postmortem culture).</div></div></li>
-            <li><div class="check-icon"></div><div class="check-label"><strong>IN.83 &middot; NO HARD-CODED OR LEAKED KEYS</strong><div class="sub">Checked absent: vendor keys in code, front-end bundles, CI output or chat (OWASP Secrets Management Cheat Sheet).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.84 &middot; NO DEFAULT TIMEOUTS</strong><div class="sub">Checked absent: vendor calls using the HTTP client&#39;s default (often infinite) timeout (AWS Builders&#39; Library — timeouts).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.85 &middot; NO NON-IDEMPOTENT WEBHOOK HANDLER</strong><div class="sub">Checked absent: a duplicate webhook creating a second order, charge or email (Standard Webhooks spec &middot; microservices.io — idempotent consumer).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.86 &middot; NO BLIND TRUST IN VENDOR DATA</strong><div class="sub">Checked absent: vendor fields written to the database or rendered without validation (OWASP API10:2023 Unsafe Consumption of APIs).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.87 &middot; NO SILENT INTEGRATION FAILURE</strong><div class="sub">Checked absent: a vendor path that can stop working without an alert (no events, no files, rising 4xx) (Google SRE monitoring).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.88 &middot; NO VENDOR TYPES IN THE DOMAIN</strong><div class="sub">Checked absent: vendor SDK classes passed into services or stored as-is (Evans, DDD — Anti-Corruption Layer).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.89 &middot; NO SANDBOX-ONLY TESTING</strong><div class="sub">Checked absent: an integration first exercised against production on launch day (ITIL 4 release management).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>IN.90 &middot; GATE</strong><div class="sub"><strong>Gate:</strong> IN.1–IN.89 ticked → open <strong>Errors</strong> (then Runtime → Output) (IEEE 1028 exit criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.119 &middot; INTEGRATION METRICS</strong><div class="sub">Timeout rate · retry volume · circuit state · fallback usage · vendor 4xx/5xx · quota (Google SRE — four golden signals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.120 &middot; GAP ALERTS</strong><div class="sub">Missing expected events (e.g. daily file absent) · latency drift · circuit open → page owner (Google SRE monitoring).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.121 &middot; RUNBOOKS</strong><div class="sub">Vendor outage · leaked webhook secret · quarterly replay drill — written and accessible (Google SRE — runbooks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.122 &middot; RECONCILIATION</strong><div class="sub">Periodic compare of our state vs vendor state · gaps found, owned, and fixed (DAMA-DMBOK2 — data reconciliation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.123 &middot; INTEGRATION SLO</strong><div class="sub">Availability/latency target on critical vendor paths · error budget reviewed (dependency SLO) (Google SRE — SLOs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.124 &middot; COST + QUOTA BUDGET</strong><div class="sub">Vendor spend / API quota tracked · alert near limit (FinOps).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.125 &middot; GAME DAY</strong><div class="sub">Simulate vendor outage/timeout in staging · runbook timed and validated (beyond the replay drill) (Principles of Chaos Engineering &middot; Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.126 &middot; PROD SMOKE + OBSERVATION</strong><div class="sub">After go-live: real prod endpoint/credential smoke · observation window before full trust (ITIL 4 release management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.127 &middot; GO/NO-GO EVIDENCE PACK</strong><div class="sub">Named decider · links to dashboards/runbooks/tests · accepted risks with owner (Stage-Gate — community &middot; IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.128 &middot; POST-INCIDENT LOOP</strong><div class="sub">Incident → runbook + contract test + alert updated · quarterly dependency SLO review (Google SRE — postmortem culture).</div></div></li>
+            <li><div class="check-icon"></div><div class="check-label"><strong>IN.129 &middot; NO HARD-CODED OR LEAKED KEYS</strong><div class="sub">Checked absent: vendor keys in code, front-end bundles, CI output or chat (OWASP Secrets Management Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.130 &middot; NO DEFAULT TIMEOUTS</strong><div class="sub">Checked absent: vendor calls using the HTTP client&#39;s default (often infinite) timeout (AWS Builders&#39; Library — timeouts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.131 &middot; NO NON-IDEMPOTENT WEBHOOK HANDLER</strong><div class="sub">Checked absent: a duplicate webhook creating a second order, charge or email (Standard Webhooks spec &middot; microservices.io — idempotent consumer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.132 &middot; NO BLIND TRUST IN VENDOR DATA</strong><div class="sub">Checked absent: vendor fields written to the database or rendered without validation (OWASP API10:2023 Unsafe Consumption of APIs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.133 &middot; NO SILENT INTEGRATION FAILURE</strong><div class="sub">Checked absent: a vendor path that can stop working without an alert (no events, no files, rising 4xx) (Google SRE monitoring).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.134 &middot; NO VENDOR TYPES IN THE DOMAIN</strong><div class="sub">Checked absent: vendor SDK classes passed into services or stored as-is (Evans, DDD — Anti-Corruption Layer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.135 &middot; NO SANDBOX-ONLY TESTING</strong><div class="sub">Checked absent: an integration first exercised against production on launch day (ITIL 4 release management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>IN.136 &middot; GATE</strong><div class="sub"><strong>Gate:</strong> IN.1–IN.135 ticked → open <strong>Errors</strong> (then Runtime → Output) (IEEE 1028 exit criteria).</div></div></li>
       </ul>
     </div>
   </div>
@@ -2581,7 +2677,7 @@ code {
     <div class="card" style="margin-bottom:.35rem;border:2px solid #0D7FBF;background:#fff;">
       <div class="pill" style="background:#0D7FBF;color:#fff;">OUT L2 · checklist</div>
       <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>OUT.17 &middot; BACKEND TAB GATES GREEN</strong><div class="sub">Inputs · Layers · API · Data access · Async · Auth · Integrations · Errors · Runtime all at their final gate (7.4 / 11.4 / BE2.97 / 7.6 / 9.4 / AU.87 / IN.90 / ERR.87 / 8.4) (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>OUT.17 &middot; BACKEND TAB GATES GREEN</strong><div class="sub">Inputs · Layers · API · Data access · Async · Auth · Integrations · Errors · Runtime all at their final gate (7.4 / 11.4 / BE2.97 / 7.6 / 9.4 / AU.87 / IN.136 / ERR.87 / 8.4) (IEEE 1028 entry criteria).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>OUT.18 &middot; TRACEABILITY</strong><div class="sub">Each major requirement maps to design items (layers, endpoints, tables); no orphan requirement (ISO/IEC/IEEE 29148 traceability).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>OUT.19 &middot; REVIEW FINDINGS RESOLVED</strong><div class="sub">Accepted findings FIXED or explicitly deferred with owner (IEEE 1028 &middot; ISO/IEC 20246).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>OUT.20 &middot; BASELINE FROZEN</strong><div class="sub">This design set has a single approved version; later changes = new version, not silent edit (IEEE 828 configuration baseline).</div></div></li>
