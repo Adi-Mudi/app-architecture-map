@@ -7,7 +7,7 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 
 ## Project rules
 
-1. **Nine phase folders, one home per phase, one shell at root.** Content lives in `Workshop/<phase>/` — exactly nine folders: `overview/`, `folders/`, `design/`, `requirements/`, `implementation/`, `testing/`, `review/`, `release/`, `maintenance/`. `design/`, `requirements/` and `implementation/` use the file-per-subtab layout (rule 1a): one numbered folder per secondary tab, one HTML file per subtab. The Database tab lives at `design/04_database/` (the old `database/` folder was removed in v2.5.330, move-only). The other five folders (overview, folders, testing, review, release, maintenance — overview and folders are single pages) still hold one file each (`<phase>/<phase>.html`) until they move to rule 1a. Old single files are deleted after the move once the text check passes (user-approved for Implementation v2.5.329 and Design v2.5.330).
+1. **Nine phase folders, one home per phase, one shell at root.** Content lives in `Workshop/<phase>/` — exactly nine folders: `overview/` (rule 1a since v2.5.387: `01_overall-flow/` 6 subtabs + `02_app-architecture/`), `folders/`, `design/`, `requirements/`, `implementation/`, `testing/`, `review/`, `release/`, `maintenance/`. `design/`, `requirements/` and `implementation/` use the file-per-subtab layout (rule 1a): one numbered folder per secondary tab, one HTML file per subtab. The Database tab lives at `design/04_database/` (the old `database/` folder was removed in v2.5.330, move-only). The other five folders (overview, folders, testing, review, release, maintenance — overview and folders are single pages) still hold one file each (`<phase>/<phase>.html`) until they move to rule 1a. Old single files are deleted after the move once the text check passes (user-approved for Implementation v2.5.329 and Design v2.5.330).
    **1a. File-per-subtab layout (standard for every phase, user rule 2026-12-06).** Hierarchy maps to the file system one level each: **primary tab = phase folder** (`Workshop/<phase>/`) → **secondary tab = numbered folder** (`Workshop/<phase>/NN_<tab-slug>/`) → **subtab = one HTML file** (`NN_<subtab-slug>.html`) → **section (4th level, only when a subtab has its own sections) = numbered subfolder with one file per section** (`NN_<subtab-slug>/NN_<section-slug>.html`). Number prefixes keep folder/file order = tab order. Every subtab page is self-contained content (levels → groups → checkpoints, gate last), links `workshop.css`, carries no nav or header, and posts its path to the shell so refresh restores it. The shell (`layout.html`) lists each phase's secondary tabs with `dir`, `first` and `pages` and draws Rows 1–3 (rule 5). **Implementation and Design are the reference layouts.** Shell: `FOLDER_TABS = { design: DESIGN_SECONDARY, implementation: IMPL_SECONDARY }` handles load, refresh restore and sync for any folder-based phase. Design (v2.5.330), Requirements (v2.5.334) and Implementation (v2.5.320–321) use it. Other phases (Testing, Review, Release, Maintenance) move to this layout when each is next worked on — move-only, text unchanged, nothing removed, old single file kept unlinked until the user approves deletion. A new subtab = a new file; a new secondary tab = a new folder + shell entry (tab lists stay frozen without user approval).
 2. **Version on every change — one source (v2.5.323, user-approved).** The version lives only in root `version.js` (`window.WORKSHOP_VERSION`, SemVer 2.0.0) and is shown in the shell header (`layout.html`). Pages in folder phases carry no version; single-file phases still read it via `<span data-version></span><script src="…/version.js"></script>` until they move to rule 1a. On every edit bump the patch digit in `version.js` only, add one line to `CHANGELOG.md` (version · what · pages changed), and use the same version in the commit message and tag.
 3. **Commit message format:** `v{version} - {what changed}` — version detail plus a bullet list of changes.
@@ -44,11 +44,15 @@ Hard rules:
 layout.html                        ← shell: primary + secondary + iframe (only HTML outside Workshop/)
 version.js                         ← single version source (rule 2)
 Workshop/
-├── overview/overview.html            ├── requirements/ (rule 1a)
+├── overview/       (rule 1a)          ├── requirements/ (rule 1a)
 ├── folders/folders.html              ├── testing/testing.html
 ├── design/        (rule 1a)          ├── review/review.html
 ├── implementation/ (rule 1a)         ├── release/release.html
                                       └── maintenance/maintenance.html
+
+Workshop/overview/   (one folder per secondary tab · one file per subtab)
+├── 01_overall-flow/        01_full-sequence · 02_once-per-project · 03_feature-loop · 04_release-and-operate · 05_cadence-matrix · 06_adding-a-feature-later
+└── 02_app-architecture/    01_app-architecture
 
 Workshop/design/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_design-overview
@@ -102,7 +106,7 @@ Workshop/implementation/   (one folder per secondary tab · one file per subtab)
 ```
 1. INITIAL REQUIREMENTS (once)     — what/for whom, scope, scale, legal, stakeholders
 2. FOUNDATIONS (once, derived)     — Security · Test Plan · NFR · Interface · Constraints · Glossary
-3. COMPLETE ALL DESIGN (once)      — FE ✓ → Contract ✓ → DB ✓ → BE ✓ (each locked; RUP = Elaboration)
+3. COMPLETE ALL DESIGN (once)      — System Architecture baseline (Context, Containers, Decisions) → FE ✓ → Contract ✓ → DB ✓ → BE ✓ → Security · Integration · Non-functional · Deployment · Observability → Design Gate (each locked; RUP = Elaboration; ISO/IEC/IEEE 12207 architecture before design)
 4. HANDOFF (once)                  — Feature Inventory → Component Inventory → Feature-Comp Map
 5. FEATURE LOOP (per feature):
    a. Feature Spec (inputs = designs + inventories + foundations)
@@ -115,7 +119,7 @@ Workshop/implementation/   (one folder per secondary tab · one file per subtab)
 ```
 
 - Design iteration happens INSIDE step 3, never inside step 5.
-- Animated copy lives in `Workshop/overview.html` (Overall Flow card).
+- Animated charts live in `Workshop/overview/01_overall-flow/` (Full Sequence master chart + Once per Project, Feature Loop, Release & Operate, Cadence Matrix). Cadence rule: steps 1–4 once (Iteration 0 = Stack, Source, Coding, AI, Secure Build, CI/CD, environments, Foundation + walking skeleton); step 5 per feature; coding / secure-build / AI / review rules applied on every pull request (5a); Implementation Exit Gate, E2E, acceptance, user docs and release per release; maintenance continuous.
 - When the user asks "what is the sequence", answer from this block — do not invent variants.
 
 ## Checkpoint convention
@@ -197,6 +201,7 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 
 | Area                                                             | Status                                           | Structure                                                                                                | Built at    |
 | ---------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------- |
+| Overview — Overall Flow (rule 1a)                               | ✅ built (user-approved separate flowchart tab) | 2 secondary tabs: Overall Flow (Full Sequence · Once per Project · Feature Loop · Release & Operate · Cadence Matrix · Adding a Feature Later (v2.5.388) — master + 3 detailed animated SVG charts generated from layout.html tab lists, FAQ, industry basis) · App Architecture (old content, 3 old charts combined away, planning order fixed); old overview.html kept unlinked | v2.5.387 |
 | Shell layout (root `layout.html`)                                | ✅ done                                          | primary 9 + secondary only in shell (primary centered 1100px; secondary full width); iframe loads content; third+ rows stay in pages | v2.5.228    |
 | Database inputs (Path A/B)                                   | ✅ done                                          | A: gate 0.1–0.14 (workload/cardinality/keys/PII); B: 2.1–2.22 (typed attrs, cardinality, 4 stakeholders); Inputs tab landing page | v2.5.228    |
 | Database Select (checkpoints)                                 | ✅ done                                          | 4 levels, 57 IDs: 1 Naming 1.1–1.18 · 2 Time 2.1–2.9 · 3 Encoding 3.1–3.7 · 4 Data types & values 4.1–4.8 (new) · 5 Global locks 5.1–5.9 · 6 Output 6.1–6.6 gate; new items cite PostgreSQL docs/wiki, ISO/IEC 11179-5, RFC 9562, UAX #15, AWS SaaS Lens, IEEE 1028 | v2.5.281    |
