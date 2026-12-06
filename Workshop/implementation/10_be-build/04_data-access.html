@@ -1,0 +1,121 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Implementation · BE Build · Data access &amp; transactions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="im-be-build-data-access" class="page visible" role="tabpanel">
+  <h1>BE Build — Data access &amp; transactions</h1>
+  <p class="lead">Repositories, transactions, connection use and caching built to the Level 3 contract and the DB Build rules.</p>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-be-build-data-access-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before repositories are built</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-be-build-data-access-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Repositories and transactions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How data is read and written</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-be-build-data-access-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Data access errors, then the gate</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="im-be-build-data-access-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; API &amp; VALIDATION EXIT TICKED</strong><div class="sub">API &amp; validation subtab closed (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; CHANGESETS APPLIED LOCALLY</strong><div class="sub">The feature's Liquibase changesets apply cleanly on a fresh local database (Liquibase docs).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="im-be-build-data-access-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Repositories and transactions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in code, review or tests.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Repositories</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; LISTED OPERATIONS ONLY</strong><div class="sub">Repositories implement only the operations in the feature's Level 3 contract (Fowler PoEAA (Repository)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; DOMAIN OBJECTS RETURNED</strong><div class="sub">Repositories return domain objects; driver rows and ORM sessions never leave the repository (Fowler PoEAA (Repository)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; PARAMETERISED QUERIES</strong><div class="sub">String-built SQL = 0 (CWE-89 · OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; TENANT AND OWNER SCOPE APPLIED</strong><div class="sub">Every query applies the tenant and owner scope passed by the service (OWASP API1:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; NO N+1</strong><div class="sub">Query count per method is fixed; a test fails on N+1 patterns (ISO/IEC 5055 performance efficiency).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; FETCH PLANS EXPLICIT</strong><div class="sub">Related data is loaded by explicit joins or batch loads; lazy loading outside the repository = 0 (Fowler PoEAA · ISO/IEC 5055).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; OTHER QUERY LANGUAGES SAFE</strong><div class="sub">NoSQL, LDAP, search and OS-command inputs use parameterised APIs; string-built queries in any language = 0 (CWE-943 · CWE-90 · CWE-78).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; TENANT ISOLATION TESTED</strong><div class="sub">A test proves tenant A cannot read or change tenant B's rows through any repository method (OWASP API1:2023 · AWS SaaS Lens).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid OWASP API1:2023 · AWS SaaS Lens;background:#fff;">
+      <div class="pill" style="background:OWASP API1:2023 · AWS SaaS Lens;color:#fff;">3 &middot; Transactions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; SERVICE OWNS THE TRANSACTION</strong><div class="sub">Transactions start and end in the service; repositories join them (Fowler PoEAA (Unit of Work)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; SHORT TRANSACTIONS</strong><div class="sub">No network call, file I/O or user wait inside a transaction (Google SRE · selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; ISOLATION LEVEL STATED</strong><div class="sub">The isolation level per transaction type is stated and set (Example: read committed default, serializable for counters that must never go negative) (ISO/IEC 9075 · selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; OPTIMISTIC LOCKING ON UPDATES</strong><div class="sub">Updatable rows carry a version column; a stale version raises the conflict error (Fowler PoEAA (Optimistic Offline Lock) · RFC 9110 §13).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; RETRIES ON SERIALISATION FAILURE</strong><div class="sub">Serialisation failures and deadlocks are retried ≤ 3 times with back-off (selected engine docs · Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; READ-ONLY TRANSACTIONS MARKED</strong><div class="sub">Read-only work runs in read-only transactions (selected engine docs).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid selected engine docs;background:#fff;">
+      <div class="pill" style="background:selected engine docs;color:#fff;">4 &middot; Connections and caching</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; POOL SIZED AND TIMED</strong><div class="sub">Pool size, acquire timeout and max lifetime are set from the DB Build calculation (Little's law · selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; POOL METRICS EXPORTED</strong><div class="sub">Active, idle and waiting connections are exported as metrics (OpenTelemetry · Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; CACHE RULES STATED</strong><div class="sub">Each cache names key, time-to-live, size limit and invalidating writes; personal data in shared caches = 0 unless encrypted (RFC 9111 · ISO/IEC 25010:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; STAMPEDE PROTECTED</strong><div class="sub">Cache misses on hot keys are coalesced so 1 request refills the cache (Google SRE · AWS Builders' Library).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Google SRE · AWS Builders' Library;background:#fff;">
+      <div class="pill" style="background:Google SRE · AWS Builders' Library;color:#fff;">5 &middot; Data lifecycle</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; RETENTION JOBS</strong><div class="sub">Data past its retention period is deleted or anonymised by a scheduled job; the last run is visible (GDPR Art. 5(1)(e) · ISO/IEC 27001:2022 A.8.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; EXPORT FOR THE USER</strong><div class="sub">A user's data can be exported in a machine-readable format within 30 days of the request (GDPR Art. 15 · Art. 20).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; ERASURE FOR THE USER</strong><div class="sub">A user's erasure request removes or anonymises their data in every store, including caches and search indexes (GDPR Art. 17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; AUDIT COLUMNS SET</strong><div class="sub">Created and updated time and actor are set on every write from the request context (ISO/IEC 27001:2022 A.8.15).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="im-be-build-data-access-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Common data access errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; OPEN SESSION IN VIEW</strong><div class="sub">A database session kept open through the controller and serialisation (Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; CALL INSIDE A TRANSACTION</strong><div class="sub">An outbound HTTP call made while a transaction is open (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; SILENT OVERWRITE</strong><div class="sub">An update with no version check (Fowler PoEAA (Optimistic Offline Lock)).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Fowler PoEAA (Optimistic Offline Lock);background:#fff;">
+      <div class="pill" style="background:Fowler PoEAA (Optimistic Offline Lock);color:#fff;">7 &middot; Data access exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–6 ticked or marked N/A with a reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; EXIT TICKS</strong><div class="sub">Data access built to the Level 3 contract; Auth &amp; security may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: Fowler PoEAA (Repository, Unit of Work, Optimistic Offline Lock) · CWE-89 · OWASP ASVS 5.0 · OWASP API1:2023 · ISO/IEC 5055 · RFC 9111 · Little's law · Google SRE · OpenTelemetry database semantic conventions · selected engine docs · ISO/IEC/IEEE 29119-4 · Stage-Gate</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

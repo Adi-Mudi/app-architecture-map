@@ -1,0 +1,121 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Implementation · BE Build · Async &amp; integrations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="im-be-build-async-integrations" class="page visible" role="tabpanel">
+  <h1>BE Build — Async &amp; integrations</h1>
+  <p class="lead">Background jobs, messages, webhooks and third-party calls built so that they retry safely, never lose work and fail without taking the service down.</p>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-be-build-async-integrations-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before async work is built</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-be-build-async-integrations-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Jobs and messages</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Work that runs outside the request</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-be-build-async-integrations-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Async errors, then the gate</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="im-be-build-async-integrations-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; AUTH &amp; SECURITY EXIT TICKED</strong><div class="sub">Auth &amp; security subtab closed (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; ASYNC AND INTEGRATION DESIGNS LOCKED</strong><div class="sub">Design › Back End › Async &amp; jobs and Integrations, and Design › Integration are locked (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="im-be-build-async-integrations-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Jobs and messages</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in code, review or tests.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Jobs</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; ENQUEUE AFTER COMMIT</strong><div class="sub">Jobs and messages are sent after the database commit, through an outbox when loss is not allowed (Transactional outbox).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; IDEMPOTENT HANDLERS</strong><div class="sub">Every job and message handler can run twice with the same result; a duplicate-delivery test per handler (Enterprise Integration Patterns (idempotent receiver)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; RETRY WITH BACK-OFF AND LIMIT</strong><div class="sub">Retries use exponential back-off with jitter and a maximum count; then the message goes to a dead-letter queue (AWS Builders' Library · Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DEAD LETTERS ALERTED</strong><div class="sub">A dead-letter queue above 0 messages for 15 minutes raises an alert and has a replay tool (Enterprise Integration Patterns · Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; JOB TIMEOUTS</strong><div class="sub">Each job type has a timeout; a job over it is stopped and retried or dead-lettered (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; SCHEDULED JOBS SAFE</strong><div class="sub">Scheduled jobs run in UTC, never overlap themselves and record missed runs (Google SRE · RFC 3339).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; MESSAGES FOLLOW THE ENVELOPE</strong><div class="sub">Messages use the CloudEvents envelope with id, type, source, time and trace context (CloudEvents 1.0 · W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; ACK AFTER SUCCESS</strong><div class="sub">Messages are acknowledged only after the handler finished its work (Enterprise Integration Patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; GRACEFUL STOP FOR WORKERS</strong><div class="sub">Workers stop taking new work on shutdown and finish or release in-flight work (Twelve-Factor IX).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; POISON MESSAGES ISOLATED</strong><div class="sub">A message that fails the same way 3 times is moved aside without blocking the queue (Enterprise Integration Patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; BACKPRESSURE</strong><div class="sub">Consumers limit in-flight work (Example: prefetch count) so a backlog cannot exhaust memory (Reactive Manifesto · Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; QUEUE LAG ALERTED</strong><div class="sub">Queue depth or age over the stated limit raises an alert (Google SRE).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Google SRE;background:#fff;">
+      <div class="pill" style="background:Google SRE;color:#fff;">3 &middot; Outbound integrations</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; ONE CLIENT PER VENDOR</strong><div class="sub">Each third-party service is called through 1 wrapper that holds auth, timeouts, retries and error mapping (Hexagonal architecture · ISO/IEC 27036).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; TIMEOUTS ON EVERY CALL</strong><div class="sub">Every outbound call has connect and read timeouts within the caller's budget (Google SRE · AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; CIRCUIT BREAKER AND BULKHEAD</strong><div class="sub">Calls to each vendor have a circuit breaker and their own connection pool (Azure cloud design patterns · Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; FALLBACK STATED</strong><div class="sub">Each integration states its fallback when the vendor is down (cached value, queue for later, clear error) (Google SRE · ISO/IEC 25010:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; VENDOR RESPONSES VALIDATED</strong><div class="sub">Vendor responses are validated against a schema before use (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; EGRESS ALLOW-LIST</strong><div class="sub">Outbound traffic is limited to listed vendor hosts (OWASP API7:2023 · NIST SP 800-207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; VENDOR CALLS LOGGED</strong><div class="sub">Each vendor call logs vendor, operation, status, duration and the vendor's request ID (OpenTelemetry · ISO/IEC 27036).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; RETRY BUDGET</strong><div class="sub">Retries across one request are capped (Example: ≤ 10% extra load) so retries cannot multiply an outage (Google SRE · AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; VENDOR CREDENTIALS SCOPED AND ROTATED</strong><div class="sub">Each vendor key has only the scopes the integration needs and rotates every 90 days (OWASP Secrets Management CS · ISO/IEC 27036).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; SANDBOX FOR EVERY VENDOR</strong><div class="sub">Every integration has a sandbox or stub used in CI and staging; calls to live vendors from CI = 0 (ISO/IEC/IEEE 29119 · ISO/IEC 27036).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; RECONCILIATION JOB</strong><div class="sub">For money-like or count-like vendor data, a scheduled job compares both sides and reports differences (Enterprise Integration Patterns · ISO/IEC 25012).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Enterprise Integration Patterns · ISO/IEC 25012;background:#fff;">
+      <div class="pill" style="background:Enterprise Integration Patterns · ISO/IEC 25012;color:#fff;">4 &middot; Inbound webhooks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; SIGNATURES VERIFIED ON RAW BODY</strong><div class="sub">Webhook signatures are verified on the raw body with a timestamp tolerance (Example: 5 minutes) (Standard Webhooks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; REPLAYS REJECTED</strong><div class="sub">Webhook IDs are stored and repeats are ignored (Standard Webhooks · Enterprise Integration Patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; ACKNOWLEDGE WITHIN 5 S</strong><div class="sub">Webhooks are acknowledged within 5 s and processed asynchronously (Standard Webhooks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; FETCH, DON'T TRUST</strong><div class="sub">For state changes, the current state is fetched from the vendor API instead of trusting the payload (OWASP API10:2023).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="im-be-build-async-integrations-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Common async build errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; MESSAGE BEFORE COMMIT</strong><div class="sub">A message sent while the transaction could still roll back (Transactional outbox).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; INFINITE RETRY</strong><div class="sub">A retry loop with no maximum (AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; UNSIGNED WEBHOOK ACCEPTED</strong><div class="sub">A webhook processed without signature check (Standard Webhooks).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Standard Webhooks;background:#fff;">
+      <div class="pill" style="background:Standard Webhooks;color:#fff;">6 &middot; Async &amp; integrations exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–5 ticked or marked N/A with a reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; EXIT TICKS</strong><div class="sub">Async work and integrations built; Observability &amp; runtime may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: AsyncAPI 3.0 · CloudEvents 1.0 · Enterprise Integration Patterns · transactional outbox · Standard Webhooks · OWASP API10:2023 · OWASP API7:2023 · Google SRE · AWS Builders' Library · Azure cloud design patterns (retry, circuit breaker, bulkhead) · W3C Trace Context · ISO/IEC 27036 · Stage-Gate</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
