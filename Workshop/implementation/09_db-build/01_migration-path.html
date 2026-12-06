@@ -17,11 +17,16 @@
     </div>
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-migration-path-lvl2').scrollIntoView({behavior:'smooth'})">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
-      <strong style="display:block;margin-bottom:.35rem;">Changelog path</strong>
-      <div style="font-size:.85rem;color:var(--fg-muted);">One changelog, applied in order</div>
+      <strong style="display:block;margin-bottom:.35rem;">Plan &amp; order</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How migrations are run, ordered against deploys and recovered</div>
     </div>
     <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-migration-path-lvl3').scrollIntoView({behavior:'smooth'})">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Changelog path</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One changelog, applied in order</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('im-db-build-migration-path-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
       <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
       <div style="font-size:.85rem;color:var(--fg-muted);">Path errors, then the gate</div>
     </div>
@@ -35,10 +40,12 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; SCHEMA LOCK RECORDED</strong><div class="sub">Database Design › Schema Lock is signed and its baseline tag is named (IEEE 828 · Database Design lock).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; ENGINE SELECTED AND PINNED</strong><div class="sub">The database engine and its exact version are recorded in the stack register with an Accepted ADR (MADR 4.0 · Stack Lock).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; LIQUIBASE VERSION PINNED</strong><div class="sub">The Liquibase CLI version is pinned in the toolchain version file (IEEE 828 · Stack Lock).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; DATABASE FOUNDATION LOCKED</strong><div class="sub">Foundation › Database Foundation is locked: connection, baseline changelog and pool in place (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; BACKUP AND RESTORE DESIGNED</strong><div class="sub">Design › Database › Operations &amp; Resilience states RPO, RTO and the backup method (ISO 22301 · NIST SP 800-34).</div></div></li>
       </ul>
     </div>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid IEEE 828 · Stack Lock;background:#fff;">
-      <div class="pill" style="background:IEEE 828 · Stack Lock;color:#fff;">2 &middot; Same engine everywhere</div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO 22301 · NIST SP 800-34;background:#fff;">
+      <div class="pill" style="background:ISO 22301 · NIST SP 800-34;color:#fff;">2 &middot; Same engine everywhere</div>
       <ul class="check-list" style="margin-top:.75rem;">
       <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; SAME ENGINE IN ALL ENVIRONMENTS</strong><div class="sub">Local, CI, staging and production run the same engine at the same major and minor version (Twelve-Factor X).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; LOCAL ENGINE FROM THE COMPOSE FILE</strong><div class="sub">Developers run the engine from the committed compose file, not a hand-installed server (Twelve-Factor X · NIST SSDF PO.5).</div></div></li>
@@ -47,46 +54,96 @@
     </div>
   </div>
   <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
-  <div id="im-db-build-migration-path-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Changelog path</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the rule holds.</p>
+  <div id="im-db-build-migration-path-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Plan &amp; order</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the plan or record holds this.</p>
     <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
-      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Changelog structure</div>
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Migration plan</div>
       <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; MASTER CHANGELOG FILE</strong><div class="sub">db/changelog/db.changelog-master.yaml includes every changeset file in order (Liquibase · IEEE 828).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; ONE CHANGESET PER CHANGE</strong><div class="sub">Each schema change is one changeset with a unique id and author (Example: 20261206-01-create-orders) (Liquibase · IEEE 828).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; CHECKSUMS NEVER EDITED</strong><div class="sub">A changeset that has run in any shared environment is never edited; a fix is a new changeset (Liquibase checksum · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; CHANGELOG FORMAT RECORDED</strong><div class="sub">The ADR records the changelog format (formatted SQL, YAML or XML) and the folder layout (per release or per feature) (MADR 4.0 · Liquibase docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; MIGRATIONS RUN AS A PIPELINE JOB</strong><div class="sub">Production migrations run as their own pipeline step before the new code deploys, never at application start-up on every instance (Twelve-Factor XII · DORA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; SEPARATE MIGRATION USER</strong><div class="sub">Migrations run with a database user that holds schema rights; the application user holds data rights only (ISO/IEC 27001:2022 A.8.2 · CIS Benchmarks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; SCHEMA WORKS WITH TWO APP VERSIONS</strong><div class="sub">Each production schema works with the current and the previous back-end version, so rolling deploys and rollbacks keep running (Parallel change (Fowler) · DORA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; CONTRACT STEP TIMED</strong><div class="sub">A contract step (drop, rename, NOT NULL) runs only after every instance and every supported Android app version stops using the old shape; the release number is recorded (Parallel change (Fowler) · Android app compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; ROLLBACK OR ROLL-FORWARD PER CHANGESET</strong><div class="sub">Each production changeset states its recovery: Liquibase rollback, roll-forward fix or restore from backup (ISO/IEC 27001:2022 A.8.32 · NIST SP 800-34).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; LOCK TIME BUDGET</strong><div class="sub">Each production changeset holds table locks for ≤ the stated budget (Example: 2 s); longer work is split or uses an online method (Google SRE · selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; STAGING DATA LIKE PRODUCTION</strong><div class="sub">Staging holds anonymised data of production size, so migration time measured there predicts production (ISO/IEC 27001:2022 A.8.33 · GDPR Art. 25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; EXISTING DATABASE BASELINED</strong><div class="sub">If an existing database is adopted, its current schema is captured once as a baseline changelog and marked applied with changelog-sync (Liquibase changelog-sync · IEEE 828).</div></div></li>
       </ul>
     </div>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid Liquibase checksum · IEEE 828;background:#fff;">
-      <div class="pill" style="background:Liquibase checksum · IEEE 828;color:#fff;">4 &middot; Promotion order</div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Liquibase changelog-sync · IEEE 828;background:#fff;">
+      <div class="pill" style="background:Liquibase changelog-sync · IEEE 828;color:#fff;">4 &middot; Runner and checks</div>
       <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; SAME CHANGELOG IN EVERY ENVIRONMENT</strong><div class="sub">The identical changelog file set is applied to CI, staging and production (IEEE 828 · ISO/IEC 27001:2022 A.8.32).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; STAGING BEFORE PRODUCTION</strong><div class="sub">Every changeset runs successfully on staging before production; the staging run is recorded (ISO/IEC 27001:2022 A.8.32 · A.8.31).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; STATUS CHECKED BEFORE APPLY</strong><div class="sub">liquibase status shows the exact pending changesets before every staging or production update (Liquibase · ISO/IEC 27001:2022 A.8.32).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; LOCK TABLE WATCHED</strong><div class="sub">An apply that finds the Liquibase lock held for &gt; 10 minutes stops and alerts instead of forcing the lock (Liquibase (DATABASECHANGELOGLOCK)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; RUNNER PINNED</strong><div class="sub">Liquibase runs from a pinned container image or pinned CLI version in the pipeline (SLSA v1.2 · NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; CREDENTIALS FROM THE SECRET STORE</strong><div class="sub">Connection details reach Liquibase from the secret store; committed liquibase.properties holds 0 credentials (Twelve-Factor III · CWE-798).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; VALIDATE IN CI</strong><div class="sub">liquibase validate runs on every pull request and fails on duplicate ids or bad syntax (Liquibase validate · NIST SSDF PW.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; FRESH DATABASE PER PULL REQUEST</strong><div class="sub">CI applies the full changelog to a fresh database of the selected engine on every pull request (ISO/IEC/IEEE 29119 · Liquibase docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; DRIFT CHECK SCHEDULED</strong><div class="sub">A diff between production and the changelog runs every 7 days; unexplained differences = 0 (Liquibase diff · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; HISTORY TABLES PROTECTED</strong><div class="sub">The Liquibase history and lock tables are writable only by the migration user (ISO/IEC 27001:2022 A.8.2).</div></div></li>
       </ul>
     </div>
   </div>
   <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
-  <div id="im-db-build-migration-path-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Common errors &amp; exit</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+  <div id="im-db-build-migration-path-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Changelog path</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the rule holds.</p>
     <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
-      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Common migration-path errors</div>
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Changelog structure</div>
       <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; DIFFERENT ENGINE IN DEVELOPMENT</strong><div class="sub">Developers run one engine while production runs another (Twelve-Factor X).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; HAND-EDITED DATABASE</strong><div class="sub">A table or column created or changed outside a changeset (IEEE 828).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; EDITED APPLIED CHANGESET</strong><div class="sub">A changeset changed after it ran in a shared environment (Liquibase checksum).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; MASTER CHANGELOG FILE</strong><div class="sub">db/changelog/db.changelog-master.yaml includes every changeset file in order (Liquibase · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; ONE CHANGESET PER CHANGE</strong><div class="sub">Each schema change is one changeset with a unique id and author (Example: 20261206-01-create-orders) (Liquibase · IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; CHECKSUMS NEVER EDITED</strong><div class="sub">A changeset that has run in any shared environment is never edited; a fix is a new changeset (Liquibase checksum · IEEE 828).</div></div></li>
       </ul>
     </div>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid Liquibase checksum;background:#fff;">
-      <div class="pill" style="background:Liquibase checksum;color:#fff;">6 &middot; Migration path exit</div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid Liquibase checksum · IEEE 828;background:#fff;">
+      <div class="pill" style="background:Liquibase checksum · IEEE 828;color:#fff;">6 &middot; Promotion order</div>
       <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–5 ticked or marked N/A with a reason (IEEE 1028).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; EXIT TICKS</strong><div class="sub">Migration path in force; Build Rules may start (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; SAME CHANGELOG IN EVERY ENVIRONMENT</strong><div class="sub">The identical changelog file set is applied to CI, staging and production (IEEE 828 · ISO/IEC 27001:2022 A.8.32).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; STAGING BEFORE PRODUCTION</strong><div class="sub">Every changeset runs successfully on staging before production; the staging run is recorded (ISO/IEC 27001:2022 A.8.32 · A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; STATUS CHECKED BEFORE APPLY</strong><div class="sub">liquibase status shows the exact pending changesets before every staging or production update (Liquibase · ISO/IEC 27001:2022 A.8.32).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; LOCK TABLE WATCHED</strong><div class="sub">An apply that finds the Liquibase lock held for &gt; 10 minutes stops and alerts instead of forcing the lock (Liquibase (DATABASECHANGELOGLOCK)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; PRODUCTION APPLY APPROVED</strong><div class="sub">A production apply needs an approval from the data owner in the pipeline's protected environment (ISO/IEC 27001:2022 A.8.32 · OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; SQL PREVIEW ATTACHED</strong><div class="sub">update-sql output for the production run is attached to the release and reviewed (Liquibase update-sql).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; RESTORE POINT BEFORE APPLY</strong><div class="sub">A backup or snapshot is taken and verified before each production apply; its time is recorded (ISO/IEC 27001:2022 A.8.13 · NIST SP 800-34).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; TAG BEFORE APPLY</strong><div class="sub">liquibase tag marks the state before each release so rollback-to-tag is possible (Liquibase tag).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; APPLIED STATE VERIFIED</strong><div class="sub">After apply, liquibase status shows 0 pending changesets and a smoke query passes (Liquibase status · ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; APPLY LOG KEPT</strong><div class="sub">The apply log is stored with the release evidence (IEEE 828 · ISO/IEC 27001:2022 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; REPLICATION LAG WATCHED</strong><div class="sub">During a production apply, replica lag is watched and the apply pauses above the stated limit (Example: 30 s) (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.12 &middot; NO APPLY FROM A LAPTOP</strong><div class="sub">Production applies run only from the pipeline; direct applies by a person = 0 except a logged break-glass (ISO/IEC 27001:2022 A.8.2 · A.8.32).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO/IEC 27001:2022 A.8.2 · A.8.32;background:#fff;">
+      <div class="pill" style="background:ISO/IEC 27001:2022 A.8.2 · A.8.32;color:#fff;">7 &middot; On-device database</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; LOCAL SCHEMA VERSIONED</strong><div class="sub">If the Flutter app stores data on the device, the local schema has a version number bumped with each change (Android app compatibility · OWASP MASVS v2.1 STORAGE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; UPGRADE FROM EVERY SUPPORTED VERSION</strong><div class="sub">Upgrade tests run from every app version still supported to the new version without data loss (Android app compatibility · ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; SENSITIVE LOCAL DATA ENCRYPTED</strong><div class="sub">Sensitive data on the device is encrypted with a key held in the Android Keystore (Example: SQLCipher) (OWASP MASVS v2.1 STORAGE · CRYPTO).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; LOCAL DATA CLEARED ON SIGN-OUT</strong><div class="sub">Account data on the device is removed on sign-out or account deletion (GDPR Art. 17 · OWASP MASVS v2.1 PRIVACY).</div></div></li>
       </ul>
     </div>
   </div>
-  <p class="muted" style="font-size:.84rem;">Standards basis: IEEE 828 · Twelve-Factor III · X · Liquibase (changelog, changeset, rollback, checksum) · ISO/IEC 27001:2022 A.8.31 · A.8.32 · A.8.33 · NIST SSDF PO.5</p>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="im-db-build-migration-path-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">8 &middot; Common migration-path errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; DIFFERENT ENGINE IN DEVELOPMENT</strong><div class="sub">Developers run one engine while production runs another (Twelve-Factor X).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; HAND-EDITED DATABASE</strong><div class="sub">A table or column created or changed outside a changeset (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; EDITED APPLIED CHANGESET</strong><div class="sub">A changeset changed after it ran in a shared environment (Liquibase checksum).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; MIGRATIONS ON START-UP</strong><div class="sub">Every instance runs migrations as it starts, racing for the lock (Twelve-Factor XII).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; CONTRACT STEP TOO EARLY</strong><div class="sub">A column dropped while an old app version still reads it (Parallel change (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6 &middot; NO RESTORE POINT</strong><div class="sub">An irreversible production changeset run without a verified backup (NIST SP 800-34).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.7 &middot; APPLY FROM A LAPTOP</strong><div class="sub">A production apply made from a personal machine (ISO/IEC 27001:2022 A.8.32).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid ISO/IEC 27001:2022 A.8.32;background:#fff;">
+      <div class="pill" style="background:ISO/IEC 27001:2022 A.8.32;color:#fff;">9 &middot; Migration path exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–8 ticked or marked N/A with a reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; EXIT TICKS</strong><div class="sub">Migration path in force; Build Rules may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: IEEE 828 · Twelve-Factor III · X · XII · Liquibase docs (changelog, changeset, rollback, checksum, status, update-sql, tag, validate, diff, changelog-sync) · parallel change (Fowler) · DORA · ISO/IEC 27001:2022 A.8.13 · A.8.31 · A.8.32 · NIST SP 800-34 · ISO 22301 · Google SRE · Android app compatibility · OWASP MASVS v2.1 · MADR 4.0 · Stage-Gate</p>
 </section>
 
 <script>
