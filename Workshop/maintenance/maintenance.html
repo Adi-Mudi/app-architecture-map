@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.296</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.306</span>
     </div>
 </header>
 
@@ -875,6 +875,119 @@ code {
   </div>
 
 </section>
+<section id="contractmon" class="page" role="tabpanel">
+  <h1>Contract Monitoring — after release</h1>
+  <p class="lead">Maintenance phase: keep every released contract true in production and run its lifecycle — drift, error and usage tracking, deprecation and removal, audits and health. Rules come from Design &rarr; Contract; post-build checks from Implementation &rarr; Contract Verification. Three levels: runtime conformance &rarr; lifecycle and governance operations &rarr; feedback and period gate. What to check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Contract Monitoring — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-contractmon" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-contractmon" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVEL 1 — Runtime</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">drift + errors</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-contractmon)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVEL 2 — Lifecycle</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">usage + audits</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-contractmon)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">PERIOD GATE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: runtime drift → lifecycle and audits → feedback and period gate. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('mcm-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Runtime conformance</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Production keeps matching the locked contracts.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('mcm-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Lifecycle &amp; governance operations</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Deprecations, audits and health run on schedule.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('mcm-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Feedback &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Findings flow back into the contract through change control.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="mcm-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Runtime conformance</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Contract tests are the floor; production watching catches the rest.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Drift &amp; errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; PRODUCTION DRIFT MONITOR</strong><div class="sub">Sampled production responses (or synthetic probes) compared to the spec; drift alerts the owner (Swagger contract drift detection &middot; Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; ERRORS BY PROBLEM TYPE</strong><div class="sub">Error rates dashboarded by problem type / reason code (RFC 9457 &middot; Google AIP-193).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; DEPRECATED USE TRACKED</strong><div class="sub">Calls to deprecated operations and fields counted per client (RFC 9745 &middot; RFC 8594).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; SYNTHETIC PROBES</strong><div class="sub">Scheduled probes call key operations in production and check them against the contract (Google SRE &middot; Swagger contract drift detection).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; RED METRICS PER LINK TRACKED</strong><div class="sub">Rate, errors and duration tracked per link and alerted against its SLO (Google SRE &middot; OpenTelemetry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; ASYNC METRICS MONITORED</strong><div class="sub">Lag, oldest-message age, DLQ depth, job success, duration and last-run time monitored with alert targets (Google SRE &middot; OpenTelemetry messaging semconv).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; VENDOR CALLS MONITORED</strong><div class="sub">Monitor set: vendor 4xx/5xx/429 rates and latency tracked with an alert target (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; RECONCILIATION RESULTS TRIAGED</strong><div class="sub">Every reconciliation difference (payments, refunds, SMS delivery) has an owner and is closed or explained (PCI DSS v4.0 &middot; ISO/IEC 27001 A.8.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; DRIFT ALERT ROUTED</strong><div class="sub">A drift or contract-violation alert opens an incident or defect with the contract line it breaks (ITIL 4 Incident Management &middot; IEEE 1044).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="mcm-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Lifecycle &amp; governance operations</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">The rules were set in Design &rarr; Contract &rarr; Governance &amp; Evolution; this level runs them.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Usage &amp; deprecation</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; USAGE MEASURED</strong><div class="sub">Calls per operation and per app version tracked before anything is removed (Zalando &middot; RFC 9745).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; REMOVAL ONLY ON DATA</strong><div class="sub">Deprecated parts removed only at zero use or after each remaining client is contacted (RFC 9745 &middot; Google AIP-181).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; SUNSET DATES MET</strong><div class="sub">Sunset dates announced are kept or re-announced; nothing is removed early (RFC 8594).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Audits &amp; health</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; CONTRACT HEALTH TRACKED</strong><div class="sub">Lint violations, blocked breaking changes and spec-vs-runtime drift counted and reviewed (New Relic API governance scorecard).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; HEALTH METRICS TRACKED</strong><div class="sub">Tracked: lint score, breaking changes blocked, review wait time, deprecated-API usage, catalog coverage (DORA &middot; Azure API design guidelines).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; QUARTERLY CATALOG AUDIT</strong><div class="sub">Catalog compared with live traffic / gateway routes each quarter to find unlisted endpoints (OWASP API9:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; EXCEPTION REVIEW HELD</strong><div class="sub">Expired exceptions reviewed each release: fixed, renewed with reason, or escalated (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; PERIODIC RE-AUDIT</strong><div class="sub">Physical audit (files vs tag and checksums) repeated every release (EIA-649C &middot; IEEE 828).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="mcm-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Feedback &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm before closing the monitoring period.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Monitoring period gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; FINDINGS TO CHANGE REQUESTS</strong><div class="sub">Contract gaps found in production raised as change requests under Contract Lock change control (IEEE 828 &middot; ITIL 4 Change Enablement).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; CHECKLISTS UPDATED</strong><div class="sub">Escaped defects add checkpoints to the Design or Verification lists (IEEE 1028 &middot; ISO/IEC 20246).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; PERIOD REVIEWED AND SIGNED</strong><div class="sub">Contract owner and operations owner sign the period review (monthly or per release) (IEEE 1028 &middot; ITIL 4 Service Level Management).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 
 <section id="incidentmgmt" class="page" role="tabpanel">
   <h1>Incident Management</h1>
