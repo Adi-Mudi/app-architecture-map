@@ -660,7 +660,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.304</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.305</span>
     </div>
 </header>
 
@@ -2234,6 +2234,293 @@ code {
   <p class="muted" style="margin-bottom:1rem;">The folder layout for this area is in the <strong>Folders</strong> tab.</p>
 
   </section>
+<section id="contractverify" class="page" role="tabpanel">
+  <h1>Contract Verification — checkpoints after building</h1>
+  <p class="lead">Implementation phase, after each feature is built: prove the built code honors every frozen contract from Design &rarr; Contract (Lock baseline) — external API, internal layers, inter-service, async, third-party and components. Runs per feature after build and again on every release regression and re-verification trigger. Production drift is watched in Maintenance &rarr; Contract Monitoring. Four levels: scope and baseline &rarr; conformance per stage &rarr; runtime, defects and evidence &rarr; common errors and go / no-go. What to check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Contract Verification — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-contractverify" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-contractverify" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVEL 1 — Scope</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">baseline + entry</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-contractverify)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVELS 2–3 — Conformance</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">per stage + cross-cutting</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-contractverify)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">GO / NO-GO</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">4 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: scope and baseline → per-stage conformance → staging runtime and defects → go / no-go. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('icv-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Scope, baseline &amp; entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What is verified, against which frozen contract and which build.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('icv-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Conformance per stage</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Proof that the built code matches each written contract.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('icv-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Runtime, defects &amp; evidence</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Staging runtime checks and handling every mismatch.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('icv-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; go / no-go</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known verification failures ruled out, then the decision.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="icv-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Scope, baseline &amp; entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Run once per feature after the build, for every stage in scope.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Scope &amp; entry criteria</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; STAGES IN SCOPE</strong><div class="sub">The stages this feature touched are listed (1–6); every other group below is marked N/A with reason (IEEE 1012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; FROZEN CONTRACT VERSION</strong><div class="sub">The frozen contract tag / version each stage is verified against is named (IEEE 828 baseline).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; BUILD UNDER TEST</strong><div class="sub">Commit SHA or artifact digest of the build being verified is recorded (SLSA &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; ENVIRONMENT</strong><div class="sub">Verification runs on a staging environment built like production, with test data only (ISO/IEC/IEEE 29119 &middot; Twelve-Factor X).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ENTRY CRITERIA MET</strong><div class="sub">All stage freeze gates passed and unit tests green before verification starts (IEEE 1028 &middot; ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; TOOLCHAIN NAMED</strong><div class="sub">Tools used per stage named (e.g. Spectral, oasdiff, Schemathesis, Pact, import-linter, Widgetbook goldens) (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; AUTOMATED IN CI</strong><div class="sub">Every check below that can run automatically runs in the pipeline, not by hand (DORA &middot; NIST SSDF PW.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; EVIDENCE LOCATION</strong><div class="sub">Where reports, logs and screenshots are stored is named and linked from the RTM (ISO/IEC/IEEE 29119-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; OWNER</strong><div class="sub">One person owns the verification result for this feature (IEEE 1012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; RIGOR BY RISK</strong><div class="sub">Verification depth set by risk: public, payment, personal-data or security-relevant contracts get the full set; internal low-risk ones a stated minimum (IEEE 1012-2024 integrity levels).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; RE-VERIFICATION TRIGGERS</strong><div class="sub">Verification re-runs on: new contract version, framework or dependency upgrade, vendor version change, infrastructure change, and every release regression run (IEEE 1012 &middot; ISO/IEC/IEEE 12207 &sect;6.4.9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; SYNTHETIC TEST DATA</strong><div class="sub">Test data synthetic or masked, covering edge values (empty, max length, Unicode, zero, negative) (ISO/IEC/IEEE 29119-4 &middot; GDPR Art. 25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; REPRODUCIBLE ENVIRONMENT</strong><div class="sub">Environment built from code with pinned versions so a failing run can be repeated exactly (Twelve-Factor &middot; NIST SSDF PW.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; STYLE-SPECIFIC TOOLS</strong><div class="sub">Checks match the chosen style: OpenAPI (Spectral, oasdiff, Schemathesis), GraphQL (GraphQL Inspector), gRPC (buf), events (AsyncAPI, registry) (GraphQL Inspector &middot; buf docs &middot; AsyncAPI 3.0).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="icv-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Conformance per stage</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Contract is the truth: a mismatch is a defect in the code or a new contract version — never silently accepted.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; External API conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; CONTRACT TESTS PASS BOTH SIDES</strong><div class="sub">Consumer tested against a mock of the contract; provider tested against the real contract. Both green (Consumer-driven contracts (Fowler) &middot; Pact docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; EVERY OPERATION IMPLEMENTED</strong><div class="sub">No endpoint declared in the spec but missing in code, and no endpoint in code that the spec does not declare (OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; ERROR RESPONSES MATCH</strong><div class="sub">No invented error shapes. Every error the code returns is one the contract declared (shared error format, RFC 9457 problem details) (RFC 9457).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; EXAMPLES VALIDATE</strong><div class="sub">The documented examples still parse under the current schema — stale examples fail this check (OpenAPI 3.1 &middot; Spectral).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; BREAKING-CHANGE CHECK PASSED</strong><div class="sub">Diff against the previous contract version: no removed required field, no narrowed values, no added required parameter (oasdiff).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; LIVE SMOKE ON STAGING</strong><div class="sub">Real calls to the running staging build, not just mocks — the contract holds against the deployed code (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; VERSION MATCHES info.version</strong><div class="sub">What the API reports equals what the contract file declares — no silent version drift (OpenAPI 3.1 &middot; SemVer 2.0.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; DECLARED SECURITY ENFORCED</strong><div class="sub">Every operation marked protected rejects unauthenticated calls; every open operation is intentionally open (OWASP API2:2023 &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; SCHEMA-BASED FUZZ</strong><div class="sub">Generated requests from the spec produce no 5xx and no response outside the schema (Schemathesis).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; STATUS AND HEADERS MATCH</strong><div class="sub">Status codes, content types and declared headers (ETag, RateLimit, Deprecation, Location) match per operation (RFC 9110 &middot; IETF RateLimit draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; OBJECT-LEVEL AUTHORIZATION</strong><div class="sub">User A cannot read or change user B's objects on any operation with an ID (OWASP API1:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; LIMITS ENFORCED</strong><div class="sub">Page-size max, payload max (413) and rate limit (429 + Retry-After) behave as declared (OWASP API4:2023 &middot; RFC 6585).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.13 &middot; IDEMPOTENCY BEHAVIOUR</strong><div class="sub">Same Idempotency-Key replays the first result; same key with a different body is rejected (IETF Idempotency-Key draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.14 &middot; NO EXTRA DATA</strong><div class="sub">Responses carry no fields beyond the schema (no internal or sensitive properties) (OWASP API3:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.15 &middot; CODE SPEC EQUALS DESIGN SPEC</strong><div class="sub">Spec generated from code (if any) diffs clean against the frozen design spec (oasdiff &middot; OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.16 &middot; WORKFLOWS PASS</strong><div class="sub">Multi-step journeys (Arazzo or scripted) pass end to end (Arazzo 1.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.17 &middot; INVALID INPUT REJECTED</strong><div class="sub">Bad input returns 400 / 422 with every error listed (errors[] with JSON Pointer), never 500 (RFC 9457 &middot; RFC 6901 &middot; OWASP Input Validation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.18 &middot; MASS ASSIGNMENT BLOCKED</strong><div class="sub">readOnly and server-owned fields sent by a client are rejected or ignored as the contract says (OWASP API3:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.19 &middot; FUNCTION-LEVEL AUTHORIZATION</strong><div class="sub">Admin and privileged operations refuse ordinary users (OWASP API5:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.20 &middot; SCOPES PER OPERATION</strong><div class="sub">Each operation accepts only tokens carrying its declared scopes (OAuth 2.1 &middot; OpenAPI 3.1 security requirements).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.21 &middot; CACHING AND CONDITIONAL REQUESTS</strong><div class="sub">Cache-Control as declared; If-None-Match returns 304, stale If-Match returns 412 (RFC 9111 &middot; RFC 9110).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.22 &middot; CORS AND SECURITY HEADERS</strong><div class="sub">CORS allows only declared origins; security headers present on every response (OWASP Secure Headers &middot; OWASP API8:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.23 &middot; DAST SCAN</strong><div class="sub">Dynamic scan driven by the contract (e.g. ZAP API scan) run on staging; high findings block (OWASP ZAP API scan &middot; NIST SSDF PW.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.24 &middot; OLD CLIENT COMPATIBILITY</strong><div class="sub">Previous released app / SDK version still works against the new build (Android app compatibility &middot; Fowler Parallel Change).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.25 &middot; PERFORMANCE BUDGET</strong><div class="sub">p95 latency and error rate per key operation within the contract / NFR budget under expected load (ISO/IEC 25010 &middot; Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.26 &middot; GENERATED CLIENT BUILDS</strong><div class="sub">Clients and types generated from the frozen contract compile and pass their tests (OpenAPI Generator docs).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Internal layers conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; BOUNDARY RULES PASS</strong><div class="sub">import-linter / ArchUnit layer contract green — no skip-layer or upward import (import-linter &middot; ArchUnit).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; TYPE CHECK CLEAN</strong><div class="sub">Strict type check passes on all layer signatures (mypy &middot; PEP 484).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; ERROR MAPPING VERIFIED</strong><div class="sub">Each domain exception maps to its declared problem type and status (RFC 9457 &middot; Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; TRANSACTION ROLLBACK VERIFIED</strong><div class="sub">A failure mid-service rolls back the whole unit of work (Fowler Unit of Work).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; NO DOMAIN LEAK</strong><div class="sub">No ORM or domain object serialised directly to a response (Fowler Data Transfer Object).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; VALIDATION SPLIT VERIFIED</strong><div class="sub">Shape errors stop at the controller; business-rule errors come from the service; constraint errors are translated (OWASP Input Validation Cheat Sheet &middot; Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; NO IMPORT CYCLES</strong><div class="sub">Dependency graph has no cycles between modules (import-linter &middot; ArchUnit).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; SERVICE UNIT TESTS PASS</strong><div class="sub">Service unit tests exist and pass with HTTP and database both mocked (Test Pyramid (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; CONTROLLER TESTS PASS</strong><div class="sub">Controller tests cover valid input, invalid input and error mapping (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; REPOSITORY TESTS PASS</strong><div class="sub">Repository tests run against a real (or in-memory) database, isolated per run (ISO/IEC/IEEE 29119 &middot; Testcontainers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; SERVICE COVERAGE MET</strong><div class="sub">Coverage report shows every service method has at least one test (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; DTO MAPPING TESTS PASS</strong><div class="sub">Request and response mappings tested both ways (xUnit Test Patterns (Meszaros)).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Inter-service conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; PROVIDER VERIFIES DEPLOYED PACTS</strong><div class="sub">Provider build verifies pacts of every consumer version in each environment (Pact docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; CAN-I-DEPLOY GREEN</strong><div class="sub">Deploy allowed only when the broker says all pairs are compatible (Pact Broker can-i-deploy).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; DEPLOYMENT RECORDED</strong><div class="sub">Deployments recorded so the broker knows what runs where (Pact Broker record-deployment).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; DEADLINES OBSERVED</strong><div class="sub">Every outbound call carries the declared deadline / timeout (gRPC deadlines guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; mTLS AND IDENTITY ENFORCED</strong><div class="sub">Calls without a valid service identity are rejected (NIST SP 800-204A).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; PROTO / SCHEMA BREAKING CHECK</strong><div class="sub">buf breaking / oasdiff green against the frozen version (buf docs &middot; oasdiff).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; PROVIDER STATES COVERED</strong><div class="sub">Every provider state used by consumer pacts is set up and passes (Pact docs provider states).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; PENDING AND WIP SETTINGS</strong><div class="sub">Pending and work-in-progress pacts enabled so new consumer expectations never break the provider build silently (Pact pending pacts &middot; Pact WIP pacts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; RESILIENCE UNDER FAULTS</strong><div class="sub">With a dependency slowed or down, retries, circuit breaker and fallback behave as written (Azure Circuit Breaker pattern &middot; Chaos Engineering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; CONSUMER TESTS GREEN</strong><div class="sub">Consumer test exists and is named in CI (Pact).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; MESSAGE PACTS VERIFIED</strong><div class="sub">Message pact or equivalent exists if link style = queue (Pact message pacts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.12 &middot; CROSS-READ TEST PASSES</strong><div class="sub">Full cross-read test: v1 payload reads with v2 schema, and the reverse (Confluent / Apicurio compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.13 &middot; VERIFICATION ON PACT CHANGE WORKS</strong><div class="sub">A webhook triggers provider verification whenever a pact changes (Pact Broker webhooks).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">5 &middot; Async conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; CHANNELS MATCH ASYNCAPI</strong><div class="sub">Every channel and message in code is in the AsyncAPI document and the reverse (AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; REGISTRY COMPATIBILITY GREEN</strong><div class="sub">Schema registry accepted every new schema version under the declared mode (Confluent Schema Registry docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; SAMPLED MESSAGES VALIDATE</strong><div class="sub">Messages captured on staging validate against their schemas, envelope included (CloudEvents 1.0 &middot; AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; DUPLICATE DELIVERY SAFE</strong><div class="sub">Redelivered message produces no second side effect (microservices.io Idempotent Consumer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; FAILURE PATH WORKS</strong><div class="sub">Forced failure retries, lands in the DLQ and fires the alert (Enterprise Integration Patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; TRACE CONTINUES</strong><div class="sub">Producer traceparent appears on the consumer span (W3C Trace Context &middot; OpenTelemetry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; ORDER PER KEY</strong><div class="sub">Where order is promised, messages for one key are processed in order (Kafka docs &middot; AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; NO DUAL WRITE</strong><div class="sub">Killing the process between commit and publish loses no message (outbox proven) (microservices.io Transactional Outbox).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; CRON BEHAVIOUR</strong><div class="sub">Overlap is prevented and a missed run follows the declared policy on staging (Kubernetes CronJob docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; CROSS-READ TEST PASSES</strong><div class="sub">Cross-read test exists: v1 message parses with v2 schema, and the reverse (Confluent Schema Registry docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.11 &middot; MESSAGE ACCOUNTING CLEAN</strong><div class="sub">No test drops messages silently — every test run accounts for consumed, failed and DLQ counts (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.12 &middot; MESSAGE CONTRACT TEST GREEN</strong><div class="sub">Consumer expectations verified against the producer (Pact message pacts or schema-based test) (Pact docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.13 &middot; REORDER SAFE</strong><div class="sub">Events delivered twice and in reverse order give the same final state (microservices.io Idempotent Consumer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.14 &middot; INBOUND WEBHOOK SIGNATURE TEST PASSES</strong><div class="sub">Bad signature and old timestamp rejected; valid one accepted (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">6 &middot; Third-party conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; SANDBOX INTEGRATION GREEN</strong><div class="sub">Live sandbox test per vendor passes on the build (ISO/IEC 27001 A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; PINNED VERSION IN CODE</strong><div class="sub">API and SDK versions in code equal those in the contract (Stripe API versioning).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; WEBHOOK VERIFICATION WORKS</strong><div class="sub">Bad signature and old timestamp rejected; valid delivery accepted once (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; TIMEOUTS AND RETRIES CONFIGURED</strong><div class="sub">Configured timeouts, retry counts and breaker settings equal the contract (AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; NO SECRETS IN CODE</strong><div class="sub">Secret scan clean; no vendor secret key in the app bundle (OWASP MASVS &middot; NIST SSDF).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; WEBHOOK DUPLICATE AND REPLAY</strong><div class="sub">Same vendor event delivered twice acts once; an old replayed delivery is rejected (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; RECONCILIATION DRY RUN</strong><div class="sub">Reconciliation job run against sandbox data finds a planted mismatch (PCI DSS v4.0 &middot; ISO/IEC 27001 A.8.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; VENDOR OUTAGE SIMULATED</strong><div class="sub">Vendor timeout / 5xx simulated: breaker opens, user sees the declared message, nothing crashes (ISO 22301 &middot; Azure Circuit Breaker pattern).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; WRAPPER TESTS GREEN</strong><div class="sub">Wrapper tests exist: vendor call mocked in unit tests; one live integration test in sandbox in CI schedule (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; FIXTURES RECORDED, DRIFT CHECK SCHEDULED</strong><div class="sub">Fixtures recorded from sandbox; scheduled check flags when vendor responses change shape (Consumer-driven contracts (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; VENDOR FAILURE MODES HANDLED</strong><div class="sub">Timeout, 429, 5xx and malformed responses injected (e.g. WireMock) and handled (ISO/IEC/IEEE 29119 &middot; Chaos Engineering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.12 &middot; KEY ROTATION DRILL DONE</strong><div class="sub">Rotation period and a tested rotate / revoke procedure per vendor key (NIST SP 800-57).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">7 &middot; Component conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; PROPS MATCH DOCUMENT</strong><div class="sub">Generated props docs equal the frozen props table (dartdoc &middot; react-docgen).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; GOLDENS GREEN</strong><div class="sub">Golden / visual tests pass; any diff reviewed (Flutter golden tests).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; A11Y CHECKS GREEN</strong><div class="sub">Tap target, label and contrast checks pass per component (Flutter accessibility testing docs &middot; WCAG 2.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; CATALOG COMPLETE</strong><div class="sub">Every shared component present in the catalog with its states (Widgetbook docs &middot; Storybook docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; NO HARD-CODED TOKENS</strong><div class="sub">Lint finds no literal colors, sizes or fonts in shared components (DTCG Design Tokens Format 2025.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; CALLBACKS FIRE AS DOCUMENTED</strong><div class="sub">Interaction tests show each event callback fires with the documented payload (Flutter testing docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; TEXT SCALE AND RTL</strong><div class="sub">Goldens at 200% text and in one right-to-left locale pass (WCAG 2.2 1.4.4 &middot; W3C i18n).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; WIDGET TESTS GREEN</strong><div class="sub">Widget test per shared component renders from explicit props only — no app globals, no network (Flutter testing docs &middot; ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; COMPONENT SUITE GREEN</strong><div class="sub">Test suite for components green in CI on the current branch (ISO/IEC/IEEE 29119).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="icv-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Runtime, defects &amp; evidence</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Contract tests are the floor; runtime checks catch what tests missed.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">8 &middot; Observability &amp; privacy conformance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; TRACE CONTEXT CARRIED</strong><div class="sub">traceparent accepted, propagated to every downstream call and message, and present in logs (W3C Trace Context &middot; OpenTelemetry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; ERROR REFERENCE</strong><div class="sub">Every error response carries an instance / trace reference support can search (RFC 9457 &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; NO PII OR SECRETS IN LOGS</strong><div class="sub">Logs and traces checked for tokens, passwords and personal data (OWASP Logging Cheat Sheet &middot; GDPR Art. 32).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; DATA ONLY WHERE DECLARED</strong><div class="sub">Personal-data fields appear only in operations and messages the contract marks for them (GDPR Art. 5(1)(c) &middot; OWASP API3:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; RED METRICS PER OPERATION</strong><div class="sub">Rate, errors and duration metrics exist per operation and per consumer link (Google SRE &middot; OpenTelemetry).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">9 &middot; Runtime conformance on staging</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; RESPONSE VALIDATION IN STAGING</strong><div class="sub">Request / response validation middleware on in staging; violations fail the run (OpenAPI 3.1 &middot; Schemathesis).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; UNDECLARED ROUTES REJECTED</strong><div class="sub">Paths and methods not in the contract return 404 / 405 (OWASP API9:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.3 &middot; TRAFFIC REPLAY OR SHADOW</strong><div class="sub">Where risk is high, recorded or mirrored traffic replayed against the new build before release (AWS traffic-based regression testing &middot; Google SRE).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">10 &middot; Mismatch &amp; defect handling</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.1 &middot; MISMATCH = DEFECT</strong><div class="sub">Every failed check is logged as a defect with the contract line it breaks (IEEE 1044 &middot; ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.2 &middot; CONTRACT WINS</strong><div class="sub">Code is fixed to match the contract, or the contract gets a new version through its stage freeze — never edited silently (IEEE 828 change control).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.3 &middot; SEVERITY AND OWNER</strong><div class="sub">Each defect has severity, owner and target date (IEEE 1044).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.4 &middot; RE-RUN AFTER FIX</strong><div class="sub">The full group is re-run after a fix, not just the failed line (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.5 &middot; FLAKY TESTS QUARANTINED</strong><div class="sub">Flaky checks quarantined with an owner and a deadline — never deleted to go green (Google Testing Blog flaky tests).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.6 &middot; WAIVERS REGISTERED</strong><div class="sub">Any accepted gap goes in the exceptions register with reason, approver and expiry (ISO/IEC 27001 A.5.36 &middot; IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.7 &middot; ROOT CAUSE CLASSIFIED</strong><div class="sub">Each defect tagged: code bug, contract gap, test gap, environment or vendor change (IEEE 1044 &middot; ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.8 &middot; CHECKLIST FED BACK</strong><div class="sub">A contract gap or escaped defect adds a checkpoint to the stage or verification list (IEEE 1028 &middot; ISO/IEC 20246).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">11 &middot; Evidence &amp; traceability</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.1 &middot; RESULTS LINKED TO RTM</strong><div class="sub">Each feature requirement row links to its verification evidence (ISO/IEC/IEEE 29148 &middot; ISO/IEC/IEEE 29119-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.2 &middot; REPORT STORED</strong><div class="sub">Test reports, tool versions and build ID stored for the release (ISO/IEC/IEEE 29119-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.3 &middot; COVERAGE STATED</strong><div class="sub">Share of operations, messages and components exercised is recorded (ISO/IEC/IEEE 29119-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.4 &middot; CONSUMERS INFORMED</strong><div class="sub">Consumers told of any new contract version that came out of verification (Consumer-driven contracts (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.5 &middot; RESULT GATES DEPLOY</strong><div class="sub">Pipeline blocks deploy when verification is red or missing (can-i-deploy for pacts) (DORA &middot; Pact Broker can-i-deploy).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.6 &middot; RESULTS TRENDED</strong><div class="sub">Pass rate, escaped contract defects and drift alerts trended per release (DORA &middot; ISO/IEC/IEEE 29119-3).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="icv-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; go / no-go</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm this error is absent from the verification.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">12 &middot; Common verification errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.1 &middot; MOCKS ONLY</strong><div class="sub">Passed against mocks but never against the running build (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.2 &middot; STALE SPEC COPY</strong><div class="sub">Tests run against an old copy of the contract, not the frozen version (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.3 &middot; WRONG PACT VERSION</strong><div class="sub">Provider verified a pact that is not the one deployed (Pact docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.4 &middot; HAPPY PATH ONLY</strong><div class="sub">No negative, error or limit tests (ISO/IEC/IEEE 29119-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.5 &middot; NO AUTH NEGATIVE TESTS</strong><div class="sub">Nobody tried calling as the wrong user or with no token (OWASP API1:2023 &middot; API2:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.6 &middot; WARNINGS IGNORED</strong><div class="sub">Lint or diff warnings left unread (Spectral &middot; oasdiff).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.7 &middot; PRODUCTION DATA IN TESTS</strong><div class="sub">Real personal data used on staging (GDPR Art. 25 &middot; ISO/IEC 27001 A.8.33).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.8 &middot; SILENT CONTRACT EDIT</strong><div class="sub">Contract edited to match buggy code with no new version (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.9 &middot; WAIVER WITHOUT EXPIRY</strong><div class="sub">A gap accepted forever (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.10 &middot; VERIFY ONCE, NEVER AGAIN</strong><div class="sub">No runtime drift check after release (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.11 &middot; ONLY CHANGED OPERATIONS</strong><div class="sub">Regression of untouched operations skipped (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.12 &middot; NO OLD-CLIENT TEST</strong><div class="sub">New build never tried with the app version users still run (Android app compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.13 &middot; SCANNER SKIPPED</strong><div class="sub">Security scan or fuzzing never run because it was slow (NIST SSDF PW.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.14 &middot; ENVIRONMENT DRIFT</strong><div class="sub">Staging differs from production config, so green proves little (Twelve-Factor X).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">13 &middot; Go / no-go gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.1 &middot; ALL IN-SCOPE GROUPS TICKED</strong><div class="sub">Groups 1–12 ticked or marked N/A with reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.2 &middot; NO OPEN BLOCKING DEFECT</strong><div class="sub">No open defect of blocking severity; others have owners and dates (IEEE 1044).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.3 &middot; EVIDENCE LINKED</strong><div class="sub">Evidence stored and linked from the RTM (ISO/IEC/IEEE 29119-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.4 &middot; QA AND CONTRACT OWNER SIGNED</strong><div class="sub">Verification owner and contract owner sign one go / no-go record naming build and contract version; feature then counts as Verified (IEEE 1012 &middot; IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 
 
 <script>
