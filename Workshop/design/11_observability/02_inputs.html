@@ -1,0 +1,217 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Observability Design · Inputs</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="obs-inputs" class="page visible" role="tabpanel">
+  <h1>Inputs — what observability design needs</h1>
+  <p class="lead">Inputs come from Requirements and the other Design locks: NFR targets, journeys, architecture, contracts, security, retention, clients, on-call and budget. Four levels: collect &rarr; journeys and dependencies &rarr; register and quality &rarr; errors and gate. What to check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Inputs — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-obsinputs" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-obsinputs" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVELS 1–2 — Collect</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">inputs + journeys</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obsinputs)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVEL 3 — Quality</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">register + traced</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obsinputs)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">GATE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: collect inputs → journeys and dependencies → register and quality → errors and gate. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('oin-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Collect inputs</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Everything observability design needs from earlier work, the business and today’s system.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('oin-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Journeys &amp; dependencies</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Each critical journey described in user terms, with what it depends on.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('oin-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Quality &amp; format</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Inputs are recorded in one register, traceable, measurable and agreed.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('oin-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known input mistakes ruled out, then the gate.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="oin-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Collect inputs</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Collected once; missing items recorded as open items.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Inputs from earlier work</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; NFR TARGETS</strong><div class="sub">Latency, availability and throughput targets from Non-functional design, with units and windows (ISO/IEC 25010 &middot; ISO/IEC 25023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; CRITICAL USER JOURNEYS</strong><div class="sub">The journeys that matter most (sign-in, search, order, payment) with business owner (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; ARCHITECTURE MAP</strong><div class="sub">Services, workers, databases, queues and third parties from System Architecture (ISO/IEC/IEEE 42010 &middot; C4 model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; CONTRACT BASELINE</strong><div class="sub">Operations, error catalog and async channels from Contract Lock (OpenAPI 3.1 &middot; AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ERROR CATALOG</strong><div class="sub">Error codes, RFC 9457 problem types and retryable flags from Contract Lock (RFC 9457 &middot; OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; ASYNC &amp; SCHEDULED WORK</strong><div class="sub">Queues, consumers and cron jobs with schedules and expected durations (AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; DEPLOYMENT MODEL</strong><div class="sub">Environments, platform and release strategy from Deployment design (Twelve-Factor &middot; DORA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; SECURITY REQUIREMENTS</strong><div class="sub">Security and audit events required by Security design (ISO/IEC 27001 A.8.15 &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; DATA CLASSIFICATION</strong><div class="sub">Which fields are personal or sensitive (ISO/IEC 27001 A.5.12 &middot; GDPR Art. 30).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; RETENTION AND LEGAL</strong><div class="sub">Required log retention by law, contract or audit (GDPR Art. 5(1)(e) &middot; NIST SP 800-92r1 draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; CLIENT PLATFORMS</strong><div class="sub">Web browsers, Android versions and app release lag (Android vitals &middot; Core Web Vitals (web.dev)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; THIRD PARTIES</strong><div class="sub">Vendor status pages, quotas and webhooks to watch (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; FAILURE MODES &amp; RISKS</strong><div class="sub">Known failure modes and reliability risks from Non-functional and Back End design (IEC 60812 FMEA &middot; ISO 31000).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; TENANCY MODEL</strong><div class="sub">Single or multi-tenant, and whether per-tenant views are needed (AWS SaaS Lens).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.15 &middot; ON-CALL MODEL</strong><div class="sub">Who supports when: 24×7 or business hours, team size (Google SRE book Ch.11).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.16 &middot; BUDGET</strong><div class="sub">Monthly telemetry cost ceiling (FinOps Framework).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Business &amp; operations inputs</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; TRAFFIC PROFILE</strong><div class="sub">Requests per second, peak hours, seasonal spikes and low-traffic journeys (Google SRE Workbook Ch.2 &middot; ISO/IEC 25010 capacity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; BUSINESS EVENTS</strong><div class="sub">Business events to count (sign-ups, orders, payments) with owner (Google HEART framework &middot; Observability Engineering (Majors et al.)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; SLA COMMITMENTS</strong><div class="sub">Contractual SLAs and penalties, so internal SLOs can stay stricter (Google SRE book Ch.4 &middot; ISO/IEC 20000-1 service level management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; INCIDENT SEVERITY SCALE</strong><div class="sub">Organisation severity levels with response times (ITIL 4 Incident management &middot; PagerDuty Incident Response).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; COMPLIANCE LOG RULES</strong><div class="sub">Audit-log rules from the regimes that apply (e.g. PCI DSS v4.0 req. 10, SOC 2 CC7) (PCI DSS v4.0 &middot; AICPA Trust Services Criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; CONSENT RULES</strong><div class="sub">Which client telemetry needs user consent (analytics, real-user monitoring, crash reports) per region (GDPR Art. 6–7 &middot; ePrivacy Directive Art. 5(3)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; TELEMETRY RESIDENCY</strong><div class="sub">Where telemetry may be stored and processed (GDPR Ch. V).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; SUPPORT NEEDS</strong><div class="sub">What support must look up from a user report (error reference, account, time) (ITIL 4 Service desk).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; TECH STACK</strong><div class="sub">Languages, frameworks and runtimes per component, to choose SDKs and auto-instrumentation (OpenTelemetry spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; TELEMETRY CONSUMERS</strong><div class="sub">Teams that read telemetry and what each uses it for (CNCF TAG Observability whitepaper).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">3 &middot; Current state</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; EXISTING TOOLS</strong><div class="sub">Current monitoring and logging stack and its constraints (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; EXISTING TELEMETRY INVENTORY</strong><div class="sub">Current logs, metrics, dashboards and alerts per service, and which ones feed SLIs today (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; MATURITY ASSESSMENT</strong><div class="sub">Current observability maturity scored (AWS Observability maturity model &middot; Grafana observability maturity model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; INCIDENT HISTORY</strong><div class="sub">Past outages and what signal was missing (Google SRE book Ch.15 Postmortem culture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ALERT HISTORY</strong><div class="sub">Recent pages: volume, false alarms and out-of-hours share (Google SRE book Ch.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; KNOWN BLIND SPOTS</strong><div class="sub">Places where users found the problem before monitoring did (Google SRE book Ch.15).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="oin-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Journeys &amp; dependencies</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">These become the SLIs and alert scopes later.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Per journey</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; JOURNEYS RANKED</strong><div class="sub">Journeys ranked by business impact and frequency; the top ones chosen for SLOs (Google SRE Product-focused reliability &middot; Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; USER POPULATION</strong><div class="sub">Who the journey serves (all users, paid, region, platform) (UK GDS Way &mdash; SLI workshop).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; START AND SUCCESS BOUNDARY</strong><div class="sub">Where the journey starts and what the user sees as success (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; MAX USEFUL TIME</strong><div class="sub">Time after which the user gives up; input for the latency threshold (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; CORRECTNESS &amp; FRESHNESS</strong><div class="sub">What a wrong or stale result looks like for this journey (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; EXCLUSIONS</strong><div class="sub">Traffic not counted (synthetic, internal, abusive) with the reason (Google SRE Workbook Ch.2 &middot; OpenSLO).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; LOW-TRAFFIC FLAG</strong><div class="sub">Journeys too rare for reliable statistics flagged for synthetic checks (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; CLIENT STEPS</strong><div class="sub">Which steps run in the browser or the Android app, so client signals are included (Core Web Vitals (web.dev) &middot; Android vitals).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">5 &middot; Dependencies</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; HARD VS SOFT</strong><div class="sub">Each dependency marked hard (the journey fails) or soft (the journey degrades) (The Calculus of Service Availability (Treynor et al., ACM Queue 2017)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; DEPENDENCY TARGETS</strong><div class="sub">Vendor SLAs and internal SLOs collected; a journey target cannot be stricter than its hard dependencies allow (The Calculus of Service Availability (Treynor et al., ACM Queue 2017)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; FALLBACK BEHAVIOUR</strong><div class="sub">What happens when each dependency fails (cache, degrade, queue, error) (Azure cloud design patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; DEPENDENCY FAILURES COUNTED</strong><div class="sub">Failures of hard dependencies stay inside the journey SLI (Google SRE Workbook Ch.2).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="oin-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Quality &amp; format</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Bad inputs make invented thresholds.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Inputs register</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; ONE REGISTER</strong><div class="sub">inputs.md lists every input: ID, name, source document and version, owner, status (have / partial / missing), date (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; LOCKED SOURCES</strong><div class="sub">Inputs taken only from locked, tagged baselines, never from drafts (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; ASSUMPTIONS LOGGED</strong><div class="sub">Every assumption marked as such, with owner and date to confirm (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; CONFLICTS RESOLVED</strong><div class="sub">Contradicting inputs (e.g. NFR 99.9% vs SLA 99.95%) resolved by their owner and recorded (ISO/IEC/IEEE 29148 &middot; IEEE 1028).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">7 &middot; Input quality</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; TRACED</strong><div class="sub">Each input links to its source document (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; MEASURABLE TARGETS</strong><div class="sub">Every target is a number with unit and time window (ISO/IEC 25023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; JOURNEYS MAPPED TO SERVICES</strong><div class="sub">Each critical journey lists the services and dependencies it crosses (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; OWNERS CONFIRMED</strong><div class="sub">Every service and journey has a confirmed owner (ISO/IEC 20000-1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; AGREED BY BOTH SIDES</strong><div class="sub">Targets agreed by product and engineering together (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; REVIEWED IN A WORKSHOP</strong><div class="sub">Inputs walked through with product, development, SRE / ops and security (UK GDS Way &mdash; SLI workshop &middot; IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; GAPS RECORDED</strong><div class="sub">Missing inputs recorded as open items with owner and date (ISO/IEC/IEEE 29148).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="oin-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each error line = confirm it is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">8 &middot; Common input errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; TARGETS INVENTED HERE</strong><div class="sub">Alert numbers made up instead of taken from NFR targets (Google SRE Workbook).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; NO JOURNEYS</strong><div class="sub">Only per-server views; no user journey defined (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; MOBILE IGNORED</strong><div class="sub">Android app left out of observability scope (Android vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; NO RETENTION RULE</strong><div class="sub">Logs kept forever or deleted too early (GDPR Art. 5(1)(e)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; BUDGET UNKNOWN</strong><div class="sub">Telemetry cost discovered on the first invoice (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6 &middot; SLA COPIED AS SLO</strong><div class="sub">The contractual SLA used as the internal target, leaving no safety margin (Google SRE book Ch.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.7 &middot; SUCCESS NOT DEFINED</strong><div class="sub">A journey has no success boundary, so any response counts as good (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.8 &middot; DEPENDENCIES EXCLUDED</strong><div class="sub">Third-party failures left out of journey inputs (Google SRE Workbook Ch.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.9 &middot; INPUTS FROM DRAFTS</strong><div class="sub">Numbers copied from unlocked documents that later change (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.10 &middot; ENGINEERS ONLY</strong><div class="sub">Product and support never asked what matters to users (UK GDS Way &mdash; SLI workshop).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.11 &middot; SECURITY NOT ASKED</strong><div class="sub">Audit and security events missing because Security design was not consulted (ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.12 &middot; CURRENT STATE IGNORED</strong><div class="sub">Existing alerts and dashboards not reviewed, so duplicates are built (Google SRE Workbook Ch.2).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">9 &middot; Inputs gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; ALL INPUTS PRESENT</strong><div class="sub">Groups 1–5 complete or gaps recorded with owners (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; QUALITY CHECKED</strong><div class="sub">Groups 6–8 ticked (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.3 &middot; GATE</strong><div class="sub">Inputs complete &rarr; open Standards &amp; Pipeline (IEEE 1028 entry criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Integration Design · Webhooks &amp; events</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="id-webhooks" class="page visible" role="tabpanel">
+  <h1>Webhooks &amp; events</h1>
+  <p class="lead">The special seams: inbound webhooks, outbound events, and rules for data collected from web sources.</p>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">Output Files</div>
+    <h4>Output Files — what this subtab produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">AsyncAPI 3.0 for channels; CloudEvents envelope; webhook section in each seam spec.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">One AsyncAPI document per event producer; one webhook section per provider.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub"><code>design/integration/</code> in the repo next to the code; the locked set is tagged (e.g. <code>integration-v1.0.0</code>).</div></div></li>
+    </ul>
+  </div>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ix3-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Inbound webhooks</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Callbacks the outside sends to you.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ix3-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Outbound events</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Events and webhooks you publish.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ix3-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Collection rules</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Rules for data collected from web sources.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ix3-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Inbound webhooks</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Verify, dedupe, acknowledge, then process.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Inbound webhooks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Per integration gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; SIGNATURE VERIFIED FIRST</strong><div class="sub">HMAC or provider signature checked before parsing the body; unsigned or bad-signature requests are rejected with a generic 401 (Standard Webhooks spec · OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; REPLAY PROTECTION</strong><div class="sub">Timestamp window plus delivery-ID dedupe table: a captured old webhook cannot be replayed into your system (Standard Webhooks spec (300 s tolerance)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; ACK WITHIN 5 S, PROCESS ASYNC</strong><div class="sub">Respond 2xx within 5 s, after verification; heavy work goes to the background worker. Long work inside a webhook times out (OWASP Webhook Security Cheat Sheet · Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; CONSTANT-TIME VERIFY + CLOCK SYNC</strong><div class="sub">Signature compared in constant time; server clock synced; timestamp tolerance documented per provider (webhook security practice · OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; WEBHOOK SECRET LIFECYCLE</strong><div class="sub">Signing secret issued once at endpoint registration, stored in vault, rotated on schedule; rotation tested without downtime (provider docs · secrets manager · Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; ENDPOINT REGISTERED + TEST MODE FIRST</strong><div class="sub">Webhook URL registered with the provider; test/probe delivery passes before production traffic (provider production checklist).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; INBOUND IS AT-LEAST-ONCE</strong><div class="sub">Same delivery-ID dedupe table as outbound events — provider retries must not double-apply (webhook best practices · Standard Webhooks spec · Enterprise Integration Patterns (Hohpe &amp; Woolf) idempotent receiver).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; HANDLER TIMEOUT EXPLICIT</strong><div class="sub">All work after the 200 is queued with its own timeout — long jobs never run inside the webhook handler (fast-ack pattern · OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; INBOUND WEBHOOK FLOOD & PAYLOAD CAP</strong><div class="sub">Body-size limit and per-source rate limit enforced before queuing (OWASP API4 · flood defence).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; RAW BODY VERIFIED</strong><div class="sub">Signature checked over the exact raw bytes received, before any JSON parsing or re-serialisation (Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; SECRET ROLLOVER WINDOW</strong><div class="sub">Two signing secrets accepted during rotation; the old one is removed on a set date (Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; SOURCE CHECK</strong><div class="sub">Where the provider publishes source IP ranges or mTLS, they are used as an extra check — never instead of the signature (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; FETCH, DON'T TRUST</strong><div class="sub">For events that move money or change access (payments, refunds, role changes), the handler re-reads the object from the provider API before acting (OWASP Webhook Security Cheat Sheet · OWASP API Top 10 2023 API10).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ix3-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Outbound events</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Every published event is an API with consumers.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Outbound events</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; EVENT SCHEMA VERSIONED</strong><div class="sub">Each published event carries a name and schema version; consumers ignore unknown fields; breaking changes get a new event version (CloudEvents 1.0 · AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; AT-LEAST-ONCE + CONSUMER IDEMPOTENCY</strong><div class="sub">Delivery may repeat — consumers dedupe by event ID. Exactly-once is not promised by any real queue (Enterprise Integration Patterns (Hohpe &amp; Woolf) idempotent receiver).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; ORDERING GUARANTEES STATED</strong><div class="sub">Where order matters (money, sequence numbers) the key that preserves order is named; where it does not, the event says so (AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; SCHEMA REGISTRY + COMPATIBILITY IN CI</strong><div class="sub">Events registered with BACKWARD or FULL compatibility; incompatible schema change fails CI (EDA 2026 · schema registry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH</strong><div class="sub">DB write and event publish commit together (outbox) or the single durable publish path is written down — no lost events on crash (queue reliability baseline · microservices.io patterns transactional outbox).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; CONSUMER DLQ MONITORED + REPLAY PATH</strong><div class="sub">Consumer dead-letter depth alerted; replay procedure built before the first poison incident (DLQ monitoring · Enterprise Integration Patterns (Hohpe &amp; Woolf) dead letter channel).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; DOMAIN VS INTEGRATION EVENTS</strong><div class="sub">Internal domain events stay in context; published integration events are versioned APIs with consumers listed (EDA practice · Domain-Driven Design (anti-corruption layer) · AsyncAPI 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; OUTBOUND WEBHOOK SSRF & DELIVERY GUARD</strong><div class="sub">Callback URLs: HTTPS only, block private/metadata IP ranges, DNS rebinding check, backoff, auto-disable dead targets (OWASP API7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; OUTBOUND WEBHOOKS SIGNED</strong><div class="sub">Webhooks you send carry webhook-id, webhook-timestamp and webhook-signature headers in the Standard Webhooks format (Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; DELIVERY RETRY SCHEDULE</strong><div class="sub">Outbound delivery retries follow a published schedule with backoff and a final failure notice to the subscriber (Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; CLAIM CHECK FOR LARGE PAYLOADS</strong><div class="sub">Bodies over 64 KB are stored and the event carries a reference, not the payload (Enterprise Integration Patterns (Hohpe &amp; Woolf) claim check).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; NO PERSONAL DATA IN EVENTS BY DEFAULT</strong><div class="sub">Events carry IDs, not personal records; any personal field is justified and documented (GDPR Art. 28 + Art. 44–49 · GDPR Art. 25).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ix3-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Collection rules</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Only when the system collects data from third-party sites; otherwise mark N/A.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">3 &middot; Collection rules</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; COMPLIANCE &amp; THROTTLE</strong><div class="sub">Respect robots.txt and terms of service; polite rate limit; identifiable user agent; crawl windows if the source asks (RFC 9309 robots exclusion · provider terms).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; DEFENSIVE PARSING</strong><div class="sub">Parsers assume the page changed: schema-check extracted fields, tolerate missing ones, never eval content from the page (OWASP API Top 10 2023 API10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; QUARANTINE + RE-RUN</strong><div class="sub">Failed or suspicious fetches land in quarantine for inspection; the job is safe to re-run without duplicating rows (idempotent upserts · Enterprise Integration Patterns (Hohpe &amp; Woolf)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; COLLECTION ALLOW-LIST + RETENTION POINTER</strong><div class="sub">Sources on an allow-list with legal basis; raw-page retention period and deletion rule written in this design (compliance · EU DSM Directive 2019/790 Art. 4 · GDPR Art. 6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; TDM OPT-OUT RESPECTED</strong><div class="sub">Machine-readable text-and-data-mining opt-outs and terms are checked before collection (EU DSM Directive 2019/790 Art. 4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; PERSONAL DATA IN COLLECTED PAGES</strong><div class="sub">If pages contain personal data, lawful basis, minimisation and deletion are decided, or the data is filtered out at collection (GDPR Art. 35 DPIA · GDPR Art. 14).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; COLLECTION N/A RECORDED</strong><div class="sub">If no web collection exists, this group is marked not applicable with the reason (ISO/IEC/IEEE 29148).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Common errors &amp; gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; ERROR — PARSE BEFORE VERIFY</strong><div class="sub">JSON parsed and re-serialised before the signature check, so valid signatures fail or invalid ones pass (Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; ERROR — DUAL WRITE</strong><div class="sub">Database write and event publish done separately; a crash between them loses or invents events (microservices.io patterns transactional outbox).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; ERROR — WEBHOOK TO INTERNAL URL</strong><div class="sub">Customer-supplied callback URL reaches internal services or cloud metadata (OWASP API Top 10 2023 API7 (SSRF)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; ALL SUBTAB GROUPS ACCOUNTED FOR</strong><div class="sub">Inbound, outbound and collection groups each ticked or marked not applicable with a reason (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING WEBHOOKS &amp; EVENTS</strong><div class="sub">Last ID in this subtab. Every group above ticked; any missing item = not ready for Integration Lock (IEEE 1028 exit criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: Standard Webhooks, OWASP Webhook Security Cheat Sheet, CloudEvents 1.0, AsyncAPI 3.0, EIP, microservices.io, RFC 9309, EU DSM Directive Art. 4.</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

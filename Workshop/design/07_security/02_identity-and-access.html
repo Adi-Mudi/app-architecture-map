@@ -1,0 +1,118 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Security Design · Identity &amp; access</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="sec-identity" class="page visible" role="tabpanel">
+  <h1>Identity &amp; access</h1>
+  <p class="lead">How users and services prove who they are and what each may do.</p>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">Output Files</div>
+    <h4>Output Files — what this subtab produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">Sections in <code>security-design.md</code> + <code>roles.md</code> matrix.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">One identity section, one role matrix.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub"><code>design/security/</code> in the repo next to the code; the locked set is tagged (e.g. <code>security-v1.0.0</code>).</div></div></li>
+    </ul>
+  </div>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('sx1-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Authentication</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How users and services prove who they are.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('sx1-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Authorization</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Who may do what.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="sx1-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Authentication</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided once for the whole system.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Login &amp; credentials</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Overview gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; LOGIN &amp; MFA &mdash; HOW USERS PROVE WHO THEY ARE</strong><div class="sub">Authentication method chosen once (email + password, SSO). MFA is mandatory for admin and privileged roles; optional for ordinary users. Every operation still states open or protected, even for a single user (NIST SP 800-63B-4 · OWASP ASVS 5.0 V6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; PASSWORDS &mdash; SLOW SALTED HASHES ONLY</strong><div class="sub">argon2id (or bcrypt where argon2id is unavailable). Password policy favours length; never reversible encryption, never custom algorithms, never the same hash for two users (OWASP ASVS 5.0 V6 · OWASP Cheat Sheet Series Password Storage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; LOCKOUT &amp; BRUTE FORCE &mdash; FAILURE HAS A COST</strong><div class="sub">Per-account and per-IP backoff after repeated failures, plus a rate limit on the login endpoint itself. Attempts and lockouts are logged as security events (OWASP ASVS 5.0 V6 · NIST SP 800-63B-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; NO ACCOUNT ENUMERATION</strong><div class="sub">Login and password-reset responses (message and timing) are identical for valid and invalid accounts (ASVS · OWASP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; ACCOUNT RECOVERY DESIGNED</strong><div class="sub">Reset/magic-link is single-use with short TTL; privileged recovery does not drop MFA; no email address leak (ASVS credential recovery · OWASP ASVS 5.0 V6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; ASSURANCE LEVELS RECORDED</strong><div class="sub">NIST IAL / AAL / FAL (or plain equivalent e.g. AAL2 staff, AAL1 public) chosen for this system (NIST SP 800-63).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; PASSKEYS SUPPORTED</strong><div class="sub">Passkeys (WebAuthn) offered as a phishing-resistant sign-in; synced passkeys accepted per the chosen assurance level (NIST SP 800-63B-4 · W3C WebAuthn L3 / FIDO2 passkeys).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; PHISHING-RESISTANT MFA FOR ADMINS</strong><div class="sub">Admin and privileged roles use phishing-resistant MFA (passkey or security key); SMS codes are not allowed for them (NIST SP 800-63B-4 · NIST CSF 2.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; BREACHED PASSWORD CHECK</strong><div class="sub">New and changed passwords are checked against a breached-password list; no forced periodic change and no composition rules (NIST SP 800-63B-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; SIGN-UP ABUSE CONTROLS</strong><div class="sub">Sign-up has rate limits, bot defence and email or phone verification proportional to risk (OWASP API Top 10 2023 API6).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Sessions &amp; tokens</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; TOKENS &amp; SESSIONS &mdash; TYPE, LIFETIME, REVOCATION</strong><div class="sub">Token type (JWT or session), access lifetime, refresh strategy, and a working revocation path. Front-end storage location stated (memory vs secure storage · OWASP ASVS 5.0 V7 · V9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; JWT / SESSION HARDENING</strong><div class="sub">Algorithm pinned (no none), exp/aud/iss validated, refresh rotation with reuse detection, front-end storage location stated (JWT BCP · ASVS V7 · RFC 8725 JWT BCP · OWASP ASVS 5.0 V9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; SESSION POLICY</strong><div class="sub">Idle timeout, absolute timeout, concurrent-session rule, and logout-all after suspected compromise — each stated (ASVS V7 · OWASP ASVS 5.0 V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; COOKIE FLAGS</strong><div class="sub">Session cookies are Secure, HttpOnly, SameSite=Lax or Strict, and use the __Host- prefix (OWASP ASVS 5.0 V3 · V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; OAUTH FLOW CHOICE</strong><div class="sub">Authorization code + PKCE for every client; no implicit or password grant; exact redirect URI match (OAuth 2.1 · RFC 9700 OAuth security BCP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; SENDER-CONSTRAINED TOKENS</strong><div class="sub">APIs that move money, change credentials or export personal data bind tokens to the client (DPoP or mTLS) or state why bearer tokens are acceptable (RFC 9700 OAuth security BCP · RFC 9449 · RFC 8705).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; MOBILE TOKEN STORAGE</strong><div class="sub">Mobile apps keep tokens in Android Keystore-backed storage, never in plain shared preferences (OWASP MASVS v2.1 STORAGE).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="sx1-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Authorization</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided once; applied per feature in Application &amp; API.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Roles &amp; enforcement</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; OPEN OR PROTECTED &mdash; EVERY OPERATION IS MARKED</strong><div class="sub">The mark lives in the contract. A protected operation names the role allowed to call it (OWASP ASVS 5.0 V8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; ROLES &mdash; THE FULL ROLE LIST AND PERMISSION MATRIX</strong><div class="sub">Each role, each permission, written as a table once. No undocumented superuser (OWASP ASVS 5.0 V8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; ENFORCEMENT IN THE SERVICE LAYER</strong><div class="sub">Hiding a button is not access control. The back end checks permission on every call (OWASP ASVS 5.0 V8 · OWASP Top 10 2025 A01).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; PRIVILEGED ACCESS CONTROLS</strong><div class="sub">Step-up re-auth for dangerous actions; JIT or time-boxed admin preferred over standing rights; privileged access reviewed at least quarterly (ISO 27001 A.8.2 · ISO/IEC 27001:2022 A.8.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; DEFAULT DENY</strong><div class="sub">Any operation without an explicit rule is denied (NIST SP 800-207 · OWASP ASVS 5.0 V8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; ONE AUTHORIZATION MODEL</strong><div class="sub">RBAC, ABAC or relationship-based model chosen once, with the place in code where every check runs (OWASP ASVS 5.0 V8 · NIST SP 800-207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; SEGREGATION OF DUTIES</strong><div class="sub">Conflicting permissions (create and approve payment) cannot be held by one role (ISO/IEC 27001:2022 A.5.3).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Machine &amp; federated identity</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; SERVICE ACCOUNTS &amp; API KEYS</strong><div class="sub">Each has a named owner, short lifetime, rotation schedule, and is never shared with humans (ISO A.5.17 · ISO/IEC 27001:2022 A.5.17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; SSO / FEDERATION STORY</strong><div class="sub">IdP trust, provisioning (JIT vs SCIM), logout behaviour, and break-glass access if the IdP is down (OIDC · NIST FAL · OpenID Connect Core 1.0 · NIST SP 800-63-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; ACCESS REVIEW CADENCE</strong><div class="sub">Joiner-mover-leaver process plus scheduled recertification dates for standard and privileged roles (ISO access control · ISO/IEC 27001:2022 A.5.18).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; WORKLOAD IDENTITY</strong><div class="sub">Services authenticate with short-lived platform identities (workload identity, SPIFFE-style) instead of long-lived keys where the platform allows (NIST SP 800-207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; PROVISIONING STANDARD</strong><div class="sub">User provisioning and deprovisioning from the IdP uses SCIM or a documented equivalent (SCIM 2.0 (RFC 7643/7644)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; BREAK-GLASS ACCOUNT</strong><div class="sub">Emergency admin access exists, is stored offline, alerts on every use and is reviewed after (ISO/IEC 27001:2022 A.8.2).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">5 &middot; Common errors &amp; gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; ERROR — JWT 'none' OR KEY CONFUSION</strong><div class="sub">Token library accepts unsigned tokens or mixes HMAC and RSA keys (RFC 8725 JWT BCP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; ERROR — LONG-LIVED TOKENS WITHOUT REVOCATION</strong><div class="sub">Access tokens that last days and cannot be revoked (OWASP ASVS 5.0 V7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; ERROR — ROLE CHECK ONLY</strong><div class="sub">Role is checked but the object's owner is not (OWASP API Top 10 2023 API1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING IDENTITY &amp; ACCESS</strong><div class="sub">Last ID in this subtab. Every group above ticked; missing any item = not ready for Data &amp; transport (IEEE 1028 exit criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: NIST SP 800-63-4, OWASP ASVS 5.0 V6–V10, W3C WebAuthn, OAuth 2.1, RFC 9700, RFC 8725, OpenID Connect, SCIM, NIST SP 800-207, ISO/IEC 27001:2022 A.5.15–A.5.18, A.8.2.</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Security Design · DevSecOps &amp; threat model</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="sec-devsecops" class="page visible" role="tabpanel">
+  <h1>DevSecOps &amp; threat model</h1>
+  <p class="lead">The pipeline gates, threat model, incident response and supply-chain controls that keep the design true.</p>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">Output Files</div>
+    <h4>Output Files — what this subtab produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">Pipeline section in <code>security-design.md</code> + <code>threat-model.md</code>.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">One pipeline section; one threat model updated per feature.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub"><code>design/security/</code> in the repo next to the code; the locked set is tagged (e.g. <code>security-v1.0.0</code>).</div></div></li>
+    </ul>
+  </div>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('sx4-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Pipeline gates</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Checks the pipeline runs on every change.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('sx4-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Threat model &amp; design</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Threats listed, mitigations chosen.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('sx4-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Respond &amp; supply chain</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">When something goes wrong, and what you ship.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="sx4-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Pipeline gates</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Defined here; run in Implementation.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Static, secrets &amp; build</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Application &amp; API gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; SAST + DEPENDENCY SCAN IN CI &mdash; BLOCKS THE MERGE</strong><div class="sub">Static analysis and vulnerability scan run on every pull request; a finding above threshold fails the build (NIST SP 800-218 SSDF PW.7 · PW.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; PRE-COMMIT SECRETS + LINT</strong><div class="sub">Developer laptops run secret detection and basic lint before push — cheap first gate (community DevSecOps floor · NIST SP 800-218 SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; BUILD ONCE, PROMOTE ARTIFACT</strong><div class="sub">Same signed artifact moves dev → staging → production; no rebuild at deploy (SSDF · supply chain · SLSA v1.1 · NIST SP 800-218 SSDF PS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; BUILD PROVENANCE</strong><div class="sub">Builds produce signed provenance at the chosen SLSA build level (SLSA v1.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; DEPENDENCY HEALTH</strong><div class="sub">New dependencies checked for maintenance, licence and OpenSSF Scorecard before adoption (OpenSSF Scorecard · OWASP Top 10 2025 A03).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; PIPELINE HARDENING</strong><div class="sub">CI runners least-privilege, third-party actions pinned by commit hash, secrets scoped per job (NIST SP 800-218 SSDF PO.5 · SLSA v1.1).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Dynamic, container &amp; IaC</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; DAST ON STAGING — PLANNED FOR EVERY RELEASE</strong><div class="sub">Dynamic scan against the running staging build with known test credentials (NIST SP 800-218 SSDF PW.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; EXTERNAL CHECK BEFORE MAJOR RELEASE</strong><div class="sub">Penetration test or specialist scan before major launches and after major architecture changes (NIST SP 800-218 SSDF PW.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; CONTAINER IMAGE SCAN OR N/A</strong><div class="sub">Images scanned for OS/package CVEs after build; a CVSS ≥ 7.0 CVE blocks ship — or explicit not-containerized (Trivy-class · NIST SP 800-190).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; IAC SCAN OR N/A</strong><div class="sub">Terraform/Helm/K8s manifests scanned for misconfig before apply — or not applicable (Checkov-class · CIS Benchmarks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; MOBILE APP SCAN</strong><div class="sub">Android builds scanned against MASVS tests (MASTG) before release (OWASP MASVS v2.1 · OWASP MASTG).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="sx4-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Threat model &amp; design</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Repeated per feature.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Assets &amp; entries</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; ASSETS &amp; ENTRY POINTS LISTED PER FEATURE</strong><div class="sub">What an attacker wants (accounts, data, money) and every door that reaches it (endpoint, file upload, webhook, worker · Threat Modeling Manifesto).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; STRIDE-LITE PER FEATURE</strong><div class="sub">For each entry point run the six questions: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege. Each answer is a mitigation or a recorded accepted risk (STRIDE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; PRIVACY THREATS</strong><div class="sub">LINDDUN questions (linking, identifying, non-repudiation, detecting, disclosure, unawareness, non-compliance) run on flows with personal data (LINDDUN).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; ATTACK PATTERNS</strong><div class="sub">Top threats checked against MITRE ATT&amp;CK / CAPEC patterns for the web and mobile platforms in scope, each marked applies / not applicable (MITRE ATT&amp;CK / CAPEC).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ABUSE CASES</strong><div class="sub">Each feature that handles money, credentials or personal data has at least one abuse case written next to its use case (OWASP SAMM 2.0).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Definition of done &amp; change</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; THREAT MODEL IN DEFINITION OF DONE</strong><div class="sub">Feature is not done until threat model updated for its entry points (SAMM · continuous modeling · DoD · OWASP SAMM 2.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; RE-MODEL ON ARCHITECTURE CHANGE</strong><div class="sub">New trust boundary, new PII path, or new provider triggers a threat-model refresh (cloud review triggers · SAMM · OWASP SAMM 2.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; THREAT MODEL REVIEWED</strong><div class="sub">Threat model reviewed by someone outside the authoring team; findings tracked to closure (Threat Modeling Manifesto · IEEE 1028).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="sx4-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Respond &amp; supply chain</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Close this level last.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Incident response</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; SEVERITY + PAGING</strong><div class="sub">Severity levels, who is paged, how users are notified, when to rotate credentials or take the service down (NIST SP 800-61r3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; POST-MORTEM + ROTATION CADENCE DEFINED</strong><div class="sub">Every security incident gets a blameless post-mortem; credentials and keys rotate every 90 days and immediately after any suspected leak (NIST SP 800-61r3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; INCIDENT COMMS PATH</strong><div class="sub">Severity matrix plus who is paged, who informs executives, and when customers are notified (IR practice · NIST SP 800-61r3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; REGULATORY CLOCKS</strong><div class="sub">Reporting deadlines listed: GDPR 72 h to supervisor; NIS2 24 h early warning; EU CRA 24 h early warning for actively exploited vulnerabilities (from 11 Sep 2026) (GDPR Art. 33–34 · NIS2 Directive Art. 23 · EU Cyber Resilience Act (Regulation 2024/2847) Art. 14).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; FORENSIC READINESS</strong><div class="sub">Logs keep who, what, when (UTC, synchronised clock) and from where for ≥ 12 months, enough to replay an incident step by step; evidence handling owner named (NIST SP 800-61r3 · ISO/IEC 27001:2022 A.5.28).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Vulnerability response</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; PATCH SLA BY SEVERITY</strong><div class="sub">Published fix windows (e.g. critical 7 days, high 30, medium 90) measured from disclosure (SSDF RV · CRA-style · NIST SP 800-218 SSDF RV · EU Cyber Resilience Act (Regulation 2024/2847)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; CVE INTAKE + DISCOVERY CONTACT</strong><div class="sub">How vulns arrive (report@ / bounty), triage owner, and coordinated-disclosure policy (SSDF RV · ISO/IEC 29147 · ISO/IEC 30111 · RFC 9116 security.txt).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; PRIORITISATION RULE</strong><div class="sub">Vulnerabilities ranked by CVSS 4.0 plus exploit likelihood (EPSS) and CISA KEV listing, not CVSS alone (CVSS 4.0 · EPSS · CISA KEV).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; VEX STATEMENTS</strong><div class="sub">Not-affected decisions for reported CVEs are published as VEX so customers do not chase false positives (CSAF 2.0 VEX).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; SUPPORT PERIOD</strong><div class="sub">The security support period of each released version is stated and published (EU Cyber Resilience Act (Regulation 2024/2847) Art. 13).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">7 &middot; Build integrity &amp; gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; SBOM PER RELEASE</strong><div class="sub">Software bill of materials generated and archived with each release for later analysis (SSDF PS.3 · CycloneDX/SPDX · NIST SP 800-218 SSDF PS.3 · CycloneDX 1.6 / SPDX 3.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; ARTIFACT SIGNING + BRANCH PROTECTION</strong><div class="sub">Releases signed or hashes published; main branch protected — review required, no direct push (SSDF PS.1–2 · NIST SP 800-218 SSDF PS.1–2 · Sigstore).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; ERROR — SCANNER WITHOUT OWNER</strong><div class="sub">Findings pile up because no one owns triage (NIST SP 800-218 SSDF RV.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; ERROR — THREAT MODEL ONCE</strong><div class="sub">Threat model written at the start and never updated (Threat Modeling Manifesto).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING DEVSECOPS &amp; THREAT MODEL</strong><div class="sub">Last ID in this subtab. Every group above ticked; missing any item = not ready for Security Lock (IEEE 1028 exit criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: NIST SSDF, SLSA, Sigstore, CycloneDX/SPDX, OpenSSF Scorecard, Threat Modeling Manifesto, STRIDE, LINDDUN, NIST SP 800-61r3, ISO/IEC 29147/30111, CVSS 4.0, EPSS, CISA KEV, NIS2, EU CRA.</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Back End · Runtime &amp; config</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="be-runtime" class="page visible" role="tabpanel">
+  <h1>Backend Runtime &amp; config</h1>
+  <p class="lead">Four levels: configuration and process model → lifecycle and files → telemetry and supply chain → verify and gate. Sources: Twelve-Factor · Kubernetes docs · OWASP · OpenTelemetry · NIST SSDF.</p>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rt-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Configuration &amp; process</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Config, secrets, flags, process model</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rt-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Lifecycle &amp; files</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Probes, shutdown, limits, uploads</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rt-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Telemetry &amp; supply chain</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">OpenTelemetry hooks, dependencies</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('rt-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Verify &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Runtime note, tests, review, gate</div>
+    </div>
+  </div>
+
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="rt-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Configuration &amp; process</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">One build, many environments; every process is disposable.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Configuration</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; CONFIG IN THE ENVIRONMENT</strong><div class="sub">All deploy-specific config comes from environment variables or a config service; one build for every environment (Twelve-Factor III config).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; CONFIG VALIDATED AT START</strong><div class="sub">Required keys and types checked on boot; a missing value stops start-up with a clear message (Twelve-Factor III &middot; community practice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; SECRETS FROM A SECRET MANAGER</strong><div class="sub">Secrets never sit in git, images or logs; rotation works without a code change (OWASP Secrets Management Cheat Sheet &middot; NIST SP 800-57).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; SAFE DEFAULTS</strong><div class="sub">Defaults are the production-safe value — debug off, verbose errors off (OWASP ASVS 5.0 configuration &middot; ISO/IEC 27001:2022 A.8.9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; CONFIG DOCUMENTED</strong><div class="sub">Every key: name, meaning, default, required / optional, per-environment difference (IEEE 828 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; FEATURE FLAGS</strong><div class="sub">Risky features sit behind a flag with owner, default off and removal date (Fowler, Feature Toggles — community &middot; OpenFeature).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; CONFIG AS CODE</strong><div class="sub">Config changes are versioned, reviewed and rolled out like code — never hand-edited on a server (Google SRE — configuration management &middot; NIST SP 800-128).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; UNDEFINED KEYS FAIL CI</strong><div class="sub">CI fails when code or manifests reference a config key that is not defined for every environment (community postmortems &middot; Twelve-Factor III).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; DRIFT DETECTED</strong><div class="sub">Running config is compared with the declared config every 24 hours; drift alerts and is fixed by redeploying, not by patching (NIST SP 800-128 &middot; ISO/IEC 27001:2022 A.8.9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; FLAG DEBT LIMIT</strong><div class="sub">Each flag has an expiry; expired flags are removed within a set time and their count is tracked (Fowler, Feature Toggles — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; SECRET ROTATION TESTED</strong><div class="sub">Rotating each secret is rehearsed with no downtime (two valid secrets during the overlap) (NIST SP 800-57 &middot; OWASP Secrets Management Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Process model</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; STATELESS PROCESSES</strong><div class="sub">No session or file state kept in process memory or local disk between requests (Twelve-Factor VI processes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; BACKING SERVICES ATTACHED</strong><div class="sub">Database, cache, queue and storage attached by URL from config (Twelve-Factor IV backing services).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; ONE PROCESS TYPE PER ROLE</strong><div class="sub">Web, worker and scheduler run as separate process types, each scalable on its own (Twelve-Factor VII, VIII).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DEPENDENCIES PINNED</strong><div class="sub">Lockfile committed; builds are reproducible (Twelve-Factor II &middot; NIST SSDF PS.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; RUNTIME VERSION PINNED</strong><div class="sub">Language runtime version fixed and inside vendor support (NIST SSDF &middot; ISO/IEC 27001:2022 A.8.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; MINIMAL PINNED BASE IMAGE</strong><div class="sub">Images use a minimal or distroless base, pinned by digest, built in multiple stages so build tools stay out (CIS Docker Benchmark &middot; NIST SP 800-190).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; NON-ROOT, READ-ONLY ROOT FS</strong><div class="sub">Containers run as a non-root user with a read-only root filesystem, no privilege escalation, and a tmpfs only where needed (CIS Docker Benchmark &middot; Kubernetes docs — security context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; MEMORY SIZED TO THE LIMIT</strong><div class="sub">Runtime heap is set as a share of the container limit with headroom for non-heap memory (e.g. JVM MaxRAMPercentage, Node max-old-space-size) (AWS Containers blog — JVM in containers &middot; Kubernetes docs — resource management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; IMAGE SCANNED</strong><div class="sub">Every image is scanned in CI; HIGH / CRITICAL findings block the release unless waived with expiry (NIST SP 800-190 &middot; NIST SSDF RV.1).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="rt-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Lifecycle &amp; files</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Start clean, report honestly, stop gracefully; treat every file as hostile.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Health &amp; lifecycle</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; LIVENESS PROBE</strong><div class="sub">The liveness endpoint reports process health only — no dependency checks (Kubernetes docs — probes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; READINESS PROBE</strong><div class="sub">The readiness endpoint checks the database and critical dependencies with short timeouts; not ready until warm-up is done (Kubernetes docs — probes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; STARTUP TIME</strong><div class="sub">A slow start is covered by a startup probe; boot-time target written (Kubernetes docs — probes &middot; Twelve-Factor IX).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; GRACEFUL SHUTDOWN</strong><div class="sub">On SIGTERM: stop accepting, drain in-flight requests, close pools, exit inside the grace period (Twelve-Factor IX disposability &middot; Kubernetes pod lifecycle).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; HEALTH ENDPOINTS SAFE</strong><div class="sub">No secrets or version details leak; detailed health is internal only (OWASP API8:2023 Security Misconfiguration).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; RESOURCE LIMITS</strong><div class="sub">Memory and CPU limits plus request timeouts set; memory growth alerted (Kubernetes docs — resource management &middot; ISO/IEC 25010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; PRESTOP DELAY</strong><div class="sub">A short preStop delay lets load balancers drop the pod before shutdown starts — no 502s during rollouts (Kubernetes docs — container lifecycle hooks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; SHUTDOWN FITS THE GRACE PERIOD</strong><div class="sub">preStop + request draining + pool closing fit inside terminationGracePeriodSeconds, with margin (Kubernetes docs — pod termination).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; READINESS FALSE FIRST</strong><div class="sub">On SIGTERM the readiness endpoint reports not-ready before draining begins; keep-alive connections are closed (Kubernetes docs — probes &middot; Google Cloud — terminating with grace).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; NO RESTART STORMS</strong><div class="sub">Liveness thresholds are conservative so a slow dependency or GC pause never restarts every pod at once (Kubernetes docs — probes).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Files &amp; uploads</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; UPLOAD ALLOW-LIST</strong><div class="sub">Allowed extensions and types listed; content checked by file signature — the client Content-Type is not trusted (OWASP File Upload Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; SIZE LIMITS</strong><div class="sub">Max file size and request body size enforced at the gateway and in the app (OWASP File Upload Cheat Sheet &middot; OWASP API4:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; SERVER-SIDE NAMES</strong><div class="sub">The stored name is generated by the server (UUID); the user filename is kept only as sanitised metadata (OWASP File Upload Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; STORED OUTSIDE THE WEB ROOT</strong><div class="sub">Files live in object storage or outside the web root, never executable (OWASP File Upload Cheat Sheet &middot; OWASP ASVS 5.0 file handling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; MALWARE SCAN</strong><div class="sub">Shared uploads are scanned (or disarmed) before anyone else can open them (OWASP File Upload Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; SIGNED, EXPIRING DOWNLOADS</strong><div class="sub">Private files are served by short-lived signed URLs issued after an authorization check (OWASP API1:2023 BOLA &middot; AWS S3 presigned URLs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; STREAMED, NOT BUFFERED</strong><div class="sub">Uploads and downloads over 10 MB stream; memory use does not grow with file size (ISO/IEC 25010 resource utilisation &middot; OWASP API4:2023).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="rt-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Telemetry &amp; supply chain</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">What the running service reports, and what it is built from.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Telemetry hooks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; OPENTELEMETRY SDK</strong><div class="sub">Traces, metrics and logs emitted through OpenTelemetry with service.name, version and environment (OpenTelemetry specification &middot; semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; RED METRICS PER ROUTE</strong><div class="sub">Request rate, errors and duration histograms per route (Google SRE — four golden signals &middot; RED method — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; DEPENDENCY SPANS</strong><div class="sub">Database, cache, HTTP client and queue calls each produce spans (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; SAMPLING DECIDED</strong><div class="sub">Trace sampling rate written; error traces always kept (OpenTelemetry — sampling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; UTC CLOCKS SYNCED</strong><div class="sub">Servers run in UTC with synchronised clocks (ISO 8601 &middot; ISO/IEC 27001:2022 A.8.17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; BUILD INFO FOR OPS</strong><div class="sub">Version, commit and build time available on an internal endpoint or metric (SemVer 2.0.0 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; RUNTIME METRICS</strong><div class="sub">Runtime internals are exported: memory / GC, threads or event-loop lag, open file descriptors (OpenTelemetry runtime semantic conventions).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Dependencies &amp; supply chain</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; DEPENDENCY SCAN</strong><div class="sub">Known-vulnerability scan on every build; critical findings block the merge (OWASP Top 10:2021 A06 &middot; NIST SSDF RV.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; SBOM PRODUCED</strong><div class="sub">An SBOM (CycloneDX or SPDX) is generated per build (NTIA SBOM minimum elements).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; LICENCE CHECK</strong><div class="sub">Dependency licences checked against an allow-list (ISO/IEC 5230 OpenChain).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; UPDATE CADENCE</strong><div class="sub">Owner and cadence for dependency updates written (NIST SSDF PW.4 &middot; ISO/IEC 27001:2022 A.8.8).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="rt-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Verify &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Prove start-up, shutdown and failure behave as written.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Common runtime errors — checked absent</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; NO DEPENDENCY CHECKS IN LIVENESS</strong><div class="sub">Checked absent: a liveness probe that calls the database or another service (Kubernetes docs — probes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; NO MISSING SIGTERM HANDLER</strong><div class="sub">Checked absent: a process that exits instantly on SIGTERM and drops in-flight requests (Twelve-Factor IX &middot; Kubernetes docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; NO HEAP EQUAL TO THE LIMIT</strong><div class="sub">Checked absent: heap sized to (or above) the container memory limit — the OOMKilled pattern (AWS Containers blog — JVM in containers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; NO ROOT CONTAINERS</strong><div class="sub">Checked absent: containers running as root or privileged (CIS Docker Benchmark).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; NO “latest” TAGS</strong><div class="sub">Checked absent: images or base images referenced by a moving tag (CIS Docker Benchmark &middot; SLSA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; NO UNREVIEWED CONFIG CHANGES</strong><div class="sub">Checked absent: a production config value changed outside the reviewed pipeline (Google SRE — configuration management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; NO ENV DUMPS</strong><div class="sub">Checked absent: printing all environment variables or config at start-up (secrets leak into logs) (OWASP Secrets Management Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; NO SERVER LOCAL TIME</strong><div class="sub">Checked absent: servers or containers running in a local time zone (ISO 8601 &middot; ISO/IEC 27001:2022 A.8.17).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">8 &middot; Output &amp; gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; RUNTIME NOTE</strong><div class="sub">Config key list, process types, probes, shutdown and upload rules written in docs/backend/ (IEEE 828 &middot; Twelve-Factor).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; START + STOP TESTS</strong><div class="sub">Tested: missing config fails fast · SIGTERM drains cleanly · readiness turns false during a dependency outage (ISO/IEC/IEEE 29119 &middot; Kubernetes docs — probes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; REVIEW SIGNED</strong><div class="sub">Reviewer name, role and date recorded; every defect logged and re-checked before the gate (IEEE 1028 &middot; ISO/IEC 20246).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; GATE</strong><div class="sub">Groups 1–8 ticked → open Output &amp; gate (IEEE 1028 exit criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: Twelve-Factor App · Kubernetes docs · OWASP File Upload / Secrets Management Cheat Sheets · OWASP ASVS 5.0 · OpenTelemetry · NIST SSDF · NTIA SBOM · ISO/IEC 5230 · ISO/IEC 27001:2022.</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Integration Design · Foundations</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="id-foundations" class="page visible" role="tabpanel">
+  <h1>Foundations</h1>
+  <p class="lead">Decided once for every seam: the provider registry, reliability rules for every call, and how data is treated at the boundary.</p>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">Output Files</div>
+    <h4>Output Files — what this subtab produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>Format</strong><div class="sub">Markdown table in <code>catalog.md</code> + rules section in the design README.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Count &amp; naming</strong><div class="sub">One catalog; one rules section; supplier evidence filed per provider.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>Location</strong><div class="sub"><code>design/integration/</code> in the repo next to the code; the locked set is tagged (e.g. <code>integration-v1.0.0</code>).</div></div></li>
+    </ul>
+  </div>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ix1-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Third-party registry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Every provider listed, assessed and contracted before credentials exist.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ix1-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Reliability rules</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How every outbound call behaves when the other side is slow or failing.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ix1-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Data at the seam</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What comes in is checked, translated and minimised before use.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ix1-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Third-party registry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided once for the whole system.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Inventory &amp; supplier</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Overview gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; INVENTORY &mdash; EVERY EXTERNAL SYSTEM LISTED ONCE</strong><div class="sub">One row per provider: purpose, criticality (must-work vs nice-to-have), owner, support contact, and the business/legal agreement if any. An integration nobody listed is an integration nobody monitors (NIST CSF 2.0 GV.SC · EU DORA Art. 28–30 Art. 28(3) register).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; AUTH TO THIRD PARTIES &mdash; HOW YOU PROVE IDENTITY, HOW IT ROTATES</strong><div class="sub">API key, OAuth client, or signed request — stored in the secrets manager, rotated every 90 days and immediately on suspected leak (OAuth 2.1 client credentials · RFC 8705 mTLS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; SANDBOX VS PRODUCTION ENDPOINTS</strong><div class="sub">Every provider has a test/sandbox URL; local and CI runs never touch production APIs of third parties (Twelve-Factor App (backing services)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; DUE DILIGENCE BEFORE CREDENTIALS</strong><div class="sub">Supplier/security assessment closes before any API key or data feed is issued (ISO 27001 A.5.19 supplier relationships · ISO/IEC 27001:2022 A.5.19–A.5.23).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; TRANSITIVE DEPENDENCIES</strong><div class="sub">Providers the provider depends on are listed — second-order outage paths visible (arc42 tip 3-13 · NIST SP 800-161r1 · arc42).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; SUPPLIER CONTRACT CLAUSES & PROVENANCE</strong><div class="sub">DPA, breach-notification SLA, right-to-audit in agreements; pinned SDK/sub-processor integrity tracked (ISO 27001 A.5.20 · A.5.21 · ISO/IEC 27001:2022 A.5.19–A.5.23).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; SUPPLIER ASSURANCE EVIDENCE</strong><div class="sub">Current ISO/IEC 27001 certificate or SOC 2 Type II report, pen-test summary and sub-processor list collected per tier-0 provider (ISO/IEC 27036-2/-3 · ISO/IEC 27001:2022 A.5.19–A.5.23).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; SUB-PROCESSOR CHAIN</strong><div class="sub">Fourth parties that touch your data are listed with region; new sub-processor notice is required by contract (GDPR Art. 28 + Art. 44–49 · DORA RTS on subcontracting).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; DATA LOCATION + TRANSFER BASIS</strong><div class="sub">Region where each provider stores and processes data, plus the transfer mechanism (adequacy, SCCs) for any non-EEA transfer (GDPR Art. 28 + Art. 44–49).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; SDK AND CLIENT LIBRARIES PINNED</strong><div class="sub">Provider SDKs pinned by version and hash, listed in the SBOM, and licence checked (NTIA SBOM minimum elements · OWASP Top 10 2025 A03).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; CONCENTRATION RISK</strong><div class="sub">Single providers that back ≥ 2 critical functions are flagged with a substitute or mitigation (EU DORA Art. 28–30 Art. 29).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ix1-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Reliability rules</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Applies to every seam; per-seam values go in Per integration.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Calls &amp; retries</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; TIMEOUTS EVERYWHERE &mdash; NO CALL WITHOUT A DEADLINE</strong><div class="sub">Connect timeout and read timeout on every outbound call. A missing timeout is how one slow provider takes down your whole app (AWS Builders' Library (timeouts, retries, backoff with jitter)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; RETRIES WITH BACKOFF &mdash; BOUNDED, JITTERED, ONLY WHERE SAFE</strong><div class="sub">Exponential backoff plus random jitter; a hard cap on attempts; only idempotent calls are retried automatically (AWS Builders' Library (timeouts, retries, backoff with jitter)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; IDEMPOTENCY ON WRITES &mdash; RUNNING TWICE MUST NOT CORRUPT</strong><div class="sub">Every non-read call carries an idempotency key. The provider or your handler deduplicates (IETF Idempotency-Key draft-09).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; CIRCUIT BREAKER / DEGRADED MODE &mdash; WHAT HAPPENS WHEN IT KEEPS FAILING</strong><div class="sub">After N failures the circuit opens: fail fast instead of hammering. Each integration states its fail-open (serve stale) or fail-closed (reject) choice (Azure cloud design patterns circuit breaker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; RETRY POLISH + ISOLATION</strong><div class="sub">Honor Retry-After · retry budget (max % of traffic in retries) · per-operation circuit breakers · bulkhead so one slow provider cannot exhaust the pool (resilience patterns · Google SRE book (cascading failures, handling overload) · RFC 9110 §10.2.3 Retry-After).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; TIMEOUT BUDGET</strong><div class="sub">Outbound timeouts fit inside the caller's own deadline; the deadline is passed downstream so nothing works on a request the user has abandoned (Google SRE book (cascading failures, handling overload) deadline propagation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; RETRY AT ONE LAYER</strong><div class="sub">Retries happen at exactly one layer of the call stack so attempts do not multiply (3 × 3 × 3 = 27) (AWS Builders' Library (timeouts, retries, backoff with jitter)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; CONNECTION POOLS SIZED</strong><div class="sub">Per-provider connection pool size, keep-alive and DNS refresh set; pools are separate per provider (Azure cloud design patterns bulkhead).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Transport &amp; limits</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; TRANSPORT ENCRYPTION & CERT VALIDATION</strong><div class="sub">TLS 1.2+ (1.3 preferred) on every outbound seam; strict certificate verification; mTLS where the provider supports it (ISO 27001 A.8.24 · NIST SP 800-52r2 · RFC 9325 · ISO/IEC 27001:2022 A.8.24).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; BOUNDED PAYLOAD SIZE & BACKPRESSURE</strong><div class="sub">Max request/response/event body sizes enforced; queue lag throttles ingest so a slow consumer cannot be flooded (EIP · OWASP API4 · Enterprise Integration Patterns (Hohpe &amp; Woolf) · OWASP API Top 10 2023 API4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; EGRESS ALLOW-LIST</strong><div class="sub">Outbound traffic leaves through a proxy or firewall that only allows listed provider hosts (OWASP API Top 10 2023 API7 (SSRF) · ISO/IEC 27001:2022 A.8.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; FALLBACK ORDER</strong><div class="sub">Where a second provider or cached value exists, the fallback order and switch rule are written down (Azure cloud design patterns · ISO 22301 · NIST SP 800-34).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ix1-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Data at the seam</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Applies to every seam.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Validate &amp; translate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; VALIDATE PROVIDER RESPONSES &mdash; SCHEMA CHECK BEFORE USE</strong><div class="sub">Response shape checked against the saved contract; unexpected fields or types quarantine the payload instead of storing it (OWASP API Top 10 2023 API10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; THIRD-PARTY DATA IS UNTRUSTED</strong><div class="sub">Anything from outside — API or collected — passes the same validation and escaping rules as user input (OWASP API Top 10 2023 API10 · OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; QUOTAS &mdash; THEIR LIMITS AND YOURS</strong><div class="sub">Provider rate limits recorded with headroom math; outbound calls from your side also rate-limited so a bug cannot burn the quota (IETF RateLimit headers draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; QUALITY AT THE SEAM</strong><div class="sub">p95 latency and availability expectation stated per tier-0 integration (arc42 tip 3-14 quality at external interfaces).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; DATA MINIMIZATION & PII/SECRET REDACTION</strong><div class="sub">Least-privilege OAuth/API scopes; PII and tokens scrubbed from logs, fixtures, and DLQ payloads (OWASP · GDPR).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; ANTI-CORRUPTION LAYER & WIRE SEMANTICS</strong><div class="sub">Vendor DTOs translate to internal domain models at the edge; UTF-8, ISO-8601 UTC, money in minor units documented (EIP · DDD · arc42 · Domain-Driven Design (anti-corruption layer) · Enterprise Integration Patterns (Hohpe &amp; Woolf)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; UNKNOWN FIELDS TOLERATED</strong><div class="sub">Consumers ignore unknown fields and do not fail on additive provider changes (tolerant reader) (Enterprise Integration Patterns (Hohpe &amp; Woolf) · Fowler tolerant reader).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; CHARACTER SET AND TIME RULES</strong><div class="sub">Encoding, time zone, number and date formats checked at the edge; local times converted to UTC on entry (RFC 3339).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Support &amp; common errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; RUNBOOK PER PROVIDER</strong><div class="sub">Support path and 3am contact per provider, with status page URL and escalation route (Google SRE production readiness review).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; PROVIDER STATUS SUBSCRIPTION</strong><div class="sub">Provider status page and incident feed subscribed to by the on-call channel (Google SRE production readiness review).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; ERROR — ONE POOL FOR ALL PROVIDERS</strong><div class="sub">A shared HTTP pool lets one slow provider starve the others (Azure cloud design patterns bulkhead).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; ERROR — SECRETS IN CONFIG FILES</strong><div class="sub">Provider keys committed to config or images instead of the secrets manager (OWASP ASVS 5.0 V13).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; ERROR — RETRIES ON NON-IDEMPOTENT CALLS</strong><div class="sub">Automatic retry of a payment or create call without an idempotency key (IETF Idempotency-Key draft-09).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING FOUNDATIONS</strong><div class="sub">Last ID in this subtab. Every group above ticked; any missing item = not ready for Per integration (IEEE 1028 exit criteria).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC 27001:2022 A.5.19–A.5.23, ISO/IEC 27036, NIST SP 800-161r1, DORA Art. 28–30, AWS Builders' Library, Google SRE, Azure patterns, OWASP API Top 10 2023.</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

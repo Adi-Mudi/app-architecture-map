@@ -1,0 +1,254 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Requirements · Feature Spec · Impact &amp; Launch</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="spec-impact" class="page visible" role="tabpanel">
+  <h1>Feature Spec — Impact &amp; Launch</h1>
+  <p style="display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.03em;padding:.2rem .6rem;border-radius:20px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);margin:.35rem 0 .6rem;">Covers: §4 + §12 — dependencies, migrations, analytics, metric, rollout (NFR numbers live in the NFR tab)</p>
+<!-- ── POINT 4: IMPACT NOTES ── -->
+    <div class="card" style="border-left:4px solid #6B4FA0;">
+      <p style="margin:0 0 .5rem;font-size:.8rem;font-weight:600;color:#6B4FA0;letter-spacing:.03em;">4 &middot; IMPACT NOTES &mdash; For each feature, work through every check below before moving on.</p>
+      <ul class="check-list" style="margin-bottom:.5rem;">
+        <p style="margin:.6rem 0 .25rem;font-size:.75rem;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;">Dependencies</p>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.1 &middot; Operation &rarr; tables</strong><div class="sub">Given this operation: name every table it touches. Write the list. No table may be left out.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.2 &middot; Table &rarr; other operations</strong><div class="sub">For each table from 4.1: name every other operation that reads or writes the same table. Those operations can be affected by this change even if their own schema did not change. Both directions must be listed before 4.1 is done.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.3 &middot; Name exactly what changes</strong><div class="sub">Do not write "schema changed." Write the specific field, type, rule, or behaviour that changed and why. Vague impact notes are not impact notes.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.4 &middot; Follow dependents of dependents</strong><div class="sub">A change to this feature may affect feature B. Feature B may affect feature C. Walk the chain at least one level beyond the direct dependents. Stop only when no further dependency exists.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.5 &middot; List every client of the contract</strong><div class="sub">Every caller of the endpoint or consumer of the data shape this feature uses is a client of its contract. List them. A change that affects one client affects all clients.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.6 &middot; Unknown clients are a finding</strong><div class="sub">If you cannot list all clients with confidence, that gap is itself the finding. Write it down, name an owner, and resolve it before the change ships. Proceeding without knowing all clients means proceeding blind.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.7 &middot; Build the dependency grid</strong><div class="sub">Prose descriptions of dependencies are not enough. Produce an actual grid: features as rows, features as columns, a mark in each cell where one depends on the other. The grid is the deliverable &mdash; it makes circular dependencies, shared bottlenecks, and build-order conflicts visible at a glance. Update it whenever a dependency changes.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.8 &middot; A link is a reason to look, not proof of breakage</strong><div class="sub">A dependency between two features does not automatically mean a change to one breaks the other. The check is specific: does this particular change cross this particular link? Ask what data or behaviour flows across the link, and whether the change touches that data or behaviour. If it does not, the linked feature is unaffected &mdash; record that conclusion. Do not mark a feature as at-risk simply because it is connected.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <p style="margin:.6rem 0 .25rem;font-size:.75rem;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;">Breaking-change test</p>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.9 &middot; Breaking-change test &mdash; tick each condition that applies</strong><div class="sub">A change is breaking if any one of the five conditions below is true. Check each separately. If any is true, the change is breaking regardless of how small it looks.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.10 &middot; Removes or renames a field, endpoint, or parameter</strong><div class="sub">Any removal or rename of a field, endpoint, or parameter that existing clients use is breaking. Even a rename with the same meaning is breaking &mdash; the client's code references the old name.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.11 &middot; Adds a required input</strong><div class="sub">Making a previously optional field required, or adding a new required parameter, breaks every client that does not send it. Confirm whether any new input is optional for all existing callers.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.12 &middot; Tightens validation</strong><div class="sub">Rejecting values that were previously accepted is breaking. Examples: reducing a max length, narrowing an allowed range, adding a format constraint. Any client sending the previously valid value will now fail.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.13 &middot; Changes a field's type or meaning</strong><div class="sub">Changing a field from string to integer, or reusing the same field name for a different concept, is breaking even if the name stays the same. The client's parsing and logic depend on the original type and meaning.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.14 &middot; Alters status codes, error shapes, or event behaviour</strong><div class="sub">Changing which HTTP status code is returned, restructuring an error response body, or altering when and how an event fires breaks every client that handles those codes, shapes, or events.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <p style="margin:.6rem 0 .25rem;font-size:.75rem;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;">Parallel window</p>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.15 &middot; Release a new major version of the contract</strong><div class="sub">If the change is breaking, do not modify the existing contract version. Release a new major version. The old version must stay live and functional for existing clients until the deprecation window closes.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.16 &middot; Run both versions in parallel &mdash; window length recorded before shipping</strong><div class="sub">The old and new contract versions run simultaneously for a deprecation window. The length of that window is decided and written down before the new version ships, not after. A window with no recorded length is not a window.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.17 &middot; Publish migration guidance for every client</strong><div class="sub">Every client named in 4.5 must receive written migration guidance: what to change, what the new shape is, and by when. Guidance posted in one place that not every client reads is not complete migration guidance.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <p style="margin:.6rem 0 .25rem;font-size:.75rem;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;">Data migration</p>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.18 &middot; Data migration &mdash; work through every check below</strong><div class="sub">If this change alters a table schema or data shape, there is a migration. No migration ships without every check below completed.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.19 &middot; Write what the migration does</strong><div class="sub">Write exactly what the migration does: which tables it touches, which columns it adds, removes, or transforms, and in what order the steps run. A schema change with no written migration plan is not ready to ship.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.20 &middot; State whether the migration is reversible</strong><div class="sub">Can this migration be rolled back without data loss? Write the answer explicitly. If it is not reversible, name what makes it irreversible and what the forward-recovery path is if the deployment must be undone. An irreversible migration with no recovery path is a production risk. Note: past the development stage, true rollback is rarely possible &mdash; invest in roll-forward discipline and verified backups.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.21 &middot; State what happens to existing rows</strong><div class="sub">Every row present before the migration runs must end up in a valid state after it. Write what happens to each affected column for existing rows: default value applied, backfill computed, column nulled, rows deleted, or rows left unchanged. No existing row may be left in an invalid or undefined state.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.22 &middot; Test on staging with a production-size dataset</strong><div class="sub">Run the migration on a staging environment loaded with a production-size or production-snapshot dataset. Time it. Watch for lock waits. A fast result on a small table is not evidence about a large one. The migration does not ship until it has passed at real scale.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.23 &middot; Take and verify a backup immediately before the migration</strong><div class="sub">A database backup must exist and be verified before the migration runs. Verification means the backup has been restored, timed, and validated &mdash; not just confirmed present. An unverified backup is not a backup. Confirm point-in-time recovery is available and that the recovery window covers the migration window.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.24 &middot; Write the rollback script and exercise it on real data</strong><div class="sub">Write the rollback script before the migration ships. Run it against a copy of real data to confirm it works and measure how long it takes. An untested rollback does not exist as an option. If the migration is irreversible, document the roll-forward procedure instead.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.25 &middot; Assess locking and set a lock timeout</strong><div class="sub">Identify what locks the migration statement holds and for how long. Set a lock timeout of ≤ 5 seconds so the migration fails instead of queuing traffic behind it. A changeset that blocks writes for more than 5 seconds at production row counts is rewritten. Use online index builds and deferred constraint validation where the engine supports them (Example: CREATE INDEX CONCURRENTLY and NOT VALID on PostgreSQL).</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.26 &middot; Backfill large tables in batched, restartable jobs</strong><div class="sub">Never backfill a large table with one big UPDATE in the migration file. Write a separate batched job that processes a few thousand rows per transaction, sleeps between batches, and is idempotent so a crash resumes where it stopped without double-writing. A backfill inlined into a migration file cannot be throttled, paused, or resumed.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.27 &middot; Use expand-and-contract for renames and removals</strong><div class="sub">Never rename or remove a column in a single release. The safe sequence is: add the new column, backfill it, switch all reads and writes to it, then remove the old column in a later release after a soak period. Old and new application versions must never require different schemas at the same time.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.28 &middot; Delay destructive steps &mdash; never drop in the same release</strong><div class="sub">Do not drop a column or table in the same release that stops using it. Stop using it first, let the application run in production without it, soak for at least a few days, then drop in a follow-up release. For tables, rename-then-drop: rename first to catch any remaining references before the drop.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.29 &middot; One schema change per migration file</strong><div class="sub">Each migration file makes exactly one schema change. Bundling multiple changes into one file makes rollback all-or-nothing, makes the migration harder to review, and makes failures harder to diagnose. Keep changes atomic and independently reversible.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.30 &middot; Verify backfilled data before switching reads to it</strong><div class="sub">After the backfill completes, confirm the new fields are populated correctly and consistent with the source before switching any read path to them. A switch to an incomplete or inconsistent backfill silently corrupts reads.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.31 &middot; Monitor during the migration and set an error-rate threshold</strong><div class="sub">Watch transaction duration, lock waits, replication lag, CPU and I/O, and application error rates throughout the migration window. Define the error-rate threshold before the migration runs. If the threshold is crossed, stop and roll forward or back &mdash; do not wait and hope.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <p style="margin:.6rem 0 .25rem;font-size:.75rem;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;">Downstream impact</p>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.32 &middot; List tests that need to change</strong><div class="sub">Every automated test that covers this feature or any feature in its dependency chain must be re-evaluated. List the specific tests that need to be updated or deleted. Do not assume existing tests still pass.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.33 &middot; List acceptance criteria that need rewriting</strong><div class="sub">Any acceptance criterion that references a field, endpoint, behaviour, or rule affected by this change must be rewritten to match the new reality. A passing test against a stale criterion gives false confidence.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.34 &middot; Record the decision</strong><div class="sub">Every impact finding ends in a decision: accept the risk, mitigate it, or block the feature until it is resolved. Write the decision, who made it, and when. A finding with no recorded decision is unresolved.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.35 &middot; Estimate stored-data volume for every new table</strong><div class="sub">For any table this feature creates or grows, write two estimates: expected row count at launch, and expected row count after twelve months. These estimates drive indexing decisions, pagination strategy, and query cost planning. A table with no volume estimate is a table whose performance will be a surprise in production.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <p style="margin:.6rem 0 .25rem;font-size:.75rem;font-weight:600;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;">Additive changes</p>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.36 &middot; Additive changes are safe &mdash; confirm all three before skipping deprecation</strong><div class="sub">Adding an optional field, a new endpoint, or a new enum value that existing clients never see is not a breaking change. Confirm each of the three conditions below separately. If all three are true, no deprecation window is needed &mdash; record the confirmation so the team does not over-block work.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.37 &middot; No existing field removed</strong><div class="sub">Confirm that no field present in the current contract has been removed or renamed. Any removal or rename, however minor, makes the change breaking &mdash; it does not qualify as purely additive.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.38 &middot; No existing parameter made required</strong><div class="sub">Confirm that no previously optional parameter has been made required. Any existing caller that omits that parameter will break the moment this change is live.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>4.39 &middot; No existing behaviour altered</strong><div class="sub">Confirm that existing clients calling the same endpoint with the same inputs get the same result as before. If the response shape, status code, side effects, or event behaviour has changed for any existing input, the change is not purely additive.</div></div>
+          <div class="check-where">feature doc</div>
+        </li>
+      </ul>
+    </div>
+
+    <p style="margin:1rem 0 .5rem;font-size:.8rem;font-weight:600;color:#0D7FBF;letter-spacing:.03em;">12 &middot; LAUNCH Notes &mdash; how we will know it worked and how it reaches users</p>
+      <p style="margin:0 0 .75rem;font-size:.88rem;">Analytics, success metric and rollout are designed with the spec, not after launch. Three short records; each has an owner.</p>
+      <ul class="check-list" style="margin-bottom:.5rem;">
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>12.1 &middot; Analytics events listed with stable codes</strong><div class="sub">Every event this feature emits, with the code used in queries (ties to Front End ANALYTICS question). No events = no evidence of success.</div></div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>12.2 &middot; Success metric with a number and a date</strong><div class="sub">One business number (usage, conversion, time saved), its target, and the date it will be checked (ties to Handoff Checklist HC.5).</div></div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>12.3 &middot; Rollout line recorded</strong><div class="sub">Feature flag on or off at ship, staged percentage if any, kill-switch owner (ties to Deployment DP1.6 and DP2.9).</div></div>
+        </li>
+        <li>
+          <div class="check-icon"></div>
+          <div class="check-label"><strong>12.4 &middot; Post-launch review date set</strong><div class="sub">A calendar date to read the success metric and decide keep, iterate or remove. Features without a review date rot silently.</div></div>
+        </li>
+      </ul>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
