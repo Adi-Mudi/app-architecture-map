@@ -56,6 +56,9 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; SIGNING TOOL CHOSEN</strong><div class="sub">The artifact signing approach is chosen in an ADR (Example: Sigstore keyless signing, KMS-held keys) (MADR 4.0 · NIST SSDF PO.3 · Sigstore).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; SBOM TOOL AND FORMAT CHOSEN</strong><div class="sub">The SBOM generator and format are chosen in an ADR and cover back-end image, Android bundle and web build (Example: Syft, cdxgen; CycloneDX) (MADR 4.0 · NIST SSDF PO.3 · CycloneDX 1.6).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DEPLOY VERIFICATION POINT CHOSEN</strong><div class="sub">Where signatures and provenance are verified before deploy is decided (Example: admission policy in the cluster, a pipeline gate) (MADR 4.0 · NIST SSDF PO.3 · SLSA v1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; PIPELINE STAGE ORDER</strong><div class="sub">The release pipeline runs in this order: pinned checkout → dependencies from the proxy → build → tests → SBOM → scans → sign → attest → publish → verify at deploy (SLSA v1.2 · NIST SSDF PW.6 · PS.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; BUILD ONCE, PROMOTE</strong><div class="sub">The same artifact digest is promoted from staging to production; rebuilding for production = 0 (SLSA v1.2 · DORA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; AI-BOM IF MODELS SHIP</strong><div class="sub">If the product ships or calls AI models, models and datasets are listed in an AI bill of materials (CycloneDX 1.6 (ML-BOM) · EU CRA (if it applies)).</div></div></li>
       </ul>
     </div>
   </div>
@@ -77,6 +80,12 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; CACHES SPLIT BY TRUST</strong><div class="sub">Build caches are keyed by lockfile hash and not shared between untrusted pull requests and release builds (SLSA v1.2 · CIS Software Supply Chain Security Guide).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; SELF-HOSTED RUNNERS ISOLATED</strong><div class="sub">Self-hosted runners, if any, are ephemeral and never run fork pull requests (SLSA v1.2 Build L3 · CIS Software Supply Chain Security Guide).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; NETWORK LIMITED DURING BUILD</strong><div class="sub">Release build steps reach only the registry proxy and listed hosts (SLSA v1.2 · NIST SSDF PO.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.13 &middot; BUILD AND PUBLISH JOBS SPLIT</strong><div class="sub">Jobs that run tests or third-party code hold no publish or signing credentials; publishing runs in its own job (SLSA v1.2 Build L3 · CIS Software Supply Chain Security Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.14 &middot; CI EXTENSIONS ALLOW-LISTED</strong><div class="sub">Only listed CI actions, plugins and orbs may run; each is pinned by commit SHA (OpenSSF Scorecard Pinned-Dependencies · CIS Software Supply Chain Security Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.15 &middot; BUILD PARAMETERS LIMITED</strong><div class="sub">Release builds accept no free-form parameters that change what is built (SLSA v1.2 Build track).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.16 &middot; TIMESTAMPS FIXED</strong><div class="sub">Builds set a fixed source date (Example: SOURCE_DATE_EPOCH) so output does not depend on build time (Reproducible Builds).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.17 &middot; INFRASTRUCTURE DEFINITIONS SCANNED</strong><div class="sub">Container, cluster and infrastructure definitions are scanned for misconfiguration in the pipeline (Example: Checkov, Trivy config) (CIS Benchmarks · NIST SP 800-190).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.18 &middot; SECURITY GATES BLOCK</strong><div class="sub">Lint, SAST, dependency, secret, image and IaC scans fail the release on findings above the threshold; advisory-only gates = 0 (NIST SSDF PW.7 · PW.8).</div></div></li>
       </ul>
     </div>
   </div>
@@ -99,6 +108,11 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; UNSIGNED ARTIFACTS REFUSED</strong><div class="sub">The deploy step refuses an artifact whose signature or provenance check fails (Sigstore · SLSA v1.2).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>4.12 &middot; RELEASED SBOMS MONITORED</strong><div class="sub">SBOMs of released versions are re-checked against new advisories every day (NIST SSDF RV.1 · EU CRA Annex I Part II).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>4.13 &middot; BUILD LOGS KEPT</strong><div class="sub">Build logs and attestations are kept ≥ 1 year (≥ the product support period if the CRA applies) (NIST SSDF PS.3 · EU CRA (if it applies)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.14 &middot; ARTIFACT REPOSITORY LOCKED</strong><div class="sub">Only the CI identity can write to the artifact repository; tags are immutable; artifacts are scanned on upload (NIST SSDF PS.2 · NIST SP 800-190).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.15 &middot; SIGNATURES LOGGED IN A TRANSPARENCY LOG</strong><div class="sub">Signatures are recorded in a transparency log or an internal append-only log (Sigstore (Rekor) · NIST SSDF PS.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.16 &middot; ANDROID SIGNING SCHEME CURRENT</strong><div class="sub">The release uses APK Signature Scheme v2 or newer, and key rotation lineage is set up (v3) (Android app signing docs · NIST SSDF PS.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.17 &middot; SCAN RESULTS ATTESTED</strong><div class="sub">Test and scan results are attached to the artifact as attestations (in-toto attestations · SLSA v1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.18 &middot; SIGNING KEY COMPROMISE PLAN</strong><div class="sub">A plan covers revoking a compromised signing key, re-signing and telling users (NIST SP 800-57 · NIST SP 800-61r3).</div></div></li>
       </ul>
     </div>
   </div>
