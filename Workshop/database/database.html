@@ -682,7 +682,7 @@ code {
 <script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
 <header class="site-header">
   <div class="site-header-inner">
-    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.280</span>
+    <span class="site-title">App Architecture Map</span><span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:600;color:var(--fg-muted);margin-left:.5rem;">2.5.281</span>
     <nav class="nav-tabs" role="tablist">
 <div class="tab-group tab-group-subnav" id="contractsubnav" role="group" aria-label="Contract sections">
         <button class="nav-tab" data-page="contract" role="tab">Overview</button>
@@ -1359,6 +1359,16 @@ code {
     </svg>
   </div>
 
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">At a glance — levels and groups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#7C5CFC;font-weight:700;">Level 1 · Naming conventions</span> <span style="color:var(--fg-muted);">1 Naming (1.1&ndash;1.18)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 2 · Time, text &amp; types</span> <span style="color:var(--fg-muted);">2 Time zone (2.1&ndash;2.9) &middot; 3 Encoding (3.1&ndash;3.7) &middot; 4 Data types &amp; values (4.1&ndash;4.8)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#BF6C0D;font-weight:700;">Level 3 · Global locks</span> <span style="color:var(--fg-muted);">5 Global locks (5.1&ndash;5.9)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2E9E6B;font-weight:700;">Level 4 · Output &amp; lock</span> <span style="color:var(--fg-muted);">6 Output &amp; lock (6.1&ndash;6.6)</span></div>
+  </div>
+
+  <div class="section-divider"><span>Level 1 — Naming conventions</span></div>
+
   <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
     <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Naming — what convention is locked?</div>
     <ul class="check-list" style="margin-top:.75rem;">
@@ -1375,8 +1385,15 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>1.11</strong><div class="sub">No type encoding in names: never user_id_int or email_text — type lives in the schema, not the name.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.12</strong><div class="sub">Index and constraint names locked: idx_users_email, fk_orders_user_id, pk_users, uq_users_email, chk_* — never auto-generated names.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.13</strong><div class="sub">Cross-table consistency rule: same concept = same column name everywhere (status never means two things).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; IDENTIFIER LENGTH LIMIT</strong><div class="sub">Every name fits the engine limit (PostgreSQL truncates at 63 bytes) with room for idx_ / fk_ prefixes; long names shortened by the abbreviation list, never cut silently (PostgreSQL docs — identifiers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.15 &middot; NAMING RULE SOURCE NAMED</strong><div class="sub">The naming rule cites the guide it follows — ISO/IEC 11179-5 naming principles and a named SQL style guide (e.g. sqlstyle.guide) — so new people apply the same rule (ISO/IEC 11179-5 &middot; sqlstyle.guide — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.16 &middot; APPROVED ABBREVIATIONS LIST</strong><div class="sub">The only allowed short forms (id, url, ip, utc …) are listed once; anything not on the list is spelled in full (ISO/IEC 11179-5 &middot; DAMA-DMBOK2 naming standards).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.17 &middot; SCHEMA (NAMESPACE) NAMES LOCKED</strong><div class="sub">Schema names and their purpose fixed (e.g. app, audit, ref); no objects in the default public schema without a written reason (PostgreSQL docs — schemas &middot; CIS PostgreSQL Benchmark).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.18 &middot; CODE VALUE STYLE LOCKED</strong><div class="sub">Stored status / type codes are stable lowercase snake values (pending, shipped), never display labels; labels live in the app or a lookup table (DAMA-DMBOK2 reference data).</div></div></li>
     </ul>
   </div>
+
+    <div class="section-divider"><span>Level 2 — Time, text &amp; types</span></div>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
     <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Time zone — how is time stored?</div>
@@ -1386,6 +1403,10 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>2.3</strong><div class="sub">Display-only local: front end converts UTC to user local time — DB never stores local wall time.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.4</strong><div class="sub">No DST in database: local times shift twice a year and break duration math — UTC does not.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.5</strong><div class="sub">Multi-user rule: UTC is the shared reference so timestamps from all zones stay comparable.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; DATE-ONLY VALUES AS DATE</strong><div class="sub">Calendar facts with no time of day (birth date, due date) stored as DATE, not as a UTC timestamp, so they never shift a day across zones (ISO 8601 &middot; PostgreSQL docs — date/time types).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; FUTURE LOCAL-TIME EVENTS</strong><div class="sub">Future appointments that must stay at a local wall time store the local time plus an IANA time-zone ID, because zone rules can change before the date (IANA tz database &middot; PostgreSQL community discussion).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; TIME PRECISION LOCKED</strong><div class="sub">One precision for stored times (e.g. microseconds) used by both app and database, so round-trips compare equal (SQL:2011 &middot; PostgreSQL docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; ISO 8601 AT BOUNDARIES</strong><div class="sub">Times leaving or entering the database as text (APIs, CSV, logs) use ISO 8601 / RFC 3339 with an offset or Z (ISO 8601 &middot; RFC 3339).</div></div></li>
     </ul>
   </div>
 
@@ -1396,8 +1417,27 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>3.2</strong><div class="sub">Collation locked with encoding: e.g. en_US.UTF-8 or C.UTF-8 — mismatch causes sort/compare bugs.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.3</strong><div class="sub">Connection encoding UTF-8: client/ORM declares UTF-8 (client_encoding) so the boundary does not corrupt text.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.4</strong><div class="sub">Write encoding + collation into the schema plan doc so migrations and DBAs create tables the same way.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; COLLATION PROVIDER PINNED</strong><div class="sub">Collation provider chosen at database creation — ICU or builtin, not an unpinned OS library — and its version recorded; OS upgrades that change collation trigger a reindex plan (PostgreSQL docs — collation support &middot; PostgreSQL wiki “Locale data changes”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; CASE-INSENSITIVE MATCH RULE</strong><div class="sub">One method locked for values compared without case (email, username): unique index on lower(), citext, or a non-deterministic ICU collation (PostgreSQL docs — collation &middot; citext).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; UNICODE NORMALISATION FORM</strong><div class="sub">Text is normalised to one form (NFC) before storage or comparison, so visually equal strings are equal (Unicode UAX #15).</div></div></li>
     </ul>
   </div>
+
+    <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">4 · Data types &amp; values — which type defaults are locked?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; TEXT TYPE RULE</strong><div class="sub">Text stored as text (or varchar without a guessed length) with a CHECK for real limits; char(n) banned (PostgreSQL wiki “Don&#39;t Do This”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; MONEY TYPE RULE</strong><div class="sub">Money stored as numeric(p,s) or integer minor units with an ISO 4217 currency code column; float and the engine money type banned (PostgreSQL wiki “Don&#39;t Do This” &middot; ISO 4217).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; IDENTITY OVER SERIAL</strong><div class="sub">Auto-numbered keys use GENERATED … AS IDENTITY, not serial (SQL:2003 identity columns &middot; PostgreSQL wiki “Don&#39;t Do This”).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; UUID VERSION LOCKED</strong><div class="sub">If UUID keys are chosen in 5.2, UUIDv7 is the default for index locality; random v4 only for unguessable external tokens (RFC 9562).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; NOT NULL BY DEFAULT</strong><div class="sub">Columns are NOT NULL unless a business reason for “unknown” is written; booleans are NOT NULL with a default — no three-state flags (DAMA-DMBOK2 data quality &middot; ISO/IEC 25012 completeness).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; ENUM STRATEGY LOCKED</strong><div class="sub">One way to store fixed value lists: lookup table, CHECK constraint or native enum — chosen once with the reason (PostgreSQL docs — enumerated types &middot; DAMA-DMBOK2 reference data).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; JSON USE RULE</strong><div class="sub">jsonb only for truly variable parts; any field that is filtered, joined or constrained gets a real column (PostgreSQL docs — JSON types).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; FLOAT USE RULE</strong><div class="sub">Floating point only for measured scientific values; never for money, counts or IDs (IEEE 754 &middot; PostgreSQL docs — numeric types).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 3 — Global locks</span></div>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
     <div class="pill" style="background:#BF6C0D;color:#fff;">5 · Global locks — what is decided once for every table?</div>
@@ -1407,8 +1447,14 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>5.3</strong><div class="sub">Soft-delete default locked: deleted_at + unique-ignores-deleted, OR hard delete — one policy; per-table exceptions named later in Logical.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Denormalization rule locked: normalize by default (3NF); denorm only on measured need with written reason.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Change rule locked: schema changes ship only as versioned migration files — no hand DDL in shared/prod environments.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; ENGINE VERSION + SUPPORT WINDOW</strong><div class="sub">Engine major version locked with its end-of-support date; upgrade owner named before that date (PostgreSQL versioning policy — 5 years per major).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; TENANCY MODEL LOCKED</strong><div class="sub">Single-tenant, pooled (tenant_id + row-level security), bridge (schema per tenant) or silo (database per tenant) — one model with reason (AWS SaaS Lens — tenant isolation &middot; PostgreSQL docs — RLS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; ENGINE DECISION RECORD</strong><div class="sub">Engine, key type and tenancy choices kept as decision records with options compared, criteria and reason (ISO/IEC/IEEE 42010 &middot; ISO/IEC/IEEE 12207 decision management &middot; ADR — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; ON-DEVICE STORE LOCKED</strong><div class="sub">For the Android app: local store (Room over SQLite) or explicit “none”; same naming and UTC rules apply on the device (Android Room docs).</div></div></li>
     </ul>
   </div>
+
+    <div class="section-divider"><span>Level 4 — Output &amp; lock</span></div>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
     <div class="pill" style="background:#0D7FBF;color:#fff;">6 · Output &amp; lock</div>
@@ -1416,7 +1462,9 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>6.1</strong><div class="sub">Every Select line has a written value or explicit default — no blank convention.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>6.2</strong><div class="sub">Conventions recorded in one place (schema-plan / design doc) — engine, naming, time, encoding, global locks together.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>6.3</strong><div class="sub">Owner signed with date. After this: Conceptual follows the lock; changes = new version of Select.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.4</strong><div class="sub">Gate: 1.1–1.13, 2.1–2.5, 3.1–3.4, 5.1–5.5 and 6.1–6.3 ticked → Conceptual opens; ON DELETE and key detail stay in Logical, money/index/audit columns in Physical, migration procedure in Migrations, proof in Verification. Last ID in this subtab.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; CONVENTIONS ENFORCED IN CI</strong><div class="sub">A linter checks names and types on every migration (e.g. SQLFluff rules + Squawk), so the lock is enforced, not only written (SQLFluff &middot; Squawk — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; SELECT REVIEW HELD</strong><div class="sub">The locked conventions were reviewed by the owner and one engineer; findings logged and closed before sign-off (IEEE 1028 &middot; ISO/IEC 20246).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6</strong><div class="sub">Gate: 1.1–1.18, 2.1–2.9, 3.1–3.7, 4.1–4.8, 5.1–5.9 and 6.1–6.5 ticked → Conceptual opens; ON DELETE and key detail stay in Logical, money/index/audit columns in Physical, migration procedure in Migrations, proof in Verification. Last ID in this subtab.</div></div></li>
     </ul>
   </div>
 
@@ -1446,6 +1494,16 @@ code {
     </svg>
   </div>
 
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">At a glance — levels and groups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#7C5CFC;font-weight:700;">Level 1 · Business content</span> <span style="color:var(--fg-muted);">1 Entities (1.1&ndash;1.13) &middot; 2 Relationships (2.1&ndash;2.11)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#BF6C0D;font-weight:700;">Level 2 · Scope boundaries</span> <span style="color:var(--fg-muted);">3 Boundaries (3.1&ndash;3.7)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 3 · Review &amp; deliverable</span> <span style="color:var(--fg-muted);">4 Review, deliverable (4.1&ndash;4.10)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2E9E6B;font-weight:700;">Level 4 · Edge constructs, rules &amp; gate</span> <span style="color:var(--fg-muted);">5 Edge constructs &amp; rules (5.1&ndash;5.11)</span></div>
+  </div>
+
+  <div class="section-divider"><span>Level 1 — Business content</span></div>
+
   <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
     <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Entities — what things exist in the business?</div>
     <ul class="check-list" style="margin-top:.75rem;">
@@ -1457,6 +1515,11 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>1.6</strong><div class="sub">Ownership recorded: team/context that owns each entity (bounded context or product area).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.7</strong><div class="sub">Subtypes noted if used (e.g. Payment → Card / Bank): each subtype has cardinality 1 on both ends of the subtype link.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>1.8</strong><div class="sub">Entity Definition list started: name + purpose sentence for every entity (CDM deliverable).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; SUBJECT AREAS DEFINED</strong><div class="sub">Entities grouped into named subject areas (Customer, Sales, Billing …) each with a one-line definition; large models are drawn per subject area (DAMA-DMBOK2 data modeling &middot; Hoberman — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; DEFINITION QUALITY</strong><div class="sub">Every entity definition is clear, complete and correct, and says what the thing is — not how a screen uses it (ISO/IEC 11179-4 &middot; Hoberman Data Model Scorecard — definitions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; BUSINESS IDENTITY RULE</strong><div class="sub">For each main entity the business rule that tells two instances apart is written (e.g. one Customer per email) — a business fact, not a key column (DAMA-DMBOK2 &middot; classic ER).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; SYSTEM OF RECORD MARKED</strong><div class="sub">Entities this database copies from another system are marked as copies with their source; the rest are owned here (DAMA-DMBOK2 reference &amp; master data).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; LIFECYCLE STATES NAMED</strong><div class="sub">Main entities list their business states (draft → placed → shipped → closed) from Inputs; state names match the Glossary (UML state machine &middot; BABOK v3 state modelling).</div></div></li>
     </ul>
   </div>
 
@@ -1471,8 +1534,13 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>2.6</strong><div class="sub">Orphan check: every entity participates in at least one relationship or has a written reason it stands alone.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.7</strong><div class="sub">Sample-row test: 3–5 imaginary rows fit every relationship without contradiction.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.8</strong><div class="sub">Relationship direction matches business language (Order places LineItem, not LineItem places Order).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; READS BOTH WAYS</strong><div class="sub">Each relationship reads as a sentence in both directions (“each Customer may place many Orders; each Order must be placed by one Customer”) (Barker / Oracle CASE ER notation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; BOUNDED CARDINALITY NUMBERED</strong><div class="sub">Where the business sets a hard limit (max 5 addresses, exactly 2 parents) the number is written, not just “many” (classic ER min/max notation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; TIME-VARIANT LINKS FLAGGED</strong><div class="sub">Relationships that change over time and need history (Customer lives at Address since …) are flagged for temporal design in Logical (SQL:2011 temporal &middot; DAMA-DMBOK2).</div></div></li>
     </ul>
   </div>
+
+    <div class="section-divider"><span>Level 2 — Scope boundaries</span></div>
 
   <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
     <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Boundaries — what Conceptual must NOT contain</div>
@@ -1487,6 +1555,8 @@ code {
     </ul>
   </div>
 
+    <div class="section-divider"><span>Level 3 — Review &amp; deliverable</span></div>
+
   <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
     <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Review, deliverable &amp; gate</div>
     <ul class="check-list" style="margin-top:.75rem;">
@@ -1497,10 +1567,15 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>4.5</strong><div class="sub">Traceability: each entity/relationship maps back to Inputs scope or a requirement ID (or “derived — why”).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>4.6</strong><div class="sub">Version pinned: CDM version + date; mid-design changes = new version, not silent edits.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>4.7</strong><div class="sub"><strong>DrawDB in use</strong> — Conceptual ERD drawn and maintained in DrawDB; export only after this level locks (chosen draw tool).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; SCORECARD REVIEW</strong><div class="sub">Model graded on the scorecard categories — requirements fit, completeness, structure, readability, definitions, enterprise consistency — with score and actions recorded (Hoberman Data Model Scorecard — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; QUERY WALK-THROUGH</strong><div class="sub">Each top query from Inputs is walked across the diagram; every query finds its path through named relationships (AWS data-modeling guidance — community &middot; DAMA-DMBOK2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; CRUD COVERAGE</strong><div class="sub">Every entity is created by some feature and read by some feature; entities nobody writes or reads are questioned (BABOK v3 CRUD matrix).</div></div></li>
     </ul>
   </div>
 
-    <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+      <div class="section-divider"><span>Level 4 — Edge constructs, rules &amp; gate</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
     <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Edge constructs — weak, self, subtypes, rules</div>
     <ul class="check-list" style="margin-top:.75rem;">
       <li><div class="check-icon"></div><div class="check-label"><strong>5.1</strong><div class="sub">Weak entity used only when it cannot exist without an owner (Room needs Building) — owner + identifying link marked; no surrogate invented here.</div></div></li>
@@ -1509,7 +1584,11 @@ code {
       <li><div class="check-icon"></div><div class="check-label"><strong>5.4</strong><div class="sub">Entity and relationship names match Glossary / Inputs terms — no synonyms (Customer not Client if Glossary says Customer).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.5</strong><div class="sub">Inclusion / filter rules recorded when they change meaning (only completed orders; only active tenants) — business rule next to the relationship or entity.</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.6</strong><div class="sub">Relationship attributes kept minimal (e.g. Enrollment date) — only when they define the link; full attributes stay in Logical.</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.7</strong><div class="sub">Gate: groups 1–5 all ticked → open <strong>Logical</strong> (tables, keys, ON DELETE, 3NF). Last ID in this subtab.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; CONSISTENCY BOUNDARY MARKED</strong><div class="sub">Entities that must change together in one business transaction are grouped (aggregate), with one root entity named (Evans, Domain-Driven Design — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; BUSINESS RULES CATALOGUED</strong><div class="sub">Each business rule on the model is one sentence with an ID, source and owner, kept beside the diagram (Business Rules Manifesto &middot; BABOK v3 business rules analysis).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; PERSONAL DATA ENTITIES FLAGGED</strong><div class="sub">Entities holding personal or special-category data are marked on the CDM so Governance can design protection (GDPR Art. 25 &middot; Art. 30).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; STANDARD CODE ENTITIES</strong><div class="sub">Lookup entities for country, currency and language are tied to their code standard (ISO 3166 &middot; ISO 4217 &middot; ISO 639).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.11</strong><div class="sub">Gate: groups 1–5 all ticked → open <strong>Logical</strong> (tables, keys, ON DELETE, 3NF). Last ID in this subtab.</div></div></li>
     </ul>
   </div>
 
