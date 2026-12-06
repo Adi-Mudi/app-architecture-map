@@ -1,0 +1,205 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Observability Design · Metrics &amp; Traces</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="obs-metrics" class="page visible" role="tabpanel">
+  <h1>Metrics &amp; Traces</h1>
+  <p class="lead">Numbers that show health over time and traces that show where one request spent its time. Four levels: decisions &rarr; service metrics and traces &rarr; error handling and data quality &rarr; errors and freeze. What to decide and check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Metrics &amp; Traces — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-obsmetrics" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-obsmetrics" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVEL 1 — Decide</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">names + sampling</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obsmetrics)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVELS 2–3 — Measure</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">RED / USE + spans + errors</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obsmetrics)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">FREEZE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: metric and sampling decisions → service metrics and traces → error handling and data quality → errors and freeze. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('omt-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Metric and trace decisions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Naming, instruments, aggregation, cardinality and sampling.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('omt-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Service metrics &amp; traces</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What every service measures and how requests are traced.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('omt-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Error handling &amp; data quality</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How failures show up in metrics and traces, and how bad data is caught.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('omt-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known metric and trace mistakes ruled out, then freeze.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="omt-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Metric and trace decisions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided first.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Mandatory metric decisions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; METRIC NAMESPACED &amp; CONSISTENT</strong><div class="sub">prefix_feature_unit pattern (e.g. api_login_duration_seconds) when exported to Prometheus; OpenTelemetry semantic names (http.server.request.duration) at the source. One naming scheme app-wide so queries compose (OpenTelemetry semantic conventions &middot; Prometheus naming best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; NAME TRANSLATION</strong><div class="sub">How OpenTelemetry dotted names reach the backend is decided once: Prometheus 3 UTF-8 names, or underscores plus unit and _total suffixes (OpenTelemetry Prometheus compatibility &middot; Prometheus UTF-8 guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; INSTRUMENT TYPES</strong><div class="sub">Counter, up-down counter, histogram or gauge chosen per metric (OpenTelemetry Metrics API).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; HISTOGRAMS FOR LATENCY</strong><div class="sub">Latency recorded as histograms (explicit or exponential buckets), never as averages only (OpenTelemetry Metrics &middot; Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; EXPONENTIAL HISTOGRAMS</strong><div class="sub">Base-2 exponential histograms (Prometheus native histograms) preferred for latency where the backend supports them; fixed buckets otherwise (OpenTelemetry Metrics data model &middot; Prometheus native histograms).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; BUCKETS COVER THE TARGET</strong><div class="sub">Fixed bucket boundaries include the SLO latency threshold exactly (Prometheus docs histograms and summaries).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; UNITS</strong><div class="sub">UCUM units on every metric (s, By, {request}) (OpenTelemetry semantic conventions &middot; UCUM).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; TEMPORALITY</strong><div class="sub">Cumulative or delta temporality chosen per backend (OpenTelemetry Metrics data model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; VIEWS</strong><div class="sub">SDK views drop unused attributes, rename where needed and set bucket boundaries (OpenTelemetry Metrics SDK views).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; COLLECTION INTERVAL</strong><div class="sub">Export or scrape interval set (e.g. 15–60 s) and the same for all services (OpenTelemetry Metrics SDK &middot; Prometheus docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; CARDINALITY BOUNDED</strong><div class="sub">Never label metrics with user IDs, emails or unbounded values — unbounded labels melt the metrics system (OpenTelemetry Metrics &middot; Prometheus docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; CARDINALITY BUDGET</strong><div class="sub">Maximum series per metric and per service written (OpenTelemetry SDK cardinality limits &middot; FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; EXEMPLARS</strong><div class="sub">Latency metrics carry exemplar trace IDs so a spike opens an example trace (OpenMetrics exemplars).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; OUTPUT</strong><div class="sub">One line recorded: &#8220;Metrics: naming ___, histograms ___; Traces: sampling ___&#8221; (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Sampling &amp; trace decisions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; SAMPLING POLICY</strong><div class="sub">Head-based sampling rate for normal traffic, always keep errors and slow traces — debuggable when it matters, cheap when it does not. Tail sampling in the Collector where needed (OpenTelemetry sampling &middot; OpenTelemetry tail sampling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; PARENT-BASED SAMPLER</strong><div class="sub">The root decides (ratio-based); every child follows the parent’s decision (OpenTelemetry trace SDK samplers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; SAMPLING PROBABILITY RECORDED</strong><div class="sub">Sampling probability recorded with each span so counts can be scaled back up (OpenTelemetry TraceState probability sampling (development)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; RED FROM ALL REQUESTS</strong><div class="sub">Rate, error and duration metrics computed from every request (in-process, or a span-metrics connector before sampling), never from sampled traces (OpenTelemetry Collector spanmetrics connector).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; TAIL POLICIES</strong><div class="sub">Tail rules written: keep all errors, keep traces slower than the threshold, keep named routes, sample the rest by ratio (OpenTelemetry tail sampling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; SPAN LIMITS</strong><div class="sub">Limits set for attribute count and length, events and links per span (OpenTelemetry trace SDK span limits).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; TRACE RETENTION</strong><div class="sub">How long traces are kept, shorter than metrics (FinOps Framework).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="omt-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Service metrics &amp; traces</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Applies to every service and worker in scope.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Service metrics</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; STANDARD METRICS FIRST</strong><div class="sub">Semantic-convention metrics used before custom ones (http.server.request.duration, db.client.operation.duration, messaging metrics) (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; RED PER OPERATION</strong><div class="sub">Rate, errors and duration per API operation (RED method (Wilkie)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; USE PER RESOURCE</strong><div class="sub">Utilisation, saturation and errors for CPU, memory, connection pools and queues (USE method (Gregg)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; GOLDEN SIGNALS PER SERVICE</strong><div class="sub">Latency, traffic, errors and saturation per user-facing service (Google SRE book Ch.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ERROR.TYPE ON DURATION</strong><div class="sub">Duration metrics carry error.type on failures, so error rate and latency come from one histogram (OpenTelemetry HTTP metrics semconv).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; SATURATION SIGNALS</strong><div class="sub">Queue depth, pool wait time, worker usage and rate-limit rejections measured (Google SRE book Ch.6 &middot; USE method (Gregg)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; DEPENDENCY METRICS</strong><div class="sub">Database pool, cache hit rate, queue lag and vendor latency (OpenTelemetry semantic conventions database and messaging).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; RESILIENCE METRICS</strong><div class="sub">Retry count, circuit-breaker state and fallback count per dependency (Google SRE book Ch.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; BUSINESS METRICS</strong><div class="sub">Orders per minute, sign-ups, payment success rate for the critical journeys (Observability Engineering (Majors et al.)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; JOB METRICS</strong><div class="sub">Success, failure, duration and last-success time for every job and cron (Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; RUNTIME METRICS</strong><div class="sub">Garbage collection, threads and event-loop lag (OpenTelemetry semantic conventions runtime).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; SLI METRIC DEFINED</strong><div class="sub">For each SLI the exact metric, filter and good / total rule is written (Google SRE Workbook Ch.2).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Traces</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; ROOT SPAN AT THE EDGE</strong><div class="sub">The first server span starts at the edge (gateway or first service) so queueing time is inside the trace (OpenTelemetry semantic conventions HTTP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; SPAN PER LAYER ON CRITICAL JOURNEYS</strong><div class="sub">Login and the core feature get spans at controller, service and repository so a slow request shows exactly which hop is slow (OpenTelemetry Traces).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; CONTEXT PROPAGATED OUTBOUND</strong><div class="sub">The trace context travels in headers of every outbound call and every message (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; SPAN NAMING</strong><div class="sub">Low-cardinality span names: &#8220;{method} {route}&#8221;, &#8220;{operation} {destination}&#8221; (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; ROUTE TEMPLATE</strong><div class="sub">http.route holds the route template (/orders/{id}), never the raw path (OpenTelemetry semantic conventions HTTP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; SPAN KIND AND STATUS</strong><div class="sub">Span kind set; status Error on failure with error.type, the exception recorded as a log-based event linked to the span (span events API is being deprecated) (OpenTelemetry spec trace API &middot; OpenTelemetry 2026 span events deprecation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; DEPENDENCY CALL SPANS</strong><div class="sub">Every database, cache, queue and vendor call is a CLIENT or PRODUCER span with server.address (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; ASYNC LINKS</strong><div class="sub">Consumer spans link to the producer context (OpenTelemetry semantic conventions messaging).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; BATCH LINKS</strong><div class="sub">Batch and fan-in work carries span links to each source trace (OpenTelemetry spec trace API).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; LONG WORK SPLIT</strong><div class="sub">Long jobs split into child spans per step, not one span lasting hours (OpenTelemetry spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; DATABASE SPANS SAFE</strong><div class="sub">Query text sanitised — no literal values or personal data (OpenTelemetry semantic conventions database &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.12 &middot; NO SENSITIVE ATTRIBUTES</strong><div class="sub">url.query, headers and bodies redacted from spans (OpenTelemetry semantic conventions HTTP &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.13 &middot; KEY ATTRIBUTES ON ROOT SPANS</strong><div class="sub">Tenant tier, app version and feature flag on root spans for slicing (Observability Engineering (Majors et al.)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.14 &middot; TRACE TO LOGS LINK</strong><div class="sub">From a trace, the logs of the same trace_id are one click away (OpenTelemetry spec).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="omt-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Error handling &amp; data quality</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Failures must be measured, not lost.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Metric and trace error handling</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; FAILED REQUESTS STILL TIMED</strong><div class="sub">Duration recorded for failed and timed-out requests too (OpenTelemetry HTTP metrics semconv).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; TIMEOUTS DISTINCT</strong><div class="sub">Timeouts and cancellations get their own error.type value (OpenTelemetry semantic conventions error registry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; CARDINALITY OVERFLOW WATCHED</strong><div class="sub">When the SDK cardinality limit is hit, the overflow series is counted and alerted (OpenTelemetry Metrics SDK cardinality limits).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; MISSING DATA RULE</strong><div class="sub">No data is treated as unknown, not healthy; absent metrics raise their own alert (Prometheus docs alerting &middot; Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; COUNTER RESETS HANDLED</strong><div class="sub">Rates computed with reset-aware functions so restarts do not create spikes (Prometheus docs querying).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; CLOCK SKEW GUARD</strong><div class="sub">Spans timed with one host clock; negative or impossible durations flagged (ISO/IEC 27001 A.8.17 &middot; OpenTelemetry spec).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="omt-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each error line = confirm it is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common metric and trace errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; AVERAGES ONLY</strong><div class="sub">Mean latency hides the slow tail users feel (Google SRE book Ch.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; USER ID AS LABEL</strong><div class="sub">Series count grows with users (OpenTelemetry Metrics).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; IDS IN SPAN NAMES</strong><div class="sub">Every span name unique, so nothing aggregates (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; BROKEN TRACES</strong><div class="sub">A hop without propagation splits the trace in two (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; HEAD SAMPLING DROPS ERRORS</strong><div class="sub">The failing requests are the ones thrown away (OpenTelemetry tail sampling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; METRICS WITHOUT UNITS</strong><div class="sub">Seconds and milliseconds mixed on one chart (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; AVERAGED PERCENTILES</strong><div class="sub">Percentiles from ≥ 2 instances averaged instead of computed from merged histograms (Prometheus docs histograms and summaries).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; RAW PATH AS ROUTE</strong><div class="sub">Every URL becomes its own series and span name (OpenTelemetry semantic conventions HTTP).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; METRICS FROM SAMPLED TRACES</strong><div class="sub">Error rate computed from the 10% of traces kept (OpenTelemetry Collector spanmetrics connector).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; BUCKETS MISS THE SLO</strong><div class="sub">No bucket boundary at the latency target, so the SLI is guessed (Prometheus docs histograms and summaries).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; NO DEPENDENCY SPANS</strong><div class="sub">Slow vendor or database calls are invisible inside one long span (OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.12 &middot; CUSTOM METRIC SPRAWL</strong><div class="sub">Hundreds of custom metrics nobody queries (FinOps Framework).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Freeze gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; LEVEL 1 ALL DECIDED</strong><div class="sub">Items 1.1–1.14 ticked (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 2–6 ticked; no unchecked item remains (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; SIGNED</strong><div class="sub">SRE / ops lead and back-end lead signed one version. Then tag: frozen. Any later change = new version + re-run (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Observability Design · Platform &amp; Cost</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="obs-platform" class="page visible" role="tabpanel">
+  <h1>Platform, Cost &amp; Governance</h1>
+  <p class="lead">Where telemetry lives, who may see it, what it may cost and how its schema changes. Four levels: decisions &rarr; cost and access &rarr; reliability and governance &rarr; errors and freeze. What to decide and check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Platform &amp; Cost — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-obsplatform" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-obsplatform" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVEL 1 — Decide</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">backend + exit</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obsplatform)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVELS 2–3 — Run</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">cost + access + governance</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obsplatform)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">FREEZE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: decisions → cost and access → reliability and governance → errors and freeze. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('opl-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Platform decisions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Where telemetry lives, who runs it and how we could leave.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('opl-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Cost &amp; access</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Keeping telemetry affordable and readable only by the right people.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('opl-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Reliability &amp; governance</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The observability platform runs as a product, and its schema changes under control.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('opl-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known platform mistakes ruled out, then freeze.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="opl-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Platform decisions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided first.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Mandatory decisions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; BACKEND CHOICE</strong><div class="sub">Storage and query backend chosen per signal (self-hosted or SaaS) with reason (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; BUILD VS BUY</strong><div class="sub">Self-hosted and SaaS compared on cost, skills, operating load, residency and scale; result kept as an ADR (ISO/IEC/IEEE 42010 &middot; ADR (Nygard)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; NATIVE OTLP INGEST</strong><div class="sub">Each chosen store accepts OTLP directly or through the Collector without proprietary agents (OpenTelemetry spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; QUERY LANGUAGES</strong><div class="sub">Query languages per signal named (e.g. PromQL, LogQL, TraceQL, SQL); dashboards and alerts written in them (CNCF TAG Observability whitepaper).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; OPEN-STANDARD EXIT</strong><div class="sub">OTLP-based pipeline so the backend can be replaced without code changes (OpenTelemetry spec &middot; ISO/IEC 19941).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; EXIT PLAN</strong><div class="sub">Export format, notice period, data return and switching costs written; switching charges limited by law (direct cost now, none from 12 January 2027 in the EU) (EU Data Act Ch. VI (switching) &middot; ISO/IEC 19941).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; VENDOR DUE DILIGENCE</strong><div class="sub">SaaS vendor checked: ISO/IEC 27001 or SOC 2 report, data processing agreement, sub-processors, breach notice terms (ISO/IEC 27001 A.5.19–A.5.21 &middot; GDPR Art. 28).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; HOSTING AND REGION</strong><div class="sub">Where telemetry is stored and how residency rules are met (GDPR Ch. V).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; PRODUCTION SEPARATE</strong><div class="sub">Production telemetry in its own tenant, project or account, apart from non-production (ISO/IEC 27001 A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; ACCESS MODEL</strong><div class="sub">Single sign-on, roles per team, least privilege (ISO/IEC 27001 A.5.15 &middot; ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; COST BUDGET</strong><div class="sub">Monthly ceiling per signal with a named owner (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; OUTPUT</strong><div class="sub">One line recorded: &#8220;Backend ___, region ___, budget ___&#8221; (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="opl-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Cost &amp; access</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">The bill and the access list are designed, not discovered.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Cost &amp; volume</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; COST DRIVERS KNOWN</strong><div class="sub">Pricing drivers listed per store: ingest GB, indexed volume, active series, retention, query scans, users or hosts (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; VOLUME ESTIMATE</strong><div class="sub">Expected events per second, metric series and GB per day per signal (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; RETENTION TIERS</strong><div class="sub">Hot, warm and cold durations per signal (NIST SP 800-92r1 draft &middot; FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; SAMPLING FOR COST</strong><div class="sub">Tail sampling keeps errors and slow traces; span-derived metrics computed before sampling (OpenTelemetry tail sampling).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; CARDINALITY LIMITS ENFORCED</strong><div class="sub">Limits set in SDK and Collector; new high-cardinality labels raise a warning (OpenTelemetry SDK cardinality limits).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; VOLUME CONTROLS</strong><div class="sub">Per-service ingest limits in the Collector; debug data dropped at the source in production (OpenTelemetry Collector docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; LOGS TO METRICS</strong><div class="sub">Log lines above 1,000 per minute that are only counted become metrics instead of stored lines (OpenTelemetry Collector docs connectors &middot; FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; COST ALLOCATION</strong><div class="sub">Telemetry cost visible per team and service (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; UNIT COST</strong><div class="sub">Telemetry cost per request or per active user and its share of infrastructure cost tracked against a written target (FinOps Framework unit economics).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; COST DATA FORMAT</strong><div class="sub">Observability billing data exported in FOCUS so it joins cloud and SaaS spend (FinOps FOCUS 1.2+).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; BUDGET ALERTS</strong><div class="sub">Forecast and alerts at set shares of the budget (e.g. 50%, 80%, 100%) to the budget owner (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; COMMITMENTS KNOWN</strong><div class="sub">Contract commitments, overage prices and true-up dates recorded (FinOps FOCUS 1.3 commitments &middot; FinOps Framework).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Access &amp; security</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; ROLE MATRIX</strong><div class="sub">Roles (viewer, editor, admin, security, auditor) per team written as a matrix (ISO/IEC 27001 A.5.15 &middot; A.5.18).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; SSO AND MFA</strong><div class="sub">Single sign-on with multi-factor authentication; no shared accounts (ISO/IEC 27001 A.8.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; SENSITIVE VIEWS RESTRICTED</strong><div class="sub">Audit, security and personal-data views limited to named roles; their use is logged (ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; KEYS SEPARATED</strong><div class="sub">Ingest and query keys separate, least-privilege, kept in a secret store and rotated (OWASP Secrets Management Cheat Sheet &middot; ISO/IEC 27001 A.5.17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ENCRYPTED AT REST</strong><div class="sub">Telemetry stores encrypted at rest; transport already TLS (ISO/IEC 27001 A.8.24).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; PLATFORM AUDIT LOG</strong><div class="sub">Changes to alerts, dashboards, retention and access are themselves logged (ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; ACCESS REVIEW</strong><div class="sub">Access reviewed on a fixed cadence and removed on role change (ISO/IEC 27001 A.5.18).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="opl-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Reliability &amp; governance</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Monitoring must keep working when production does not.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Platform reliability</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; PIPELINE REDUNDANCY</strong><div class="sub">Collector gateway redundant; buffering on backend failure (OpenTelemetry Collector docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; MONITOR THE MONITOR</strong><div class="sub">An independent watchdog proves alerting itself works (dead-man's switch) (Google SRE book &middot; Prometheus Watchdog).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; TELEMETRY LOSS BUDGET</strong><div class="sub">Accepted data-drop rate written and watched (OpenTelemetry Collector docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; PLATFORM SLOS</strong><div class="sub">The platform has its own SLOs: ingest delay, query availability, alert delivery time (Google SRE Workbook &middot; Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; SEPARATE FAILURE DOMAIN</strong><div class="sub">Monitoring does not share a failure domain (cluster, region, account) with what it monitors (Google SRE book Ch.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; DEGRADED MODE</strong><div class="sub">What still works when the backend is down is written: local buffers, a second alert path (OpenTelemetry Collector docs &middot; Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; CONFIG RESTORABLE</strong><div class="sub">Dashboards, alerts and SLOs restorable from the repo after loss of the backend (ISO/IEC 27001 A.8.13 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; CAPACITY PLAN</strong><div class="sub">Storage growth and query load planned for self-hosted stores (ISO/IEC 20000-1 capacity management).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Governance</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; TELEMETRY SCHEMA VERSIONED</strong><div class="sub">Attribute and metric changes go through change control; renames announced (OpenTelemetry schema files &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; REGISTRY CHECK IN CI</strong><div class="sub">Telemetry registry validated and diffed against the baseline on every change (e.g. Weaver registry check) (OpenTelemetry Weaver).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; LIVE CHECK PLANNED</strong><div class="sub">Emitted telemetry validated against the registry during tests (OpenTelemetry Weaver live-check).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; SEMCONV UPGRADE PLAN</strong><div class="sub">Semantic-conventions upgrades planned with schema URL and migration of dashboards and alerts (OpenTelemetry schema files &middot; OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; DEPRECATION NOTICE</strong><div class="sub">Removing or renaming a metric or attribute announced with a notice period; affected dashboards and alerts listed (OpenTelemetry semantic conventions stability &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; OWNER LABEL EVERYWHERE</strong><div class="sub">Every metric, dashboard and alert carries a team owner label (ISO/IEC 20000-1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; PLATFORM AS PRODUCT</strong><div class="sub">Platform team publishes a roadmap and support terms for service teams (Team Topologies &middot; CNCF Platforms whitepaper).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; REVIEW CADENCE</strong><div class="sub">Standards, budgets and SLOs reviewed on a fixed cadence (e.g. quarterly) (ISO/IEC 20000-1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; MATURITY TARGET</strong><div class="sub">Current and target observability maturity written (Grafana observability maturity model &middot; CNCF TAG Observability whitepaper).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; AI FEATURE TELEMETRY</strong><div class="sub">If the app uses AI models: GenAI conventions piloted and prompts never logged with personal data (OpenTelemetry semantic conventions GenAI (development)).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="opl-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each error line = confirm it is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common platform errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; SURPRISE BILL</strong><div class="sub">Ingest cost found on the invoice (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; TOOL SPRAWL</strong><div class="sub">Five tools, none complete (CNCF TAG Observability whitepaper).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; EVERYONE ADMIN</strong><div class="sub">Anyone can delete dashboards or read all logs (ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; NO WATCHDOG</strong><div class="sub">Alerting silently broken for weeks (Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; RETENTION FOREVER</strong><div class="sub">Cost and privacy risk grow without limit (GDPR Art. 5(1)(e)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; NO EXIT PLAN</strong><div class="sub">Leaving the vendor means rewriting every dashboard and losing history (EU Data Act Ch. VI (switching)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; SHARED FATE</strong><div class="sub">Monitoring runs in the same cluster that fails (Google SRE book Ch.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; QUERY KEY IN THE CLIENT</strong><div class="sub">A key that can read telemetry shipped inside the web or Android app (OWASP Secrets Management Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; PRODUCTION AND TEST MIXED</strong><div class="sub">Test noise in production dashboards and alerts (ISO/IEC 27001 A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; SILENT SCHEMA DRIFT</strong><div class="sub">A renamed metric breaks dashboards and alerts without warning (OpenTelemetry Weaver).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; COST WITHOUT OWNER</strong><div class="sub">Spend grows and nobody is accountable (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.12 &middot; ACCESS NEVER REVIEWED</strong><div class="sub">Leavers keep access to logs (ISO/IEC 27001 A.5.18).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Freeze gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; LEVEL 1 ALL DECIDED</strong><div class="sub">Items 1.1–1.12 ticked (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 2–6 ticked; no unchecked item remains (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; SIGNED</strong><div class="sub">Observability owner and finance / product owner signed one version. Then tag: frozen. Any later change = new version + re-run (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

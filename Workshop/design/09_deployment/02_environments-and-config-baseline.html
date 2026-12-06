@@ -1,0 +1,151 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Deployment Design · Environments &amp; Config Baseline</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="dp-env" class="page visible" role="tabpanel">
+  <div id="dp-l1" class="section-divider"><span>Level 1 — Environments, data &amp; access (decided once)</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Environments</span> <span style="color:var(--fg-muted);">1.2 &ndash; 1.9</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Data &amp; access</span> <span style="color:var(--fg-muted);">2.1 &ndash; 2.3</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">S4 A.8.2 / A.8.10 / A.8.31 / A.8.33 &middot; S5 CM-4(1) / CM-5 / CM-8 / CM-12 / AC-6 &middot; S12 Google Play</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>1 · Environments</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Overview gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; THREE ENVIRONMENTS, NAMED ONCE</strong><div class="sub">Local (developer machine), Staging (production-shaped test), Production (real users). Everything else is a copy of one of these three — no shadow environments.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; WHAT DATA LIVES IN EACH</strong><div class="sub">Production data never enters staging unmasked. Staging uses synthetic or anonymized data. Local uses fixtures.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; WHO DEPLOYS WHERE</strong><div class="sub">Developers may deploy to staging freely; production requires the release checklist and a named approver.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ENVIRONMENTS ISOLATED</strong><div class="sub">Separate accounts or projects, networks and credentials per environment; staging cannot reach production data (ISO 27001 A.8.31 &middot; NIST CM-4(1)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; COMPONENT INVENTORY</strong><div class="sub">Every server, service, database, bucket and domain listed with its owner and environment (NIST SP 800-53 CM-8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; ENVIRONMENT IDENTIFIABLE</strong><div class="sub">Every environment shows its name (banner, hostname, colour, app label) so production is never mistaken for staging (ISO/IEC 27001 A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; ANDROID ENVIRONMENT MAPPING</strong><div class="sub">Build variants (debug / staging / release) and Play testing tracks (internal / closed / open / production) are mapped to Local, Staging and Production; each variant points only at its own backend (Google Play testing tracks &middot; Android build variants).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; ENVIRONMENT DECOMMISSION</strong><div class="sub">An unused environment is torn down, its data deleted and its inventory entry removed (ISO/IEC 27001 A.8.10 &middot; NIST SP 800-53 CM-8).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>2 · Data &amp; access</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; PRODUCTION DATA COPY RULES</strong><div class="sub">Copying production data to a test environment needs written approval, is masked, logged, and deleted after use (ISO/IEC 27001 A.8.33).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; INFORMATION LOCATION</strong><div class="sub">Where each data store and component physically sits (region, provider) is recorded and matches data-residency rules (NIST SP 800-53 CM-12).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; PRIVILEGED ACCESS TO PRODUCTION</strong><div class="sub">Production admin access is named, MFA-protected, time-limited and logged; no shared admin accounts (ISO/IEC 27001 A.8.2 &middot; NIST SP 800-53 AC-6 &middot; CM-5).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="dp-l1b" class="section-divider"><span>Level 2 — Infrastructure &amp; platform</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Platform</span> <span style="color:var(--fg-muted);">3.1 &ndash; 3.7</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Network &amp; runtime</span> <span style="color:var(--fg-muted);">4.1 &ndash; 4.7</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">S4 A.5.23 / A.8.6 / A.8.8 / A.8.9 / A.8.17 / A.8.22 / A.8.24 &middot; S5 CM-2(2) / SC-7 / SC-12 / SI-2 / RA-5 / AU-8 &middot; S9 SP 800-190 &middot; S13 IV</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>3 · Platform</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; WHERE IT RUNS</strong><div class="sub">Server/provider, region, and process manager or container platform — recorded once; changes go through an ADR.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; DOMAINS &amp; TLS</strong><div class="sub">Domain list, certificate source and renewal method. HTTPS termination point named.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; STATIC ASSETS</strong><div class="sub">Where built assets live (CDN or origin) and their cache policy — hash-fingerprinted filenames so a new deploy never serves stale files.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; INFRASTRUCTURE AS CODE</strong><div class="sub">All infrastructure defined in version-controlled code, reviewed, and applied only by the pipeline — no console changes (NIST CM-2(2) &middot; ISO 27001 A.8.9 &middot; NIST SP 800-128).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; BACKING SERVICES ATTACHED BY CONFIG</strong><div class="sub">Database, cache, queue and mail are reached through a config URL and can be swapped without a code change (12-Factor IV).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; HOSTING PROVIDER RESPONSIBILITIES</strong><div class="sub">Shared-responsibility split with the cloud or hosting provider written down, plus an exit plan if the provider is replaced (ISO/IEC 27001 A.5.23 &middot; ISO/IEC 27017).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; CAPACITY + QUOTAS</strong><div class="sub">Size of each environment, provider quotas and scaling limits recorded; alerts before a limit is reached (ISO/IEC 27001 A.8.6 &middot; ISO/IEC 20000-1 capacity management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; POLICY AS CODE ON INFRASTRUCTURE</strong><div class="sub">Infrastructure changes checked by policy rules (no public buckets, encryption on, tags present) before apply (policy as code (OPA / Conftest) · CIS Benchmarks).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; PREVIEW ENVIRONMENTS DECIDED</strong><div class="sub">Short-lived per-branch environments used or not; if used, they hold no production data and are destroyed automatically (Twelve-Factor dev/prod parity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; REGION CARBON CHOICE</strong><div class="sub">Hosting region choice records carbon intensity alongside latency and cost (ISO/IEC 21031:2024 (SCI)).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>4 · Network &amp; runtime</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; HOST OS MINIMAL + PATCHED</strong><div class="sub">Container hosts run a minimal, container-specific OS with a patch schedule (NIST SP 800-190 &sect;4.5). N/A with reason if no containers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; ORCHESTRATOR LEAST PRIVILEGE</strong><div class="sub">Users get only the actions their role needs; workloads of different sensitivity run on separate nodes or clusters (NIST SP 800-190 &sect;4.3). N/A with reason if no orchestrator.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; CONTAINER RUNTIME HARDENING</strong><div class="sub">No privileged containers, read-only root filesystem (writable paths listed by name), resource limits set (NIST SP 800-190 &sect;4.4). N/A with reason if no containers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; NETWORK SEGMENTATION</strong><div class="sub">Public, application and data tiers separated; only named ports open between them; databases never public (ISO/IEC 27001 A.8.22 &middot; NIST SP 800-53 SC-7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; CERTIFICATE + KEY INVENTORY</strong><div class="sub">Every TLS certificate and key listed with expiry date; an alert fires before expiry (ISO/IEC 27001 A.8.24 &middot; NIST SP 800-53 SC-12 / SC-17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; TIME SYNCHRONISED</strong><div class="sub">All hosts use one time source so logs and tokens line up across environments (ISO/IEC 27001 A.8.17 &middot; NIST SP 800-53 AU-8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; PATCH + VULNERABILITY CADENCE</strong><div class="sub">OS, runtime and middleware in every environment scanned and patched on a set schedule; critical fixes within a stated time (ISO/IEC 27001 A.8.8 &middot; NIST SP 800-53 SI-2 / RA-5).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="dp-l1c" class="section-divider"><span>Level 3 — Configuration baseline</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Baseline</span> <span style="color:var(--fg-muted);">5.1 &ndash; 5.6</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Config rules</span> <span style="color:var(--fg-muted);">6.1 &ndash; 6.4</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Drift &amp; gate</span> <span style="color:var(--fg-muted);">7.1 &ndash; 7.9</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">S5 CM-2 / CM-3 / CM-6 / CM-7 / CM-8 / CM-10 / AU-2 &middot; S4 A.8.15 &middot; S6 IEEE 828 &middot; S13 III, X &middot; S16 SP 800-128</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>5 · Baseline</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; BASELINE CONFIGURATION PER ENVIRONMENT</strong><div class="sub">OS, runtime, middleware, library versions and key settings recorded as the approved baseline (NIST CM-2 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; SECURE SETTINGS FROM A BENCHMARK</strong><div class="sub">Hardened settings taken from a named benchmark (e.g. CIS); every deviation recorded with a reason (NIST CM-6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; LEAST FUNCTIONALITY</strong><div class="sub">Unused ports, services, debug endpoints and admin consoles disabled in staging and production (NIST CM-7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; PREVIOUS BASELINE RETAINED</strong><div class="sub">The last known-good configuration is kept so it can be restored (NIST CM-2(3)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; CONFIGURATION ITEMS IDENTIFIED</strong><div class="sub">Each configuration item — infrastructure code, environment config, secret references, DNS records — has a unique name, owner and version (IEEE 828 configuration identification &middot; NIST SP 800-128).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; AUTHORIZED SOFTWARE ONLY</strong><div class="sub">Only listed software and packages may run in staging and production; anything else is blocked or flagged (NIST SP 800-53 CM-7(5) &middot; CM-10).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>6 · Config rules</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; CONFIG IN ENVIRONMENT VARIABLES</strong><div class="sub">Same code runs everywhere; only environment variables differ (12-factor). No environment name checks inside business logic.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; SECRETS IN A SECRETS MANAGER</strong><div class="sub">Never in the image, never in git. Production secrets are mounted or injected at start-up; rotation plan exists (Twelve-Factor config · OWASP ASVS 5.0 V13).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; ENVIRONMENT PARITY</strong><div class="sub">Staging mirrors production topology. &ldquo;Works on my machine&rdquo; failures are caught in staging, not by users.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; CONFIG CHANGES CONTROLLED</strong><div class="sub">Environment config values are versioned and changed only through the normal change process, never edited by hand on a host (IEEE 828 change control &middot; NIST SP 800-53 CM-3 &middot; 12-Factor III).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>7 · Drift &amp; gate</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; DRIFT DETECTION</strong><div class="sub">Running configuration compared with the baseline automatically; unapproved differences raise an alert (NIST CM-6 &middot; SP 800-128 monitoring phase).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; BASELINE AUDIT CADENCE</strong><div class="sub">Baseline reviewed on a set schedule and after every major change (NIST CM-2(1) &middot; IEEE 828 baseline audits).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; UNAUTHORIZED CHANGE RESPONSE</strong><div class="sub">A detected unapproved change is reverted to the baseline or raised as a change record within a stated time (NIST SP 800-53 CM-6(2) &middot; CM-3(5)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; CONFIGURATION STATUS ACCOUNTING</strong><div class="sub">For every environment the running version and baseline are recorded and visible at any time (IEEE 828 status accounting &middot; NIST SP 800-53 CM-8(1)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; INVENTORY KEPT CURRENT</strong><div class="sub">Inventory is updated on every install or removal; unknown components are detected automatically (NIST SP 800-53 CM-8(1) &middot; CM-8(3)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; CONFIG CHANGES LOGGED</strong><div class="sub">Every infrastructure and config change is logged with who, what and when; logs are protected from tampering (ISO/IEC 27001 A.8.15 &middot; NIST SP 800-53 AU-2 / CM-5(1)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; ERROR — CONFIG IN IMAGES</strong><div class="sub">Environment-specific settings baked into images so the same artifact cannot move between environments (Twelve-Factor config).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; ERROR — SHARED PROD CREDENTIALS</strong><div class="sub">Engineers share one production admin login (ISO/IEC 27001:2022 A.8.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; EXIT GATE — every item above present before leaving this subtab</strong><div class="sub">Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock.</div></div></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

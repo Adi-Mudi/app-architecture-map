@@ -1,0 +1,200 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Observability Design · Observability Lock</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="obs-lock" class="page visible" role="tabpanel">
+  <h1>Observability Lock — baseline and sign-off</h1>
+  <p class="lead">The exit of Observability design: every subtab gate passed, the design captured as one tagged baseline, readiness confirmed and handed to Implementation and Maintenance. Four levels: gates and baseline &rarr; audits &rarr; readiness and handoff &rarr; errors and lock. What to check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Observability Lock — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-obslock" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-obslock" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVELS 1–2 — Gates</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">gates + baseline + audits</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obslock)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVEL 3 — Ready</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">readiness + handoff</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obslock)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">LOCK</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">5 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: gates and baseline → configuration audits → readiness and handoff → errors and lock. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olk-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Gates &amp; baseline</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Every subtab gate passed and the observability design captured as one baseline.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olk-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Audits</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The baseline is complete, consistent and traceable to the inputs.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olk-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Readiness &amp; handoff</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The design is complete enough to build and to run.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olk-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; lock</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known lock mistakes ruled out, then the lock.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="olk-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Gates &amp; baseline</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Lock = the approved design builders and operators work from.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Subtab gates passed</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; OVERVIEW GATE</strong><div class="sub">Overview gate 9.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; INPUTS GATE</strong><div class="sub">Inputs gate 9.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; STANDARDS GATE</strong><div class="sub">Standards &amp; Pipeline gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; LOGS GATE</strong><div class="sub">Logs &amp; Events gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; METRICS AND TRACES GATE</strong><div class="sub">Metrics &amp; Traces gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; CLIENT GATE</strong><div class="sub">Client &amp; User Experience gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; SLO GATE</strong><div class="sub">SLOs, Dashboards &amp; Alerting gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; RESPONSE GATE</strong><div class="sub">Response Readiness gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; PLATFORM GATE</strong><div class="sub">Platform, Cost &amp; Governance gate 7.3 passed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; OTHER LOCKS ALIGNED</strong><div class="sub">Contract, Back End, Security, Non-functional and Deployment locks agree with this design (error codes, events, SLO targets, environments) (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; NO TBD LEFT</strong><div class="sub">No placeholder, TBD or blank remains in any output file (IEEE 1028).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">2 &middot; Baseline content</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; INPUTS REGISTER BASELINED</strong><div class="sub">inputs.md with every input’s source version in the baseline (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; TELEMETRY PLAN BASELINED</strong><div class="sub">telemetry-plan.md and semconv.md versioned in the baseline (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; TELEMETRY REGISTRY BASELINED</strong><div class="sub">Registry of app attributes, metrics and events in the baseline (OpenTelemetry Weaver &middot; OpenTelemetry semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; SLO FILES BASELINED</strong><div class="sub">SLO files for every critical journey in the baseline (OpenSLO).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; ERROR BUDGET POLICY BASELINED</strong><div class="sub">Signed error budget policy in the baseline (Google SRE Workbook error budget policy).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; ALERTS AND RUNBOOKS BASELINED</strong><div class="sub">Alert rules and their runbooks in the baseline, one runbook per alert (Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; DASHBOARDS BASELINED</strong><div class="sub">Primary, service and SLO dashboards defined as code (Grafana dashboards as code).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; PIPELINE DESIGN BASELINED</strong><div class="sub">Collector design, sampling and redaction rules in the baseline (OpenTelemetry Collector docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; RESPONSE DOCS BASELINED</strong><div class="sub">Severity matrix, on-call model, communication templates and postmortem template in the baseline (PagerDuty Incident Response &middot; Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; PLATFORM DECISIONS BASELINED</strong><div class="sub">ADRs for backend, sampling, retention and exit plan; retention table and role matrix in the baseline (ADR (Nygard) &middot; ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; SIGNED TAG</strong><div class="sub">The baseline tag is signed and file checksums recorded (IEEE 828 &middot; Git signed tags).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; BASELINE TAG</strong><div class="sub">One repository tag marks the locked set (e.g. obs-v1.0.0) (IEEE 828 &middot; SemVer 2.0.0).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="olk-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Audits</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Configuration audits before anyone signs.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Configuration audits</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; FUNCTIONAL AUDIT</strong><div class="sub">Every input (journey, NFR target, security event, retention rule) traced to a signal, SLO or alert (EIA-649C configuration audits (FCA) &middot; ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; PHYSICAL AUDIT</strong><div class="sub">Files in the tagged baseline match the item list in the lock record (EIA-649C configuration audits (PCA)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; TRACEABILITY CHAIN</strong><div class="sub">Journey &rarr; SLI &rarr; SLO &rarr; alert &rarr; runbook &rarr; dashboard complete for every critical journey (ISO/IEC/IEEE 29148 &middot; Google SRE Workbook).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; NAMES CONSISTENT</strong><div class="sub">Names in the telemetry plan, registry, SLO queries and alert rules agree (OpenTelemetry Weaver &middot; IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; STANDARDS REGISTER APPLIED</strong><div class="sub">Every Observability checkpoint cites a standard from register O1–O32 (ISO/IEC/IEEE 42010).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="olk-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Readiness &amp; handoff</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Design-time readiness only; going live is checked in Maintenance.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Design readiness</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; GOLDEN-SIGNAL DASHBOARD DEFINED</strong><div class="sub">Latency, traffic, errors and saturation on one URL with target lines drawn — defined as code; going live is checked in Maintenance &rarr; Monitor Setup (Google SRE book Ch.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; EVERY CRITICAL JOURNEY PLANNED FOR TRACING AND LOGGING</strong><div class="sub">Trace context flows end to end by design; the critical journeys have planned spans and structured logs (W3C Trace Context &middot; OpenTelemetry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; EVERY PAGE HAS A RUNBOOK</strong><div class="sub">No alert without steps, escalation and a rollback link (Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; ALERT TESTS PLANNED</strong><div class="sub">A rule test is planned for every alert (Prometheus alerting rules docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; DRILL PLANNED</strong><div class="sub">A fault-injection drill on staging is planned per critical alert: alert fires, runbook followed, timing recorded — executed in Maintenance (Principles of Chaos Engineering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; SECURITY REVIEW DONE</strong><div class="sub">Logging, redaction, access and retention reviewed by security (ISO/IEC 27001 A.8.15 &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; PRIVACY REVIEW DONE</strong><div class="sub">Privacy lead approved the telemetry data inventory; DPIA updated where required (GDPR Art. 35).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; ON-CALL STAFFING PLANNED</strong><div class="sub">Rotation staffed and training scheduled before go-live (Google SRE Workbook Ch.8 On-call).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; COST APPROVED</strong><div class="sub">Volume estimate and budget approved by the budget owner (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; OPEN RISKS RECORDED</strong><div class="sub">Remaining risks listed with owner, mitigation and review date (ISO 31000).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; EXCEPTIONS REGISTER</strong><div class="sub">Deviations from the standards listed with reason, approver and expiry date (IEEE 1028 &middot; ISO/IEC 20000-1).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Handoff &amp; change control</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; IMPLEMENTATION HANDOFF</strong><div class="sub">Each feature spec carries its emit list and spans to build (ISO/IEC/IEEE 12207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; MAINTENANCE HANDOFF</strong><div class="sub">Monitor Setup and Monitoring receive dashboards, alerts, runbooks and the drill plan (ISO/IEC 20000-1 &middot; ITIL 4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; SECURITY HANDOFF</strong><div class="sub">Security operations receive the audit and security streams and detection use cases (ISO/IEC 27001 A.8.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; HANDOFF ACCEPTED</strong><div class="sub">Each receiving team walked through its package and accepted it (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; CHANGE CONTROL</strong><div class="sub">After lock, changes come as change requests with a new baseline tag (IEEE 828 &middot; ITIL 4 Change Enablement).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; CHANGE CLASSES</strong><div class="sub">Minor changes (threshold, panel) and major changes (new SLO, new backend, schema break) have different approvers (IEEE 828 &middot; ITIL 4 Change enablement).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; GATE RE-RUN RULE</strong><div class="sub">A changed subtab re-runs its own gate before a new tag (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; EMERGENCY CHANGES</strong><div class="sub">Alert changes during an incident allowed, recorded and reviewed within a set number of days (ITIL 4 Change enablement).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; DRIFT CHECK PLANNED</strong><div class="sub">Deployed alerts, dashboards and SLOs compared with the baseline every 24 hours — run in Maintenance (OpenGitOps &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; REOPEN CRITERIA</strong><div class="sub">What reopens the design: new critical journey, backend change, major incident finding (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="olk-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; lock</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each error line = confirm it is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common lock errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; LOCK WITH OPEN GATES</strong><div class="sub">A subtab locked while its own gate has unchecked items (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; UNTAGGED DESIGN</strong><div class="sub">Nobody can say which alert set was approved (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; ALERTS WITHOUT OWNERS</strong><div class="sub">Rules handed over without an owning team (ISO/IEC 20000-1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; NO HANDOFF</strong><div class="sub">Operations meet the dashboards for the first time during an outage (ITIL 4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; ENGINEERING-ONLY SIGN-OFF</strong><div class="sub">Product, security or privacy never signed (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; NO TRACEABILITY</strong><div class="sub">Nobody can show which alert protects which journey (ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; EXCEPTIONS WITHOUT EXPIRY</strong><div class="sub">Temporary deviations become permanent (ISO/IEC 20000-1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; LOCKED BEFORE INPUT LOCKS</strong><div class="sub">Error codes or events still changing in Contract when observability locks (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; BASELINE NOT WHAT IS DEPLOYED</strong><div class="sub">Live alerts edited by hand and never brought back to the repo (OpenGitOps).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Observability lock</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; GROUPS 1–6 TICKED</strong><div class="sub">No unchecked item remains (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; LOCK RECORD COMPLETE</strong><div class="sub">obs-lock-record.md holds date, baseline tag, item list, signers, exceptions and open risks (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; SIGN-OFF</strong><div class="sub">SRE / ops lead, back-end lead, front-end lead, security reviewer and product owner sign one lock record (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; PRIVACY AND BUDGET SIGNERS</strong><div class="sub">Privacy lead and budget owner also sign the lock record (GDPR Art. 25 &middot; FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; OBSERVABILITY LOCKED</strong><div class="sub">Observability design marked locked; later changes only through change requests (IEEE 828 &middot; Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

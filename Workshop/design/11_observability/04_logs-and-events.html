@@ -1,0 +1,207 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Observability Design · Logs &amp; Events</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="obs-logs" class="page visible" role="tabpanel">
+  <h1>Logs &amp; Events</h1>
+  <p class="lead">Structured logs and events that explain one request, plus security and audit events that stand up to review. Four levels: decisions &rarr; error logging and content &rarr; security, audit and retention &rarr; errors and freeze. What to decide and check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Logs &amp; Events — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-obslogs" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-obslogs" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVEL 1 — Decide</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">format + streams</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obslogs)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVELS 2–3 — Content</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">errors + audit</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-obslogs)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">FREEZE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: decisions → error logging and content → security, audit and retention → errors and freeze. Detail for each step is below this chart.</div>
+  </div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olg-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Log decisions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Shape, levels, streams and retention of every log line.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olg-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Errors &amp; content</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How errors are logged and what every line may and must contain.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olg-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Security, audit &amp; retention</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Events that stand up to review, kept for exactly as long as needed.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('olg-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; gate</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known logging mistakes ruled out, then freeze.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="olg-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Log decisions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided first.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Mandatory decisions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; STRUCTURED LOG FORMAT</strong><div class="sub">One machine-readable shape (JSON lines): timestamp, level, message, trace_id, span_id, feature. No free-text-only logs (OpenTelemetry Logs Data Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; LOG LEVELS DEFINED</strong><div class="sub">ERROR (something failed), WARN (degraded), INFO (significant action), DEBUG (dev only, off in production). A stated default per environment (RFC 5424 &middot; OpenTelemetry SeverityNumber).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; SEVERITY MAPPING TABLE</strong><div class="sub">Each logging-library level mapped to an OpenTelemetry SeverityNumber range (TRACE 1–4 … FATAL 21–24) and to RFC 5424 (OpenTelemetry Logs Data Model &middot; RFC 5424).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; LOG SCHEMA</strong><div class="sub">Fields: timestamp, severity, body, trace_id, span_id, resource attributes, EventName, error.type, pseudonymous user ID (OpenTelemetry Logs Data Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; EVENT NAME FIELD</strong><div class="sub">Business and security events set the log record’s EventName (e.g. auth.login.failure); the old event.name attribute is not used (OpenTelemetry Logs Data Model EventName).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; TWO TIMESTAMPS</strong><div class="sub">Event time (Timestamp) and receive time (ObservedTimestamp) both kept, in UTC (OpenTelemetry Logs Data Model &middot; RFC 3339).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; LOGGING LIBRARY AND APPENDER</strong><div class="sub">One logging library per language with an OpenTelemetry appender; application code never calls the Logs Bridge API directly (OpenTelemetry Logs Bridge API).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; STREAMS SEPARATED</strong><div class="sub">Application, access, audit and security logs are separate streams with their own retention and access (NIST SP 800-92r1 draft &middot; ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; RETENTION &amp; PII RULE</strong><div class="sub">How long each signal is kept (e.g. logs 30 days, metrics 13 months) and the hard rule: no passwords, tokens or full personal records in any signal (GDPR Art. 5(1)(e) &middot; NIST SP 800-92r1 draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; LOG OUTPUT</strong><div class="sub">Apps write structured logs to stdout or through the OpenTelemetry log bridge; no local log files inside containers (Twelve-Factor XI &middot; OpenTelemetry Logs Bridge API).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; WIDE EVENTS OPTION</strong><div class="sub">Where debugging needs it, one rich event per request with all context (wide event) is emitted (Honeycomb Observability 2.0 &middot; Observability Engineering (Majors et al.)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; OUTPUT</strong><div class="sub">One line recorded: &#8220;Logs: format ___, levels ___, retention ___, audit stream ___&#8221; (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="olg-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Errors &amp; content</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Security and privacy rules apply to every line.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Error logging</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; ERROR RECORD CONTENT</strong><div class="sub">Error records carry error.type, exception.type, exception.message, exception.stacktrace and trace_id (OpenTelemetry exception semconv).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; LEVEL BY IMPACT</strong><div class="sub">Expected outcomes (validation failure, not found) logged at INFO or WARN; ERROR only when someone must act (OWASP Logging Cheat Sheet &middot; OpenTelemetry Logs Data Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; STACK TRACES STAY INSIDE</strong><div class="sub">Stack traces go to logs only, never into API responses or user screens (OWASP Error Handling Cheat Sheet &middot; OWASP ASVS 5.0 V16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; ERROR REFERENCE MATCHES</strong><div class="sub">The error reference shown to the user is the trace_id found in the log (W3C Trace Context &middot; OWASP Error Handling Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; RETRIES LOGGED QUIETLY</strong><div class="sub">Each retry logged at DEBUG or WARN with attempt number; only the final failure at ERROR (Google SRE book Ch.22 Cascading failures).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; DEAD-LETTER LOGGED</strong><div class="sub">Dead-lettered messages logged with reason, message ID and trace link (Enterprise Integration Patterns &mdash; Dead Letter Channel).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; ERROR FLOOD GUARD</strong><div class="sub">Repeated identical errors deduplicated or rate-limited so a loop cannot flood the pipeline (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; CLIENT ERROR LOGS</strong><div class="sub">Web and Android error logs carry app version, OS and device class, never personal data (Firebase Crashlytics &middot; Android vitals).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Content rules</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; STRUCTURED LOG LINES</strong><div class="sub">Every log line is structured (JSON or key=value) — searchable fields, not free-text paragraphs (OpenTelemetry Logs Data Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; TRACE ID IN EVERY LOG LINE</strong><div class="sub">The request's trace ID appears on every line written while handling that request, in all services (W3C Trace Context &middot; OpenTelemetry Logs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; CONTEXT FIELDS</strong><div class="sub">service.name, service.version, deployment environment, route and feature on every line; tenant only if allowed (OpenTelemetry resource semantic conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; NO SECRETS OR PERSONAL DATA IN LOGS</strong><div class="sub">Tokens, passwords, keys and personal data are redacted or never logged. Log payload size kept within the written limit (OWASP Logging Cheat Sheet &middot; GDPR Art. 25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ONE TRACE ID JOINS THE CHAIN</strong><div class="sub">Given one trace ID, the full journey across services can be reconstructed from the logs alone (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; NO PII IN SIGNALS</strong><div class="sub">IDs and hashes instead of personal data in logs and traces (GDPR Art. 25 &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; PSEUDONYMOUS USER ID</strong><div class="sub">Users referenced by internal ID or keyed hash, never by email or phone (GDPR Art. 4(5) &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; NO BODIES BY DEFAULT</strong><div class="sub">Request and response bodies not logged; exceptions are listed fields only (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; LOG ONCE</strong><div class="sub">An error is logged once where it is handled, not at every layer (OWASP Error Handling Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; MESSAGE TEMPLATES</strong><div class="sub">Constant message text plus structured attributes — no string-built messages (OpenTelemetry Logs &middot; Message Templates spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; SIZE LIMITS</strong><div class="sub">Maximum line and attribute size with a truncation rule (OpenTelemetry attribute limits).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; RUNTIME LEVEL SWITCH</strong><div class="sub">Log level changeable at runtime without redeploy; DEBUG off in production by default (Twelve-Factor &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="olg-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Security, audit &amp; retention</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Security and audit streams have the strictest rules.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Security &amp; audit events</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; SECURITY EVENT VOCABULARY</strong><div class="sub">Sign-in success and failure, access denied, input validation failure, admin action and config change named per OWASP vocabulary (OWASP Logging Vocabulary Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; WHAT TO LOG LIST</strong><div class="sub">Authentication, authorisation failures, session events, input validation failures, high-risk actions, admin actions, data exports, config changes, logging start and stop (OWASP Logging Cheat Sheet &middot; OWASP ASVS 5.0 V16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; EVENT ATTRIBUTES</strong><div class="sub">When, where, who and what: event time, app and host, source address, actor, action, object, result and reason (OWASP Logging Cheat Sheet &middot; NIST SP 800-53 Rev.5 AU family-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; AUDIT TRAIL</strong><div class="sub">Who did what, when, to which object, with what outcome — in a separate audit stream (ISO/IEC 27001 A.8.15 &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; AUDIT SCHEMA VERSIONED</strong><div class="sub">Audit records follow one fixed, versioned schema (actor, action, target, outcome, timestamp, trace_id, source) (NIST SP 800-53 Rev.5 AU family-3 &middot; ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; TAMPER RESISTANCE</strong><div class="sub">Audit and security logs append-only or write-once; access to them is itself logged (ISO/IEC 27001 A.8.15 &middot; NIST SP 800-92r1 draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; INTEGRITY PROTECTION</strong><div class="sub">Audit logs protected by write-once storage or hash chaining (NIST SP 800-53 Rev.5 AU family-9 &middot; ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; LOGGING FAILURE ALERT</strong><div class="sub">Failure to write audit or security logs raises an alert (NIST SP 800-53 Rev.5 AU family-5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; TIME SOURCE</strong><div class="sub">Hosts synchronised to an approved time source; audit time in UTC (NIST SP 800-53 Rev.5 AU family-8 &middot; ISO/IEC 27001 A.8.17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; LOG ACCESS CONTROL</strong><div class="sub">Least privilege to read logs; personal data views restricted (ISO/IEC 27001 A.8.15 &middot; ISO/IEC 27001 A.5.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; SECURITY MONITORING FEED</strong><div class="sub">Security events forwarded to monitoring / SIEM use cases (ISO/IEC 27001 A.8.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.12 &middot; DETECTION USE CASES</strong><div class="sub">Security events mapped to named detection rules (brute force, privilege change, unusual export) (ISO/IEC 27001 A.8.16 &middot; MITRE ATT&amp;CK).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.13 &middot; LOG INJECTION SAFE</strong><div class="sub">Untrusted input encoded so it cannot forge log lines (CWE-117 &middot; OWASP Logging Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Retention &amp; storage</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; RETENTION TABLE</strong><div class="sub">One table per stream: class, retention, storage tier, legal basis, owner (NIST SP 800-92r1 draft &middot; GDPR Art. 30).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; RETENTION PER CLASS</strong><div class="sub">Debug, application, audit and security logs each have a written retention (NIST SP 800-92r1 draft &middot; GDPR Art. 5(1)(e)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; HOT AND COLD TIERS</strong><div class="sub">Logs of the last 30 days searchable in ≤ 10 s; older logs archived cheaper (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; ERASURE RULE</strong><div class="sub">Personal identifiers pseudonymised so erasure requests can be honoured (GDPR Art. 17).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; LEGAL HOLD</strong><div class="sub">Retention can be paused for a named legal hold (ISO/IEC 27001 A.5.33).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; DELETION AUTOMATIC</strong><div class="sub">Expired logs deleted automatically and the deletion itself recorded (ISO/IEC 27001 A.8.10 &middot; GDPR Art. 5(1)(e)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; LOG RESIDENCY</strong><div class="sub">Logs stored and processed only in allowed regions (GDPR Ch. V).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; VOLUME AND COST ESTIMATE</strong><div class="sub">GB per day and monthly cost estimated per stream (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; AUDIT LOG BACKUP</strong><div class="sub">Audit logs backed up and restorable for the retention period (ISO/IEC 27001 A.8.13).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="olg-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; gate</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each error line = confirm it is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common logging errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; STRING-ONLY LOGS</strong><div class="sub">Free text that cannot be filtered or aggregated (OpenTelemetry Logs Data Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; LOG AND THROW EVERYWHERE</strong><div class="sub">The same error logged five times by five layers (OWASP Error Handling Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; TOKENS IN LOGS</strong><div class="sub">Authorization headers or session cookies logged (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; DEBUG LEFT ON</strong><div class="sub">Production volume and cost explode (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; NO AUDIT TRAIL</strong><div class="sub">Admin actions cannot be reconstructed (ISO/IEC 27001 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; LOGS DELETABLE BY THE APP</strong><div class="sub">An attacker with app access can erase evidence (NIST SP 800-92r1 draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; NO TRACE ID</strong><div class="sub">Log lines cannot be joined to a trace (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; ERROR FOR EXPECTED OUTCOMES</strong><div class="sub">Validation failures logged as ERROR, hiding real failures (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; STACK TRACE TO THE USER</strong><div class="sub">Internals leaked in an error response (OWASP Error Handling Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; BODIES LOGGED</strong><div class="sub">Full requests with personal data written to logs (OWASP Logging Cheat Sheet &middot; GDPR Art. 5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; ONE STREAM FOR EVERYTHING</strong><div class="sub">Audit mixed with debug, so retention and access cannot differ (NIST SP 800-92r1 draft).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.12 &middot; EMAIL AS USER ID</strong><div class="sub">Personal identifiers used as the user key in logs (GDPR Art. 25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.13 &middot; ERROR FLOOD</strong><div class="sub">A retry loop writes millions of identical lines (OWASP Logging Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Freeze gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; LEVEL 1 ALL DECIDED</strong><div class="sub">Items 1.1–1.12 ticked (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 2–6 ticked; no unchecked item remains (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; SIGNED</strong><div class="sub">Back-end lead and security reviewer signed one version. Then tag: frozen. Any later change = new version + re-run (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

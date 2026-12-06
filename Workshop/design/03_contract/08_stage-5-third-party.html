@@ -1,0 +1,225 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Contract · Stage 5 · Third-party</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="contract-t5" class="page visible" role="tabpanel">
+  <h1>Stage 5 — Third-party Contract (Google, Stripe, SMS)</h1>
+  <p class="lead">For capabilities you buy instead of build: login, payments, SMS, maps, email. If Stage 0 recorded Stage 5 = No, this tab is N/A. Four levels: gate and vendor decisions &rarr; vendors, auth and version &rarr; failure, webhooks and exit &rarr; common errors and freeze. Vendor data and vendor failures are treated as untrusted and expected. What to decide and what to check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #0D7FBF;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;text-align:center;margin-bottom:.5rem;">Stage 5 · Third-party — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-stage5thirdparty" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-stage5thirdparty" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVEL 1 — Select</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">gate + 18 decisions</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-stage5thirdparty)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVEL 2 — Document checklist</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">groups 2–6</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-stage5thirdparty)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">FREEZE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#0D7FBF"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: Level 1 decisions → Level 2 document ticks → freeze gate. Detail for each step is below this chart.</div>
+  </div>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct5-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Gate &amp; vendor decisions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Stage 0 gate plus every per-vendor decision before the document.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct5-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Vendors, auth &amp; version</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Each vendor, the data it gets and how we authenticate and pin it.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct5-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Failure, webhooks &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">How vendor errors, outages, webhooks and leaving are handled.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct5-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; freeze</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known third-party failure patterns ruled out, then freeze.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ct5-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Gate &amp; vendor decisions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Decided first; the third-party document is written from these. Defaults declared per line.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Mandatory decisions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; STAGE 5 GATE</strong><div class="sub">First line, always. Stage 0 output includes Stage 5 (vendor list non-empty)? Yes &rarr; continue. No &rarr; mark this tab N/A and stop (ISO/IEC/IEEE 12207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; VENDOR LIST</strong><div class="sub">Every vendor named: Google Sign-In, payment gateway, SMS, maps, email — one line each with capability (ISO/IEC 27001 A.5.19–5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; BUY VS BUILD CONFIRMED</strong><div class="sub">For each vendor from Level 1.2: capability is not a differentiator (buy) — reason recorded. A differentiator capability here is a rejection (Wardley mapping &middot; ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; WRAPPER BOUNDARY</strong><div class="sub">One wrapper module per vendor (default). Vendor models never leak past the wrapper — recorded as a rule. The wrapper is an anti-corruption layer exposing our own types (Evans DDD Anti-Corruption Layer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; AUTH MODEL</strong><div class="sub">Per vendor: API key / OAuth2 + refresh flow / request-token exchange — named from vendor docs. User sign-in uses OAuth 2.1 / OpenID Connect with PKCE (OAuth 2.1 &middot; OpenID Connect Core &middot; RFC 7636).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; VERSION PIN</strong><div class="sub">Vendor API version pinned per vendor; upgrade owner named. SDK version pinned too (Stripe API versioning &middot; SemVer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; SANDBOX FIRST</strong><div class="sub">Sandbox/test credentials required before production keys (Yes = default) (ISO/IEC 27001 A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; FAILURE POLICY</strong><div class="sub">Timeout, exponential backoff + jitter, honor Retry-After / 429, idempotency key on writes, user-visible message on vendor outage — all decided (AWS Builders' Library &middot; RFC 9110 &middot; RFC 6585).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; WEBHOOK RULE</strong><div class="sub">If vendor sends webhooks: signature verification + timestamp window + dedupe on vendor event ID (Yes = default) (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; EXIT PLAN</strong><div class="sub">Deprecation or shutdown path written: how to replace or remove this vendor without a rewrite (ISO/IEC 27001 A.5.23 &middot; ISO/IEC 19941).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; DATA SHARED AND LEGAL BASIS</strong><div class="sub">Per vendor: data classes sent, processor agreement (DPA) signed, storage region and transfer basis (GDPR Art. 28 &middot; GDPR Ch. V).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; SUPPLIER SECURITY CHECK</strong><div class="sub">Per vendor: SOC 2 Type II or ISO 27001 evidence reviewed before signing; review date set (ISO/IEC 27001 A.5.19–5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; COMPLIANCE SCOPE</strong><div class="sub">Payments through hosted checkout / hosted fields so card data never touches our servers; SMS sender rules (consent, opt-out, regional registration such as India DLT) named (PCI DSS v4.0 SAQ A &middot; TRAI TCCCPR 2018).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; CRITICALITY AND FALLBACK</strong><div class="sub">Each vendor marked critical or not; fallback chosen: degrade, queue for later, or secondary vendor; circuit breaker ON (Azure Circuit Breaker pattern &middot; ISO 22301).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.15 &middot; QUOTA AND COST BUDGET</strong><div class="sub">Vendor rate limits and monthly cost cap recorded; alert at a threshold (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.16 &middot; CLIENT-SIDE KEYS</strong><div class="sub">Only publishable keys ship in the app, restricted by package name + SHA-1 / referrer; secret keys stay server-side (OWASP MASVS-STORAGE &middot; Google API key best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.17 &middot; ERROR MAPPING</strong><div class="sub">Vendor errors mapped to our domain errors and RFC 9457 problems; raw vendor messages never reach users (RFC 9457 &middot; OWASP API8:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.18 &middot; CHANGE WATCH</strong><div class="sub">Owner subscribed to each vendor's changelog, status page and deprecation notices (ISO/IEC 27001 A.5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.19 &middot; OUTPUT</strong><div class="sub">One line recorded: &#8220;Vendors: ___, auth: ___, wrapper: ___, exit: ___&#8221; plus fallback: ___, DPA: ___ (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ct5-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Vendors, auth &amp; version</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Run only after Level 1 is fully ticked and 1.1 = Yes. What to check only — no how-to.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Vendors &amp; data</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; STAGE 0 LINK</strong><div class="sub">Stage 0 output line includes Stage 5 — attached or quoted in the document header (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; VENDOR ROW</strong><div class="sub">Every vendor from Level 1.2 has its own row: name, capability, owner, wrapper module path (ISO/IEC 27001 A.5.19–5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; BUY REASON</strong><div class="sub">Buy-vs-build reason recorded per vendor (Level 1.3) — none blank (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DOCS AS SOURCE</strong><div class="sub">Vendor docs URL and access date recorded per vendor — the docs are the contract source (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; FIELD-LEVEL DATA</strong><div class="sub">Data sent to each vendor listed field by field — nothing extra leaves the system (GDPR Art. 5(1)(c)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; ONE DOCUMENT</strong><div class="sub">One document for the whole vendor integration; feature usage notes append to that same document just before the feature builds; no new contract file per feature (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; OPERATIONS USED</strong><div class="sub">Exact vendor endpoints / SDK methods used listed — nothing else is called (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; DPA AND REGION RECORDED</strong><div class="sub">DPA reference, data region and sub-processor list recorded per vendor (GDPR Art. 28).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; SUPPLIER ASSESSMENT RECORDED</strong><div class="sub">Certificate or report name, date and next review date per vendor (ISO/IEC 27001 A.5.19–5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; SLA AND SUPPORT</strong><div class="sub">Published SLA / uptime, support channel and escalation path per vendor (ISO/IEC 20000-1 &middot; ITIL 4 Supplier Management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; QUOTAS AND PRICING</strong><div class="sub">Rate limits, per-call cost and cap written per vendor (FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; VENDOR REFERENCES STORED</strong><div class="sub">Our records keep the vendor's IDs (customer, payment, message ID) for support and reconciliation (Stripe API docs &middot; ISO/IEC 27001 A.8.15).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Auth &amp; version</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; AUTH WRITTEN</strong><div class="sub">Auth model per vendor from Level 1.5 written: token flow, refresh, scopes (OAuth 2.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; SANDBOX VERIFIED</strong><div class="sub">Sandbox credentials verified before production keys (Level 1.7) — test date recorded (ISO/IEC 27001 A.8.31).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; VERSION PINNED</strong><div class="sub">Vendor API version pinned per vendor (Level 1.6) — version string written (Stripe API versioning).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; SECRETS IN STORE</strong><div class="sub">Secrets stored in the secret store only — never in code, config committed to git, or logs (OWASP Secrets Management Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; TOKEN REFRESH FAILURE</strong><div class="sub">Token refresh failure behavior written: user message, alert, retry window (OAuth 2.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; LEAST-PRIVILEGE KEYS</strong><div class="sub">Restricted keys / minimum scopes per vendor; separate keys per environment (OWASP API5:2023 &middot; ISO/IEC 27001 A.5.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; KEY ROTATION PROCEDURE</strong><div class="sub">Rotation period and rotate / revoke procedure written per vendor key; drill planned (NIST SP 800-57).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; ID TOKEN VERIFIED SERVER-SIDE</strong><div class="sub">Sign-in ID tokens checked on the server: signature, aud, iss, exp, nonce (OpenID Connect Core &sect;3.1.3.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; APP KEYS RESTRICTED</strong><div class="sub">Keys in the Android app restricted to package + SHA-1; no secret key in the APK (OWASP MASVS &middot; Google API key best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; SDK PINNED AND SCANNED</strong><div class="sub">Vendor SDK version locked, listed in the SBOM and scanned for vulnerabilities (NIST SSDF &middot; NTIA SBOM).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; UPGRADE TESTED FIRST</strong><div class="sub">A new vendor version is tested in sandbox with an explicit version header before the default changes (Stripe API upgrades guide).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ct5-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Failure, webhooks &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Vendor data and vendor failures are treated as untrusted and expected.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Failure &amp; reliability</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; TIMEOUT</strong><div class="sub">Timeout value set per vendor call — finite, not infinite (AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; RETRY</strong><div class="sub">Retry policy per Level 1.8 written: backoff, jitter, max attempts, only transient errors retried (AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; IDEMPOTENCY KEY</strong><div class="sub">Idempotency key on every write to the vendor — rule stated, dedupe store named (IETF Idempotency-Key draft &middot; Stripe idempotent requests).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; 429 HANDLING</strong><div class="sub">429 handling: honor Retry-After, client throttling, rate-limit headers respected (RFC 6585 &middot; RFC 9110).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; OUTAGE BEHAVIOR</strong><div class="sub">Vendor outage behavior written: queue or user-visible message — no crash, no infinite loop (ISO 22301).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; MONITOR DEFINED</strong><div class="sub">Vendor 4xx/5xx/429 rate and latency metrics defined with an alert target — monitored in Maintenance (Google SRE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; CIRCUIT BREAKER</strong><div class="sub">Breaker per vendor: trip threshold, open time and half-open probe written (Azure Circuit Breaker pattern).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; BULKHEAD</strong><div class="sub">Separate connection pool / concurrency limit per vendor — one slow vendor cannot starve the others (Azure Bulkhead pattern).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; RESPONSE VALIDATION</strong><div class="sub">Vendor responses validated against expected shape; unexpected data is an error, not a crash (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; TRANSPORT AND REDIRECTS</strong><div class="sub">TLS certificate verified, max response size set, redirects not followed blindly (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; ERROR TRANSLATION TABLE</strong><div class="sub">Vendor error codes &rarr; our error codes table per vendor; retryable flag per code (RFC 9457 &middot; Google AIP-193).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.12 &middot; UNKNOWN OUTCOME</strong><div class="sub">A timeout on a write is treated as unknown: check status or reconcile before retrying (Stripe idempotent requests &middot; AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.13 &middot; RECONCILIATION</strong><div class="sub">Scheduled job compares our records with vendor reports (payments, refunds, SMS delivery) and flags differences (PCI DSS v4.0 &middot; ISO/IEC 27001 A.8.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.14 &middot; VENDOR REQUEST ID LOGGED</strong><div class="sub">Vendor request / trace ID logged with every call for support cases (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.15 &middot; EGRESS ALLOW-LIST</strong><div class="sub">Outbound traffic allowed only to the vendor hosts listed (NIST SP 800-207 &middot; OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.16 &middot; SMS ABUSE GUARD</strong><div class="sub">OTP sends rate-limited per number and IP, country allow-list, SMS-pumping detection; SMS OTP treated as a restricted factor (NIST SP 800-63B &sect;5.1.3.3 &middot; OWASP Automated Threats).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Webhooks, tests &amp; exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; SIGNATURE VERIFIED</strong><div class="sub">If webhooks exist: signature verified on raw body, constant-time compare (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; REPLAY AND DEDUPE</strong><div class="sub">If webhooks exist: timestamp window (replay guard) and dedupe on vendor event ID (OWASP Webhook Security Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; 2XX WITHIN 5 S</strong><div class="sub">If webhooks exist: 2xx within 5 s then process on queue; failures to retry/DLQ (Stripe webhook docs &middot; Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; EXIT PLAN WRITTEN</strong><div class="sub">Exit plan from Level 1.10 written: replacement path and data migration notes (ISO/IEC 19941).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; WRAPPER TESTS PLANNED</strong><div class="sub">Planned: vendor call mocked in unit tests; one scheduled live sandbox test (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; FETCH, DON'T TRUST</strong><div class="sub">A webhook is a signal: current state fetched from the vendor API before acting on money or access (Stripe webhook docs &middot; OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; ORDER NOT ASSUMED</strong><div class="sub">Handlers cope with events arriving late, twice or out of order (Stripe webhook docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; WEBHOOK VERSION MATCHES SDK</strong><div class="sub">Webhook endpoint API version equals the pinned API/SDK version (Stripe webhook versioning).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; MINIMAL EVENT SUBSCRIPTION</strong><div class="sub">Only the event types we handle are subscribed (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; SECRET PER ENDPOINT</strong><div class="sub">Each webhook endpoint has its own signing secret with a rotation plan (Standard Webhooks spec).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.11 &middot; FIXTURES AND DRIFT CHECK PLANNED</strong><div class="sub">Fixtures to record from sandbox and a scheduled vendor-shape drift check planned (Consumer-driven contracts (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.12 &middot; FAILURE-MODE TESTS PLANNED</strong><div class="sub">Timeout, 429, 5xx and malformed-response injection planned (e.g. WireMock) (ISO/IEC/IEEE 29119 &middot; Chaos Engineering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.13 &middot; DATA RETURN AND DELETION ON EXIT</strong><div class="sub">Our data can be exported from the vendor and its deletion confirmed when we leave (GDPR Art. 28(3)(g)).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ct5-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; freeze</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm this error is absent from the design.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common third-party errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; VENDOR MODEL LEAK</strong><div class="sub">Vendor types used across the codebase — switching vendor means a rewrite (Evans DDD Anti-Corruption Layer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; NO TIMEOUT</strong><div class="sub">Vendor call waits forever and blocks workers (AWS Builders' Library).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; BLIND RETRY OF A WRITE</strong><div class="sub">Payment or SMS retried without an idempotency key — double charge or double send (Stripe idempotent requests).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; SECRET KEY IN THE APP</strong><div class="sub">A secret vendor key shipped in the APK or front end (OWASP MASVS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; TRUSTING WEBHOOK PAYLOAD</strong><div class="sub">Access or orders granted from webhook data without fetching or verifying (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; UNPINNED VERSION</strong><div class="sub">Vendor default version changes and silently breaks parsing (Stripe API versioning).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; BLIND TRUST OF VENDOR DATA</strong><div class="sub">Vendor responses written to the DB or page without validation (OWASP API10:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; NO RECONCILIATION</strong><div class="sub">Missed webhooks leave orders paid at the vendor but unpaid in our records (PCI DSS v4.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; SMS PUMPING</strong><div class="sub">Unlimited OTP sends drained the SMS budget (OWASP Automated Threats).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; RAW VENDOR ERROR TO USER</strong><div class="sub">Vendor error text shown directly to users (OWASP API8:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; CRITICAL VENDOR, NO FALLBACK</strong><div class="sub">Sign-in or payment fully down when one vendor is down (ISO 22301).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.12 &middot; IGNORED DEPRECATION NOTICE</strong><div class="sub">Vendor sunset email unread until the API stops working (ISO/IEC 27001 A.5.22).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.13 &middot; OVERSHARED PERSONAL DATA</strong><div class="sub">More fields sent to the vendor than the capability needs (GDPR Art. 5(1)(c)).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Freeze gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; LEVEL 1 ALL DECIDED</strong><div class="sub">Items 1.1–1.19 ticked; 1.1 = Yes or tab marked N/A (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; ALL GROUPS 2–6 TICKED</strong><div class="sub">No unchecked item remains in the document checklist (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; APP OWNER AND SECURITY REVIEWER SIGNED THE SAME DOCUMENT</strong><div class="sub">One version approved by both. Then tag: frozen. Any later change = new version + re-run (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

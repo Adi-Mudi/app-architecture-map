@@ -1,0 +1,204 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Requirements · Documentation · Domain Model</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="docs-domain" class="page visible" role="tabpanel">
+
+  <h1>Documentation — Domain Model</h1>
+  <p style="display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.03em;padding:.2rem .6rem;border-radius:20px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);margin:.35rem 0 .6rem;">Covers: Mainly Database + Back End — the data shape every layer shares</p>
+
+  <!-- ── DOMAIN MODEL ── -->
+  <div style="border:2px solid #6B4FA0;border-radius:12px;padding:1rem;background:var(--card-bg,var(--bg));margin-top:1rem;">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#6B4FA0;color:#fff;padding:.2rem .6rem;border-radius:6px;">Level 5</span>
+      <span style="font-size:.8rem;color:var(--fg-muted);font-weight:600;">Domain Model</span>
+    </div>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .75rem;">One document, written from locked feature specs, that names every entity the app manages, how they relate, and the rules that always hold. It is one Markdown file, <code>domain-model.md</code>, in <code>docs/planning/</code>, with the entity diagram written inside it as a Mermaid class diagram. A short <code>glossary.md</code> beside it fixes one plain meaning for each domain term. It is the single reference that keeps the contract, the database, and the back end consistent with each other. Write it after feature specs are approved and before the first contract spec is started. It informs the contract but is never copied into it — internal business logic stays here, the contract exposes only what the client needs.</p>
+  </div>
+
+<div style="border:2px solid #6B4FA0;border-radius:12px;padding:1rem;background:var(--card-bg,var(--bg));margin-top:1rem;">
+    <div class="pill pill-purple">Point 1 &mdash; Entities</div>
+
+<h4>The main things the app manages</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.25rem 0 .75rem;">An entity is anything the system creates, reads, updates, or deletes and needs to remember between sessions. Each entity has a stable identity that never changes even when its data does.</p>
+    <div class="card">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.1 &middot; Every entity has a unique, stable identifier</strong><div class="sub">Each entity is assigned an identifier before its spec is written. The identifier is either a natural key that can never change or a generated ID. The identifier strategy is written down and applies to every record of that entity, without exception.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.2 &middot; Every entity has a one-line real-world definition</strong><div class="sub">Each entity has one sentence describing what it represents in the real world &mdash; not what it stores, but what it is. The definition is written in plain language and agreed by all stakeholders before any spec references the entity.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.3 &middot; Every entity has its lifecycle states written down</strong><div class="sub">The possible states of each entity are listed, together with the allowed transitions between them. No feature may put an entity into a state that is not on this list. If a new state is needed, the domain model is updated first.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.4 &middot; No entity name duplicates or conflicts</strong><div class="sub">Each entity has exactly one name used consistently across the UI, the contract, the database, and the code. If two things are called the same name but mean different things, one is renamed before specs are written. The domain model is the resolution point for all naming conflicts.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.5 &middot; Every entity referenced in a feature spec exists in the domain model first</strong><div class="sub">A feature spec may not introduce an entity that is not already in the domain model. If a spec reveals a missing entity, the domain model is updated and approved before the spec proceeds. No spec goes to contract review with an undeclared entity.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="pill pill-purple">Point 2 &mdash; Attributes</div>
+    <h4>What each entity holds</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.25rem 0 .75rem;">For every entity, the data fields it stores are listed with name, type, and whether each is required or optional. Types must come from the Shared Conventions type list in the Contract tab &mdash; no type is invented in the domain model.</p>
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.6 &middot; Every attribute has a name, a type, and a required or optional decision</strong><div class="sub">No attribute is left with an implied type or an unclear optionality. Every attribute is listed by name, its type from the Shared Conventions type list, and whether it must be present on every record or may be absent.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.7 &middot; All types come from the Shared Conventions type list</strong><div class="sub">Attributes use only the types defined once in the Contract tab's Shared Conventions: dates in UTC, money as a whole number plus a currency code, IDs in the agreed format, text with a size limit. No new type is introduced in the domain model without first adding it to Shared Conventions.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.8 &middot; Size limits are stated for text and list attributes</strong><div class="sub">Every text field has a maximum character count. Every list attribute has a maximum item count. These limits are the basis for validation rules in the contract and in the back end. A limit of &ldquo;unlimited&rdquo; must be explicitly stated, not assumed.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="pill pill-purple">Point 3 &mdash; Relationships</div>
+    <h4>How entities connect to each other</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.25rem 0 .75rem;">For every relationship between two entities, the direction of ownership and the cardinality are written down. These become the foreign keys in the database and the nesting decisions in the contract.</p>
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.9 &middot; Every relationship names both entities and the direction of ownership</strong><div class="sub">Each relationship states which entity owns the other. Ownership means the owner controls the lifecycle of the owned entity. If ownership is unclear, the relationship is not ready to be used in a spec.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.10 &middot; Every relationship states its cardinality</strong><div class="sub">Each relationship is one of: one-to-one, one-to-many, or many-to-many. The cardinality is written next to the relationship and drives the database schema and the contract nesting. Many-to-many relationships name the join entity that holds the association.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.11 &middot; Delete behaviour is stated for every relationship</strong><div class="sub">When an owner entity is deleted, the owned entity is handled in one of three ways: deleted with it (cascade), set to null (set null), or the deletion is blocked until the owned entity is removed first (restrict). The choice is written in the domain model and carried into the database migration and the contract.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.12 &middot; No relationship spans a boundary without an explicit integration decision</strong><div class="sub">If two entities are owned by different services or systems, the relationship between them is an integration, not a foreign key. The integration method is stated: event, API call, or ID reference with no enforced consistency. No foreign key crosses a boundary.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="pill pill-purple">Point 4 &mdash; Invariants</div>
+    <h4>Rules that are always true, without exception</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.25rem 0 .75rem;">An invariant is a constraint the system must enforce at every layer. It is not enforced only in the UI, only in the database, or only in the front end &mdash; it is enforced in the back end's service layer and also checked in the contract and the database.</p>
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.13 &middot; Every invariant is written as a plain sentence that can be tested</strong><div class="sub">Each invariant is one sentence that starts with a subject and states a condition that must hold. It must be possible to write an automated test that checks the sentence directly. Vague rules such as &ldquo;data must be valid&rdquo; are not invariants &mdash; they are rewritten until a test can be written for them.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.14 &middot; Every invariant is assigned to the entity or relationship that owns it</strong><div class="sub">Each invariant is listed under the entity or relationship it protects. No invariant floats without an owner. If an invariant involves two entities, it is assigned to the relationship between them.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.15 &middot; Invariants appear in the contract spec for the operations that enforce them</strong><div class="sub">When a contract operation creates or changes an entity, the spec lists every invariant that the operation must uphold. An operation that could violate an invariant and does not mention it is incomplete.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.16 &middot; No invariant is enforced only in one layer</strong><div class="sub">Every invariant is enforced in the back end's service layer. It is also expressed as a constraint in the database (a check constraint, a unique index, or a foreign key) and as a validation rule in the contract. Enforcing it in only one place is not enough &mdash; a direct database write or a bypassed service would break the rule.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="pill pill-purple">Point 5 &mdash; Boundaries</div>
+    <h4>What the app owns, delegates, or ignores</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:.25rem 0 .75rem;">For each entity and relationship, the domain model states whether the app manages it directly, relies on an external service, or does not handle it at all. This prevents scope creep and makes the contract surface clear.</p>
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.17 &middot; Every entity is marked as owned, external, or out of scope</strong><div class="sub">Owned means this app creates, reads, updates, and deletes it and is the system of record. External means another service owns it and this app only reads or references it. Out of scope means this app does not manage it at all. Every entity carries exactly one of these three labels.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.18 &middot; Every external entity names the service that owns it</strong><div class="sub">When an entity is marked external, the domain model names the service or system that owns it and describes how the app obtains data from it: by API call, by event subscription, or by periodic sync. No external entity is referenced without this record.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.19 &middot; The boundary is reviewed whenever a new feature is proposed</strong><div class="sub">When a new feature spec is submitted, the first check is whether it introduces a new entity or changes an entity's boundary label. If it does, the domain model is updated and approved before the feature spec proceeds to contract review.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label"><strong>DM.20 &middot; No feature spec references an entity with no boundary decision</strong><div class="sub">A feature spec that mentions an entity not yet in the domain model is returned for a domain model update. The boundary decision is made before the spec is approved. An entity with no boundary label has no home in the system and cannot be built.</div></div>
+        <div class="check-where">domain model</div>
+      </li>
+
+  <div class="pill pill-purple" style="margin-top:1rem;">Point 6 — Events &amp; advanced patterns</div>
+  <h4>What happened, and when to use heavier patterns</h4>
+  <p style="font-size:.84rem;color:var(--fg-muted);margin:.25rem 0 .75rem;">Domain events record facts that already happened. Aggregates and value objects are heavier patterns — use them only when the domain actually demands it.</p>
+  <ul class="check-list" style="margin-bottom:.75rem;">
+    <li>
+      <div class="check-icon"></div>
+      <div class="check-label"><strong>DM.21 &middot; Every domain event is listed: name, trigger, payload, consumer</strong><div class="sub">Facts like &ldquo;order placed&rdquo; or &ldquo;payment failed&rdquo; are written once: the exact moment it fires, what data it carries, and who consumes it (worker, notification, analytics). Events feed Observability logs and the feature analytics codes — an event nobody consumes is recorded or deleted, never left dangling.</div></div>
+      <div class="check-where">domain model</div>
+    </li>
+    <li>
+      <div class="check-icon"></div>
+      <div class="check-label"><strong>DM.22 &middot; Aggregates and value objects are marked only where complexity demands</strong><div class="sub">Default is a plain entity with attributes. Introduce an aggregate root only when several objects must change in one atomic transaction; introduce a value object only when the thing has no identity of its own (money, address). CRUD-style domains stay simple — Microsoft guidance: an anemic model is fine until the domain earns more.</div></div>
+      <div class="check-where">domain model</div>
+    </li>
+    <li>
+      <div class="check-icon"></div>
+      <div class="check-label"><strong>DM.23 &middot; The model points at the master ER diagram</strong><div class="sub">This tab is the dictionary (what things mean); the ER diagram is the picture (how tables connect, required by the Database Schema Lock). Every entity here appears on that diagram, and the diagram is linked from this section — two views, one truth.</div></div>
+      <div class="check-where">domain model</div>
+    </li>
+  </ul>
+    </ul>
+  </div>
+
+  </div><!-- /Level 5 -->
+
+  <!-- ── GITHUB ISSUE ── -->
+
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

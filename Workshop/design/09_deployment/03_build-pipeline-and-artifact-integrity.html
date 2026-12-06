@@ -1,0 +1,147 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Deployment Design · Build Pipeline &amp; Artifact Integrity</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="dp-build" class="page visible" role="tabpanel">
+  <div id="dp-l2" class="section-divider"><span>Level 1 — Source &amp; dependencies</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Source</span> <span style="color:var(--fg-muted);">1.2 &ndash; 1.7</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Dependencies</span> <span style="color:var(--fg-muted);">2.1 &ndash; 2.4</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">S4 A.8.4 &middot; S5 CM-10 / SR-3 &middot; S7 SSDF PS.1 / PO.3 / PW.4 &middot; S8 SLSA Source &middot; S9 SP 800-190 &middot; S13 II &middot; S14 SP 800-204D</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>1 · Source</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Environments &amp; Config Baseline gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; PROTECTED SOURCE</strong><div class="sub">Main branch protected; review required before merge; write access to the repository treated as high risk (NIST SSDF PS.1 &middot; ISO 27001 A.8.4 &middot; NIST SP 800-204D).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; OUTSIDE CONTRIBUTIONS NEED APPROVAL</strong><div class="sub">CI does not run for outside contributors until a maintainer approves (NIST SP 800-204D).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; SOURCE HISTORY PROTECTED</strong><div class="sub">Force-push and history rewrite blocked on protected branches; every change traceable to an author and a review (SLSA Source track &middot; ISO/IEC 27001 A.8.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; SIGNED COMMITS</strong><div class="sub">Commits and tags on protected branches are signed and verified (NIST SP 800-204D &middot; NIST SSDF PS.1.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; SECRET SCANNING ON EVERY COMMIT</strong><div class="sub">Pushes containing keys, tokens or passwords are blocked; a leaked secret is rotated, not just deleted (NIST SSDF PS.1 &middot; NIST SP 800-204D).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; PIPELINE AS CODE, REVIEWED</strong><div class="sub">Pipeline definitions live in the repository, versioned and reviewed like application code (NIST SSDF PO.3.2 / PO.3.3 &middot; NIST SP 800-204D).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>2 · Dependencies</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; DEPENDENCIES DECLARED + PINNED</strong><div class="sub">Every dependency declared with a lockfile; no hidden system packages (12-Factor II &middot; NIST SSDF).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; TRUSTED DEPENDENCY SOURCES</strong><div class="sub">Packages come only from approved registries or an internal mirror; new dependencies are vetted before first use (NIST SSDF PW.4.1 / PW.4.4 &middot; NIST SP 800-53 SR-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; BASE IMAGES TRUSTED + PINNED</strong><div class="sub">Base images from a trusted publisher, minimal, and pinned by digest, not by a moving tag (NIST SP 800-190 &sect;4.1). N/A with reason if no containers.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; LICENCE COMPLIANCE</strong><div class="sub">Licences of all dependencies checked against an allowed list in the pipeline (NIST SP 800-53 CM-10).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="dp-l2b" class="section-divider"><span>Level 2 — Pipeline &amp; quality gates</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Stages &amp; gates</span> <span style="color:var(--fg-muted);">3.1 &ndash; 3.5</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Security gates &amp; build settings</span> <span style="color:var(--fg-muted);">4.1 &ndash; 4.4</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">S2 20000-1 &sect;8.5.3 &middot; S4 A.8.8 / A.8.29 &middot; S5 CM-3(2) / RA-5 / SA-11 &middot; S7 SSDF PW.6 / PW.7 / PW.8 / RV &middot; S9 SP 800-190 &middot; S12 Google Play &middot; S14 SP 800-204D</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>3 · Stages &amp; gates</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; PIPELINE STAGES DEFINED</strong><div class="sub">Build &rarr; unit tests &rarr; integration tests &rarr; security scans &rarr; package &rarr; deploy to staging &rarr; acceptance. The release is built and tested before deployment (ISO/IEC 20000-1 &sect;8.5.3 &middot; ISO/IEC/IEEE 12207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; A FAILED GATE STOPS THE PIPELINE</strong><div class="sub">No stage is skipped by hand; any exception is recorded with its approver (NIST CM-3(2)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; SECURITY TESTING IN THE PIPELINE</strong><div class="sub">SAST, dependency scanning (SCA) and DAST run automatically (NIST SP 800-204D &middot; SSDF PW.7 / PW.8 &middot; ISO 27001 A.8.29).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; IMAGE SCAN + CONFIG CHECK BEFORE PUSH</strong><div class="sub">Images scanned for vulnerabilities, embedded secrets and bad configuration before they reach the registry (NIST SP 800-190 &sect;4.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; RELEASE ACCEPTANCE CRITERIA</strong><div class="sub">Written criteria the release must meet before it may be deployed (ISO/IEC 20000-1 &sect;8.5.3).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>4 · Security gates &amp; build settings</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; VULNERABILITY GATE THRESHOLDS</strong><div class="sub">Written thresholds: critical and high findings fail the build unless a time-limited, approved exception exists (NIST SSDF PW.7 / PW.8 / RV.2 &middot; ISO/IEC 27001 A.8.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; FINDINGS TRACKED TO CLOSURE</strong><div class="sub">Every scan finding becomes a tracked item with an owner and a fix deadline by severity (NIST SSDF RV.1 / RV.2 &middot; NIST SP 800-53 RA-5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; SECURE BUILD SETTINGS</strong><div class="sub">Compiler and build tool settings fixed for security: warnings treated as errors, debug off, hardening flags on (NIST SSDF PW.6.1 / PW.6.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; ANDROID RELEASE BUILD HARDENED</strong><div class="sub">Release variant has debuggable off, code shrinking and obfuscation (R8) on, and meets the current Google Play target API level (NIST SSDF PW.6 &middot; Google Play target API requirement).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="dp-l2c" class="section-divider"><span>Level 3 — Artifact integrity</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Artifact</span> <span style="color:var(--fg-muted);">5.1 &ndash; 5.6</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Signing &amp; provenance</span> <span style="color:var(--fg-muted);">6.1 &ndash; 6.8</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Build platform</span> <span style="color:var(--fg-muted);">7.1 &ndash; 7.10</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">S5 CM-14 / SI-7 / SA-10 / SR-3 &middot; S7 SSDF PS.2 / PS.3 / PO.5 &middot; S8 SLSA &middot; S9 SP 800-190 &middot; S12 Google Play &middot; S13 V &middot; S14 SP 800-204D &middot; S19 NTIA SBOM</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>5 · Artifact</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; BUILD ONCE, PROMOTE THE SAME ARTIFACT</strong><div class="sub">The exact bytes that passed tests are the bytes that ship. Rebuilding for production is forbidden — it can produce different behaviour.</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; BUILD, RELEASE, RUN KEPT SEPARATE</strong><div class="sub">Release = artifact + environment config + unique release ID; a release is never edited, only replaced (12-Factor V).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; ARTIFACT REGISTRY</strong><div class="sub">Versioned, tags cannot be overwritten, access controlled, reached only over encrypted connections (NIST SP 800-190 &sect;4.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; STALE IMAGES REMOVED</strong><div class="sub">Old or vulnerable images expire from the registry; only approved versions can be deployed (NIST SP 800-190 &sect;4.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; ARTIFACT TRACEABLE TO COMMIT</strong><div class="sub">Version, commit hash and build ID are stamped into every artifact, so any running build traces back to its source (IEEE 828 configuration identification &middot; NIST SP 800-53 SA-10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; MAPPING + SYMBOL FILES ARCHIVED</strong><div class="sub">Obfuscation mapping and debug symbol files stored with each release, so crash reports can be read (Google Play deobfuscation files &middot; NIST SSDF PS.3.1).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>6 · Signing &amp; provenance</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; ARTIFACT SIGNED + HASHED</strong><div class="sub">Every artifact gets a digest and a signature (NIST CM-14 &middot; SI-7 &middot; SSDF PS.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; SIGNING KEYS PROTECTED</strong><div class="sub">Keys held in a KMS or HSM, never online inside the build job; release signing needs 2 named key holders (NIST SP 800-204D).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; PROVENANCE FROM THE BUILD PLATFORM</strong><div class="sub">The build platform records how the artifact was built and signs that record — target SLSA Build L2 (SLSA v1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; SBOM FOR EACH RELEASE</strong><div class="sub">A software bill of materials lists every component in the release (NIST SSDF PS.3.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; VERIFY BEFORE DEPLOY</strong><div class="sub">Signature and provenance are checked at deploy time; an unsigned or unknown artifact is rejected (SLSA &middot; NIST CM-14 &middot; SP 800-190).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; RELEASES ARCHIVED</strong><div class="sub">Every release and its integrity data are archived and protected (NIST SSDF PS.3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; SBOM IN A STANDARD FORMAT</strong><div class="sub">SBOM written in SPDX or CycloneDX and holds the minimum elements: supplier, component, version, unique ID, dependency link, author, timestamp (NTIA SBOM minimum elements &middot; NIST SSDF PS.3.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; REPRODUCIBLE BUILD TARGET</strong><div class="sub">Builds are hermetic — all inputs declared — and the same source gives the same output where the toolchain allows; gaps recorded (SLSA v1 &middot; NIST SP 800-204D).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>7 · Build platform</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; BUILD ENVIRONMENT SECURED</strong><div class="sub">Hardened, isolated, short-lived build runners; pipeline credentials are least-privilege (NIST SSDF PO.5 &middot; SLSA Build L3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; PIPELINE MONITORED</strong><div class="sub">CI/CD audit logs kept; suspicious activity and tampering raise alerts (NIST SP 800-204D).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; PIPELINE CREDENTIALS SHORT-LIVED</strong><div class="sub">The pipeline gets short-lived, scoped credentials per run (workload identity / OIDC) instead of long-lived secrets (NIST SP 800-204D &middot; NIST SSDF PO.5.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; THIRD-PARTY CI STEPS PINNED</strong><div class="sub">External pipeline actions and plugins are pinned to a full commit hash and reviewed before use (NIST SP 800-204D &middot; NIST SP 800-53 SR-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; KEYLESS PIPELINE ACCESS</strong><div class="sub">Pipelines reach cloud accounts and registries through short-lived OIDC federation, not stored long-lived keys (NIST SP 800-204D).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; PIPELINE ACTIONS PINNED</strong><div class="sub">Third-party CI actions and base images pinned by digest or commit SHA (OpenSSF Scorecard pinned dependencies).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; VULNERABILITY HANDLING READY FOR CRA</strong><div class="sub">SBOM per release and a vulnerability handling process meet EU CRA Annex I part II before December 2027 (EU Cyber Resilience Act Annex I).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; ERROR — REBUILD PER ENVIRONMENT</strong><div class="sub">A new build is made for production instead of promoting the tested artifact (SLSA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; ERROR — UNSIGNED ARTIFACTS</strong><div class="sub">Artifacts deployed without signature or provenance check (SLSA · Sigstore).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; EXIT GATE — every item above present before leaving this subtab</strong><div class="sub">Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock.</div></div></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Contract · Stage 2 · Internal Layers</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="contract-t2" class="page visible" role="tabpanel">
+  <h1>Stage 2 — Internal Layer Contract</h1>
+  <p class="lead">Four levels: select the layer pattern and decisions &rarr; controller, service and repository rules &rarr; boundaries and tests &rarr; common errors and freeze. Level 1 is decided first; the layer-rules document is written from it. What to decide and what to check only — no how-to.</p>
+
+  <div class="mini-flow" style="margin-bottom:1.1rem;padding:.8rem 1rem;border:2px solid #7C5CFC;border-radius:12px;background:#FAFCFE;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;text-align:center;margin-bottom:.5rem;">Stage 2 · Internal layers — flow (chart first, detail below)</div>
+    <svg viewBox="0 0 900 110" width="100%" style="max-width:900px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="mf-arr-stage2internallayers" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#3A4050"/></marker>
+      </defs>
+      <path id="mf-spine-stage2internallayers" d="M170,55 L770,55" fill="none" stroke="none"/>
+      <g>
+        <rect x="30" y="25" width="240" height="60" rx="10" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5CFC" font-family="Space Grotesk,sans-serif">LEVEL 1 — Select</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">pattern + 14 decisions</text>
+      </g>
+      <line x1="270" y1="55" x2="330" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-stage2internallayers)"/>
+      <g>
+        <rect x="330" y="25" width="280" height="60" rx="10" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2.5"/>
+        <text x="470" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0D7FBF" font-family="Space Grotesk,sans-serif">LEVEL 2 — Document checklist</text>
+        <text x="470" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">groups 2–7</text>
+      </g>
+      <line x1="610" y1="55" x2="670" y2="55" stroke="#3A4050" stroke-width="2.5" marker-end="url(#mf-arr-stage2internallayers)"/>
+      <g>
+        <rect x="670" y="25" width="200" height="60" rx="10" fill="#E6F5EE" stroke="#2B9E6E" stroke-width="2.5"/>
+        <text x="770" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1E7A54" font-family="Space Grotesk,sans-serif">FREEZE</text>
+        <text x="770" y="70" text-anchor="middle" font-size="11" fill="#1A1D23">3 checks</text>
+      </g>
+      <circle r="5" fill="#7C5CFC"><animateMotion dur="4s" repeatCount="indefinite" path="M170,55 L770,55"/></circle>
+      <rect x="30" y="25" width="240" height="60" rx="10" fill="none" stroke="#7C5CFC" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.35;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="330" y="25" width="280" height="60" rx="10" fill="none" stroke="#0D7FBF" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.35;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="670" y="25" width="200" height="60" rx="10" fill="none" stroke="#2B9E6E" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.8;0.8;0" keyTimes="0;0.7;0.8;0.95;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </svg>
+    <div style="font-size:.78rem;color:var(--fg-muted);text-align:center;margin-top:.4rem;">Read order: Level 1 decisions → Level 2 document ticks → freeze gate. Detail for each step is below this chart.</div>
+  </div>
+
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Levels — do in this order</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct2-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Select layer pattern &amp; decisions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Layer pattern plus the rules every layer follows.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct2-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Controller, service &amp; repository</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What each layer may and may not do.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct2-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Boundaries &amp; tests</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Dependency direction enforced by tools and proven by tests.</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ct2-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; freeze</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Known layering mistakes checked absent, then the document is frozen.</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ct2-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Select layer pattern &amp; decisions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">You must select one pattern — there is no skip. Default = Controller-Service-Repository.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Mandatory decisions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; LAYER PATTERN</strong><div class="sub"><strong>You must select one — there is no skip.</strong> Default if you accept it: Controller-Service-Repository (CSR). Options: CSR (default) / Hexagonal (ports-adapters) / MVC. Selection parameters: framework default, team familiarity, testability need, existing codebase convention, domain complexity (Fowler PoEAA &middot; Cockburn Hexagonal Architecture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; FRAMEWORK</strong><div class="sub">The stack this pattern runs on (e.g. FastAPI, Express, Spring). Framework default wins unless a selection parameter overrides it (ISO/IEC/IEEE 42010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; LAYERS IN SCOPE</strong><div class="sub">Controller + Service + Repository all ON (default), or Service skipped for CRUD with no business rule beyond validation — decision recorded either way (Fowler PoEAA layering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; DTO POLICY</strong><div class="sub">Separate DTO at the controller boundary (default) or domain objects passed as-is — pick one, record it (Fowler Data Transfer Object).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; BOUNDARY GUARD</strong><div class="sub">One architecture rule checker enforces no skip-layer and is named with its CI job (Example: import-linter, dependency-cruiser, ESLint boundaries, ArchUnit) (fitness functions &middot; architecture rule checker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; WORKER RULE</strong><div class="sub">Background workers follow the same three layers (default) or a separate path — pick one, record it (Fowler PoEAA &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; TEST SPLIT</strong><div class="sub">Unit (service, mocked repo) + integration (repo, real DB) + controller tests — all three named as required (Test Pyramid (Fowler) &middot; ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; ERROR TRANSLATION RULE</strong><div class="sub">Repository turns driver errors into persistence errors; service raises domain exceptions; one handler at the edge maps them to RFC 9457 problems (Fowler PoEAA &middot; RFC 9457).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; VALIDATION SPLIT</strong><div class="sub">Shape and syntax checked at the controller (schema); business rules in the service; integrity constraints in the database (OWASP Input Validation Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; TRANSACTION OWNER</strong><div class="sub">The service owns the unit of work; repositories never commit (Fowler Unit of Work).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; AUTHORIZATION LOCATION</strong><div class="sub">Object-level checks live in the service so every door (HTTP, worker, CLI) is covered (OWASP API1:2023 &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; DEPENDENCY INJECTION</strong><div class="sub">Dependencies wired in one composition root; layers receive interfaces, not concrete classes (Fowler Inversion of Control &middot; Dependency Inversion Principle).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; PORTS AS INTERFACES</strong><div class="sub">Repository and external-service ports declared as abstract types / protocols (Cockburn Hexagonal Architecture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; TYPE CHECKING</strong><div class="sub">Static type checker runs in strict mode on every layer signature with 0 errors (Example: Dart analyzer, the selected back-end type checker) (ISO/IEC 5055).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.15 &middot; OUTPUT</strong><div class="sub">One line recorded: &#8220;Internal API type: ___&#8221; (Example: Controller–Service–Repository on the selected framework, DTO at boundary, architecture rule checker guard, RFC 9457 at edge) (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ct2-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Controller, service &amp; repository</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Write the layer-rules document from Level 1, then tick each line.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Controller</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; CONTROLLER JOB ONLY</strong><div class="sub">Controller only: extract request, validate input, delegate to service, build response (Fowler PoEAA &middot; Clean Architecture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; NO BUSINESS RULES</strong><div class="sub">No business rule (if-conditions on domain state) inside any controller (Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; NO DATABASE ACCESS</strong><div class="sub">No SQL, ORM query or database call inside any controller (Fowler PoEAA layering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; NO SIDE EFFECTS</strong><div class="sub">No email, SMS, push or file-write side effects inside any controller (Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; VALIDATE AT THE DOOR</strong><div class="sub">Input validation happens at the controller boundary, before the service runs (OWASP Input Validation Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; NO HTTP OBJECTS DOWNWARD</strong><div class="sub">No HTTP-specific objects (request/response) leak into the service layer (Clean Architecture dependency rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; ONE SERVICE CALL</strong><div class="sub">Every controller method maps to exactly one service call (Fowler Service Layer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; ERROR MAPPING DOCUMENTED</strong><div class="sub">Exception to stable error-code mapping documented (domain exception to response code + shape) (RFC 9457).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; ONE GLOBAL ERROR HANDLER</strong><div class="sub">Domain exceptions mapped in one place; unknown errors become a 500 problem with no internals (RFC 9457 &middot; OWASP Error Handling Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; DTO MAPPING AT THE EDGE</strong><div class="sub">Request DTO &rarr; service input and domain result &rarr; response DTO mapped in the controller layer only (Fowler Data Transfer Object).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; CALLER PASSED AS VALUE</strong><div class="sub">The authenticated caller is passed to the service as a plain value, not the request object (OWASP ASVS 5.0).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Service</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; RULES LIVE HERE</strong><div class="sub">Service holds the business rules — rules live nowhere else (Fowler Service Layer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; NO HTTP IMPORTS</strong><div class="sub">No HTTP import or request/response type inside any service module (Clean Architecture dependency rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; NO SQL</strong><div class="sub">No SQL string or query builder call inside any service module (Fowler Repository).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; UNIT-TESTABLE</strong><div class="sub">Service is unit-testable with the repository mocked — no server, no database (Test Pyramid (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ONE RESPONSIBILITY</strong><div class="sub">Each service has one clear responsibility (one domain area) (SOLID single responsibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; NO HTTP FORMATTING</strong><div class="sub">Service does not format HTTP status codes or API response envelopes (Clean Architecture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; TRANSACTIONS COORDINATED</strong><div class="sub">Transactions that span multiple repository calls are coordinated in the service (Fowler Unit of Work).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; METHOD CONTRACT WRITTEN</strong><div class="sub">Each public service method lists inputs, output, errors raised, transaction, side effects and auth rule (Design by Contract (Meyer) &middot; IEEE 1016).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; DOMAIN EXCEPTIONS CATALOG</strong><div class="sub">Named exceptions (NotFound, Conflict, Forbidden, ValidationFailed, RuleViolated) each mapped to one problem type (RFC 9457 &middot; Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; NOT-FOUND RULE</strong><div class="sub">get… raises NotFound; find… returns empty — one rule for the whole code base (Fowler Special Case).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; NO CROSS-DOMAIN REPOSITORY</strong><div class="sub">A service calls another service, never another domain&#39;s repository (DDD aggregates (Evans)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; SIDE EFFECTS AFTER COMMIT</strong><div class="sub">Emails, events and pushes fire after commit or through an outbox — never before (microservices.io Transactional Outbox).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.13 &middot; CLOCK AND IDS INJECTED</strong><div class="sub">Time and ID generators injected so results are repeatable in tests (xUnit Test Patterns (Meszaros)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.14 &middot; IDEMPOTENT COMMANDS</strong><div class="sub">A retried command with the same key does not repeat its effect (IETF Idempotency-Key draft).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Repository</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; ONLY DATABASE DOOR</strong><div class="sub">Repository is the only module that talks to the database (Fowler Repository).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; NO HTTP KNOWLEDGE</strong><div class="sub">No HTTP knowledge inside any repository (Clean Architecture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; RETURNS DOMAIN OBJECTS</strong><div class="sub">Repository returns domain objects, not raw transport or ORM dump objects (Fowler Repository &middot; Data Mapper).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; NO BUSINESS RULES</strong><div class="sub">No business rules inside repository methods — only data access (Fowler Repository).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; TABLES LISTED</strong><div class="sub">All tables/collections used are listed with their migrations (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; NAMED BY INTENT</strong><div class="sub">Query methods are named by what they fetch, not by SQL verbs (DDD ubiquitous language).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; NO SECOND DATA PATH</strong><div class="sub">No second data path to the database exists outside repositories (workers included) (Fowler Repository &middot; OWASP ASVS 5.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; INTERFACE PER REPOSITORY</strong><div class="sub">The service depends on the repository interface; the implementation lives in infrastructure (Dependency Inversion Principle).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; DRIVER ERRORS TRANSLATED</strong><div class="sub">Unique violation &rarr; Conflict, foreign-key violation &rarr; ValidationFailed, timeout &rarr; Unavailable — raw driver errors never escape (Fowler PoEAA · selected framework docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; NO COMMIT INSIDE</strong><div class="sub">Repository never commits or opens its own transaction (Fowler Unit of Work).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; BOUNDED QUERIES</strong><div class="sub">List methods take a limit / cursor with a maximum — no unbounded fetch-all (OWASP API4:2023 &middot; Use The Index, Luke).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.12 &middot; FULLY LOADED RESULTS</strong><div class="sub">Returned objects need no open session — no lazy loading after return (Fowler Lazy Load · selected data-access library docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.13 &middot; OWNER / TENANT FILTER</strong><div class="sub">Every query on owned data is scoped by owner or tenant (OWASP API1:2023 &middot; AWS SaaS Lens).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ct2-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Boundaries &amp; tests</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">The guard and the tests are the contract&#39;s enforcement.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Boundaries</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; DOWNWARD ONLY</strong><div class="sub">Dependency direction is down only: Controller &rarr; Service &rarr; Repository &rarr; DB (Fowler PoEAA layering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; NO SKIP-LAYER</strong><div class="sub">No skip-layer call exists (Controller never calls Repository directly) (Fowler PoEAA layering).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; NO UPWARD IMPORTS</strong><div class="sub">Lower layers never import upper layers; services depend on repository interfaces, not concrete classes (Dependency Inversion Principle · fitness functions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; GUARD JOB NAMED</strong><div class="sub">Boundary guard tool from Level 1 (1.5) is named with the CI job that will run it (fitness functions &middot; architecture rule checker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; GUARD FAILS THE BUILD</strong><div class="sub">The guard fails the build on any skip-layer violation (Fitness functions (Building Evolutionary Architectures)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; SHARED OBJECTS MINIMAL</strong><div class="sub">Shared DTO/objects between layers are listed; each carries only fields both layers read (Fowler Data Transfer Object).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; WORKER RULE FOLLOWED</strong><div class="sub">Background workers follow the worker rule chosen at Level 1 (1.6) (Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; TRACE CONTEXT CARRIED</strong><div class="sub">Trace context (W3C traceparent) is carried across Controller, Service and Repository calls without being dropped (W3C Trace Context &middot; OpenTelemetry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; ONE DOCUMENT</strong><div class="sub">Layer notes follow the one-document rule: one file for the whole app; feature detail appended just before that feature builds; no new contract file per feature (ISO/IEC/IEEE 12207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; NO CIRCULAR IMPORTS</strong><div class="sub">No import cycles between modules or layers (fitness functions &middot; architecture rule checker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.11 &middot; DOMAIN FREE OF FRAMEWORK</strong><div class="sub">Service / domain code imports no web framework and no ORM (Cockburn Hexagonal Architecture &middot; Clean Architecture).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.12 &middot; ALL DOORS THROUGH SERVICES</strong><div class="sub">HTTP, workers, CLI and scheduled jobs call services — never repositories (OWASP ASVS 5.0 &middot; Fowler Service Layer).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.13 &middot; LOG ONCE</strong><div class="sub">Errors logged once at the edge with the trace ID — not at every layer (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.14 &middot; ASYNC END TO END</strong><div class="sub">Async handlers call async code all the way down; no blocking database calls inside them (selected language and framework docs).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Test plan</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; SERVICE UNIT TESTS PLANNED</strong><div class="sub">Service unit tests planned with HTTP and database both mocked (Test Pyramid (Fowler)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; CONTROLLER TESTS PLANNED</strong><div class="sub">Controller tests planned to cover valid input, invalid input and error mapping (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; REPOSITORY TESTS PLANNED</strong><div class="sub">Repository tests planned against a real (or in-memory) database, isolated per run (ISO/IEC/IEEE 29119 &middot; Testcontainers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; GUARD ON EVERY BRANCH</strong><div class="sub">Boundary guard job defined to run in CI on every branch — runs in the build phase (fitness functions &middot; architecture rule checker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; NO SHORTCUT TESTS</strong><div class="sub">No test reaches across layers to fake a shortcut (no controller test calling the database) (xUnit Test Patterns (Meszaros)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; COVERAGE RULE</strong><div class="sub">Coverage rule set: every service method has at least one test (ISO/IEC/IEEE 29119).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; ARCHITECTURE TESTS</strong><div class="sub">Layer rules written as automated tests that fail CI on any violation (Example: import-linter contracts, ArchUnit rules) (fitness functions &middot; architecture rule checker).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; ERROR MAPPING TESTS PLANNED</strong><div class="sub">Planned: each domain exception produces its problem type and status code (RFC 9457).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; ROLLBACK TEST PLANNED</strong><div class="sub">Planned: a failure in the middle of a service call leaves no partial write (ISO/IEC 25010 integrity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; DTO MAPPING TESTS PLANNED</strong><div class="sub">Request and response mapping tests planned both ways (xUnit Test Patterns (Meszaros)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.11 &middot; TYPE CHECK CONFIGURED</strong><div class="sub">Strict type-check settings chosen and set to run in CI — runs in the build phase (ISO/IEC 5055 · selected type checker docs).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ct2-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; freeze</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Tick each error line only after checking it is not present.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Common layering errors — checked absent</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; FAT CONTROLLER</strong><div class="sub">Business logic and queries inside controllers (Fowler PoEAA).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; PASS-THROUGH SERVICES EVERYWHERE</strong><div class="sub">Services that only forward calls, outside the CRUD exception chosen at 1.3 (Fowler Anemic Domain Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; GOD SERVICE</strong><div class="sub">One service owns ≥ 2 unrelated domain areas (SOLID single responsibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; LEAKY REPOSITORY</strong><div class="sub">ORM sessions or query objects returned upward (Fowler Repository).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; SWALLOWED EXCEPTIONS</strong><div class="sub">except: pass, or a generic catch that returns success (OWASP Error Handling Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; RAW DRIVER ERROR TO CLIENT</strong><div class="sub">SQL error text visible in an API response (OWASP API8:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; TRANSACTION IN CONTROLLER</strong><div class="sub">Transactions opened or committed in the controller (Fowler Unit of Work).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; CROSS-DOMAIN REPOSITORY CALL</strong><div class="sub">A service reads another domain&#39;s tables through its repository (DDD aggregates (Evans)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; N+1 FROM LAZY LOADING</strong><div class="sub">One query per row because relations load lazily (Use The Index, Luke · selected data-access library docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; LOGGED AT EVERY LAYER</strong><div class="sub">The same error logged three times with different text (OWASP Logging Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">8 &middot; Freeze gate</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; LEVEL 1 ALL DECIDED</strong><div class="sub">Items 1.1–1.15 ticked and the output line recorded (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; ALL GROUPS 2–7 TICKED</strong><div class="sub">No unchecked item remains in the document checklist (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; SIGNED THE SAME DOCUMENT</strong><div class="sub">One version approved by the back-end lead and the architecture reviewer. Then tag: frozen. Any later change = new version + re-run (IEEE 828 baseline).</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
