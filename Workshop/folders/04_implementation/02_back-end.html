@@ -1,0 +1,85 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Folders · Implementation · Back end</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="fld-implementation-back-end" class="page visible" role="tabpanel">
+  <h1>Folders — Back end build</h1>
+
+    <div class="section-divider"><span>Back end build</span></div>
+
+  <p class="muted" style="margin-bottom:1rem;">These checkpoints follow the feature-first structure card above (<code>src/features/[feature]/</code> controller → service → repository), mapped onto the selected back-end framework’s conventions.</p>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.1 &middot; Create the folder structure before any code</strong>
+          <div class="sub">The <code>src/features/</code> and <code>src/shared/</code> layout from the structure card is created once, before the first endpoint is written, following the selected framework’s package convention (Example: <code>__init__.py</code> packages for Python, modules for Kotlin).</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.2 &middot; Controllers never touch the database directly</strong>
+          <div class="sub">Every controller calls a service; every service calls a repository. A controller that calls a repository, or a service that opens a database session, fails the architecture rule check in CI.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.3 &middot; Typed DTOs are the contract boundary</strong>
+          <div class="sub">Request and response DTOs generated from or validated against the frozen OpenAPI 3.1 contract define every body. ORM or entity objects never leave the repository layer (Example: Pydantic models, Kotlin data classes, TypeScript types).</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.4 &middot; Settings come from environment variables only</strong>
+          <div class="sub"><code>src/shared/config/</code> reads every setting from environment variables once at startup and fails start-up on a missing required variable. No URL, secret or database string in source code. <code>.env.example</code> lists every variable.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.5 &middot; Tests mirror the source layout</strong>
+          <div class="sub">The test for <code>src/features/orders/service.[ext]</code> lives at <code>tests/features/orders/service_test.[ext]</code> (name pattern per the selected test framework). Controller tests use a mock service; service tests use a mock repository.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.6 &middot; The API version prefix is set once</strong>
+          <div class="sub">All v1 endpoints share the prefix <code>/api/v1</code> set once on the v1 router or module. No endpoint repeats the prefix. Adding v2 adds a new router, not edits to existing paths.</div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>BEB.7 &middot; Liquibase manages every schema change</strong>
+          <div class="sub">Every schema change is a Liquibase changeset included from <code>[database]/migrations/db.changelog-master.yaml</code>. No table is changed directly. The changeset is committed in the same pull request as the code that depends on it.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
