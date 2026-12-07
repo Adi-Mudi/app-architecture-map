@@ -1,0 +1,204 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · Defects & Reporting · Logs for diagnosis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="ts-defects-reporting-logs-for-diagnosis" class="page visible" role="tabpanel">
+  <h1>Defects &amp; Reporting — Logs for diagnosis</h1>
+  <p class="lead">The logs and error reports that make a failure diagnosable.</p>
+  <div class="section-divider"><span>Checkpoints</span></div>
+  <div class="card" style="margin-bottom:1rem;"><p style="margin:0;font-size:.86rem;color:var(--fg-muted);">Status: subtab created (v2.5.401, user-approved subtab list). Checkpoints are added in this tab&#8217;s deep dive — standards researched first, decimal IDs, each titled and cited, gate last.</p></div>
+  <p class="muted" style="font-size:.8rem;margin:.25rem 0 1rem;">Moved word for word from the single Testing page (v2.5.400); converted to checkpoints in this tab&#8217;s deep dive.</p>
+  <div class="section-divider"><span>Structured Logging</span></div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--test-accent);">What logging is for</h3>
+    <p>A log is the evidence of what happened. When something goes wrong in production — a crash at 3 am, an unexpected user report, a silent data corruption — the log is usually the only way to find out why. Logs that are inconsistent, incomplete, or full of sensitive data are worse than useful; a log that you cannot query reliably might as well not exist.</p>
+
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Use structured logging — not plain text strings</strong>
+          <div class="sub">Every log entry is a machine-readable record with fixed fields, not a free-form sentence. This makes logs searchable and filterable at scale.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Fixed fields</strong></span><span>Every entry carries: <code>timestamp</code> (UTC ISO 8601), <code>level</code> (severity), <code>service</code> (which part of the app), <code>message</code> (what happened), and any additional structured fields relevant to the event.</span>
+            <span><strong>Format</strong></span><span>JSON is the standard format for structured logs. It is readable by humans and by every log aggregation tool (Datadog, Loki, CloudWatch, Elasticsearch).</span>
+            <span><strong>No string interpolation</strong></span><span>Do not build log messages by concatenating strings. Pass extra data as separate fields: <code>{"message": "User login failed", "user_id": 42, "reason": "bad_password"}</code> — not <code>"User 42 login failed: bad_password"</code>.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Severity levels — log at the right level</strong>
+          <div class="sub">Every log entry has a severity level. The level determines whether the entry is stored and whether it triggers an alert. Using the wrong level is as bad as not logging: too much at ERROR drowns real errors; too little at DEBUG hides what you need to debug.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>DEBUG</strong></span><span>Detailed diagnostic information. Only enabled in development or when actively troubleshooting a production incident. Never on by default in production — the volume is too high.</span>
+            <span><strong>INFO</strong></span><span>Normal events worth recording: a user logged in, a background job started, a request was served. These are the heartbeat of the app.</span>
+            <span><strong>WARN</strong></span><span>Something unexpected happened but the app recovered: a retry succeeded, a deprecated API was called, a resource is running low. Worth reviewing, not urgent.</span>
+            <span><strong>ERROR</strong></span><span>Something failed and the app could not recover from it automatically: an unhandled exception, a failed database write, a third-party API returning 500. Every ERROR entry should eventually result in a fix or a deliberate decision to ignore it.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Correlation ID — trace one request across the whole system</strong>
+          <div class="sub">A correlation ID (also called a trace ID or request ID) is a unique identifier generated when a request enters the system. It is attached to every log entry produced while handling that request, and passed to every downstream service the request touches.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Why it matters</strong></span><span>Without a correlation ID, tracing one user's failed request through logs from the API server, the database, and the background worker requires manually matching timestamps. With one, a single filter returns every entry for that request across every service.</span>
+            <span><strong>How to implement</strong></span><span>Generate a UUID at the entry point (the HTTP request handler or the message consumer). Store it in a context object (not a global variable) and pass it down through every function call and service request. Log it as <code>correlation_id</code> on every entry.</span>
+            <span><strong>Pass it to the client</strong></span><span>Return the correlation ID as a response header (e.g. <code>X-Request-ID</code>). When a user reports an error, ask for the value they see — it lets you find exactly what happened without searching.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Never log sensitive data</strong>
+          <div class="sub">Logs are stored in systems with different access controls than your database. Assume that anyone with access to the log tool can read every entry.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Never log</strong></span><span>Passwords, tokens, API keys, full credit card numbers, full government ID numbers, raw health records, session cookies, or any secret your app holds.</span>
+            <span><strong>How to identify users safely</strong></span><span>Log the user ID (the row ID from your database), not the user's email, name, or any personally identifiable information. When debugging requires PII, look it up by the user ID after finding it in the log — do not store it in the log.</span>
+            <span><strong>Partial data where needed</strong></span><span>When you must reference a sensitive value (a card number for a payment failure, for example), log only enough to identify it: the last four digits of the card, never the full number.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>Log retention — how long are logs kept?</strong>
+          <div class="sub">Logs cost money to store and may contain personal data subject to privacy law. Set an explicit retention period for each log category before the app goes live.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Application logs</strong></span><span>30–90 days is typical for INFO-level application logs. ERROR logs may be kept longer for post-incident review.</span>
+            <span><strong>Audit logs</strong></span><span>Logs that record who did what (admin actions, data exports, permission changes) are often required to be kept for 1–7 years by regulations. Store them separately with stricter access controls and no automatic deletion.</span>
+            <span><strong>Debug logs</strong></span><span>7 days or less. High volume, low long-term value.</span>
+            <span><strong>Automate deletion</strong></span><span>Like all data retention, set up automated deletion. Manual cleanup will not happen consistently.</span>
+          </span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>What to log — events that matter</strong>
+          <div class="sub">Logs should answer "what happened?" not "what did the code do?". Log events at the boundary of the system, not every internal step.
+          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
+            <span><strong>Always log</strong></span><span>Authentication events (login, logout, failed login, password change), permission denials, all errors and exceptions, slow operations (queries or requests that exceed a time threshold), background job starts and completions.</span>
+            <span><strong>Log with context</strong></span><span>An error log entry must include enough context to reproduce or understand the problem without attaching a debugger: the user ID, the operation being attempted, the input that caused the error, and the full error message and stack trace.</span>
+            <span><strong>Do not log success for every trivial operation</strong></span><span>If every database read and write is logged at INFO, the logs fill with noise that hides real events. Log the start and end of significant operations, not every step within them.</span>
+          </span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="rule">
+    <strong>Logs are not a monitoring system.</strong> Logging tells you what happened; monitoring tells you something is wrong right now. Set up alerts on ERROR rate, on slow response times, and on background job failures — these fire in real time. Logs are what you read after an alert fires to find out why.
+  </div>
+  <div class="section-divider"><span>Front-End Logging (moved)</span></div>
+  <div class="card">
+    <h3 style="margin-top:0;color:#BF2D6E;">Front-end error reporting and observability</h3>
+    <p>Front-end logging is different from back-end logging. The browser is the runtime — you have no access to it after it ships. Errors must be captured automatically, enriched with context, and sent to a central store before the user closes the tab. This section covers what to capture, how to tag it, and what to protect.</p>
+
+    <ul class="check-list">
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.1 &middot; Unhandled errors and promise rejections are captured automatically</strong>
+          <div class="sub">A global error handler captures every unhandled exception and every unhandled promise rejection that the application does not catch itself. These events are sent to the error tracking store, not just written to the browser console. Console errors are invisible to everyone except the developer who has the console open.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.2 &middot; Error boundaries capture component tree failures</strong>
+          <div class="sub">Every major section of the UI that can crash independently is wrapped in an error boundary. When a component subtree throws, the boundary catches it, renders a fallback, and reports the error. Without boundaries, one crashed widget takes the whole page down and the error is never captured.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.3 &middot; Source maps are uploaded at build time — privately</strong>
+          <div class="sub">Production JavaScript is minified. Without source maps, every error message points to a single unreadable line. Source maps are generated at build time and uploaded to the error tracking service, not served publicly. The error report shows the original file, line, and column. Source maps must never be served as public assets — they expose your source code.</div>
+        </div>
+        <div class="check-where">build config</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.4 &middot; Every error is tagged with the release version</strong>
+          <div class="sub">The deployment version is embedded in the build and attached to every error event. This links a new error directly to the release that introduced it. Without a version tag, an error that starts appearing after a deploy is indistinguishable from one that has always existed.</div>
+        </div>
+        <div class="check-where">build config</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.5 &middot; Errors carry user context — safely</strong>
+          <div class="sub">Each error event carries the page, the browser, the sequence of actions that led to the failure, and a safe user identifier (a database ID or anonymised hash). Email and name are included only if the privacy policy explicitly permits it. Never attach raw form values, session tokens, or any sensitive field to an error event.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.6 &middot; Sensitive fields are scrubbed before any event is sent</strong>
+          <div class="sub">The error tracking configuration names every field to scrub: passwords, card numbers, tokens, national ID numbers. Scrubbing happens client-side, before the event leaves the browser. The configuration is reviewed whenever a new form or a new data type is added. It is never assumed that the error tracking service handles scrubbing automatically.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.7 &middot; Errors are sent at 100% volume — performance traces are sampled</strong>
+          <div class="sub">Errors are rare enough that sampling loses real signal — send all of them. Performance traces (page loads, network timings, interaction delays) are numerous enough that a 10% sample is statistically sufficient. Apply a low sampling rate to traces and no sampling to errors. Never sample errors to cut costs.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.8 &middot; Known noise is filtered — browser extensions, bots, harmless warnings</strong>
+          <div class="sub">Errors from browser extensions, known crawler and bot user agents, and stable harmless warnings (third-party script timeouts, known browser quirks) are filtered by rule before they reach the alert queue. Without filtering, genuine regressions are buried in noise and missed. The filter list is reviewed regularly and tightened when new noise sources appear.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.9 &middot; Core Web Vitals are tracked from real users</strong>
+          <div class="sub">Largest Contentful Paint, Interaction to Next Paint, and Cumulative Layout Shift are measured from real user sessions, not only from CI performance tests. Lab tests show the controlled best case; real-user data shows what users actually experience across devices, networks, and geographies. Both are needed.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+      <li>
+        <div class="check-icon"></div>
+        <div class="check-label">
+          <strong>FELOG.10 &middot; Key application events are logged — not every click</strong>
+          <div class="sub">A small set of events that signal health or failure are logged explicitly: failed login, failed payment, feature flag evaluation, significant state transition. Not every user action — logging too much increases cost and makes the signal harder to find. Each logged event has a named type and a fixed set of fields, the same way structured back-end logs do.</div>
+        </div>
+        <div class="check-where">front end</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
