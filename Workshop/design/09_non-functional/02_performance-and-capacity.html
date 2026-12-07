@@ -1,0 +1,151 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Non-functional Design · Performance &amp; Capacity</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="nf-perf" class="page visible" role="tabpanel">
+  <p class="lead"><strong>Source of the numbers:</strong> every target on this page is the value from the one NFR register, Requirements · Non-functional (<code>docs/planning/non-functional-requirements.md</code>), cited by its NR ID; this tab allocates it to the parts of the system as budgets and design decisions and names the tool that proves it. A new or changed target goes back to Requirements first.</p>
+  <div id="nf-l1" class="section-divider"><span>Level 1 — Performance input baseline</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Inputs</span> <span style="color:var(--fg-muted);">1.2 &ndash; 1.5</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">Q10 ITIL 4 &middot; Q3 25030 &middot; Q1 25010 &middot; Q11 Lighthouse / web.dev &middot; Q12 Android vitals &middot; Q9 20000-1</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>1 · Inputs</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENTRY TICKS</strong><div class="sub">Overview gate passed; the inputs this subtab needs are present and versioned (IEEE 1028 entry criteria).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; USER + TRAFFIC BASELINE</strong><div class="sub">Expected users (daily and monthly active), peak-hour share, request mix and data sizes taken from analytics or market estimates, with the source named (ITIL 4 capacity &amp; performance &middot; ISO/IEC 25030).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; TEST DEVICE + NETWORK PROFILE</strong><div class="sub">The reference device and network every number is measured on are fixed — e.g. a mid-range Android phone on throttled Slow 4G, as in Lighthouse mobile (Google Lighthouse &middot; Android vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; GEOGRAPHIC DISTRIBUTION</strong><div class="sub">Where users are, and the latency target per region; CDN or edge use decided from it (ISO/IEC 25010 time behaviour).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; THIRD-PARTY LIMITS KNOWN</strong><div class="sub">Rate limits, quotas and latency of every external service (payment, maps, email, AI APIs) recorded; targets cannot exceed them (ITIL 4 capacity &middot; ISO/IEC 20000-1 &sect;8.4.3).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="nf-l1b" class="section-divider"><span>Level 2 — Time behaviour</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Response time</span> <span style="color:var(--fg-muted);">2.1 &ndash; 2.8</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Client vitals</span> <span style="color:var(--fg-muted);">3.1 &ndash; 3.5</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">C Design tactics</span> <span style="color:var(--fg-muted);">4.1 &ndash; 4.3</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">Q1 25010 time behaviour &middot; Q4 25023 &middot; Q7 Google SRE &middot; Q11 Core Web Vitals / Lighthouse &middot; Q12 Android vitals &middot; Q21 Android &middot; Q28 RFC 9111 &middot; Q26 OWASP API4 &middot; Q15 ISO/IEC 5055</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>2 · Response time</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; API LATENCY BUDGET</strong><div class="sub">e.g. p95 &lt; 300 ms for reads, &lt; 500 ms for writes. Percentile, not average — averages hide the slow users (ISO/IEC 25010 time behaviour &middot; Google SRE percentiles).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; PAGE / SCREEN LOAD TARGET</strong><div class="sub">e.g. interactive in under 2 s on a mid-range phone over 4G. The number names the device and the network, not a lab connection (ISO/IEC 25010 time behaviour &middot; Core Web Vitals field conditions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; COLD START BUDGET</strong><div class="sub">Time from app launch (or server wake) to usable screen — matters for mobile apps and serverless backends alike (Android vitals app startup &middot; ISO/IEC 25010 time behaviour).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DATABASE QUERY BUDGET</strong><div class="sub">Every hot-path query under a stated time (e.g. 50 ms) and must use an index. A query plan without a budget is unreviewed (ISO/IEC 25010 time behaviour &middot; ISO/IEC 5055 performance efficiency).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; THROUGHPUT TARGET</strong><div class="sub">Requests or transactions per second the system must sustain while staying inside its latency budget (ISO/IEC 25010 time behaviour / capacity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; TAIL LATENCY</strong><div class="sub">p99 and a hard maximum set for critical journeys, not only p95 (Google SRE &middot; ISO/IEC 25023 time behaviour measures).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; END-TO-END TIME BUDGET</strong><div class="sub">The total budget for a journey is split across client, network, API, database and third parties; each hop has its own share (Google SRE &middot; ISO/IEC 25010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; ASYNC + BATCH TIME TARGETS</strong><div class="sub">Background jobs and queues have their own targets: maximum queue wait, job duration, batch window (ISO/IEC 25010 time behaviour).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>3 · Client vitals</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; CORE WEB VITALS</strong><div class="sub">Web pages meet LCP &le; 2.5 s, INP &le; 200 ms and CLS &le; 0.1 at the 75th percentile of real users (Google Core Web Vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; TIME TO FIRST BYTE</strong><div class="sub">Server response for the main document &le; 0.8 s at p75 (web.dev TTFB guidance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; ANDROID STARTUP + RENDERING</strong><div class="sub">Cold, warm and hot start targets set below the Android vitals &ldquo;excessive&rdquo; lines (cold 5 s, warm 2 s, hot 1.5 s); slow and frozen frames tracked (Android vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; LAB PROXY METRICS</strong><div class="sub">Lab metrics used in CI between field measurements: FCP &le; 1.8 s and Total Blocking Time &le; 200 ms on the reference profile (Google Lighthouse &middot; web.dev).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; ANDROID STARTUP TACTICS</strong><div class="sub">Baseline Profiles shipped, start-up work deferred or made lazy, main thread kept free of disk and network (Android performance guidance).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-c">
+  <div class="section-divider dg-c"><span>4 · Design tactics</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; CACHING STRATEGY</strong><div class="sub">What is cached where — browser, CDN, API, database — with Cache-Control and invalidation rules (IETF RFC 9111 HTTP caching &middot; ISO/IEC 25010 time behaviour).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; PAGINATION + RESULT LIMITS</strong><div class="sub">List endpoints are paginated with a maximum page size; no unbounded queries or payloads (OWASP API Security 2023 API4 &middot; ISO/IEC 25010 resource utilisation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; CONNECTION POOLS + N+1 PREVENTION</strong><div class="sub">Database and HTTP connection pools sized; queries per request bounded, N+1 patterns caught in review or tests (ISO/IEC 25010 resource utilisation &middot; ISO/IEC 5055 performance weaknesses).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="nf-l1c" class="section-divider"><span>Level 3 — Resource utilisation</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Resources</span> <span style="color:var(--fg-muted);">5.1 &ndash; 5.5</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">Q1 25010 resource utilisation &middot; Q10 ITIL 4 &middot; Q12 Android vitals &middot; Q17 ISO/IEC 21031 &middot; Q30 FinOps</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>5 · Resources</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; CPU + MEMORY HEADROOM</strong><div class="sub">Peak utilisation target per tier (e.g. &le; 70% CPU, no swap) so spikes do not cause slowdowns (ISO/IEC 25010 resource utilisation &middot; ITIL 4 capacity &amp; performance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; PAYLOAD + NETWORK BUDGETS</strong><div class="sub">Maximum response size, requests per screen and compression rules set for slow mobile networks (ISO/IEC 25010 resource utilisation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; MOBILE RESOURCE BUDGETS</strong><div class="sub">App download size, memory use and battery behaviour (wake locks, background work) kept inside Android vitals limits (Android vitals &middot; ISO/IEC 25010).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; ENERGY + CARBON MEASURE</strong><div class="sub">Energy or carbon per unit of work recorded where it matters, or N/A with a reason (ISO/IEC 21031:2024 Software Carbon Intensity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; COST PER UNIT OF WORK</strong><div class="sub">Infrastructure cost per user, request or transaction tracked with a target, so scale does not outgrow the budget (FinOps Framework — community &middot; ISO/IEC 25010 resource utilisation).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+  <div id="nf-l1d" class="section-divider"><span>Level 4 — Capacity &amp; scalability</span></div>
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">A Capacity</span> <span style="color:var(--fg-muted);">6.1 &ndash; 6.8</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">B Scale &amp; overload</span> <span style="color:var(--fg-muted);">7.1 &ndash; 7.7</span></div>
+      <div style="font-size:.8rem;margin:.45rem 0 .2rem;"><span style="font-weight:700;">Standards</span> <span style="color:var(--fg-muted);">Q1 25010 capacity / scalability &middot; Q9 20000-1 &sect;8.4.3 &middot; Q10 ITIL 4 &middot; Q7 Google SRE &middot; Q26 OWASP API4</span></div>
+  </div>
+
+<div class="group-panel gp-a">
+  <div class="section-divider dg-a"><span>6 · Capacity</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; CONCURRENCY TARGET</strong><div class="sub">e.g. 500 simultaneous users, 50 requests/second sustained — the load-test number in Level 2 comes from here (ISO/IEC 25010 capacity &middot; ISO/IEC 25023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; ROW / DATA GROWTH LIMITS</strong><div class="sub">e.g. re-index or archive plan beyond 10M rows; table size that triggers partitioning (ISO/IEC 25010 capacity &middot; ISO/IEC 20000-1 &sect;8.4.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; GROWTH TRIGGER + RESPONSE</strong><div class="sub">The exact signal (users, rows, QPS, latency creep) that starts the scaling project, and the planned response order: bigger box → cache → replica → split (ITIL 4 capacity &amp; performance management &middot; ISO/IEC 20000-1 &sect;8.4.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; PEAK + SEASONAL DEMAND</strong><div class="sub">Peak factor over normal load (e.g. 3&times;) and known peak events written; capacity is sized for the peak (ISO/IEC 20000-1 &sect;8.4.3 &middot; ITIL 4 capacity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; CAPACITY PLAN</strong><div class="sub">Current and forecast demand, current headroom, and review interval in one plan (ISO/IEC 20000-1 &sect;8.4.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; WORKLOAD MODEL</strong><div class="sub">User mix, transaction mix, think time and data volume written once; tests and capacity plans use the same model (ISO/IEC 25023 &middot; ISO/IEC/IEEE 29119-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; STORAGE + LOG GROWTH</strong><div class="sub">Growth of disk, object storage, backups and logs forecast, with retention limits and alerts before full (ISO/IEC 20000-1 &sect;8.4.3 &middot; ITIL 4 capacity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; LITTLE&rsquo;S LAW CHECK</strong><div class="sub">Concurrency, throughput and response time checked against each other: concurrent requests = throughput &times; response time; the three targets must agree (queueing theory — Little&rsquo;s Law).</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="group-panel gp-b">
+  <div class="section-divider dg-b"><span>7 · Scale &amp; overload</span></div>
+  <div class="card" style="margin-bottom:.75rem;">
+    <ul class="check-list">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; SCALABILITY TARGET</strong><div class="sub">How far the system must scale (e.g. 10&times; users) and how — horizontal or vertical — with cost growing no faster than load (ISO/IEC 25010:2023 flexibility &ndash; scalability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; RATE LIMITS + QUOTAS</strong><div class="sub">Per-client limits protect shared capacity; over-limit callers get a clear 429 response (OWASP API Security Top 10 2023 API4 &middot; ISO/IEC 25010 capacity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; OVERLOAD BEHAVIOUR</strong><div class="sub">Above capacity the system sheds or queues load and stays up for admitted users instead of failing for everyone (Google SRE handling overload).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; AUTOSCALING POLICY</strong><div class="sub">Minimum and maximum instances, scaling signal, scale-up time and cooldown written; scale-up is faster than the expected traffic rise (ITIL 4 capacity &middot; ISO/IEC 25010:2023 scalability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; ERROR — AVERAGES ONLY</strong><div class="sub">Targets stated as mean latency, hiding the slow tail users feel (Google SRE book (percentiles)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; ERROR — LAB NUMBERS ONLY</strong><div class="sub">Targets checked only in lab tools, not on real-user field data (Core Web Vitals (CrUX field data)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB</strong><div class="sub">Last ID in this subtab. Missing any item = this subtab is not ready for NFR Lock (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

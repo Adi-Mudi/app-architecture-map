@@ -1,0 +1,251 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Database · Overview</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="database" class="page visible" role="tabpanel">
+
+  <h1>Database Design</h1>
+  <p class="lead">Three levels of scope — the whole database, each table, and each column. Decisions at the top level set the rules every table must follow. Per-table decisions define structure. Per-column decisions enforce the rules.</p>
+
+  <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Journey — start to end (animated)</div>
+    <div style="font-size:.8rem;margin:0 0 .55rem;color:var(--fg-muted);">First pass: <strong>Inputs → Requirements Coverage → Select → Conceptual → Logical → Physical → Governance &amp; Security → Operations &amp; Resilience → Migrations → Verification → Schema Lock</strong> → GO → <strong>Prod</strong> (exit only). Design loop for a new feature: <strong>Verify → Requirements Coverage → Conceptual</strong> (rules stay locked). Full re-entry to <strong>Inputs</strong> only if scope/rules change. Rows and indexes come last.</div>
+    <div style="overflow-x:auto;">
+      <svg viewBox="0 0 1100 175" width="100%" style="max-width:1100px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="jrn-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+          <marker id="jrn-loop" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7C5CFC"/></marker>
+          <marker id="jrn-back" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#BF6C0D"/></marker>
+        </defs>
+
+        <!-- main design path -->
+        <line x1="54" y1="55" x2="1006" y2="55" stroke="#5A6072" stroke-width="2" stroke-dasharray="8 6"/>
+        <circle r="5" fill="#BF6C0D"><animateMotion dur="8s" repeatCount="indefinite" path="M54,55 L1006,55"/></circle>
+        <circle r="4" fill="#0D7FBF"><animateMotion dur="8s" repeatCount="indefinite" begin="0.6s" path="M54,55 L1006,55"/></circle>
+        <circle r="4" fill="#7C5CFC"><animateMotion dur="8s" repeatCount="indefinite" begin="1.2s" path="M54,55 L1006,55"/></circle>
+
+        <!-- design loop: Verify -> Conceptual (new feature) -->
+        <path d="M827.6,80 L827.6,145 L136.4,145 L136.4,80" fill="none" stroke="#7C5CFC" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#jrn-loop)"/>
+        <circle r="4" fill="#7C5CFC"><animateMotion dur="3.5s" repeatCount="indefinite" path="M827.6,80 L827.6,145 L136.4,145 L136.4,80"/></circle>
+        <text x="482.0" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#7C5CFC">new feature → Requirements Coverage → Conceptual (Select stays locked)</text>
+
+        <!-- rare full re-entry: Verify -> Inputs (rules/scope change) -->
+        <path d="M847.6,80 L847.6,165 L50.0,165 L50.0,80" fill="none" stroke="#BF6C0D" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#jrn-back)"/>
+        <text x="448" y="172" text-anchor="middle" font-size="9" fill="#BF6C0D">rules or scope changed → back to Inputs</text>
+
+        <!-- boxes -->
+        <rect x="10.0" y="30" width="80" height="50" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+        <text x="50.0" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#BF6C0D">2 · Inputs</text>
+        <text x="50.0" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">Path A / B</text>
+
+        <rect x="96.4" y="30" width="80" height="50" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+        <text x="136.4" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#BF2D6E">3 · Coverage</text>
+        <text x="136.4" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">req → data</text>
+
+        <rect x="182.8" y="30" width="80" height="50" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+        <text x="222.8" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0D7FBF">4 · Select</text>
+        <text x="222.8" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">rules lock</text>
+
+        <rect x="269.2" y="30" width="80" height="50" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+        <text x="309.2" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#7C5CFC">5 · Conceptual</text>
+        <text x="309.2" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">ERD · loop in</text>
+
+        <rect x="355.6" y="30" width="80" height="50" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+        <text x="395.6" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2E9E6B">6 · Logical</text>
+        <text x="395.6" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">tables · 3NF</text>
+
+        <rect x="442.0" y="30" width="80" height="50" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+        <text x="482.0" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#BF6C0D">7 · Physical</text>
+        <text x="482.0" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">types · indexes</text>
+
+        <rect x="528.4" y="30" width="80" height="50" rx="8" fill="#F4F1FE" stroke="#7C5CFC" stroke-width="2"/>
+        <text x="568.4" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#7C5CFC">8 · Governance</text>
+        <text x="568.4" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">privacy · access</text>
+
+        <rect x="614.8" y="30" width="80" height="50" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+        <text x="654.8" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2E9E6B">9 · Operations</text>
+        <text x="654.8" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">HA · backup</text>
+
+        <rect x="701.2" y="30" width="80" height="50" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+        <text x="741.2" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0D7FBF">10 · Migrations</text>
+        <text x="741.2" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">ship files</text>
+
+        <rect x="787.6" y="30" width="80" height="50" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+        <text x="827.6" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#BF2D6E">11 · Verify</text>
+        <text x="827.6" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">prove · GO</text>
+
+        <rect x="874.0" y="30" width="80" height="50" rx="8" fill="#F2F3F5" stroke="#1A1D23" stroke-width="2"/>
+        <text x="914.0" y="52" text-anchor="middle" font-size="9.4" font-weight="700" fill="#1A1D23">12 · Lock</text>
+        <text x="914.0" y="68" text-anchor="middle" font-size="8.2" fill="#1A1D23">baseline</text>
+
+        <!-- Prod is EXIT, not loop start -->
+        <line x1="970" y1="55" x2="984" y2="55" stroke="#1E7A54" stroke-width="2" marker-end="url(#jrn-arr)"/>
+        <rect x="988" y="30" width="102" height="50" rx="8" fill="#EAF7F0" stroke="#1E7A54" stroke-width="2"/>
+        <text x="1039" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#1E7A54">Prod</text>
+        <text x="1039" y="68" text-anchor="middle" font-size="9" fill="#1A1D23">exit · operate</text>
+        <text x="1039" y="95" text-anchor="middle" font-size="9" fill="#1E7A54">not in design loop</text>
+
+        <text x="550" y="20" text-anchor="middle" font-size="10" fill="#5A6472">Design stage only · audit → fix → re-verify before GO</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="section-divider"><span>Level 1 — Design journey</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Design journey — checkpoints</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ERD AGREED BEFORE TABLES</strong><div class="sub">An entity-relationship diagram exists — boxes are the things stored (Customer, Order), lines are how they connect (Customer places Order) — and people agreed it before any table was created (DAMA-DMBOK2 data modeling &amp; design).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; MODELLING TOOL IN USE</strong><div class="sub">The diagram and SQL are produced in a modelling tool, not drawn by hand in a word processor (DAMA-DMBOK2 model repositories).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; NOUNS + HOUSE RULES RECORDED</strong><div class="sub">The things to store are listed and the house rules (engine, naming, time) are locked once in Select; later features reuse them unchanged (DAMA-DMBOK2 naming &amp; modelling standards).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; CONCEPTUAL + LOGICAL ERD DRAWN</strong><div class="sub">The Conceptual and Logical ERD exist in DrawDB; PNG/SQL exported only after the map is stable (DAMA-DMBOK2 data modeling &amp; design).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; TABLES + REAL TYPES DERIVED</strong><div class="sub">Every box became a table and every line a link column; real types and indexes were chosen in Logical &rarr; Physical (DAMA-DMBOK2 logical &amp; physical models).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; NUMBERED CHANGE FILES ONLY</strong><div class="sub">Every schema change exists as a numbered Liquibase changelog file; production was never hand-edited (Fowler &amp; Sadalage, Evolutionary Database Design — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; PROVEN BEFORE SHIP</strong><div class="sub">Bad data was shown to fail, a backup restore was tested, and only then were the files run on the real server after GO (ISO/IEC 27001:2022 A.8.13 &middot; IEEE 1012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; LOOP RULE FOLLOWED</strong><div class="sub">A new feature under the same rules re-entered at Requirements Coverage, then Conceptual; a change of rules or scope re-entered at Inputs (Disciplined Agile — community &middot; IEEE 828 change control).</div></div></li>
+    </ul>
+  </div>
+
+  <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">Subgroups — database at a glance</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2B9E6E;font-weight:700;">Level 1 · Whole database</span> <span style="color:var(--fg-muted);">A Conventions &middot; B Time &middot; C Protection &middot; D Governance</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 2 · Each table</span> <span style="color:var(--fg-muted);">A Purpose &amp; Identity &middot; B Structure &middot; C Access &amp; Storage</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#9B5FBF;font-weight:700;">Level 3 · Each column</span> <span style="color:var(--fg-muted);">A Value Rules &middot; B Keys &amp; Uniqueness &middot; C Performance &amp; Integrity</span></div>
+  </div>
+
+<div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Whole database</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Decided once, before any table exists. Every table and every developer follows these rules.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Conventions</span> &middot; <span style="color:#0D7FBF;">B Time</span> &middot; <span style="color:#9B5FBF;">C Protection</span> &middot; <span style="color:#BF6C0D;">D Governance</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Each table</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One checklist per table. Structure, identity, relationships and access decided table by table.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Purpose &amp; Identity</span> &middot; <span style="color:#0D7FBF;">B Structure</span> &middot; <span style="color:#9B5FBF;">C Access &amp; Storage</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent3);margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Each column and link</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Detail inside a table: type, null rules, keys, checks — enforced by the database itself.</div>
+      <div style="font-size:.78rem;margin-top:.5rem;"><span style="color:#2B9E6E;">A Value Rules</span> &middot; <span style="color:#0D7FBF;">B Keys &amp; Uniqueness</span> &middot; <span style="color:#9B5FBF;">C Performance &amp; Integrity</span></div>
+    </div>
+  </div>
+
+
+  <div class="section-divider"><span>Level 2 — Output files &amp; tools</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;border-radius:12px;">
+    <div class="pill pill-blue">Work order — reference</div>
+    <h4>Design order: like the front end, foundations first, then shared parts, then feature by feature</h4>
+    <p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">The front end goes layout and tokens → global shell → shared components → pages. The database follows the same idea, in data categories, because every table can only point at tables that already exist (foreign keys go from child to parent).</p>
+    <div style="overflow-x:auto;"><table class="layer-table"><thead><tr><th>Step</th><th>Database layer</th><th>What is designed</th><th>Front-end equivalent</th><th>Subtab</th></tr></thead><tbody>
+      <tr><td>0</td><td>House rules</td><td>Naming, keys, time and time zone, money, text encoding, tenancy, audit columns, delete style — decided once</td><td>Design tokens, grid, layout rules</td><td>Select</td></tr>
+      <tr><td>1</td><td>Reference data</td><td>Code lists and lookups: status values, countries, currencies, languages, categories</td><td>Icons, colours, fixed text</td><td>Conceptual → Logical</td></tr>
+      <tr><td>2</td><td>Foundation entities</td><td>Used by every feature: user / identity, roles and permissions, organisation or tenant, settings, files, notifications, audit log</td><td>Global shell: navigation, header, sign-in</td><td>Conceptual → Logical</td></tr>
+      <tr><td>3</td><td>Core master entities</td><td>The main things of the domain that many features share (Example: customer, product, account)</td><td>Shared components</td><td>Conceptual → Logical</td></tr>
+      <tr><td>4</td><td>Transaction / event entities</td><td>What happens to the master entities, added feature by feature in feature order (Example: order, booking, payment)</td><td>Pages, one feature at a time</td><td>Conceptual → Logical, per feature</td></tr>
+      <tr><td>5</td><td>Link entities</td><td>Many-to-many links between the entities above</td><td>Page-to-component wiring</td><td>Logical</td></tr>
+      <tr><td>6</td><td>History, audit, derived</td><td>History tables, the security audit log, reporting views</td><td>Analytics and logging</td><td>Logical → Physical</td></tr>
+      <tr><td>7</td><td>Physical and delivery</td><td>Types, indexes, security, operations, then migrations in the same dependency order</td><td>Build and release</td><td>Physical → Migrations</td></tr>
+    </tbody></table></div>
+    <p style="font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;">Basis: DAMA-DMBOK2 ch. 5 Data Modeling &amp; Design and ch. 10 Reference &amp; Master Data · ANSI/SPARC conceptual → logical → physical · ISO/IEC 9075 referential integrity · Requirements Coverage feeds every step.</p>
+  </div>
+
+  <div class="card card-accent-blue" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">2 · Output Files — checkpoints</div>
+    <h4>Output Files — what this design stage produces</h4>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; OUTPUT FORMATS PRODUCED</strong><div class="sub">ERD as a DrawDB project + PNG export, data dictionary as Markdown (.md), schema DDL + migrations as SQL from the Liquibase changelog; optional HTML/PDF export for reviewers (DAMA-DMBOK2 model deliverables).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; FILE COUNT + NAMING FOLLOWED</strong><div class="sub">One ERD per level (conceptual / logical / physical), one dictionary per schema, one changeset file per change (YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql, Liquibase formatted SQL); no applied file edited (DAMA-DMBOK2 version history &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; FILES IN GIT BESIDE THE CODE</strong><div class="sub">design/db/er.mmd, design/db/dictionary.md and db/changelog/*.sql live in the repo beside the app code — not only on a laptop (IEEE 828 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DRAWDB IN USE — Conceptual + Logical ERD</strong><div class="sub">Chosen draw tool. Tick when every ERD in this project is drawn in DrawDB and no other diagram tool is used (DrawDB docs &middot; project tool choice).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; LIQUIBASE IN USE — Physical to migrations</strong><div class="sub">Chosen migration tool. Tick when every schema change ships as a Liquibase changelog and no other migrator is used (Liquibase best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; BROWSE TOOL NAMED — DBeaver or pgAdmin only</strong><div class="sub">Read and inspect the live DB with a named client. SchemaSpy or DbSchema optional for docs export (CIS Benchmark for the selected engine — named admin tools).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; FOLDER LAYOUT FOLLOWED</strong><div class="sub">Database files sit in the project folder layout — design/db/ (ERD exports, dictionary, governance and operations records), design/db/erd/ (DrawDB JSON, SVG / PNG, SQL) and db/changelog/ (Liquibase) — nowhere else (IEEE 828 configuration identification).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Level 3 — Roles, reviews &amp; decisions</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">3 · Roles, reviews &amp; decisions</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; DATA ROLES NAMED</strong><div class="sub">Data owner, data steward, data modeller and DBA named for this database, each with what they decide (DAMA-DMBOK2 roles &middot; RACI).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; INPUT PATH PAGES COMPLETE</strong><div class="sub">Inputs runs on two pages — Path A (direct) and Path B (with requirements) — each complete on its own; exactly one is ticked (Disciplined Agile — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; STAGE REVIEWS PLANNED</strong><div class="sub">A review at each stage exit — Inputs, Conceptual, Logical, Physical, Migrations — is scheduled with named reviewers (ISO/IEC 20246 &middot; IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; DESIGN DECISIONS RECORDED</strong><div class="sub">Significant database decisions (engine, key type, tenancy, delete policy) recorded as decision records with options and reason (ISO/IEC/IEEE 42010 &middot; ADR — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; STANDARDS REGISTER APPLIED</strong><div class="sub">Every Database checkpoint cites a register entry D1&ndash;D34; entries marked "To check" are confirmed before Schema Lock (DAMA-DMBOK2 &middot; IEEE 1028).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Level 4 — Overview gate</span></div>
+
+  <div class="card card-accent-green" style="margin-bottom:1.5rem;">
+    <div class="pill pill-blue">4 · Overview gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; SCHEMA LOCK SUBTAB IN PLACE</strong><div class="sub">Schema Lock is its own subtab, last in the row, holding entry criteria, schema baseline, review, decision and change control (Database › Schema Lock 1.1&ndash;7.9) (IEEE 1028 &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; GATE</strong><div class="sub">Groups 1&ndash;4 ticked &rarr; Inputs opens. Last ID in this subtab (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="section-divider"><span>Industrial standards register — Database Design (D1&ndash;D34)</span></div>
+  <div class="card" style="margin-bottom:1.5rem;overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <tr><th style="text-align:left;">ID</th><th style="text-align:left;">Standard</th><th style="text-align:left;">What it requires</th><th style="text-align:left;">Status</th></tr>
+        <tr><td>D1</td><td>DAMA-DMBOK2 (DAMA International)</td><td>Data modeling, governance, security, quality, metadata, reference &amp; master data, storage &amp; operations</td><td>Primary</td></tr>
+        <tr><td>D2</td><td>ISO/IEC 27001:2022 / 27002:2022</td><td>A.5.12 classification · A.8.10 deletion · A.8.11 masking · A.8.13 backup · A.8.15 logging · A.8.24 cryptography</td><td>Primary</td></tr>
+        <tr><td>D3</td><td>GDPR + EDPB Guidelines 4/2019</td><td>Art. 5 minimisation &amp; storage limitation · Art. 17 erasure · Art. 25 by design · Art. 30 records · Art. 35 DPIA · Ch. V transfers</td><td>Primary</td></tr>
+        <tr><td>D4</td><td>ISO/IEC 25012:2008 · ISO/IEC 25024</td><td>Data quality model (15 characteristics) and its measures</td><td>Primary</td></tr>
+        <tr><td>D5</td><td>ISO/IEC 11179-3 / -4 / -5</td><td>Value domains, data element definitions and naming principles</td><td>Primary</td></tr>
+        <tr><td>D6</td><td>SQL:2011 (ISO/IEC 9075-2)</td><td>System-versioned and application-time temporal tables</td><td>Primary</td></tr>
+        <tr><td>D7</td><td>NIST SP 800-88 Rev. 2 (Sept 2025)</td><td>Media sanitisation: clear, purge, destroy, cryptographic erase</td><td>Primary</td></tr>
+        <tr><td>D8</td><td>OWASP Database Security Cheat Sheet · OWASP MASVS</td><td>Hardening, per-service accounts, network isolation, backup protection; mobile storage</td><td>Primary</td></tr>
+        <tr><td>D9</td><td>CIS Benchmark for the selected engine (per major version)</td><td>Logging, roles, connection and login settings — use the edition for the running major version</td><td>Primary</td></tr>
+        <tr><td>D10</td><td>Selected engine documentation (Example: PostgreSQL documentation)</td><td>RLS, high availability, continuous archiving, routine maintenance, versioning policy</td><td>Primary</td></tr>
+        <tr><td>D11</td><td>AWS SaaS Lens / Prescriptive Guidance (vendor)</td><td>Pool, bridge, silo tenant isolation; RLS for pooled tenants</td><td>Community</td></tr>
+        <tr><td>D12</td><td>Percona · GitLab · Crunchy Data (vendor docs)</td><td>Failover tooling, connection routing, production readiness checklist</td><td>Community</td></tr>
+        <tr><td>D13</td><td>Flutter on-device store documentation (Example: drift, sqflite)</td><td>Exported schemas, on-device migrations, migration tests</td><td>Primary</td></tr>
+        <tr><td>D14</td><td>Fowler &amp; Sadalage — Evolutionary Database Design / Parallel Change</td><td>Expand → migrate → contract</td><td>Community</td></tr>
+        <tr><td>D15</td><td>Migration linter (Example: Squawk for PostgreSQL, Liquibase policy checks)</td><td>Unsafe-lock rules, lock and statement timeouts in CI</td><td>Community</td></tr>
+        <tr><td>D16</td><td>ISO 22301 · NIST SP 800-34</td><td>RPO / RTO from impact analysis; exercising restores</td><td>Primary</td></tr>
+        <tr><td>D17</td><td>IEEE 828 · IEEE 1028 · ISO/IEC 20246</td><td>Configuration baseline, audit and change control; reviews</td><td>Primary</td></tr>
+        <tr><td>D18</td><td>ISO 3166 · ISO 4217 · ISO 639 · ISO 8601</td><td>Standard country, currency, language and date-time codes</td><td>Primary</td></tr>
+        <tr><td>D19</td><td>Google SRE</td><td>Golden signals, monitoring, tested failover</td><td>Primary</td></tr>
+        <tr><td>D20</td><td>ISO/IEC/IEEE 42010 · 12207 · ISO 31000 · Stage-Gate (community)</td><td>View consistency, decision management, risk, gate decision</td><td>Primary</td></tr>
+        <tr><td>D21</td><td>Liquibase documentation (vendor)</td><td>Changesets, checksums, preconditions, contexts / labels, rollback, update-sql, drift</td><td>Community</td></tr>
+        <tr><td>D22</td><td>GitLab database + migration style guides</td><td>Lock retries, post-deploy migrations, batched backfill, column order</td><td>Community</td></tr>
+        <tr><td>D23</td><td>engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”) · Use The Index, Luke</td><td>Type rules (time zone-aware timestamp, text, exact numeric, identity); index design</td><td>Community</td></tr>
+        <tr><td>D24</td><td>Hoberman Data Model Scorecard · Karwin SQL Antipatterns</td><td>Model quality categories; anti-patterns (EAV, polymorphic links, god tables)</td><td>Community</td></tr>
+        <tr><td>D25</td><td>Codd / Fagin normal forms · Elmasri &amp; Navathe · Connolly &amp; Begg</td><td>1NF–BCNF, 4NF; ER-to-relational mapping; fan and chasm traps</td><td>Primary</td></tr>
+        <tr><td>D26</td><td>ISO/IEC/IEEE 29148 · ISO/IEC/IEEE 29119 · IEEE 1012 · BABOK v3</td><td>Requirement quality and traceability; test documentation; V&amp;V; data dictionary, CRUD</td><td>Primary</td></tr>
+        <tr><td>D27</td><td>EIA-649 · MIL-HDBK-61 · SemVer 2.0.0</td><td>Functional and physical configuration audits; baseline versioning</td><td>Primary</td></tr>
+        <tr><td>D28</td><td>ISO/IEC 20889 · ISO/IEC 27001:2022 A.5.3 / A.5.18 / A.8.2 / A.8.16 / A.8.17 / A.8.32</td><td>De-identification; separation of duties, access review, privileged access, monitoring, clocks, change management</td><td>Primary</td></tr>
+        <tr><td>D29</td><td>OWASP cheat sheets (SQL Injection, Secrets, Password Storage, Logging) · OWASP WSTG</td><td>Injection-safe access, secrets, hashing, logging; injection testing</td><td>Primary</td></tr>
+        <tr><td>D30</td><td>RFC 9562 · Unicode UAX #15 · IANA tz · RFC 3339 · WCAG 2.2</td><td>UUIDv7; NFC; time-zone IDs; timestamps on the wire; diagram contrast</td><td>Primary</td></tr>
+        <tr><td>D31</td><td>drawDB documentation + issue tracker</td><td>ERD editor: browser storage, JSON / SQL import-export, known import gaps</td><td>Community</td></tr>
+        <tr><td>D32</td><td>Database unit-test tool (Example: pgTAP) · engine audit extension docs (Example: pgaudit) · migration linter docs (Example: Squawk) · SQLFluff</td><td>Schema tests; audit logging; migration and SQL linters</td><td>Community</td></tr>
+        <tr><td>D33</td><td>Ambler Agile Modeling · Disciplined Agile · Evans DDD</td><td>Envisioning, model storming, path choice; aggregates, ubiquitous language</td><td>Community</td></tr>
+        <tr><td>D34</td><td>ITIL 4 · DORA · FinOps Framework · NIST SP 800-128 / 800-57</td><td>Change, capacity, incident; delivery metrics; cost; configuration and key management</td><td>Primary</td></tr>
+    </table>
+  </div>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
