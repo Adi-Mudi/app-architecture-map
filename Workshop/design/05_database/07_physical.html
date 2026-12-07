@@ -1,0 +1,178 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>App Architecture Map — Design · Database · Physical</title>
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+<section id="db-physical" class="page visible" role="tabpanel">
+  <h1>Database Physical — engine and indexes checklist</h1>
+  <p class="lead">Commit Logical to a real engine: concrete types, constraints in DDL, indexes for named queries only, scale notes. Migration <em>process</em> lives in the next tab — not here. What to record only.</p>
+
+  <div style="overflow-x:auto;margin-bottom:1.25rem;">
+    <svg viewBox="0 0 780 110" width="100%" style="max-width:780px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="pdm-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1A1D23"/></marker>
+      </defs>
+      <rect x="10" y="30" width="150" height="44" rx="8" fill="#E6F5EE" stroke="#2E9E6B" stroke-width="2"/>
+      <text x="85" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2E9E6B">5 · Logical</text>
+      <text x="85" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">tables · 3NF</text>
+      <line x1="165" y1="52" x2="215" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#pdm-arr)"/>
+      <rect x="220" y="30" width="180" height="44" rx="8" fill="#FAF2E6" stroke="#BF6C0D" stroke-width="2"/>
+      <text x="310" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#BF6C0D">6 · Physical</text>
+      <text x="310" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">types + indexes</text>
+      <line x1="405" y1="52" x2="455" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#pdm-arr)"/>
+      <rect x="460" y="30" width="170" height="44" rx="8" fill="#E6F3FA" stroke="#0D7FBF" stroke-width="2"/>
+      <text x="545" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#0D7FBF">7 · Migrations</text>
+      <text x="545" y="66" text-anchor="middle" font-size="10" fill="#1A1D23">how changes ship</text>
+      <line x1="635" y1="52" x2="685" y2="52" stroke="#1A1D23" stroke-width="2" marker-end="url(#pdm-arr)"/>
+      <rect x="690" y="30" width="80" height="44" rx="8" fill="#FCEEF4" stroke="#BF2D6E" stroke-width="2"/>
+      <text x="730" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#BF2D6E">8 · Verify</text>
+      <text x="390" y="100" text-anchor="middle" font-size="11" fill="#5A6472">Physical = final shape · Migrations = change process · no migration-tool talk here</text>
+    </svg>
+  </div>
+
+    <div style="margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;">At a glance — levels and groups</div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#7C5CFC;font-weight:700;">Level 1 · Types &amp; DDL</span> <span style="color:var(--fg-muted);">1 Engine &amp; real types (1.1&ndash;1.18) &middot; 2 Constraints in DDL (2.1&ndash;2.15)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#0D7FBF;font-weight:700;">Level 2 · Indexes</span> <span style="color:var(--fg-muted);">3 Indexes (3.1&ndash;3.15)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#BF6C0D;font-weight:700;">Level 3 · Scale, storage &amp; concurrency</span> <span style="color:var(--fg-muted);">4 Scale &amp; concurrency (4.1&ndash;4.11)</span></div>
+      <div style="font-size:.8rem;margin:.2rem 0;"><span style="color:#2E9E6B;font-weight:700;">Level 4 · Output, review &amp; gate</span> <span style="color:var(--fg-muted);">5 Output, review &amp; gate (5.1&ndash;5.23)</span></div>
+  </div>
+
+  <div class="section-divider"><span>Level 1 — Types &amp; DDL</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;">
+    <div class="pill" style="background:#7C5CFC;color:#fff;">1 · Engine &amp; real types — what does every column become?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; ENGINE APPLIED</strong><div class="sub">Engine applied: the Select engine choice (e.g. PostgreSQL) is the target — all types below match that engine (selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; IDENTIFIER TYPE CONCRETE</strong><div class="sub">Identifier type concrete: BIGINT identity · UUID/UUIDv7 · natural key — per the Select key-type rule, same style everywhere (RFC 9562 &middot; selected engine docs — identity columns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; TEXT TYPE CONCRETE</strong><div class="sub">Text type concrete: TEXT, with a CHECK on length only where a real domain limit exists (Select text type rule) — no VARCHAR(255) habit, no CHAR(n) (engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; MONEY TYPE EXACT</strong><div class="sub">Money type exact: bigint minor units (*_cents) per the Select money rules, NUMERIC(p,s) only for rates and FX — never float, double or the money type (ISO 4217 &middot; engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; TIME TYPE WITH ZONE</strong><div class="sub">Time type with zone: TIMESTAMPTZ (or engine UTC-aware equivalent) — matches the Select UTC lock (engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; NO ABSTRACT LEFTOVERS</strong><div class="sub">Boolean / code / amount abstract types from Logical mapped to real engine types — no abstract leftovers (selected engine docs — data types).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; AUDIT COLUMNS TYPED</strong><div class="sub">Audit columns typed: created_at, updated_at (and deleted_at if soft-delete) — same time type as 1.5 (ISO/IEC 27001:2022 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; PRECISION + SCALE RECORDED</strong><div class="sub">Precision/scale recorded where it matters (NUMERIC(12,2), codes of fixed length) — written per column class (selected engine docs — numeric types).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.9 &middot; JSONB ONLY IF ALLOWED</strong><div class="sub">JSON columns only if Logical allowed them — relational core first; an index on JSON content only for a named query (Example: GIN on jsonb for PostgreSQL) (selected engine docs — JSON types).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.10 &middot; ENGINE NAME LIMITS</strong><div class="sub">Engine name limits checked: identifier length, reserved words, case folding — the Select reserved-word rule + DBMS rules (selected engine docs — identifiers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.11 &middot; GENERATED COLUMNS CONTROLLED</strong><div class="sub">Generated/computed columns only if Logical allowed them — stored vs virtual recorded; no silent derivations (selected engine docs — generated columns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.12 &middot; SELECT TYPE RULES APPLIED</strong><div class="sub">Select › Data types &amp; values applied to every column: no char(n), no money type, no serial, no float for money, UUIDv7 if UUID (engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”) &middot; RFC 9562).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.13 &middot; COLUMN ORDER FOR ALIGNMENT</strong><div class="sub">On tables expected to exceed 10 million rows columns are ordered fixed-width 8 &rarr; 4 &rarr; 2 &rarr; 1 byte, then variable-length, to cut padding (GitLab database guidelines &middot; selected engine docs — storage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.14 &middot; CASE-INSENSITIVE COLUMNS MAPPED</strong><div class="sub">Columns named in the Select case-insensitive match rule use the locked method (lower(value) unique index or a case-insensitive collation or type) (selected engine docs — collation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.15 &middot; LARGE OBJECT RULE</strong><div class="sub">Files and images over 1 MB are stored outside the table (object storage) with path, size and checksum in the row; text over 1 MB relies on the engine’s out-of-line storage (Example: TOAST on PostgreSQL) with a size cap written in characters (selected engine docs — large-value storage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.16 &middot; KEY HEADROOM</strong><div class="sub">Keys on growing tables are bigint or UUID, never int4 (overflow at about 2.1 billion) (selected engine docs — numeric types &middot; GitLab database guidelines).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.17 &middot; INTEGERS NOT NUMERIC</strong><div class="sub">Counts, quantities and IDs use integer / bigint, not numeric — numeric for whole numbers is a common, measurable slowdown (Percona database design best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.18 &middot; DATE AND LOCAL-TIME TYPES APPLIED</strong><div class="sub">Calendar dates use DATE; future local-time events store the local date-time plus the time zone ID column, as the Logical time kind and the Select time-zone rules require; zero-time timestamps used as dates = 0 (selected engine docs — date/time types · IANA time zone database).</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;">
+    <div class="pill" style="background:#0D7FBF;color:#fff;">2 · Constraints in DDL — do Logical rules survive?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; PRIMARY KEYS IN DDL</strong><div class="sub">PRIMARY KEY declared on every table in DDL — matches the Logical keys (ISO/IEC 9075).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; FOREIGN KEYS IN DDL</strong><div class="sub">FOREIGN KEY constraints declared with ON DELETE + ON UPDATE from the Logical referential actions — not app-only (ISO/IEC 9075 referential actions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; UNIQUE IN DDL</strong><div class="sub">UNIQUE constraints declared (natural keys, emails) — distinct from PK (ISO/IEC 9075).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; CHECK IN DDL</strong><div class="sub">CHECK constraints declared for domain rules from the Logical check rules (status set, amount ≥ 0) (ISO/IEC 9075 check constraints).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; NULLABILITY MATCHES LOGICAL</strong><div class="sub">NOT NULL / NULLability matches the Logical nullability and FK optionality (Codd relational model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; EXPLICIT CONSTRAINT NAMES</strong><div class="sub">Constraint names explicit: pk_ / fk_ / uq_ / chk_ per the Select constraint and index naming rule — no auto-generated names (GitLab database guidelines).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; DEFAULTS MATCH LOGICAL</strong><div class="sub">Defaults present only where the Logical defaults allowed them — same values in DDL (DAMA-DMBOK2 data quality).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; COMMENTS IN DDL</strong><div class="sub">Table and column comments on non-obvious objects — purpose, valid values, owner (dictionary in DDL) (DAMA-DMBOK2 metadata · selected engine docs — COMMENT).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; SOFT-DELETE UNIQUE AS PARTIAL INDEX</strong><div class="sub">If soft delete is used, unique rules apply to live rows only: UNIQUE index … WHERE deleted_at IS NULL (selected engine docs — partial indexes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; NULLS IN UNIQUE RULES</strong><div class="sub">Where a NULL must count only once in a unique rule, NULLS NOT DISTINCT is declared where the engine supports it (Example: PostgreSQL 15+) or a partial / filtered unique index is used (selected engine docs — unique indexes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.11 &middot; EXCLUSION CONSTRAINTS</strong><div class="sub">No-overlap rules from the Logical multi-row rules (bookings, validity periods) declared as exclusion constraints where the engine supports them (Example: EXCLUDE USING gist on PostgreSQL) or enforced by a locked check in the service where it does not (selected engine docs — exclusion constraints).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.12 &middot; DEFERRABLE WHERE MARKED</strong><div class="sub">Constraints marked deferrable in Logical declared DEFERRABLE INITIALLY IMMEDIATE (or DEFERRED) with the reason; all others stay immediate (selected engine docs — SET CONSTRAINTS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.13 &middot; ROW-LEVEL SECURITY FOR TENANTS</strong><div class="sub">With pooled tenancy, RLS policies on every tenant table filter by tenant_id, and the app role cannot bypass them (selected engine docs — row security policies &middot; OWASP Database Security CS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.14 &middot; VIEWS DECLARED</strong><div class="sub">Every view and materialised view is listed with its purpose, owner, the query it serves and, for materialised views, the refresh schedule and the staleness allowed in minutes (selected engine docs — views · DAMA-DMBOK2 metadata).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.15 &middot; DATABASE CODE LIMITED</strong><div class="sub">Triggers and stored functions exist only for audit, history, updated_at and integrity rules the schema cannot express; each is listed with its purpose and test; business logic in the database needs an ADR (GitLab database guidelines · Karwin, SQL Antipatterns).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 2 — Indexes</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;">
+    <div class="pill" style="background:#2E9E6B;color:#fff;">3 · Indexes — what queries are they for?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; FK COLUMNS INDEXED</strong><div class="sub">Every FK column indexed, because most engines do not create it automatically (Example: PostgreSQL does not; MySQL InnoDB does) — join/delete path covered (selected engine docs — foreign keys).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; INDEX PER NAMED QUERY</strong><div class="sub">Each index tied to a named query (WHERE / JOIN / ORDER BY from the Inputs top-query list) — no speculative indexes (Use The Index, Luke — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; COMPOSITE ORDER</strong><div class="sub">Composite index column order: equality/selective columns first — written with the query it serves (Use The Index, Luke — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; NO REDUNDANT INDEXES</strong><div class="sub">No redundant indexes: an index whose leading columns repeat a PK, UNIQUE or other index is removed (BC Gov rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; NO OVER-INDEXING</strong><div class="sub">No over-indexing: minimum set for real queries; unused indexes listed for drop (Use The Index, Luke — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; PARTIAL UNIQUE ONLY FOR A NAMED RULE</strong><div class="sub">Partial/conditional unique indexes only for a named business rule (e.g. one active row per customer) — reason recorded (selected engine docs — partial indexes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; SPECIAL INDEXES FOR NAMED SEARCH</strong><div class="sub">Full-text and other special indexes only for named search queries — language and options written (Example: GIN full-text index on PostgreSQL) (selected engine docs — full text search, GIN).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; EXPLAIN CHECKED</strong><div class="sub">EXPLAIN (ANALYZE) checked on representative queries — plan uses intended index or rewrite documented (selected engine docs — EXPLAIN).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; INDEX DOCUMENTED</strong><div class="sub">Index comment or doc line: name · table · columns · query it serves (DAMA-DMBOK2 metadata).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; LIVE INDEX BUILD NOTE</strong><div class="sub">Live-system note recorded for every index on a table over 1 million rows: create index concurrently / offline window — ops plan, not DDL style (selected engine docs — online index build).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; INDEX TYPE MATCHES ACCESS</strong><div class="sub">B-tree by default; any other index type only with its access pattern and reason written (Example: PostgreSQL — BRIN for append-only time columns of ≥ 10 million rows, GIN for jsonb / arrays / full text, GiST for ranges and geometry) (selected engine docs — index types).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; EXPRESSION INDEX MATCHES QUERY</strong><div class="sub">Indexes on expressions (lower(email)) use exactly the expression the query uses (selected engine docs — indexes on expressions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.13 &middot; COVERING COLUMNS ONLY FOR NAMED SCANS</strong><div class="sub">INCLUDE columns added only for a named index-only scan; key columns only for filter and sort (Use The Index, Luke — community &middot; selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.14 &middot; WRITE COST BUDGET</strong><div class="sub">Tables written 100 times per second or more at the NFR peak have at most 5 indexes, or a written reason for more — every index slows each insert and update (Use The Index, Luke — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.15 &middot; INDEX USAGE MONITORED</strong><div class="sub">Index use is read from the engine’s index statistics after go-live (Example: pg_stat_user_indexes on PostgreSQL); an index with 0 scans for 30 days is listed for drop (selected engine docs — cumulative statistics).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 3 — Scale, storage &amp; concurrency</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;">
+    <div class="pill" style="background:#BF6C0D;color:#fff;">4 · Scale &amp; concurrency — will it hold under load?</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; VOLUMETRICS APPLIED</strong><div class="sub">Volumetrics applied: Inputs size and growth per entity → per-table size class: small (under 1 million rows at 12 months), large (1 million rows or more), archive candidate (rows older than the retention period) (DAMA-DMBOK2 · ISO/IEC 25010:2023 capacity).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; PARTITIONING DECIDED</strong><div class="sub">Partitioning decided: needed or not — if yes, key (time/tenant) and boundary written; if no, reason = scale below threshold (selected engine docs — table partitioning).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; HOT / COLD PLAN</strong><div class="sub">Retention/hot-cold noted if the Inputs retention record demands archive — maps to table split or partition, not silent deletes (GDPR Art. 5(1)(e) &middot; selected engine docs — partitioning).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; OPTIMISTIC LOCKING DEFAULT</strong><div class="sub">Concurrency default: optimistic locking via version column on updatable tables unless rejected with reason (Fowler, Patterns of Enterprise Application Architecture — community).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; PESSIMISTIC LOCK LIMITED</strong><div class="sub">Pessimistic lock (SELECT FOR UPDATE) only for rows that 2 or more transactions update at the same time in a named flow (Example: stock count, seat booking) — always with a lock timeout of 5 s or less, each use listed (selected engine docs — explicit locking).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; WORKLOAD CLASS APPLIED</strong><div class="sub">Read/write class from Select/Inputs noted (OLTP vs analytics) — index aggressiveness matches it (DAMA-DMBOK2 data storage &amp; operations).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; SIZE ESTIMATES WRITTEN</strong><div class="sub">Table and index size estimates written (rows × row-width class) — PDM is incomplete without sizes (ISO/IEC 25010 capacity &middot; selected engine docs — disk usage).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; FILLFACTOR FOR UPDATE-HEAVY TABLES</strong><div class="sub">Tables where 10% of rows or more are updated per day get a tested fillfactor (e.g. 90) so updates stay HOT; others keep the default (selected engine docs — storage parameters).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.9 &middot; AUTOVACUUM PER LARGE TABLE</strong><div class="sub">Tables of ≥ 10 million rows or ≥ 10% rows changed per day have per-table maintenance and statistics thresholds written instead of global defaults (Example: autovacuum / analyze settings on PostgreSQL) (selected engine docs — routine maintenance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.10 &middot; PARTITION KEY IN UNIQUE RULES</strong><div class="sub">On partitioned tables the partition key is part of the PK and every UNIQUE constraint (selected engine docs — table partitioning limits).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.11 &middot; MOBILE SCHEMA MIRRORED</strong><div class="sub">If an on-device store exists (Select on-device store lock), its Room entities follow the same names, types and UTC rule, and the schema JSON is exported (Android offline-first guidance).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 4 — Output, review &amp; gate</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;">
+    <div class="pill" style="background:#BF2D6E;color:#fff;">5 · Output, review &amp; gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; PDM DOCUMENTED</strong><div class="sub">PDM / DDL-ready schema documented: tables with real types, constraints, index list — in repo beside Logical (IEEE 828 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; INDEX LIST COMPLETE</strong><div class="sub">Index list complete: name · table · columns · query reason · unique/partial — matches group 3 (DAMA-DMBOK2 metadata).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; PDM CHECKLIST REVIEW</strong><div class="sub">PDM checklist review done (FSA-style / project template): types, keys, indexes, constraints all non-blank (IEEE 1028).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; TRACEABILITY</strong><div class="sub">Traceability: each table/column class ← Logical ← CDM — no silent type inventions (ISO/IEC/IEEE 29148 traceability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; DBA REVIEW</strong><div class="sub">Stakeholder / DBA review: name, role, date; defects re-checked (IEEE 1028 &middot; ISO/IEC 20246).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; NO MIGRATION PROCESS HERE</strong><div class="sub">No migration-tool process here (Liquibase changelog, history table) — that belongs to Migrations (ISO/IEC/IEEE 12207 process separation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; PDM VERSION PINNED</strong><div class="sub">Version pinned: PDM version + date; changes = new version (IEEE 828 configuration baseline).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.8 &middot; DDL MATCHES MODEL</strong><div class="sub">DDL generated from the model is diffed against the PDM document and an empty database built from the changelog — zero differences (IEEE 828 &middot; Liquibase diff).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.9 &middot; PERFORMANCE BASELINE SAVED</strong><div class="sub">EXPLAIN plans and timings for the top queries on realistic data are saved as the baseline for later checks (ISO/IEC 25010 performance efficiency &middot; selected engine docs — EXPLAIN).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; OBJECT OWNERSHIP + GRANTS</strong><div class="sub">Each schema and table has a named owner role; no grants to PUBLIC; app roles get only the privileges they need (CIS Benchmark for the selected engine &middot; OWASP Database Security CS).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.11 &middot; DATA DICTIONARY UPDATED</strong><div class="sub">The dictionary shows the real engine type, constraints and indexes for every column (DAMA-DMBOK2 metadata &middot; ISO/IEC 11179).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.12 &middot; DIAGRAM = DICTIONARY = DDL</strong><div class="sub">The same tables and columns appear in the Physical DrawDB diagram, the dictionary and the Liquibase-built schema (IEEE 828 configuration audit).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.13 &middot; SQL EXPORT RUNS WITH 0 ERRORS</strong><div class="sub">The DrawDB SQL export, made with the database type set to the selected engine, runs on an empty database with 0 errors (DrawDB docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.14 &middot; ROUND-TRIP DIFF EMPTY</strong><div class="sub">Schema built from the DrawDB export vs schema built by Liquibase: diff empty, or every delta explained (schema-only dump diff, Example: pg_dump --schema-only &middot; Liquibase diff).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.15 &middot; LIVE DDL RE-IMPORT CHECK</strong><div class="sub">Importing the Liquibase-built DDL into a fresh DrawDB diagram shows the same tables, columns and FKs; enums, time zone-aware timestamps and numeric precision checked by hand (drawDB GitHub issues #546, #232).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.16 &middot; ENGINE TYPES IN THE DIAGRAM</strong><div class="sub">Every column in the Physical diagram uses a real engine type (Example: PostgreSQL — bigint, text, timestamptz, numeric(p,s)); no generic leftovers (DrawDB docs &middot; selected engine docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.17 &middot; NO HIDDEN TABLES + LEGEND + TITLE</strong><div class="sub">Fit-to-screen shows every table; legend, versioned title and area colours present (DAMA-DMBOK2 model documentation · Select › ERD conventions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.18 &middot; BOTH-THEME EXPORT CHECKED</strong><div class="sub">SVG / PNG exported and viewed at 100 % in light and dark theme; every line, key marker and type visible (WCAG 2.2 SC 1.4.11).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.19 &middot; DIAGRAM CONTENT COMPLETE</strong><div class="sub">The Physical diagram shows engine types, PK / FK / UNIQUE / CHECK, NOT NULL, defaults and the index list in each table&#39;s settings (DAMA-DMBOK2 physical model &middot; DrawDB docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.20 &middot; FIXES REDRAWN + UPPER LEVELS SYNCED</strong><div class="sub">Every Physical fix is made in the DrawDB diagram first; Logical and Conceptual diagrams are updated when the change reaches them; all re-exported and the round-trip (5.13&ndash;5.15) re-run (Select diagram sync rule &middot; IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.21 &middot; TYPES MATCH THE INVENTORY</strong><div class="sub">Each column&#8217;s physical type, length, precision, nullability and default equal its element row in <code>data-requirements-inventory.csv</code>; mismatches = 0 (ISO/IEC 11179-3 · ISO/IEC 9075).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.22 &middot; HISTORY AND AUDIT STORAGE DEFINED</strong><div class="sub">History tables or system-versioned tables, the append-only security audit log and their retention jobs are defined for every entity whose history level requires them (SQL:2011 · ISO/IEC 27001:2022 A.8.15 · GDPR Art. 5(1)(e)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.23 &middot; GATE</strong><div class="sub">Gate: groups 1–5 ticked → open <strong>Data Governance &amp; Security</strong> (then Operations &amp; Resilience, then Migrations). Last ID in this subtab (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
+    </ul>
+  </div>
+
+  <p class="muted" style="font-size:.84rem;">Standards basis: IRS EDMO PDM · FSA 16-item PDM review · CMS Physical Data Design · BC Gov physical modeling (no redundant indexes) · academic indexing/partitioning · modern PG production (EXPLAIN, FK indexes, exact types). Change process: Migrations tab.</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
