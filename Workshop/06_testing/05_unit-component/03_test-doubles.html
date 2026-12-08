@@ -1,4 +1,4 @@
-<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · Unit & Component · Test doubles</title>
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · Unit &amp; Component · Test doubles</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../workshop.css">
 </head>
@@ -8,9 +8,129 @@
 <section id="ts-unit-component-test-doubles" class="page visible" role="tabpanel">
   <h1>Unit &amp; Component — Test doubles</h1>
   <p class="lead">Fakes, stubs and mocks: where they sit and what they may replace.</p>
-  <div class="section-divider"><span>Checkpoints</span></div>
-  <div class="card" style="margin-bottom:1rem;"><p style="margin:0;font-size:.86rem;color:var(--fg-muted);">Status: subtab created (v2.5.401, user-approved subtab list). Checkpoints are added in this tab&#8217;s deep dive — standards researched first, decimal IDs, each titled and cited, gate last.</p></div>
-
+  <div class="section-divider"><span>Reference</span></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Double (xUnit Test Patterns, Meszaros)</th><th>What it does</th><th>Use it for</th></tr></thead><tbody><tr><td>Dummy</td><td>fills a parameter, never used</td><td>required arguments</td></tr><tr><td>Stub</td><td>returns canned answers</td><td>queries the code reads</td></tr><tr><td>Spy</td><td>records calls for later checks</td><td>outgoing calls where the call is the outcome</td></tr><tr><td>Mock</td><td>expects specific calls and fails otherwise</td><td>commands whose sending is the behaviour</td></tr><tr><td>Fake</td><td>a working, lighter implementation (Example: in-memory repository)</td><td>owned boundaries: repositories, clocks, queues</td></tr></tbody></table></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-unit-component-test-doubles-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before doubles are reviewed</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-unit-component-test-doubles-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Choosing doubles</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The lightest double that keeps the test honest</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-unit-component-test-doubles-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Honest doubles</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Doubles behave like what they replace</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-unit-component-test-doubles-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Determinism</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Doubles remove every source of chance</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-unit-component-test-doubles-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Error handling</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Doubles simulate the failures the real world will send</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-unit-component-test-doubles-lvl6').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 6</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Mistakes checked, then sign-off</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ts-unit-component-test-doubles-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; PORTS NAMED IN THE DESIGN</strong><div class="sub">The boundaries (ports) of the app and the back end are named in the design, so doubles have defined places (Hexagonal architecture (Cockburn) · IEEE 1016-2009).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; DOUBLE LIBRARY CHOSEN BY ADR</strong><div class="sub">The mocking or faking library for each language is chosen through an ADR (Example: a Dart mocking package) (MADR 4.0 · ISTQB CTFL v4.0.1 §6.2).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ts-unit-component-test-doubles-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Choosing doubles</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in code review.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Choice rules</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; REAL OBJECTS FIRST</strong><div class="sub">Real collaborators are used when they are deterministic and need no external resource; doubles replace only what is slow, external or non-deterministic (Software Engineering at Google (2020) · Fowler, Mocks Aren't Stubs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; FAKES FOR OWNED BOUNDARIES</strong><div class="sub">Repositories, clocks, ID generators and queues the team owns have shared fakes (xUnit Test Patterns (Meszaros) · Software Engineering at Google (2020)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; STUBS FOR QUERIES, MOCKS FOR COMMANDS</strong><div class="sub">Interaction checks (mocks, spies) are used only when sending the call is the behaviour under test (Fowler, Mocks Aren't Stubs · Freeman &amp; Pryce, Growing Object-Oriented Software).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; DOUBLES ONLY AT BOUNDARIES</strong><div class="sub">Doubles replace ports and adapters, not classes inside the unit under test (Hexagonal architecture (Cockburn) · original FET.3 (mocked at the boundary)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; DON&#x27;T MOCK WHAT YOU DON&#x27;T OWN</strong><div class="sub">Third-party SDKs and clients are wrapped in a project adapter; tests double the adapter, never the third-party type (Freeman &amp; Pryce, Growing Object-Oriented Software).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; SHARED DOUBLES IN 1 PACKAGE</strong><div class="sub">Fakes and builders used by several test suites live in 1 test-support package with an owner (xUnit Test Patterns (Meszaros) · Software Engineering at Google (2020)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; PLATFORM CHANNELS DOUBLED</strong><div class="sub">Calls to the device platform (camera, storage, sensors) go through a channel or plugin interface that tests replace (Flutter testing documentation (platform channels)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; IN-MEMORY DATABASE IS NOT SQL PROOF</strong><div class="sub">Queries are proven against the real database engine in integration tests; an in-memory substitute in unit tests never counts as that proof (Fowler, Test Doubles · Software Engineering at Google (2020)).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ts-unit-component-test-doubles-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Honest doubles</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the contract and fixture records.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">3 &middot; Contract alignment</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; FAKES PASS THE SAME CONTRACT TESTS</strong><div class="sub">Each shared fake passes the same contract test suite as the real implementation (Fowler, Contract Test · consumer-driven contracts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; HTTP DOUBLES FROM THE CONTRACT</strong><div class="sub">HTTP stubs and mock servers are generated from or validated against the current OpenAPI document (OpenAPI 3.1 · Pact consumer-driven contracts).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; FIXTURES REFRESHED ON CONTRACT CHANGE</strong><div class="sub">Recorded fixtures are re-recorded or re-validated when the contract version changes (IEEE 828-2012 · OpenAPI 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; REALISTIC ERROR RESPONSES</strong><div class="sub">Doubles return the contract's real error shapes (RFC 9457 problem details, status codes), not invented ones (RFC 9457 · OpenAPI 3.1).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ts-unit-component-test-doubles-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Determinism</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the test set-up.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">4 &middot; Controlled inputs</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; CLOCK INJECTED</strong><div class="sub">Code reads time through an injectable clock; tests set it (Software Engineering at Google (2020) · xUnit Test Patterns).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; IDS AND RANDOMNESS INJECTED</strong><div class="sub">ID generators and random sources are injectable and seeded in tests (Software Engineering at Google (2020)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; REAL NETWORK BLOCKED</strong><div class="sub">Unit and widget test runs fail on any real network call (Example: a test-wide HTTP override that throws) (Flutter testing documentation · Software Engineering at Google (2020) hermetic tests).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; FILES IN TEMP FOLDERS</strong><div class="sub">Tests that need files use the framework's temporary folder and delete it afterwards (ISTQB CTFL v4.0.1 · Software Engineering at Google (2020)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; GENERATED DOUBLES UP TO DATE</strong><div class="sub">Generated mocks are regenerated in the pipeline, and a stale generated file fails the build (Dart build_runner documentation · IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; DOUBLES RESET BETWEEN TESTS</strong><div class="sub">Doubles are created per test or reset in tear-down; recorded calls leaking into the next test = 0 (xUnit Test Patterns (Meszaros)).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="ts-unit-component-test-doubles-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Error handling</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the test inventory.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">5 &middot; Failure simulation</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; EVERY BOUNDARY FAILS IN TESTS</strong><div class="sub">For each port, doubles simulate timeout, server error, malformed response and offline, and tests assert the app's handling (ISO/IEC/IEEE 29119-4:2021 · AWS Builders' Library (timeouts and retries)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; RETRY AND BACKOFF CHECKED</strong><div class="sub">Code with retries is tested with a double that fails n times, checking the retry count and backoff with a fake clock (AWS Builders' Library · Google SRE book).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; OVER-MOCKED TESTS REVIEWED</strong><div class="sub">Tests with more than 3 mocks or spies are reviewed for design problems (Freeman &amp; Pryce, Growing Object-Oriented Software · xUnit Test Patterns).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 6" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ts-unit-component-test-doubles-lvl6" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 6 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 0 occurrences, then sign.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">6 &middot; Common double errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; MOCKING THE UNIT UNDER TEST</strong><div class="sub">Tests that double part of the class they test = 0 (xUnit Test Patterns (Meszaros)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; VERIFYING INTERNALS</strong><div class="sub">Mocks that check private call order instead of an outcome = 0 (Fowler, Mocks Aren't Stubs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; STALE FIXTURES</strong><div class="sub">Fixtures older than the current contract version = 0 (OpenAPI 3.1 · IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; DIVERGED FAKES</strong><div class="sub">Fakes failing the contract suite of the real implementation = 0 (Fowler, Contract Test).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">7 &middot; Test doubles exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; TEST DOUBLES SIGNED</strong><div class="sub">Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the test manager signs with date and release version (IEEE 1028-2008 · Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: xUnit Test Patterns (Meszaros) · Fowler, Mocks Aren&#x27;t Stubs · Fowler, Contract Test · Freeman &amp; Pryce, Growing Object-Oriented Software · Hexagonal architecture (Cockburn) · Software Engineering at Google (2020) · ISTQB CTFL v4.0.1 · ISO/IEC/IEEE 29119-4:2021 · OpenAPI 3.1 · Pact consumer-driven contracts · RFC 9457 · AWS Builders&#x27; Library · Google SRE book · Flutter testing documentation (platform channels) · Fowler, Test Doubles · Dart build_runner documentation · IEEE 1016-2009 · IEEE 828-2012 · IEEE 1028-2008 · MADR 4.0 · Stage-Gate</p>
 </section>
 
 <script>
