@@ -1,0 +1,136 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Agents › Overview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="ag-overview" class="page visible" role="tabpanel">
+  <h1>Agents — Overview</h1>
+  <p class="lead">AI coding agents are development tools, not part of the app. This tab sets them up once for the whole architecture map — every phase and every AI coding CLI — and keeps their rules, files, mistakes and tests apart from product code.</p>
+  <div class="section-divider"><span>Reference</span></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Tab</th><th>What it holds</th></tr></thead><tbody><tr><td>Overview</td><td>scope, homes for agent files, enforcement layers, roles, outputs</td></tr><tr><td>Tool selection &amp; terms</td><td>which AI tools and models, vendor and data terms, people and skills</td></tr><tr><td>Rule files</td><td>AGENTS.md content, format, upkeep, pointer files for every CLI</td></tr><tr><td>Permissions &amp; sandbox</td><td>boundaries, sandbox, identity, tool servers, pipeline agents, one permission source</td></tr><tr><td>Prompting &amp; context</td><td>task briefs, context hygiene, check loop, stop rules</td></tr><tr><td>Reviewing AI output</td><td>human review, provenance, AI-specific risks, test integrity</td></tr><tr><td>Mistakes &amp; guards</td><td>mistake register, guards for every CLI, guard tests that fail the replayed mistake, gate</td></tr><tr><td>Agents per phase</td><td>rules for agents in Requirements, Design, Implementation, Testing, Review, Release, Maintenance</td></tr><tr><td>Agents Lock</td><td>AI build gate + cross-CLI proof and the agents baseline</td></tr></tbody></table></div>
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Syntax</div><h4>Agent files — kept apart from product code</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .75rem;">Tool-neutral files live in <code>.agents/</code>; each CLI gets only a pointer file and an adapter folder. Product build, runtime and tests read nothing from <code>.agents/</code>.</p><pre style="font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.65;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;overflow-x:auto;margin:0;">[project-root]/            &#10;├── AGENTS.md              <span style="color:var(--fg-muted);"># the one rule file every agent reads (≤ 200 lines)</span>&#10;├── [tool-pointer-file]    <span style="color:var(--fg-muted);"># Example: CLAUDE.md — points to AGENTS.md, holds no rules of its own</span>&#10;├── [hooks-config]         <span style="color:var(--fg-muted);"># git hooks: run .agents/guards/ on every commit and push</span>&#10;├── .agents/               <span style="color:var(--fg-muted);"># AI agent files only — tool-neutral, apart from product code</span>&#10;│   ├── guards/            <span style="color:var(--fg-muted);"># 1 script per guard ID + 1 runner; plain exit codes, any CLI</span>&#10;│   ├── guard-tests/       <span style="color:var(--fg-muted);"># per mistake ID: 1 failing case + 1 passing case, pinned</span>&#10;│   ├── settings/          <span style="color:var(--fg-muted);"># permission source: allow list, deny list, write scope</span>&#10;│   └── skills/            <span style="color:var(--fg-muted);"># optional — agent skills (path read by some agent tools)</span>&#10;├── [agent-tool-folder]/   <span style="color:var(--fg-muted);"># Example: .claude/ — adapter hooks + generated settings only</span>&#10;├── docs/ai/               <span style="color:var(--fg-muted);"># people-read: AI use policy, tool register, skills list</span>&#10;├── tests/                 <span style="color:var(--fg-muted);"># PRODUCT tests only — 0 agent guard tests</span>&#10;└── .IDE_Plans/            <span style="color:var(--fg-muted);"># ignored: agent plans, drafts, audit and checker reports</span></pre></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Layer</th><th>Where it lives</th><th>Works with</th><th>Can it be skipped?</th></tr></thead><tbody><tr><td>1 · Rule file</td><td><code>AGENTS.md</code> + pointer files</td><td>every CLI that reads AGENTS.md or a pointer file</td><td>Yes — advice only</td></tr><tr><td>2 · Agent tool hook (optional)</td><td><code>[agent-tool-folder]/</code> adapter → <code>.agents/guards/</code></td><td>CLIs that offer hooks</td><td>Yes — not every CLI has hooks; a user can switch them off</td></tr><tr><td>3 · Git hooks</td><td><code>[hooks-config]</code> → <code>.agents/guards/</code></td><td>every CLI and every person committing through git</td><td>Yes — <code>git commit --no-verify</code></td></tr><tr><td>4 · Pipeline required check</td><td><code>[platform-folder]/workflows/</code> → <code>.agents/guards/</code></td><td>everything that reaches the remote</td><td>No</td></tr><tr><td>5 · Branch protection</td><td>source platform settings</td><td>everything</td><td>No (admin only)</td></tr></tbody></table></div>
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Flow</div><h4>Agents work order</h4><div style="line-height:2.1;"><span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Overview</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Tool selection</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Rule files</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Permissions</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Prompting</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Reviewing AI output</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Mistakes &amp; guards</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Agents per phase</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Agents Lock</span></div><p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;">Set up once after Folder Lock and before Requirements; phase sections are added to the rule file when each phase starts.</p></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>#</th><th>Source</th><th>Used for</th></tr></thead><tbody><tr><td>A1</td><td>ISO/IEC 42001:2023 (AI management system)</td><td>owner (5.3), competence (7.2), records (7.5), review (9.3), nonconformity and corrective action (10.2), improvement (10.1)</td></tr><tr><td>A2</td><td>NIST AI RMF 1.0 + NIST AI 600-1 (Generative AI Profile)</td><td>GOVERN / MAP / MEASURE / MANAGE; human accountability; session logs</td></tr><tr><td>A3</td><td>NIST SP 800-218 (SSDF 1.1) + SP 800-218A</td><td>toolchain (PO.3), protected code (PS.1), review (PW.7)</td></tr><tr><td>A4</td><td>OWASP Top 10 for Agentic Applications 2026</td><td>ASI01 goal hijack · ASI02 tool misuse · ASI03 identity and privilege · ASI04 agentic supply chain · ASI05 unexpected code execution · ASI06 memory and context poisoning · ASI07 inter-agent communication · ASI08 cascading failures · ASI09 human-agent trust · ASI10 rogue agents</td></tr><tr><td>A5</td><td>OWASP Top 10 for LLM Applications 2025</td><td>LLM01 prompt injection · LLM09 misinformation · LLM10 unbounded consumption</td></tr><tr><td>A6</td><td>OpenSSF Security-Focused Guide for AI Code Assistant Instructions</td><td>rule file content and review</td></tr><tr><td>A7</td><td>AGENTS.md open format (Agentic AI Foundation, Linux Foundation)</td><td>one root rule file, nested files, pointer files for other tools</td></tr><tr><td>A8</td><td>Git documentation — githooks, gitignore</td><td>git hooks as the tool-neutral guard layer; <code>--no-verify</code> bypass; ignored work folders</td></tr><tr><td>A9</td><td>Anthropic — Demystifying evals for AI agents</td><td>code-based graders, regression evals, repeated trials</td></tr><tr><td>A10</td><td>Gloaguen et al. 2026, Evaluating AGENTS.md (ETH Zurich)</td><td>rule files written by AI and overview prose do not help agents</td></tr><tr><td>A11</td><td>EU AI Act Art. 4</td><td>AI literacy of every user</td></tr><tr><td>A12</td><td>IEEE 828-2012 · IEEE 1028-2008 · ISO/IEC/IEEE 29119</td><td>configuration identification, gate reviews, test design</td></tr></tbody></table></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-overview-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before agents are set up</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-overview-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Scope &amp; principles</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What agents are and how rules are enforced</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-overview-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Roles &amp; outputs</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Who owns what, and what exists at the lock</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-overview-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Mistakes checked, then the Overview exit</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ag-overview-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; FOLDER LOCK RECORDED</strong><div class="sub">Folders › Folder Lock exit is dated and signed, so every agent file has a fixed home (Stage-Gate · IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; PROTECTED MAIN BRANCH</strong><div class="sub">The main branch is protected before any agent writes to the repository (OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; AI OWNER NAMED</strong><div class="sub">1 named person owns the records of this tab (ISO/IEC 42001:2023 clause 5.3).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ag-overview-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Scope &amp; principles</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the principle is written in the AI use policy.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Scope</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; AGENTS ARE DEVELOPMENT TOOLS</strong><div class="sub">The app's build, runtime and product tests read 0 files from <code>.agents/</code>; release artifacts contain 0 agent files (ISO/IEC 42001:2023 clause 4.3 · IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; ONE SETUP FOR ALL PHASES</strong><div class="sub">Agents are set up once after Folder Lock and before Requirements; each phase adds only its own phase section to the rule file when it starts (ISO/IEC/IEEE 12207:2026 · Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; EVERY APPROVED CLI LISTED</strong><div class="sub">Each approved AI coding CLI, IDE agent or hosted agent is listed with how it reads AGENTS.md (direct or pointer file); unlisted tools are blocked (AGENTS.md open format · ISO/IEC 42001:2023 A.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; TOOL-NEUTRAL FIRST</strong><div class="sub">Rules, guards, guard tests and permission lists are written once in tool-neutral files; tool-specific files point to them or are generated from them (AGENTS.md open format · EU Data Act Art. 23–25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; ENFORCEMENT LAYER NAMED PER RULE</strong><div class="sub">Each hard rule names its layers: git hook and required pipeline check always, agent tool hook where the CLI has hooks; a rule held by text only is marked advice (Git githooks documentation · NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; PIPELINE IS THE LAST WORD</strong><div class="sub">Every guard that can be skipped locally (Example: <code>git commit --no-verify</code>) runs again as a required pipeline check that cannot be skipped (Git githooks documentation · NIST SSDF PW.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; HUMAN ACCOUNTABLE</strong><div class="sub">The person who starts an agent session is accountable for its output (ISO/IEC 42001:2023 · NIST AI RMF GOVERN 2.1).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Homes for agent records</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; RULE FILE AT THE ROOT</strong><div class="sub"><code>AGENTS.md</code> sits at the repository root; each tool pointer file holds ≤ 5 lines (AGENTS.md open format).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; AGENT FILES IN THE AGENT FOLDER</strong><div class="sub">Guards, guard tests, the permission source and the agent mistake register live only in <code>.agents/</code> (IEEE 828-2012 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; POLICY RECORDS IN THE DOCS AI FOLDER</strong><div class="sub">The AI use policy, tool register and skills list live in <code>docs/ai/</code> (ISO/IEC 42001:2023 clause 7.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; AGENT WORK ARTIFACTS IGNORED</strong><div class="sub">Agent plans, drafts, audit and checker reports go only to <code>.IDE_Plans/</code>; tracked agent reports = 0 (Git documentation (gitignore)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; PRODUCT TESTS ONLY IN THE TESTS FOLDER</strong><div class="sub">Agent guard tests in <code>tests/</code> = 0; product tests in <code>.agents/</code> = 0 (ISO/IEC/IEEE 29119-3:2021).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; SESSION LOGS OUTSIDE THE REPOSITORY</strong><div class="sub">Agent session transcripts are kept ≥ 90 days in the log store named in the policy; transcripts committed to the repository = 0 (NIST AI RMF MANAGE 4 · ISO/IEC 27001:2022 A.8.15).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ag-overview-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Roles &amp; outputs</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Roles</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; AI OWNER DUTIES WRITTEN</strong><div class="sub">The AI owner keeps the tool register, rule files, permission source, guards and the mistake register (ISO/IEC 42001:2023 clause 5.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; SECURITY OWNER SIGNS PERMISSIONS</strong><div class="sub">The security owner approves the permission source and sandbox settings (ISO/IEC 42001:2023 clause 5.3 · ISO/IEC 27001:2022 A.5.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; GUARD CHANGES NEED THE AI OWNER</strong><div class="sub">CODEOWNERS sends every change under <code>.agents/</code> to the AI owner (OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; EVERY USER TRAINED</strong><div class="sub">Every person using an AI tool on the project has dated AI literacy training ≤ 12 months old (EU AI Act Art. 4).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Outputs</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; OUTPUT LIST COMPLETE</strong><div class="sub">At Agents Lock these exist: <code>AGENTS.md</code>, pointer files, <code>.agents/settings/</code>, <code>.agents/guards/</code>, <code>.agents/guard-tests/</code>, the mistake register, AI use policy, tool register, skills list and the AI tool ADR in <code>docs/adr/</code> (ISO/IEC 42001:2023 clause 7.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; AGENTS BASELINE TAGGED</strong><div class="sub">The agents baseline is tagged <code>agents-vX.Y.Z</code> at the lock (IEEE 828-2012 · SemVer 2.0.0).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ag-overview-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">6 &middot; Common agent set-up errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; AGENT RULES IN ONE PHASE ONLY</strong><div class="sub">Agent rules set up inside Implementation while agents already write requirements and design (ISO/IEC 42001:2023 clause 4.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; ONE CLI HARD-WIRED</strong><div class="sub">Guards written only as one CLI's hooks, so a second CLI skips every guard (AGENTS.md open format).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; AGENT FILES MIXED WITH PRODUCT CODE</strong><div class="sub">Guard scripts in <code>tools/</code> or <code>tests/</code>, or the product build reading <code>.agents/</code> (IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; REPORTS COMMITTED UNDER THE DOCS FOLDER</strong><div class="sub">Audit and checker reports committed under <code>docs/</code> instead of <code>.IDE_Plans/</code> (Git documentation (gitignore)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; LOCAL HOOK TRUSTED ALONE</strong><div class="sub">A guard that runs only in a local hook and is skipped by <code>--no-verify</code> (Git githooks documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Overview exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–6 ticked or marked N/A with a reason (IEEE 1028-2008).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; EXIT TICKS</strong><div class="sub">Scope, homes and roles fixed; Tool selection &amp; terms may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC 42001:2023 · NIST AI RMF 1.0 + NIST AI 600-1 · NIST SP 800-218 + 800-218A · OWASP Top 10 for Agentic Applications 2026 · OWASP Top 10 for LLM Applications 2025 · OpenSSF Security-Focused Guide for AI Code Assistant Instructions · AGENTS.md open format · Git githooks documentation · EU AI Act Art. 4 · IEEE 828-2012 · IEEE 1028-2008</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

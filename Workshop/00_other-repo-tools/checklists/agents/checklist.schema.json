@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "checklist.schema.json",
+  "title": "Agents checklist (one Agents tab)",
+  "description": "Rules a tab checklist must meet. The master copy holds the checkpoints; a project copy adds status, evidence and reason to each checkpoint.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "checklistVersion",
+    "phase",
+    "tab",
+    "source",
+    "checkpointCount",
+    "subtabs"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "checklistVersion": {
+      "description": "SemVer 2.0.0 version of this checklist; projects pin it.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "tailoredFrom": {
+      "description": "Project copies only: the master checklistVersion this copy came from.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "phase": {
+      "const": "agents"
+    },
+    "tab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "id",
+        "label",
+        "folder"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "pattern": "^Workshop/03_agents/[0-9]{2}_[a-z-]+$"
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpointCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "subtabs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/subtab"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "label",
+        "page",
+        "title",
+        "lead",
+        "levels",
+        "references",
+        "standardsBasis"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^Workshop/03_agents/.+\\.html$"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/level"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "whatItDoes",
+              "point"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "whatItDoes": {
+                "type": "string"
+              },
+              "point": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "standardsBasis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "label",
+        "title",
+        "groups"
+      ],
+      "properties": {
+        "level": {
+          "description": "0 = checkpoints that sit before the first level heading on the page.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/group"
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group",
+        "title",
+        "checkpoints"
+      ],
+      "properties": {
+        "group": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "description": "Empty when the page shows no heading for this group.",
+          "type": "string"
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/checkpoint"
+          }
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "condition",
+        "citation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "condition": {
+          "$ref": "#/$defs/text"
+        },
+        "citation": {
+          "description": "Empty only where the HTML page has no citation yet.",
+          "type": "string"
+        },
+        "where": {
+          "type": "string"
+        },
+        "status": {
+          "description": "Project copies only.",
+          "enum": [
+            "open",
+            "pass",
+            "fail",
+            "n/a"
+          ]
+        },
+        "evidence": {
+          "description": "Project copies only: file, commit, link or record that proves the pass condition.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Project copies only: one-line reason for n/a or fail.",
+          "type": "string"
+        },
+        "checkedOn": {
+          "description": "Project copies only: date of the last status change.",
+          "type": "string",
+          "format": "date"
+        },
+        "checkedBy": {
+          "description": "Project copies only: who set the status.",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "pass"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "n/a",
+                  "fail"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
