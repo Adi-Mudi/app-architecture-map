@@ -1,11 +1,11 @@
-"""HTML to JSON converter: builds Workshop/00_tools/structure/structure.json from the 11 Folders-tab pages.
+"""HTML to JSON converter: builds Workshop/00_other-repo-tools/structure/structure.json from the 11 Folders-tab pages.
 The SRC block below is a line-for-line copy of the folder syntax cards in
 Workshop/02_folders/NN_<stage>/01_<stage>.html. Change the tab and this block together.
 Run:  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders
 """
 import json, re, sys, os
 FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_folders"))
-OUT = os.path.join(os.path.dirname(FOLDERS), "00_tools", "structure", "structure.json")  # copy-ready project kit
+OUT = os.path.join(os.path.dirname(FOLDERS), "00_other-repo-tools", "structure", "structure.json")  # copy-ready project kit
 
 # line: path ; presence ; purpose [; key=value ...]
 # presence: R required · O optional · C:<condition> conditional

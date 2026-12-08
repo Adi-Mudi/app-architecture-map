@@ -1,12 +1,12 @@
 """HTML to JSON converter for the Architecture Flow workshop.
 
 You edit only the HTML pages. This tool reads them and writes the same content as JSON:
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/00_tools/structure/structure.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/00_tools/checklists/requirements/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_tools/checklists/design/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_tools/checklists/implementation/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_tools/checklists/testing/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_tools/checklists/agents/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/00_other-repo-tools/structure/structure.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/00_other-repo-tools/checklists/requirements/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_other-repo-tools/checklists/design/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_other-repo-tools/checklists/implementation/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_other-repo-tools/checklists/testing/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_other-repo-tools/checklists/agents/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if the HTML and the JSON disagree (checkpoint count or folder tree).
 """

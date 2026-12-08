@@ -4,7 +4,7 @@ Copy this whole folder into a project's root and rename it `tools/`.
 Everything here is generated from the Architecture Map pages — never edit it in this repository.
 
 ```
-00_tools/                     → becomes tools/ in the project
+00_other-repo-tools/          → becomes tools/ in the project
 ├── structure/                folder standard: structure.json + structure.schema.json
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── agents/               9 tab files
