@@ -1,0 +1,165 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Agents › Mistakes &amp; guards › Guards &amp; configuration</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="ag-guards" class="page visible" role="tabpanel">
+  <h1>Agents — Guards &amp; configuration (every CLI)</h1>
+  <p class="lead">A guard is a plain script with fixed exit codes. One runner calls every guard; git hooks and a required pipeline check call the runner for every CLI and every person; a CLI's own hook is only an optional early warning.</p>
+  <div class="section-divider"><span>Reference</span></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Layer</th><th>Where it lives</th><th>Works with</th><th>Can it be skipped?</th></tr></thead><tbody><tr><td>1 · Rule file</td><td><code>AGENTS.md</code> + pointer files</td><td>every CLI that reads AGENTS.md or a pointer file</td><td>Yes — advice only</td></tr><tr><td>2 · Agent tool hook (optional)</td><td><code>[agent-tool-folder]/</code> adapter → <code>.agents/guards/</code></td><td>CLIs that offer hooks</td><td>Yes — not every CLI has hooks; a user can switch them off</td></tr><tr><td>3 · Git hooks</td><td><code>[hooks-config]</code> → <code>.agents/guards/</code></td><td>every CLI and every person committing through git</td><td>Yes — <code>git commit --no-verify</code></td></tr><tr><td>4 · Pipeline required check</td><td><code>[platform-folder]/workflows/</code> → <code>.agents/guards/</code></td><td>everything that reaches the remote</td><td>No</td></tr><tr><td>5 · Branch protection</td><td>source platform settings</td><td>everything</td><td>No (admin only)</td></tr></tbody></table></div>
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Flow</div><h4>Where a guard runs</h4><div style="line-height:2.1;"><span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Agent action</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Tool hook (if the CLI has hooks)</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">git pre-commit / pre-push</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Push</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Required check agent-guards</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Branch protection</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Owner merges</span></div><p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;">Layers 3–5 run for every CLI and every person; layer 2 is an early warning only.</p></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Guard contract</th><th>Rule</th></tr></thead><tbody><tr><td>Input</td><td>staged diff, changed paths, commit message or command line — passed as arguments; never the chat</td></tr><tr><td>Exit 0</td><td>pass</td></tr><tr><td>Exit 1</td><td>block; prints guard ID, register ID, file or command, and the allowed alternative</td></tr><tr><td>Any other exit or a crash</td><td>block (fail closed)</td></tr><tr><td>Network / AI model calls</td><td>0 — same input gives the same result</td></tr></tbody></table></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-guards-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before guards are wired</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-guards-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Guard design</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One contract for every guard</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-guards-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Wiring for every CLI</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Git hooks and the pipeline always; tool adapters where possible</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-guards-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Change &amp; operation</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Keeping guards trusted</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-guards-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Guard errors, then the gate</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ag-guards-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; MISTAKE REGISTER EXIT TICKED</strong><div class="sub">Agents › Mistake register exit is ticked (Stage-Gate).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; HOOKS CONFIG FILE PRESENT</strong><div class="sub">The hooks config file sits at the repository root (Git githooks documentation).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ag-guards-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Guard design</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm every guard meets this.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Guard contract</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; 1 GUARD PER RULE</strong><div class="sub">Each guard has an ID G-NNN, lives in 1 file in <code>.agents/guards/</code> and names the register IDs it covers (IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; PLAIN SCRIPT</strong><div class="sub">A guard runs from a shell with the project's pinned runtime and no AI tool installed (Git githooks documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; INPUT IS THE CHANGE</strong><div class="sub">A guard reads the staged diff, changed paths, commit message or command line given as arguments — never the chat (Git githooks documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; EXIT CODES FIXED</strong><div class="sub">Exit 0 = pass, exit 1 = block; any other exit or a crash blocks (NIST SP 800-53r5 SC-24).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; GUARD BLOCKS, NOT WARNS</strong><div class="sub">A guard stops the action with a failing result and states the reason (Example: hook exit code 2 · non-zero exit in a pre-commit hook); warn-only guards = 0 (Anthropic Claude Code hooks documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; REASON PRINTED</strong><div class="sub">A block prints the guard ID, register ID, file or command, and the allowed alternative (ISO/IEC 25010:2023 usability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; DETERMINISTIC</strong><div class="sub">Same input = same result; network calls = 0; AI model calls = 0 (Anthropic, Demystifying evals for AI agents (code-based graders)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; TIME LIMIT</strong><div class="sub">Each guard ≤ 5 s and all guards ≤ 30 s on one staged change (DORA continuous integration).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; READ-ONLY</strong><div class="sub">Guards change 0 files (NIST SSDF PO.3).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Guard types</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; PATH GUARD</strong><div class="sub">Files outside their home are blocked (Example: an audit, check or review report under <code>docs/</code> instead of <code>.IDE_Plans/</code>) (IEEE 828-2012 · Git documentation (gitignore)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; PROTECTED FILE GUARD</strong><div class="sub">An agent-made commit (AI trailer present) changing <code>AGENTS.md</code>, <code>.agents/</code> or pipeline files is blocked unless it carries an <code>Approved-change:</code> trailer with the owner's issue ID (OWASP Top 10 for Agentic Applications 2026 ASI06 · Git trailers).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; GIT FLOW GUARD</strong><div class="sub">Forbidden git steps are blocked at pre-push (Example: push to main, force push, merging the integration branch back into a work branch, tag on a commit outside the integration branch) (Git githooks documentation · OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; CONTENT GUARD</strong><div class="sub">Banned content is blocked (Example: secrets, invisible Unicode, banned vague words) (NIST SSDF PS.1 · Unicode TR #36).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; COMMAND GUARD</strong><div class="sub">Where a CLI offers a pre-command hook, destructive commands on the deny list are refused before they run (OWASP Top 10 for Agentic Applications 2026 ASI02).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; SIZE GUARD</strong><div class="sub">Rule files over 200 lines are blocked (Anthropic Claude Code memory documentation).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ag-guards-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Wiring for every CLI</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the hooks config, pipeline file or branch settings.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; Git hooks (layer 3)</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; 1 RUNNER</strong><div class="sub"><code>.agents/guards/</code> has 1 runner that runs every guard; every layer calls the runner, never a single guard (NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; HOOKS INSTALLED BY 1 COMMAND</strong><div class="sub">1 setup command activates the hooks (Example: <code>git config core.hooksPath</code> or a hooks-manager install) and is in the README quick start (Git githooks documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; PRE-COMMIT AND PRE-PUSH</strong><div class="sub">Path, content and size guards run at pre-commit; git-flow guards run at pre-push (Git githooks documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; AGENT SANDBOX HAS HOOKS</strong><div class="sub">The agent sandbox image activates the hooks at start, so every agent commit runs them (NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; BYPASS CAUGHT AND LOGGED</strong><div class="sub">A commit made with <code>--no-verify</code> is caught by the pipeline check; when an agent did it, a register sighting is added (Git githooks documentation · ISO/IEC 42001:2023 §10.2).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">5 &middot; Pipeline and protection (layers 4–5)</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; GUARD RUNS IN 2 PLACES</strong><div class="sub">Every guard runs in the agent tool’s hook and again in the pipeline, so a skipped local hook is still caught (NIST SSDF PO.3 · PW.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; REQUIRED PIPELINE CHECK</strong><div class="sub">A pipeline job <code>agent-guards</code> runs the runner on every pull request and every push to protected branches and is a required check (OpenSSF SCM Best Practices Guide · NIST SSDF PW.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; BASE-BRANCH GUARDS USED</strong><div class="sub">The pipeline loads guards from the protected base branch, so a pull request cannot weaken the guard that checks it (SLSA v1.2 · OpenSSF Scorecard Dangerous-Workflow).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; GUARD CHANGES NEED THE OWNER</strong><div class="sub">Changes under <code>.agents/</code> need the AI owner's approval through CODEOWNERS (OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; SERVER RULES FOR GIT FLOW</strong><div class="sub">Force push and deletion of protected branches are refused by branch protection for every identity (OpenSSF SCM Best Practices Guide).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">6 &middot; Tool adapters (layer 2, optional)</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; ADAPTER CALLS THE RUNNER</strong><div class="sub">Each CLI with hooks has 1 adapter that calls the runner and turns its exit code into that CLI's block signal (Example: exit code 2 in a pre-tool hook) (Anthropic Claude Code hooks documentation · AGENTS.md open format).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; TOOL HOOKS CALL THE SHARED GUARDS</strong><div class="sub">Tool folders (Example: .claude/hooks/ · .cursor/rules/) call scripts in .agents/guards/; guard logic copied into a tool folder = 0 (AGENTS.md open format).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; CLI WITHOUT HOOKS STILL COVERED</strong><div class="sub">A tool with no hooks is marked "no adapter" in the tool register and relies on layers 3–5 (Git githooks documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; KNOWN HOOK GAPS RECORDED</strong><div class="sub">Each action type a CLI's hook cannot block (Example: file edits) is listed in the tool register (ISO/IEC 42001:2023 A.6.2).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ag-guards-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Change &amp; operation</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">7 &middot; Operation</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; RUNTIME PINNED</strong><div class="sub">The guard runtime version is pinned in the toolchain version file (NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; NEW GUARD ANNOUNCED</strong><div class="sub">Each new or changed guard has 1 line in <code>CHANGELOG.md</code> (Keep a Changelog 1.1.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; TEMPORARY SKIP LIMITED</strong><div class="sub">A guard skip needs an owner-approved pull-request label, lasts ≤ 7 days and is listed in the register (ISO/IEC 42001:2023 §10.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; RESULTS AS ARTIFACTS</strong><div class="sub">Guard results go to pipeline artifacts with a retention period in days and to <code>.IDE_Plans/</code> locally; committed results = 0 (GitHub Actions workflow artifacts documentation).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="ag-guards-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">8 &middot; Common guard errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; GUARD ONLY IN ONE CLI</strong><div class="sub">A guard written as one CLI's hook, so other CLIs and people skip it (AGENTS.md open format).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; PULL REQUEST WEAKENS ITS OWN GUARD</strong><div class="sub">The pipeline runs guards from the pull request branch (SLSA v1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; AI MODEL INSIDE A GUARD</strong><div class="sub">A guard asks a model to judge the change, so results vary (Anthropic, Demystifying evals for AI agents).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; GUARD FAILS OPEN</strong><div class="sub">A crashed guard lets the change through (NIST SP 800-53r5 SC-24).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">9 &middot; Guards exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–8 ticked or marked N/A with a reason (IEEE 1028-2008).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; EXIT TICKS</strong><div class="sub">Guards wired in layers 3–5; Guard tests may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC 42001:2023 §9.3 · §10.1 · §10.2 · Git githooks documentation · NIST SSDF PO.3 · PW.7 · NIST SP 800-53r5 SC-24 · OWASP Top 10 for Agentic Applications 2026 · Anthropic — Demystifying evals for AI agents · ISTQB CTFL v4.0.1 · ISO/IEC/IEEE 29119-3/-4 · IEEE 828-2012 · Google SRE Workbook (Postmortem Culture) · AGENTS.md open format</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

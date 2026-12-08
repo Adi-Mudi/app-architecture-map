@@ -1,0 +1,151 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Agents › Permissions &amp; sandbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="ag-permissions" class="page visible" role="tabpanel">
+  <h1>Agents — Permissions &amp; sandbox</h1>
+  <p class="lead">What an agent may do alone, where it runs and with which identity — written once in a tool-neutral permission source and generated into each CLI's settings.</p>
+  <div class="section-divider"><span>Reference</span></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Layer</th><th>Where it lives</th><th>Works with</th><th>Can it be skipped?</th></tr></thead><tbody><tr><td>1 · Rule file</td><td><code>AGENTS.md</code> + pointer files</td><td>every CLI that reads AGENTS.md or a pointer file</td><td>Yes — advice only</td></tr><tr><td>2 · Agent tool hook (optional)</td><td><code>[agent-tool-folder]/</code> adapter → <code>.agents/guards/</code></td><td>CLIs that offer hooks</td><td>Yes — not every CLI has hooks; a user can switch them off</td></tr><tr><td>3 · Git hooks</td><td><code>[hooks-config]</code> → <code>.agents/guards/</code></td><td>every CLI and every person committing through git</td><td>Yes — <code>git commit --no-verify</code></td></tr><tr><td>4 · Pipeline required check</td><td><code>[platform-folder]/workflows/</code> → <code>.agents/guards/</code></td><td>everything that reaches the remote</td><td>No</td></tr><tr><td>5 · Branch protection</td><td>source platform settings</td><td>everything</td><td>No (admin only)</td></tr></tbody></table></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-permissions-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before permissions are set</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-permissions-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Permissions</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What the agent may do alone</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ag-permissions-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Setup errors, then the gate</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ag-permissions-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; RULE FILES EXIT TICKED</strong><div class="sub">Agents › Rule files exit is ticked (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ag-permissions-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Permissions</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm the permission is set in settings, not only in text.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Boundaries</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; LEAST-PRIVILEGE TOOLS</strong><div class="sub">Agent may read, edit and test locally; push, deploy and delete need approval (NIST SSDF PO.5 · ENISA AI advisory).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; NO PRODUCTION ACCESS</strong><div class="sub">Agents have no production credentials or data (ISO/IEC 27001:2022 A.8.31 · A.8.33).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; SECRETS KEPT OUT OF CONTEXT</strong><div class="sub">.env and key files excluded from what the agent can read or send (NIST SSDF PS.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; NETWORK ACCESS LIMITED</strong><div class="sub">Outbound calls limited to approved package and documentation sources (ENISA AI advisory).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; SESSIONS LOGGED</strong><div class="sub">Agent session logs or transcripts kept ≥ 90 days for traceability (NIST AI RMF MANAGE 4 · ISO/IEC 42001:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; COMMAND ALLOW-LIST</strong><div class="sub">Commands the agent may run without asking are listed (Example: test, lint, format); every other command asks (OWASP Top 10 for Agentic Applications 2026 ASI02 · NIST SSDF PO.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; DENY LIST IN SETTINGS</strong><div class="sub">Destructive commands (Example: rm -rf, git push --force, git reset --hard, database drop) are denied in committed tool settings, not only in prose (OWASP Top 10 for Agentic Applications 2026 ASI05).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; WRITE SCOPE LIMITED</strong><div class="sub">The agent writes only inside the repository working folder (OWASP Top 10 for Agentic Applications 2026 ASI02).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; SETTINGS COMMITTED</strong><div class="sub">Permission settings for each approved tool are committed and reviewed like code (IEEE 828).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.10 &middot; NO AUTO-APPROVE OUTSIDE A SANDBOX</strong><div class="sub">Approve-everything modes are off except inside an isolated sandbox (OWASP Top 10 for Agentic Applications 2026 ASI09).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Sandbox and identity</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; ISOLATED ENVIRONMENT</strong><div class="sub">Agents with auto-run work in a container or VM with no host home folder, SSH keys or cloud credentials mounted (Five Eyes joint guidance on agentic AI (2026) · NIST SP 800-190).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; EGRESS ALLOW-LIST ENFORCED</strong><div class="sub">Sandbox egress allows only listed hosts; a test call to an unlisted host fails (OWASP Top 10 for Agentic Applications 2026 ASI02 · NIST SP 800-207).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; OWN AGENT IDENTITY</strong><div class="sub">Agents that push or comment use their own bot account or app, never a person's token (OWASP Top 10 for Agentic Applications 2026 ASI03 · SLSA v1.2 Source track).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; SHORT-LIVED SCOPED TOKENS</strong><div class="sub">Agent tokens expire in ≤ 8 hours and allow only branch push and pull-request comments (NIST SP 800-207 · OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; AGENT CANNOT APPROVE OR MERGE</strong><div class="sub">Branch protection does not accept approvals or merges from the agent identity (SLSA v1.2 Source track · OpenSSF Scorecard Code-Review).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; AGENT CANNOT CHANGE CI OR PROTECTIONS</strong><div class="sub">The agent identity has no admin rights; pipeline file changes need CODEOWNER approval (OpenSSF Scorecard Dangerous-Workflow · CIS Software Supply Chain Security Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; KILL SWITCH</strong><div class="sub">The AI owner can revoke all agent tokens in ≤ 15 minutes; steps written and tested (NIST SP 800-61r3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; SPEND CAPS</strong><div class="sub">Per-person and per-session token or spend caps are set, with an alert at 80% (OWASP LLM10:2025 · FinOps Framework).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; INSTALLS THROUGH THE REGISTRY PROXY</strong><div class="sub">The sandbox installs packages only through the project's registry proxy or dependency firewall; direct public registry access = blocked (OWASP Top 10 for Agentic Applications 2026 ASI04 · OWASP LLM03:2025 · NIST SSDF PW.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.10 &middot; INSTALL SCRIPTS OFF</strong><div class="sub">Package install scripts are disabled in the sandbox unless listed (Example: npm --ignore-scripts) (OWASP Top 10 for Agentic Applications 2026 ASI05 · CWE-829).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.11 &middot; SANDBOX IMAGE PINNED AND SCANNED</strong><div class="sub">The sandbox or dev-container image is pinned by digest and scanned; critical findings = 0 (NIST SP 800-190 · SLSA v1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.12 &middot; AGENT COMMITS SIGNED</strong><div class="sub">Commits pushed by the agent identity are signed with the bot key and verified by the platform (SLSA v1.2 Source track · OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.13 &middot; SECRET PUSH PROTECTION</strong><div class="sub">Push protection blocks any secret in an agent push; bypass by the agent identity = not allowed (NIST SSDF PS.1 · CWE-798).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.14 &middot; BROWSER USE LIMITED</strong><div class="sub">If the agent can drive a browser, it visits only allow-listed sites and never uses a logged-in personal session (OWASP Top 10 for Agentic Applications 2026 ASI02 · ASI03).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Tool servers and extensions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; TOOL SERVERS ALLOW-LISTED</strong><div class="sub">Only tool servers and plugins listed in the register can connect (Example: MCP servers); unlisted = blocked (OWASP Top 10 for Agentic Applications 2026 ASI04 · Model Context Protocol security best practices).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; VERSIONS PINNED</strong><div class="sub">Each tool server is pinned by version and checksum; updates go through review (OWASP Top 10 for Agentic Applications 2026 ASI04 · SLSA v1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; LEAST SCOPES PER SERVER</strong><div class="sub">Each server's credential allows only the actions listed for it; read-only by default (OWASP Top 10 for Agentic Applications 2026 ASI03).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; TOOL DESCRIPTIONS READ</strong><div class="sub">Tool descriptions are read for hidden instructions at approval and after each update (OWASP Secure Coding with AI Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; HOOKS REVIEWED</strong><div class="sub">Hooks and start-up scripts that run outside the sandbox are listed and reviewed like CI code (OWASP Top 10 for Agentic Applications 2026 ASI05).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; MEMORY FILES REVIEWED</strong><div class="sub">Persistent agent memory or context files are listed and reviewed every 30 days for injected or stale content (OWASP Top 10 for Agentic Applications 2026 ASI06).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; AGENT-TO-AGENT HAND-OFFS</strong><div class="sub">If agents call other agents, each has its own permissions and every message between them is logged (OWASP Top 10 for Agentic Applications 2026 ASI07).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">5 &middot; Hosted and pipeline agents</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; TRIGGER LIMITED TO MEMBERS</strong><div class="sub">A pipeline-hosted agent starts only on a command from a member with write access; issues, comments and pull requests from others never trigger it (OWASP Top 10 for Agentic Applications 2026 ASI01 · OpenSSF Scorecard Dangerous-Workflow).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; NO SECRETS ON UNTRUSTED TRIGGERS</strong><div class="sub">Fork-triggered or comment-triggered runs get 0 secrets (Example: no pull_request_target with secrets) (OpenSSF Scorecard Dangerous-Workflow · CIS Software Supply Chain Security Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; READ-ONLY TOKEN BY DEFAULT</strong><div class="sub">A review or triage agent runs with a read-only token; write scope only on jobs that must push (OWASP Top 10 for Agentic Applications 2026 ASI03 · OpenSSF Scorecard Token-Permissions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; MODEL KEY SCOPED</strong><div class="sub">The AI service key in the pipeline is scoped to 1 project, has a spend cap and is rotated every 90 days (OWASP LLM10:2025 · NIST SP 800-57).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; HIDDEN TEXT STRIPPED</strong><div class="sub">Issue and comment text is passed to the agent with HTML comments and invisible characters removed (OWASP LLM01:2025 · Unicode TR #36).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; OUTBOUND ACTIONS NEED APPROVAL</strong><div class="sub">A pipeline agent's outbound actions (push, comment, network call outside the allow-list) need a human approval step (Five Eyes joint guidance on agentic AI (2026) · OWASP Top 10 for Agentic Applications 2026 ASI09).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; PIPELINE EGRESS FILTERED</strong><div class="sub">Pipeline jobs that run an agent allow egress only to listed hosts (OWASP Top 10 for Agentic Applications 2026 ASI02 · NIST SP 800-207).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">6 &middot; One permission source for every CLI</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; PERMISSION SOURCE IN THE AGENT SETTINGS FOLDER</strong><div class="sub">Allow list, deny list, write scope and network allow-list are written once in a tool-neutral file in <code>.agents/settings/</code> (AGENTS.md open format · NIST SSDF PO.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; TOOL SETTINGS GENERATED</strong><div class="sub">Each approved tool's settings file is generated from the permission source; a pipeline check fails on any difference (IEEE 828-2012 · NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; DENY LIST ALSO IN GIT AND PLATFORM RULES</strong><div class="sub">Destructive git actions on the deny list (Example: force push, protected-branch deletion) are also refused by git hooks or branch protection, whatever the CLI (Git githooks documentation · OpenSSF SCM Best Practices Guide).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; TOOL WITHOUT A PERMISSION MODEL SANDBOXED</strong><div class="sub">A tool that cannot enforce the deny list runs only inside the sandbox (OWASP Top 10 for Agentic Applications 2026 ASI02).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ag-permissions-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each common-error line = confirm this error is absent.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">7 &middot; Common permission errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; AGENT CAN PUSH TO MAIN</strong><div class="sub">Agent token bypasses review (SLSA v1.2 Source track).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; PERSONAL TOKEN USED BY THE AGENT</strong><div class="sub">The agent acts with a developer's full token (OWASP Top 10 for Agentic Applications 2026 ASI03).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; UNPINNED TOOL SERVER</strong><div class="sub">A tool server installed at latest with no review (OWASP Top 10 for Agentic Applications 2026 ASI04).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; BAN IN PROSE ONLY</strong><div class="sub">A dangerous action banned in text but allowed in tool settings (OWASP Top 10 for Agentic Applications 2026 ASI02).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; AGENT TRIGGERED BY ANYONE</strong><div class="sub">A pipeline agent that any outside user can start with an issue or comment (OWASP Top 10 for Agentic Applications 2026 ASI01).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; WRITE TOKEN ON A TRIAGE AGENT</strong><div class="sub">A read-only task given a token that can push or read all secrets (OpenSSF Scorecard Token-Permissions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; SETTINGS HAND-EDITED PER TOOL</strong><div class="sub">Each tool's settings edited by hand, so deny lists differ between CLIs (IEEE 828-2012).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">8 &middot; Permissions exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; ALL GROUPS TICKED</strong><div class="sub">Groups 1–7 ticked or marked N/A with a reason (IEEE 1028-2008).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; EXIT TICKS</strong><div class="sub">Agents set up; Prompting &amp; context may start (Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC 42001:2023 · NIST AI RMF 1.0 + NIST AI 600-1 · NIST SP 800-218 + 800-218A · OWASP Top 10 for Agentic Applications 2026 · OWASP Top 10 for LLM Applications 2025 · OpenSSF Security-Focused Guide for AI Code Assistant Instructions · AGENTS.md open format · Git githooks documentation · EU AI Act Art. 4 · IEEE 828-2012 · IEEE 1028-2008</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

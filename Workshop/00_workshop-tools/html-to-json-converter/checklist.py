@@ -1,10 +1,10 @@
-"""Design phase: Workshop/04_design/NN_<tab>/*.html -> Workshop/04_design/json/NN_<tab>.json (one file per Design tab).
+"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.html -> Workshop/00_other-repo-tools/checklists/<phase>/NN_<tab>.json (one file per tab).
 Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Content comes from the pages.
 Stops if any checkpoint in the HTML is missing from the JSON."""
 import os, re, json, html, collections
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
-OUT = os.path.join(WS, PHASE_DIR, "json")
+OUT = os.path.join(WS, "00_other-repo-tools", "checklists", PHASE)  # copy-ready project kit
 VERSION = "1.0.0"
 
 def txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).replace(" .", ".").replace(" ,", ",").strip()
