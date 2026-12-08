@@ -143,12 +143,12 @@ def main():
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
         for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
     # HTML = JSON
-    sj = os.path.join(WS, "00_tools", "structure", "structure.json")
+    sj = os.path.join(WS, "00_other-repo-tools", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
-        if jn != hn: add("HTML-JSON", "error", "Workshop/00_tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
-    for jf in sorted(glob.glob(os.path.join(WS, "00_tools", "checklists", "*", "[0-9]*.json"))):
+        if jn != hn: add("HTML-JSON", "error", "Workshop/00_other-repo-tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+    for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "checklists", "*", "[0-9]*.json"))):
         d = json.load(open(jf))
         if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
         hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
