@@ -1,11 +1,11 @@
-"""HTML to JSON converter: builds Workshop/02_folders/structure.json from the 9 Folders-tab trees.
+"""HTML to JSON converter: builds Workshop/02_folders/json/structure.json from the 10 Folders-tab pages.
 The SRC block below is a line-for-line copy of the folder syntax cards in
 Workshop/02_folders/NN_<stage>/01_<stage>.html. Change the tab and this block together.
-Run:  python3 Workshop/00_html-to-json-converter/html_to_json.py folders
+Run:  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders
 """
 import json, re, sys, os
-FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_folders"))
-OUT = os.path.join(FOLDERS, "structure.json")
+FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_folders"))
+OUT = os.path.join(FOLDERS, "json", "structure.json")
 
 # line: path ; presence ; purpose [; key=value ...]
 # presence: R required · O optional · C:<condition> conditional
@@ -400,7 +400,7 @@ manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": "1.0.0",
   "title": "Repository folder structure — web + Android full-stack application",
-  "source": "Architecture Flow · Workshop/02_folders/ (10 tab pages) · built by Workshop/00_html-to-json-converter/html_to_json.py folders",
+  "source": "Architecture Flow · Workshop/02_folders/ (10 tab pages) · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders",
   "rules": {
     "unlistedTopLevel": "error",
     "unlistedFolderInClosedFolder": "error",

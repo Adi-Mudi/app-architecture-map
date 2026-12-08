@@ -1,11 +1,11 @@
 """HTML to JSON converter for the Architecture Flow workshop.
 
 You edit only the HTML pages. This tool reads them and writes the same content as JSON:
-  python3 Workshop/00_html-to-json-converter/html_to_json.py folders        -> Workshop/02_folders/structure.json
-  python3 Workshop/00_html-to-json-converter/html_to_json.py requirements   -> Workshop/03_requirements/json/NN_<tab>.json
-  python3 Workshop/00_html-to-json-converter/html_to_json.py design         -> Workshop/04_design/json/NN_<tab>.json
-  python3 Workshop/00_html-to-json-converter/html_to_json.py implementation -> Workshop/05_implementation/json/NN_<tab>.json
-  python3 Workshop/00_html-to-json-converter/html_to_json.py all            -> every phase above
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/02_folders/json/structure.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/03_requirements/json/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/04_design/json/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/05_implementation/json/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if the HTML and the JSON disagree (checkpoint count or folder tree).
 """
 import os, sys, runpy
