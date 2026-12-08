@@ -2,7 +2,7 @@
 Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Content comes from the pages.
 Stops if any checkpoint in the HTML is missing from the JSON."""
 import os, re, json, html, collections
-WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
 OUT = os.path.join(WS, PHASE_DIR, "json")
 VERSION = "1.0.0"
@@ -101,7 +101,7 @@ for ti, tab in enumerate(TABS, 1):
     slug = os.path.basename(tab["dir"])
     doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "phase": PHASE,
            "tab": {"order": ti, "id": tab["id"], "label": tab["label"], "folder": tab["dir"]},
-           "source": "Architecture Flow · " + tab["dir"] + " · built by Workshop/00_html-to-json-converter/html_to_json.py design",
+           "source": "Architecture Flow · " + tab["dir"] + " · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
            "checkpointCount": tab_n, "subtabs": subtabs}
     out = os.path.join(OUT, slug + ".json")
     with open(out, "w", encoding="utf-8") as fh: json.dump(doc, fh, indent=2, ensure_ascii=False); fh.write("\n")

@@ -1,8 +1,8 @@
 """HTML checkpoint checker for the Architecture Flow workshop (report only, changes nothing).
 
 Checks every page in Workshop/01_… – 09_… against the checkpoint rules in AGENTS.md and writes a JSON report:
-  python3 Workshop/00_html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
-  python3 Workshop/00_html-checkpoint-checker/check_html.py --phase 04_design
+  python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
+  python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py --phase 04_design
 Exit code 1 when any error is found (for use in a pipeline later).
 
 Rules (id · severity · what it checks):
@@ -21,7 +21,7 @@ Rules (id · severity · what it checks):
 """
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
-WS = os.path.dirname(TOOL); ROOT = os.path.dirname(WS)
+WS = os.path.dirname(os.path.dirname(TOOL)); ROOT = os.path.dirname(WS)
 
 VAGUE = r"appropriate|adequate|proper|properly|sufficient|reasonable|as needed|where possible|robust|good|clean|fast|small|large|high|low|many|few|some|regular|regularly|periodic|periodically|timely|minimal|relevant|enough|consider"
 COMMAND = r"ADD|USE|CREATE|WRITE|COMMIT|RUN|SET|DEFINE|CHOOSE|SELECT|ENSURE|MAKE|CHECK|KEEP|AVOID|DO|DON'T|NEVER|ALWAYS|PUT|BUILD|DOCUMENT|RECORD|REVIEW|TEST|VERIFY|PLAN|LIST|NAME|MAP|STORE|SEND|LOG|APPLY|FOLLOW|IMPLEMENT|INSTALL|CONFIGURE|DEPLOY|PIN|LOCK|FREEZE|SIGN|TAG|AGREE|ASSIGN|AUDIT|ADOPT|DECIDE|PICK|START|STOP|PREFER|REQUIRE|INCLUDE|EXCLUDE|REMOVE|DELETE|UPDATE|MOVE|SPLIT|MERGE|LINK|CAPTURE|TRACK|MEASURE|MONITOR|ALERT|ENFORCE|BLOCK|ALLOW|DENY|PROTECT|ENCRYPT|ROTATE|SCAN|PATCH|BACK UP|RESTORE|PROVE"
@@ -131,7 +131,7 @@ def shell_pages():
 
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "0[1-9]_*", "**", "*.html"), recursive=True) if not only or f"/{only}/" in p)
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "0[1-9]_*", "**", "*.html"), recursive=True) if not only or os.path.relpath(p, WS).startswith(only + "/"))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     listed = shell_pages(); files = set(counts)
@@ -139,11 +139,11 @@ def main():
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
         for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
     # HTML = JSON
-    sj = os.path.join(WS, "02_folders", "structure.json")
+    sj = os.path.join(WS, "02_folders", "json", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
-        if jn != hn: add("HTML-JSON", "error", "Workshop/02_folders/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+        if jn != hn: add("HTML-JSON", "error", "Workshop/02_folders/json/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
     for jf in sorted(glob.glob(os.path.join(WS, "0[1-9]_*", "json", "[0-9]*.json"))):
         if only and f"/{only}/" not in jf: continue
         d = json.load(open(jf)); hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
@@ -151,7 +151,7 @@ def main():
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
     by_phase = collections.defaultdict(collections.Counter)
     for f in findings: by_phase[f["page"].split("/")[1]][f["rule"]] += 1
-    report = {"checkedOn": datetime.date.today().isoformat(), "tool": "Workshop/00_html-checkpoint-checker/check_html.py",
+    report = {"checkedOn": datetime.date.today().isoformat(), "tool": "Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py",
               "pages": len(pages), "checkpoints": sum(counts.values()),
               "errors": sum(1 for f in findings if f["severity"] == "error"), "warnings": sum(1 for f in findings if f["severity"] == "warning"),
               "byRule": {f"{r} ({s})": n for (r, s), n in sorted(by_rule.items())},
