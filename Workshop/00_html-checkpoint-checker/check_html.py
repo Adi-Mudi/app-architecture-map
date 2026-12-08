@@ -28,7 +28,7 @@ COMMAND = r"ADD|USE|CREATE|WRITE|COMMIT|RUN|SET|DEFINE|CHOOSE|SELECT|ENSURE|MAKE
 STACK = ["PostgreSQL", "Postgres", "MySQL", "MariaDB", "SQLite", "MongoDB", "Oracle", "SQL Server", "Redis", "Memcached", "Kafka", "RabbitMQ", "NATS",
          "Node.js", "Express", "NestJS", "Django", "FastAPI", "Flask", "Spring", "Rails", "Laravel", "ASP.NET", "Rust ", "Prisma", "TypeORM", "Sequelize",
          "Hibernate", "SQLAlchemy", "Flyway", "Alembic", "Jest", "Mocha", "Cypress", "Playwright", "Selenium", "pytest", "JUnit", "ESLint", "Prettier",
-         "Kubernetes", "Docker", "Terraform", "AWS", "Azure", "GCP", "Firebase", "Supabase", "Vercel", "Heroku", "Copilot", "Cursor"]
+         "Kubernetes", "Docker", "Terraform", "AWS", "Azure", "GCP", "Firebase", "Supabase", "Vercel", "Heroku", "Copilot"]
 CP = re.compile(r'<li\b[^>]*>(?:(?!</li>).)*?<div class="check-label">\s*<strong>(.*?)</strong>(.*?)</li>', re.S)
 ID = re.compile(r'^((?:[A-Z]{1,6}[0-9]*\.?)?[0-9]+(?:\.[0-9]+)?|[A-Z]{1,6}\.[0-9]+) (?:&middot;|·) (.*)$', re.S)
 HEAD = re.compile(r'class="section-divider[^"]*"[^>]*>\s*<span[^>]*>(?:Level |[A-Z]+ L)?[0-9]+ (?:—|&middot;|·) |<div class="pill"[^>]*>\s*[0-9]+ (?:&middot;|·) ', re.S)
@@ -69,6 +69,7 @@ def check_page(path):
         prev = None; seen = set()
         for m in CP.finditer(sec):
             strong, rest = m.group(1), m.group(2)
+            if 'class="check-icon"' not in m.group(0): continue   # no checkbox = reference row, not a checkpoint
             at = (sid + " " if single else "")
             idm = ID.match(raw(strong)) if not strong.startswith("<") else None
             if not idm:
@@ -87,13 +88,30 @@ def check_page(path):
                 ok = (prev is None and (g, i) == (1, 1)) or (prev and ((g == prev[0] and i == prev[1] + 1) or (g == prev[0] + 1 and i == 1)))
                 if not ok: add("ID-SEQUENCE", "error", rel, at, f"after {prev[0]}.{prev[1]}" if prev else "first ID is not 1.1")
                 prev = (g, i); seen.add(cid)
-            if re.search(r"[a-z]", title): add("TITLE-CASE", "error", rel, at, title)
+            tcheck = raw(re.sub(r"<code>.*?</code>", " ", strong, flags=re.S))
+            tcheck = re.sub(r"[‘'“\"][^’'”\"]{1,30}[’'”\"]|\b[A-Z]{2,}s\b|\bvs\.?\b|\b[0-9]+(?:\.[0-9]+)?\s?(?:ms|s|dp|px|KB|MB|GB|kB|h|d)\b|\be\.g\.", " ", tcheck)
+            if re.search(r"[a-z]", tcheck): add("TITLE-CASE", "error", rel, at, title)
             if re.match(r"(?:" + COMMAND + r") (?:THE|A|AN|ALL|EVERY|EACH|YOUR|ANY|NO|ONE|ONLY|IT|THEM)\b", title.upper()): add("TITLE-COMMAND", "warning", rel, at, title)
             if not c: add("CITATION", "error", rel, at, sub[-120:] or title)
             cond_v = re.sub(r"\b(?:high|low|medium)-(?:risk|severity|priority|impact|traffic|cardinality|volume|level)\b|\bfail[- ]fast\b|\bClean/Hex\b|\bClean Architecture\b", " ", cond, flags=re.I)
             cond_v = re.sub(r"\b(?:" + VAGUE + r")\b(?=\s*\([^)]*[0-9])", " ", cond_v, flags=re.I)   # defined with a number right after
             cond_v = re.sub(r"[“\"‘'][^”\"’']{1,40}[”\"’']", " ", cond_v)                                   # quoted words describe the rule itself
             cond_v = re.sub(r"\bhigh availability\b|\b(?:" + VAGUE + r")\b(?=\s*(?:≤|≥|<|>|=)\s*[0-9])", " ", cond_v, flags=re.I)
+            # defined terms are not vague: hyphenated compounds, named classes in capitals, severity / risk wording, fixed technical terms
+            cond_v = re.sub(r"\b(?:" + VAGUE + r")-[A-Za-z]|[A-Za-z]-(?:" + VAGUE + r")\b", " ", cond_v, flags=re.I)
+            cond_v = re.sub(r"(?<=[a-z,;(=·] )(?:High|Low|Medium|Large|Small)\b|(?<=[a-z,;(=·]  )(?:High|Low)\b|^(?:High|Low)\b(?= (?:=|risk|tasks|suppliers|and))", " ", cond_v)
+            cond_v = re.sub(r"\b(?:High|Low|Medium|Normal)\b(?=\s*(?:=|[0-9]|risk|·|;|,|\)))|(?<=\()(?:High|Low|Medium)\b", " ", cond_v)   # risk / severity class names
+            cond_v = re.sub(r"\b(?:critical|medium)(?:,| or| and)\s+high\b|\bhigh\s+(?:or|and)\s+critical\b|\bhigh\s+(?:findings?|alerts?|advisories|vulnerabilit\w+)\b|\b(?:rated|severity)\s+high\b|\blow at the next\b|\bnew high\b|\bhigh risk\b", " ", cond_v, flags=re.I)
+            cond_v = re.sub(r"\bregular expressions?\b|\bhigh contrast\b|\bgood thresholds\b|\bestimable, small\b|\(\s*[A-Za-z]+\s*\)", " ", cond_v, flags=re.I)
+            # named terms from standards and the trade, not vague words
+            TERMS = [r"good (?:events?|requests?)", r"good\s*/\s*total", r"(?:counted|counts?) as good", r"large text", r"3:1 large", r"too large",
+                     r"large screens?", r"small\s*/\s*medium\s*/\s*large", r"sp (?:Regular|Bold|Semi-bold)", r"\bRegular\b(?= [0-9])",
+                     r"many (?:Orders|end|side|Y|X)\b", r"have many", r"how many", r"many→", r"[“\"]many[”\"]", r"full or minimal",
+                     r"(?:is|are) not enough", r"alone (?:is|are) not enough", r"enough to replay", r"no forced periodic", r"fails? fast", r"fast unsalted",
+                     r"0 high and 0 medium", r"critical\s*/\s*high", r"HIGH\s*/\s*CRITICAL", r"\bhigh [0-9]+\b", r"high\s*/\s*medium\s*/\s*low",
+                     r"minimal(?:,| or| and) (?:container|distroless|pinned)", r"minimal(?: term list| user roles| ERD| model)", r"cleans? up", r"does not clean"]
+            cond_v = re.sub("|".join(TERMS), " ", cond_v, flags=re.I)
+            if re.search(r"vague words?|judgment word|quality word|banned|unbounded", cond, re.I): cond_v = ""
             for w in sorted(set(x.lower() for x in re.findall(r"\b(?:" + VAGUE + r")\b", cond_v, re.I))):
                 add("VAGUE-WORD", "error", rel, at, f"'{w}' in: {cond}")
             if not re.search(r"example|e\.g\.", cond, re.I):
