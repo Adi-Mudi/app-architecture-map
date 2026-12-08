@@ -95,7 +95,8 @@ for ti, tab in enumerate(TABS, 1):
         for L in p["levels"]:
             for G in L["groups"]:
                 for c in G["checkpoints"]:
-                    if re.search(r"[a-z]", c["title"]): report["titles with lower-case letters"] += 1
+                    tc = re.sub(r"[‘'“\"][^’'”\"]{1,30}[’'”\"]|\b[A-Z]{2,}s\b|\bvs\.?\b|\b[0-9]+(?:\.[0-9]+)?\s?(?:ms|s|dp|px|KB|MB|GB|kB|h|d)\b|\be\.g\.|[a-z0-9_./-]*\.(?:md|json|yaml|yml|csv|sql|dsl|txt|html|xml|arb|dart)\b|[a-z_]+/", " ", c["title"])
+                    if re.search(r"[a-z]", tc): report["titles with lower-case letters"] += 1
                     if not c["citation"]: report["checkpoints without a citation"] += 1
     slug = os.path.basename(tab["dir"])
     doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "phase": PHASE,
