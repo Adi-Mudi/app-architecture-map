@@ -1,10 +1,10 @@
-"""HTML to JSON converter: builds Workshop/folders/structure.json from the 9 Folders-tab trees.
+"""HTML to JSON converter: builds Workshop/02_folders/structure.json from the 9 Folders-tab trees.
 The SRC block below is a line-for-line copy of the folder syntax cards in
-Workshop/folders/NN_<stage>/01_<stage>.html. Change the tab and this block together.
-Run:  python3 Workshop/html-to-json-converter/html_to_json.py folders
+Workshop/02_folders/NN_<stage>/01_<stage>.html. Change the tab and this block together.
+Run:  python3 Workshop/00_html-to-json-converter/html_to_json.py folders
 """
 import json, re, sys, os
-FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "folders"))
+FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_folders"))
 OUT = os.path.join(FOLDERS, "structure.json")
 
 # line: path ; presence ; purpose [; key=value ...]
@@ -57,6 +57,7 @@ legacy/ ; C:a strangler migration is replacing an imported system ; Imported leg
 legacy/{system}/ ; C:a strangler migration is replacing an imported system ; Imported legacy code, deleted at decommission
 tools/ ; R ; Project developer tools; tools/structure/ holds the structure standard and checker
 tmp/ ; O ; Local scratch only, never committed ; committed=false
+.IDE_Plans/ ; O ; Temporary plans, drafts, reports and work artifacts; ignored, never committed ; committed=false
 
 @requirements
 docs/README.md ; R ; Folder map: every folder in the repository, purpose, owner
@@ -344,7 +345,7 @@ def _split(sub):
 def read_tab(path):
     t = open(path, encoding="utf-8").read()
     slug = os.path.basename(os.path.dirname(path))
-    tab = {"order": int(slug[:2]), "stage": slug[3:], "page": "Workshop/folders/" + slug + "/" + os.path.basename(path),
+    tab = {"order": int(slug[:2]), "stage": slug[3:], "page": "Workshop/02_folders/" + slug + "/" + os.path.basename(path),
            "title": _txt(re.search(r"<h1>(.*?)</h1>", t).group(1)), "lead": _txt(re.search(r'<p class="lead">(.*?)</p>', t, re.S).group(1)),
            "syntax": _h.unescape(re.sub(r"<[^>]+>", "", re.search(r"<pre[^>]*>(.*?)</pre>", t, re.S).group(1))).split("\n"),
            "levels": []}
@@ -383,7 +384,7 @@ def _norm(x):
     for a in ("YYYY-MM-DD", "YYYY-MM", "YYYY", "FEAT-NNN", "NNNN"): x = x.replace(a, "{x}")
     return re.sub(r"\{[a-zA-Z-]+\}", "*", x).strip("/").split("/")[-1]
 _have = {_norm(e["path"]) for e in entries}
-_never = {_norm(x) for x in ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp", ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore"]}
+_never = {_norm(x) for x in ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp", ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore", ".IDE_Plans/"]}
 drift = []
 for tb in tabs:
     for line in tb["syntax"]:
@@ -399,7 +400,7 @@ manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": "1.0.0",
   "title": "Repository folder structure — web + Android full-stack application",
-  "source": "Architecture Flow · Workshop/folders/ (10 tab pages) · built by Workshop/html-to-json-converter/html_to_json.py folders",
+  "source": "Architecture Flow · Workshop/02_folders/ (10 tab pages) · built by Workshop/00_html-to-json-converter/html_to_json.py folders",
   "rules": {
     "unlistedTopLevel": "error",
     "unlistedFolderInClosedFolder": "error",
@@ -412,7 +413,7 @@ manifest = {
     "documentsListed": False
   },
   "neverCommitted": ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp",
-                     ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore"],
+                     ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore", ".IDE_Plans/"],
   "placeholders": PLACEHOLDERS,
   "entries": entries,
   "tabs": tabs
