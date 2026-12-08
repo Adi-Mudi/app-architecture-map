@@ -1,4 +1,4 @@
-<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · Defects & Reporting · Logs for diagnosis</title>
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · Defects &amp; Reporting · Logs for diagnosis</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../workshop.css">
 </head>
@@ -8,184 +8,204 @@
 <section id="ts-defects-reporting-logs-for-diagnosis" class="page visible" role="tabpanel">
   <h1>Defects &amp; Reporting — Logs for diagnosis</h1>
   <p class="lead">The logs and error reports that make a failure diagnosable.</p>
-  <div class="section-divider"><span>Checkpoints</span></div>
-  <div class="card" style="margin-bottom:1rem;"><p style="margin:0;font-size:.86rem;color:var(--fg-muted);">Status: subtab created (v2.5.401, user-approved subtab list). Checkpoints are added in this tab&#8217;s deep dive — standards researched first, decimal IDs, each titled and cited, gate last.</p></div>
-  <p class="muted" style="font-size:.8rem;margin:.25rem 0 1rem;">Moved word for word from the single Testing page (v2.5.400); converted to checkpoints in this tab&#8217;s deep dive.</p>
-  <div class="section-divider"><span>Structured Logging</span></div>
-
-  <div class="card">
-    <h3 style="margin-top:0;color:var(--test-accent);">What logging is for</h3>
-    <p>A log is the evidence of what happened. When something goes wrong in production — a crash at 3 am, an unexpected user report, a silent data corruption — the log is usually the only way to find out why. Logs that are inconsistent, incomplete, or full of sensitive data are worse than useful; a log that you cannot query reliably might as well not exist.</p>
-
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Use structured logging — not plain text strings</strong>
-          <div class="sub">Every log entry is a machine-readable record with fixed fields, not a free-form sentence. This makes logs searchable and filterable at scale.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Fixed fields</strong></span><span>Every entry carries: <code>timestamp</code> (UTC ISO 8601), <code>level</code> (severity), <code>service</code> (which part of the app), <code>message</code> (what happened), and any additional structured fields relevant to the event.</span>
-            <span><strong>Format</strong></span><span>JSON is the standard format for structured logs. It is readable by humans and by every log aggregation tool (Datadog, Loki, CloudWatch, Elasticsearch).</span>
-            <span><strong>No string interpolation</strong></span><span>Do not build log messages by concatenating strings. Pass extra data as separate fields: <code>{"message": "User login failed", "user_id": 42, "reason": "bad_password"}</code> — not <code>"User 42 login failed: bad_password"</code>.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Severity levels — log at the right level</strong>
-          <div class="sub">Every log entry has a severity level. The level determines whether the entry is stored and whether it triggers an alert. Using the wrong level is as bad as not logging: too much at ERROR drowns real errors; too little at DEBUG hides what you need to debug.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>DEBUG</strong></span><span>Detailed diagnostic information. Only enabled in development or when actively troubleshooting a production incident. Never on by default in production — the volume is too high.</span>
-            <span><strong>INFO</strong></span><span>Normal events worth recording: a user logged in, a background job started, a request was served. These are the heartbeat of the app.</span>
-            <span><strong>WARN</strong></span><span>Something unexpected happened but the app recovered: a retry succeeded, a deprecated API was called, a resource is running low. Worth reviewing, not urgent.</span>
-            <span><strong>ERROR</strong></span><span>Something failed and the app could not recover from it automatically: an unhandled exception, a failed database write, a third-party API returning 500. Every ERROR entry should eventually result in a fix or a deliberate decision to ignore it.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Correlation ID — trace one request across the whole system</strong>
-          <div class="sub">A correlation ID (also called a trace ID or request ID) is a unique identifier generated when a request enters the system. It is attached to every log entry produced while handling that request, and passed to every downstream service the request touches.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Why it matters</strong></span><span>Without a correlation ID, tracing one user's failed request through logs from the API server, the database, and the background worker requires manually matching timestamps. With one, a single filter returns every entry for that request across every service.</span>
-            <span><strong>How to implement</strong></span><span>Generate a UUID at the entry point (the HTTP request handler or the message consumer). Store it in a context object (not a global variable) and pass it down through every function call and service request. Log it as <code>correlation_id</code> on every entry.</span>
-            <span><strong>Pass it to the client</strong></span><span>Return the correlation ID as a response header (e.g. <code>X-Request-ID</code>). When a user reports an error, ask for the value they see — it lets you find exactly what happened without searching.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Never log sensitive data</strong>
-          <div class="sub">Logs are stored in systems with different access controls than your database. Assume that anyone with access to the log tool can read every entry.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Never log</strong></span><span>Passwords, tokens, API keys, full credit card numbers, full government ID numbers, raw health records, session cookies, or any secret your app holds.</span>
-            <span><strong>How to identify users safely</strong></span><span>Log the user ID (the row ID from your database), not the user's email, name, or any personally identifiable information. When debugging requires PII, look it up by the user ID after finding it in the log — do not store it in the log.</span>
-            <span><strong>Partial data where needed</strong></span><span>When you must reference a sensitive value (a card number for a payment failure, for example), log only enough to identify it: the last four digits of the card, never the full number.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>Log retention — how long are logs kept?</strong>
-          <div class="sub">Logs cost money to store and may contain personal data subject to privacy law. Set an explicit retention period for each log category before the app goes live.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Application logs</strong></span><span>30–90 days is typical for INFO-level application logs. ERROR logs may be kept longer for post-incident review.</span>
-            <span><strong>Audit logs</strong></span><span>Logs that record who did what (admin actions, data exports, permission changes) are often required to be kept for 1–7 years by regulations. Store them separately with stricter access controls and no automatic deletion.</span>
-            <span><strong>Debug logs</strong></span><span>7 days or less. High volume, low long-term value.</span>
-            <span><strong>Automate deletion</strong></span><span>Like all data retention, set up automated deletion. Manual cleanup will not happen consistently.</span>
-          </span></div>
-        </div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>What to log — events that matter</strong>
-          <div class="sub">Logs should answer "what happened?" not "what did the code do?". Log events at the boundary of the system, not every internal step.
-          <span style="display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;">
-            <span><strong>Always log</strong></span><span>Authentication events (login, logout, failed login, password change), permission denials, all errors and exceptions, slow operations (queries or requests that exceed a time threshold), background job starts and completions.</span>
-            <span><strong>Log with context</strong></span><span>An error log entry must include enough context to reproduce or understand the problem without attaching a debugger: the user ID, the operation being attempted, the input that caused the error, and the full error message and stack trace.</span>
-            <span><strong>Do not log success for every trivial operation</strong></span><span>If every database read and write is logged at INFO, the logs fill with noise that hides real events. Log the start and end of significant operations, not every step within them.</span>
-          </span></div>
-        </div>
-      </li>
-    </ul>
+  <div class="section-divider"><span>Reference</span></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Source</th><th>What it gives for diagnosis</th><th>Captured when</th></tr></thead><tbody><tr><td>Back-end structured logs</td><td>Event, level, trace ID, error and stack trace</td><td>every test run</td></tr><tr><td>Distributed traces</td><td>Path of one request across services (W3C Trace Context)</td><td>every test run</td></tr><tr><td>Android bug report</td><td>logcat, dumpsys, dumpstate, ANR traces in one zip</td><td>every Android Critical or Major</td></tr><tr><td>Android tombstone / exit reasons</td><td>Native crash stack; reason for each process exit</td><td>native crash, ANR, kill</td></tr><tr><td>Web console + network export</td><td>JavaScript errors, failed requests, timings</td><td>every web defect</td></tr><tr><td>E2E trace, screenshot, video</td><td>Step-by-step replay of the failing test</td><td>every failed automated test</td></tr><tr><td>Crash and error reports</td><td>Deobfuscated stack, release version, breadcrumbs</td><td>Flutter app on Android and web</td></tr></tbody></table></div>
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Flow</div><h4>From failure to cause</h4><div style="line-height:2.1;"><span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Failure</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Error reference shown</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Trace ID</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Logs + traces</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Deobfuscated stack</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Cause in the defect record</span></div><p style="font-size:.84rem;color:var(--fg-muted);margin:.6rem 0 0;">Logs tell what happened; monitoring tells that something is wrong now (original logging rule; OpenTelemetry).</p></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-defects-reporting-logs-for-diagnosis-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry &amp; plan</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What diagnosis needs before testing</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-defects-reporting-logs-for-diagnosis-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Structured logs</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Fields, levels and context (original rules kept)</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-defects-reporting-logs-for-diagnosis-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Front-end error reporting</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Flutter on Android and web (original rules kept)</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-defects-reporting-logs-for-diagnosis-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Diagnosis artifacts in testing</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What each failed test keeps</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-defects-reporting-logs-for-diagnosis-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Diagnosability proven</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Planted failures show the path works</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-defects-reporting-logs-for-diagnosis-lvl6').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 6</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Mistakes checked, then the gate</div>
+    </div>
   </div>
-
-  <div class="rule">
-    <strong>Logs are not a monitoring system.</strong> Logging tells you what happened; monitoring tells you something is wrong right now. Set up alerts on ERROR rate, on slow response times, and on background job failures — these fire in real time. Logs are what you read after an alert fires to find out why.
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ts-defects-reporting-logs-for-diagnosis-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry &amp; plan</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the logging standard or the test plan.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Plan</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; LOGS ARE THE EVIDENCE</strong><div class="sub">Logs are the named evidence source for production and test failures in the test plan; a failure with no log entry is itself recorded as a defect (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; LOGGING STANDARD WRITTEN</strong><div class="sub">The logging standard in <code>docs/engineering/</code> names fields, levels, never-log list, retention and the trace header (OWASP Logging Cheat Sheet · NIST SP 800-92r1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; LOG SCHEMA VERSIONED</strong><div class="sub">The log record schema has a version number and follows the OpenTelemetry Logs Data Model (OpenTelemetry Logs Data Model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; LOG STORE SELECTED</strong><div class="sub">The log and trace store is chosen against criteria (OTLP intake, query by trace ID, retention control, access control, cost) and recorded in an ADR (Example: Grafana Loki, OpenSearch) (OpenTelemetry · MADR 4.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; TEST ENVIRONMENTS SHIP LOGS</strong><div class="sub">Every test environment sends logs and traces to the store with the same settings as production (ISO/IEC/IEEE 29119-2:2021 · Twelve-Factor XI).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; TEST LOGS KEPT FOR THE CYCLE</strong><div class="sub">Test environment logs are kept for the test cycle + 30 days (NIST SP 800-92r1).</div></div></li>
+      </ul>
+    </div>
   </div>
-  <div class="section-divider"><span>Front-End Logging (moved)</span></div>
-  <div class="card">
-    <h3 style="margin-top:0;color:#BF2D6E;">Front-end error reporting and observability</h3>
-    <p>Front-end logging is different from back-end logging. The browser is the runtime — you have no access to it after it ships. Errors must be captured automatically, enriched with context, and sent to a central store before the user closes the tab. This section covers what to capture, how to tag it, and what to protect.</p>
-
-    <ul class="check-list">
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.1 &middot; Unhandled errors and promise rejections are captured automatically</strong>
-          <div class="sub">A global error handler captures every unhandled exception and every unhandled promise rejection that the application does not catch itself. These events are sent to the error tracking store, not just written to the browser console. Console errors are invisible to everyone except the developer who has the console open.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.2 &middot; Error boundaries capture component tree failures</strong>
-          <div class="sub">Every major section of the UI that can crash independently is wrapped in an error boundary. When a component subtree throws, the boundary catches it, renders a fallback, and reports the error. Without boundaries, one crashed widget takes the whole page down and the error is never captured.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.3 &middot; Source maps are uploaded at build time — privately</strong>
-          <div class="sub">Production JavaScript is minified. Without source maps, every error message points to a single unreadable line. Source maps are generated at build time and uploaded to the error tracking service, not served publicly. The error report shows the original file, line, and column. Source maps must never be served as public assets — they expose your source code.</div>
-        </div>
-        <div class="check-where">build config</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.4 &middot; Every error is tagged with the release version</strong>
-          <div class="sub">The deployment version is embedded in the build and attached to every error event. This links a new error directly to the release that introduced it. Without a version tag, an error that starts appearing after a deploy is indistinguishable from one that has always existed.</div>
-        </div>
-        <div class="check-where">build config</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.5 &middot; Errors carry user context — safely</strong>
-          <div class="sub">Each error event carries the page, the browser, the sequence of actions that led to the failure, and a safe user identifier (a database ID or anonymised hash). Email and name are included only if the privacy policy explicitly permits it. Never attach raw form values, session tokens, or any sensitive field to an error event.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.6 &middot; Sensitive fields are scrubbed before any event is sent</strong>
-          <div class="sub">The error tracking configuration names every field to scrub: passwords, card numbers, tokens, national ID numbers. Scrubbing happens client-side, before the event leaves the browser. The configuration is reviewed whenever a new form or a new data type is added. It is never assumed that the error tracking service handles scrubbing automatically.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.7 &middot; Errors are sent at 100% volume — performance traces are sampled</strong>
-          <div class="sub">Errors are rare enough that sampling loses real signal — send all of them. Performance traces (page loads, network timings, interaction delays) are numerous enough that a 10% sample is statistically sufficient. Apply a low sampling rate to traces and no sampling to errors. Never sample errors to cut costs.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.8 &middot; Known noise is filtered — browser extensions, bots, harmless warnings</strong>
-          <div class="sub">Errors from browser extensions, known crawler and bot user agents, and stable harmless warnings (third-party script timeouts, known browser quirks) are filtered by rule before they reach the alert queue. Without filtering, genuine regressions are buried in noise and missed. The filter list is reviewed regularly and tightened when new noise sources appear.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.9 &middot; Core Web Vitals are tracked from real users</strong>
-          <div class="sub">Largest Contentful Paint, Interaction to Next Paint, and Cumulative Layout Shift are measured from real user sessions, not only from CI performance tests. Lab tests show the controlled best case; real-user data shows what users actually experience across devices, networks, and geographies. Both are needed.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-      <li>
-        <div class="check-icon"></div>
-        <div class="check-label">
-          <strong>FELOG.10 &middot; Key application events are logged — not every click</strong>
-          <div class="sub">A small set of events that signal health or failure are logged explicitly: failed login, failed payment, feature flag evaluation, significant state transition. Not every user action — logging too much increases cost and makes the signal harder to find. Each logged event has a named type and a fixed set of fields, the same way structured back-end logs do.</div>
-        </div>
-        <div class="check-where">front end</div>
-      </li>
-    </ul>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ts-defects-reporting-logs-for-diagnosis-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Structured logs</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm on 20 sampled log records.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Format</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; STRUCTURED RECORDS</strong><div class="sub">Every log entry is a machine-readable record with fixed fields, not a free-form sentence (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; FIXED FIELDS PRESENT</strong><div class="sub">Every entry carries timestamp (UTC, RFC 3339), level, service, message and the event's own fields (original logging rule · RFC 3339).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; JSON FORMAT</strong><div class="sub">Log records are written as JSON, 1 record per line (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; NO STRING INTERPOLATION</strong><div class="sub">Extra data is passed as separate fields (<code>{"message": "User login failed", "user_id": 42, "reason": "bad_password"}</code>), never joined into the message text (original logging rule).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">3 &middot; Severity levels</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; DEBUG OFF IN PRODUCTION</strong><div class="sub">DEBUG is enabled only in development or during an active incident, never by default in production (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; INFO FOR NORMAL EVENTS</strong><div class="sub">INFO records normal events: login, job start, request served (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; WARN FOR RECOVERED PROBLEMS</strong><div class="sub">WARN records unexpected events the app recovered from: retry succeeded, deprecated API called, resource running out (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; ERROR FOR UNRECOVERED FAILURES</strong><div class="sub">ERROR records failures the app could not recover from automatically: unhandled exception, failed database write, third-party 5xx (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; EVERY ERROR ENDS IN A DECISION</strong><div class="sub">Every distinct ERROR event has a defect record or a recorded decision to ignore it (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; LEVELS MAPPED TO SEVERITY NUMBERS</strong><div class="sub">Each level maps to an OpenTelemetry SeverityNumber (OpenTelemetry Logs Data Model).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">4 &middot; Correlation</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; TRACE ID AT ENTRY</strong><div class="sub">A trace ID is created at the entry point (request handler or message consumer) when none arrives (original logging rule · W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; CONTEXT NOT GLOBAL</strong><div class="sub">The trace ID is held in a context object passed down the call, not in a global variable (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; TRACE ID ON EVERY ENTRY</strong><div class="sub">Every log entry written while handling a request carries the trace ID (original logging rule · OpenTelemetry).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; TRACE ID PASSED DOWNSTREAM</strong><div class="sub">Every outgoing call and queued message carries the <code>traceparent</code> header (original logging rule · W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; ERROR REFERENCE SHOWN TO USERS</strong><div class="sub">The error response and the error screen show a reference that finds the trace ID, so a user report leads to the exact entries (original logging rule).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">5 &middot; Sensitive data</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; NEVER-LOG LIST ENFORCED</strong><div class="sub">Passwords, tokens, API keys, full card numbers, full government IDs, raw health records and session cookies in logs = 0 (original logging rule · OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; USER ID, NOT PERSONAL DATA</strong><div class="sub">Users are identified in logs by user ID only; email, name and other personal data are looked up from the ID, never stored in logs (original logging rule · GDPR Art. 5(1)(c)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; PARTIAL VALUES ONLY</strong><div class="sub">A sensitive value that must be referenced is logged in part only (Example: last 4 card digits) (original logging rule · PCI DSS v4.0.1 Req. 3.4).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">6 &middot; Retention</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; APPLICATION LOG RETENTION SET</strong><div class="sub">INFO application logs have a retention between 30 and 90 days, written in the retention table; ERROR logs may be kept longer for incident review (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; AUDIT LOGS SEPARATE</strong><div class="sub">Audit logs (admin actions, exports, permission changes) are stored apart with stricter access, kept 1–7 years as the regulation in scope requires, with no automatic deletion before that (original logging rule · ISO/IEC 27001:2022 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; DEBUG LOGS ≤ 7 DAYS</strong><div class="sub">DEBUG logs are kept ≤ 7 days (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; DELETION AUTOMATED</strong><div class="sub">Log deletion runs automatically from the retention table (original logging rule · GDPR Art. 5(1)(e)).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">7 &middot; What to log</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; BOUNDARY EVENTS ALWAYS LOGGED</strong><div class="sub">Authentication events, permission denials, all errors and exceptions, operations over their time threshold and background job start and end are logged (original logging rule · OWASP Logging Vocabulary).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; ERROR CONTEXT COMPLETE</strong><div class="sub">Every error entry holds user ID, operation, the input that caused it (sensitive fields removed), the full error message and the stack trace (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; NO TRIVIAL SUCCESS LOGS</strong><div class="sub">Every-read and every-write INFO entries = 0; start and end of significant operations only (original logging rule).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; LOG ONCE</strong><div class="sub">An error is logged once where it is handled, not again at every layer it passes (OpenTelemetry error recording · OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; LOGS PAIRED WITH ALERTS</strong><div class="sub">Alerts on ERROR rate, slow responses and background job failures exist; logs are read after an alert fires (original logging rule).</div></div></li>
+      </ul>
+    </div>
   </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ts-defects-reporting-logs-for-diagnosis-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Front-end error reporting</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the app configuration or a planted error.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">8 &middot; Capture</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; UNHANDLED ERRORS CAPTURED</strong><div class="sub">Every unhandled exception and unhandled promise or future error is sent to the error store, not only to the console (<code>FlutterError.onError</code> and <code>PlatformDispatcher.instance.onError</code> set before <code>runApp</code>) (original front-end logging rule FELOG.1 · Flutter docs: Handling errors).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; ERROR BOUNDARIES CATCH SUBTREE FAILURES</strong><div class="sub">Each UI section that can fail alone shows a fallback and reports the error (<code>ErrorWidget.builder</code> set for release builds) (original front-end logging rule FELOG.2 · Flutter docs: Handling errors).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; SYMBOLS UPLOADED PRIVATELY</strong><div class="sub">Web source maps, Flutter <code>--split-debug-info</code> symbols and the Android R8 mapping file are uploaded to the error store per build and never served as public assets (original front-end logging rule FELOG.3 · Flutter docs: Obfuscating Dart code).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; RELEASE VERSION ON EVERY ERROR</strong><div class="sub">Every error event carries the release version and build number (original front-end logging rule FELOG.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; SAFE USER CONTEXT</strong><div class="sub">Each error event carries page or screen, browser or device, the action trail and a safe user ID; email or name only if the privacy policy permits; raw form values and tokens = 0 (original front-end logging rule FELOG.5 · GDPR Art. 25).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6 &middot; SCRUBBED BEFORE SENDING</strong><div class="sub">The scrub list names passwords, card numbers, tokens and national IDs; scrubbing runs on the device before sending; the list is reviewed when a form or data type is added (original front-end logging rule FELOG.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.7 &middot; ERRORS 100 %, TRACES SAMPLED</strong><div class="sub">Errors are sent at 100 %; performance traces are sampled (Example: 10 %); sampled errors = 0 (original front-end logging rule FELOG.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.8 &middot; NOISE FILTERED</strong><div class="sub">Errors from browser extensions, bots and listed harmless warnings are filtered by rule before the alert queue; the filter list is reviewed every 30 days (original front-end logging rule FELOG.8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.9 &middot; FIELD VITALS TRACKED</strong><div class="sub">LCP, INP and CLS are measured from real user sessions as well as in pipeline tests (original front-end logging rule FELOG.9 · Core Web Vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.10 &middot; NAMED KEY EVENTS ONLY</strong><div class="sub">Failed login, failed payment, feature flag evaluation and significant state changes are logged as named events with fixed fields; every-click logging = 0 (original front-end logging rule FELOG.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.11 &middot; ANDROID EXIT REASONS RECORDED</strong><div class="sub">On Android API 30+ the app reads <code>getHistoricalProcessExitReasons</code> at start and reports crash, ANR and native-crash exits (Android ApplicationExitInfo reference).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ts-defects-reporting-logs-for-diagnosis-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Diagnosis artifacts in testing</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm on 5 failed tests or defects.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">9 &middot; Android</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; BUG REPORT FOR EVERY CRITICAL AND MAJOR</strong><div class="sub">Each Android Critical or Major record has an <code>adb bugreport</code> zip from the failing device (AOSP: Read bug reports).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; LOGCAT FILTERED TO THE APP</strong><div class="sub">The attached logcat covers the failure time ± 2 minutes and is filtered to the app process ID (AOSP: Read bug reports).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.3 &middot; ANR TRACES CHECKED</strong><div class="sub">For an ANR the main-thread stack from the matching PID and timestamp is attached (AOSP: Read bug reports · Android vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.4 &middot; NATIVE CRASHES SYMBOLISED</strong><div class="sub">Native crash tombstones are symbolised (Example: ndk-stack) before attaching (Android NDK: Debug native crashes).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">10 &middot; Web</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.1 &middot; CONSOLE AND NETWORK EXPORTED</strong><div class="sub">Each web defect has the console log and the network export of the failing session, with tokens and cookies removed (W3C Web Performance · OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.2 &middot; BROWSER BUILD RECORDED</strong><div class="sub">Browser name, exact version and OS are recorded (Chromium bug reporting guidelines).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">11 &middot; Test runner</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.1 &middot; TRACE KEPT ON FAILURE</strong><div class="sub">Every failed E2E test keeps its trace, screenshot and video (Example: Playwright <code>trace: retain-on-failure</code>) (Selected E2E tool's documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.2 &middot; MACHINE-READABLE RESULTS</strong><div class="sub">Every pipeline test run publishes JUnit XML results (ISO/IEC/IEEE 29119-3:2021).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.3 &middot; ARTIFACTS KEPT UNTIL CLOSE</strong><div class="sub">Diagnosis artifacts are kept ≥ 30 days and until the linked defect is Closed (ISO/IEC/IEEE 29119-3:2021).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.4 &middot; ARTIFACTS TREATED AS PRIVATE</strong><div class="sub">E2E traces and network exports are access-controlled because they can hold session tokens (OWASP Logging Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="ts-defects-reporting-logs-for-diagnosis-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Diagnosability proven</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with a test result.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">12 &middot; Proof tests</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.1 &middot; PLANTED ERROR REACHES THE STORE</strong><div class="sub">A planted server error appears in the log store within 5 minutes with its trace ID (OpenTelemetry · NIST SP 800-92r1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.2 &middot; ERROR REFERENCE FINDS ALL ENTRIES</strong><div class="sub">Searching the user-visible error reference returns entries from every service on the request path (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.3 &middot; PLANTED CRASH IS READABLE</strong><div class="sub">A planted crash in an obfuscated release build shows file and line in the error store on Android and web (Flutter docs: Obfuscating Dart code).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.4 &middot; LOG LEVEL CHANGES WITHOUT REDEPLOY</strong><div class="sub">The log level of 1 service is changed at runtime and back without a deploy (OpenTelemetry · Twelve-Factor III).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.5 &middot; LOG LOSS ALERTS</strong><div class="sub">Stopping log shipping for 10 minutes fires an alert (NIST SP 800-53 AU-5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.6 &middot; CLOCKS IN SYNC</strong><div class="sub">Clock offset between services and the log store ≤ 1 s (NIST SP 800-53 AU-8).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.7 &middot; PII SCAN CLEAN</strong><div class="sub">A scan of 1 day of test logs for emails, card numbers and tokens finds 0 hits (OWASP Logging Cheat Sheet · GDPR Art. 32).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 6" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ts-defects-reporting-logs-for-diagnosis-lvl6" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 6 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 0 occurrences, then sign.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">13 &middot; Common logging errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.1 &middot; ENTRIES WITHOUT TRACE ID</strong><div class="sub">Request-handling entries without a trace ID = 0 (W3C Trace Context).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.2 &middot; UNREADABLE STACK TRACES</strong><div class="sub">Release-build errors without symbols in the store = 0 (Flutter docs: Obfuscating Dart code).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.3 &middot; SWALLOWED ERRORS</strong><div class="sub">Catch blocks that neither log, rethrow nor return an error = 0 in static analysis (CWE-390 · CWE-391).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.4 &middot; SECRETS IN LOGS</strong><div class="sub">Secret scanner hits on log samples = 0 (OWASP Logging Cheat Sheet).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.5 &middot; EVIDENCE EXPIRED BEFORE CLOSE</strong><div class="sub">Defects whose attached logs expired while still open = 0 (ISO/IEC/IEEE 29119-3:2021).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">14 &middot; Logs exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.1 &middot; LOGS FOR DIAGNOSIS GATE PASSED</strong><div class="sub">Every checkpoint on this page is ticked or marked not applicable with a one-line reason; all 7 proof tests pass; the test manager and the operations owner sign with date and release version (IEEE 1028-2008 · ISO/IEC/IEEE 29119-2:2021).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: Original logging rules (structured logging, FELOG.1–10) kept and converted · OpenTelemetry Logs Data Model · W3C Trace Context · OWASP Logging Cheat Sheet + Vocabulary · NIST SP 800-92r1 · NIST SP 800-53 AU-5/AU-8 · ISO/IEC 27001:2022 A.8.15 · GDPR · PCI DSS v4.0.1 · RFC 3339 · Flutter docs (Handling errors, Obfuscating Dart code) · AOSP Read bug reports · Android NDK Debug native crashes · Android ApplicationExitInfo · Core Web Vitals · ISO/IEC/IEEE 29119-3:2021 · CWE</p>
 </section>
 
 <script>
