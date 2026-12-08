@@ -87,6 +87,7 @@ Workshop/03_requirements/   (one folder per secondary tab · one file per subtab
 ├── 07_test-plan/           01_test-plan
 ├── 08_feature-spec/        01_overview · 02_functional · 03_requirement-rules · 04_impact-and-launch · 05_review-and-approval
 ├── 09_handoff-checklist/   01_handoff-checklist
+└── json/                   checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,480 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/06_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
@@ -120,7 +121,7 @@ Workshop/05_implementation/   (one folder per secondary tab · one file per subt
 └── 14_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
 ```
 
-- `Workshop/00_html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | design | all` (folders.py, design.py); stops if HTML and JSON disagree
+- `Workshop/00_html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | requirements | design | all` (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
 - `Workshop/00_html-checkpoint-checker/check_html.py` — report-only checker for the checkpoint rules (ID format + sequence, unnumbered items, UPPER-CASE titles, fact-not-command titles, citation, vague words, stack-neutral names, groups, page shape, shell match, HTML = JSON); report → `.IDE_Plans/workshop-check/YYYY-MM-DD-report.json`; exit 1 on any error. Run before every commit; target 0 errors
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
 - Branches: `dev` (integration; renamed from `development` 2026-12-06), `learning` (active study work)

@@ -17,7 +17,7 @@ Rules (id · severity · what it checks):
   NO-GROUP       warning  a checkpoint sits outside a level or group heading
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
-  HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders, Design)
+  HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
 """
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
@@ -126,8 +126,8 @@ def main():
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
         if jn != hn: add("HTML-JSON", "error", "Workshop/02_folders/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
-    for jf in sorted(glob.glob(os.path.join(WS, "04_design", "json", "[0-9]*.json"))):
-        if only and only != "04_design": break
+    for jf in sorted(glob.glob(os.path.join(WS, "0[1-9]_*", "json", "[0-9]*.json"))):
+        if only and f"/{only}/" not in jf: continue
         d = json.load(open(jf)); hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
