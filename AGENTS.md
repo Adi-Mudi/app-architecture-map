@@ -45,6 +45,7 @@ layout.html                        ← shell: primary + secondary + iframe (only
 version.js                         ← single version source (rule 2)
 Workshop/
 ├── 00_html-to-json-converter/  (HTML → JSON tool)
+├── 00_html-checkpoint-checker/ (checks the HTML checkpoints against the rules, report only)
 ├── 01_overview/        (rule 1a)     ├── 06_testing/      (rule 1a, 13 tabs)
 ├── 02_folders/         (rule 1a)     ├── 07_review/review.html
 ├── 03_requirements/    (rule 1a)     ├── 08_release/release.html
@@ -120,6 +121,7 @@ Workshop/05_implementation/   (one folder per secondary tab · one file per subt
 ```
 
 - `Workshop/00_html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | design | all` (folders.py, design.py); stops if HTML and JSON disagree
+- `Workshop/00_html-checkpoint-checker/check_html.py` — report-only checker for the checkpoint rules (ID format + sequence, unnumbered items, UPPER-CASE titles, fact-not-command titles, citation, vague words, stack-neutral names, groups, page shape, shell match, HTML = JSON); report → `.IDE_Plans/workshop-check/YYYY-MM-DD-report.json`; exit 1 on any error. Run before every commit; target 0 errors
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
 - Branches: `dev` (integration; renamed from `development` 2026-12-06), `learning` (active study work)
 

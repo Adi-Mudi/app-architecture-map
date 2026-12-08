@@ -1,0 +1,148 @@
+"""HTML checkpoint checker for the Architecture Flow workshop (report only, changes nothing).
+
+Checks every page in Workshop/01_… – 09_… against the checkpoint rules in AGENTS.md and writes a JSON report:
+  python3 Workshop/00_html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
+  python3 Workshop/00_html-checkpoint-checker/check_html.py --phase 04_design
+Exit code 1 when any error is found (for use in a pipeline later).
+
+Rules (id · severity · what it checks):
+  ID-FORMAT      error    checkpoint IDs are decimal group.item (no letter prefixes such as C1.1, BE2.3, FET.4)
+  ID-SEQUENCE    error    IDs start at 1.1, item +1 inside a group, group +1 to the next group, no duplicates
+  UNNUMBERED     error    a checklist item has no checkpoint ID (old content not yet converted)
+  TITLE-CASE     error    titles are UPPER-CASE
+  TITLE-COMMAND  warning  titles state a fact, not a command (COMMIT THE LOCK FILE -> LOCK FILE COMMITTED)
+  CITATION       error    every checkpoint ends with a named standard in brackets
+  VAGUE-WORD     error    no banned vague word in the pass condition
+  STACK-NAME     warning  a non-fixed product is named without "Example" (fixed: Flutter, Stitch, DrawDB, Liquibase)
+  NO-GROUP       warning  a checkpoint sits outside a level or group heading
+  PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
+  SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
+  HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders, Design)
+"""
+import os, re, sys, json, glob, html, datetime, collections
+TOOL = os.path.dirname(os.path.abspath(__file__))
+WS = os.path.dirname(TOOL); ROOT = os.path.dirname(WS)
+
+VAGUE = r"appropriate|adequate|proper|properly|sufficient|reasonable|as needed|where possible|robust|good|clean|fast|small|large|high|low|many|few|some|regular|regularly|periodic|periodically|timely|minimal|relevant|enough|consider"
+COMMAND = r"ADD|USE|CREATE|WRITE|COMMIT|RUN|SET|DEFINE|CHOOSE|SELECT|ENSURE|MAKE|CHECK|KEEP|AVOID|DO|DON'T|NEVER|ALWAYS|PUT|BUILD|DOCUMENT|RECORD|REVIEW|TEST|VERIFY|PLAN|LIST|NAME|MAP|STORE|SEND|LOG|APPLY|FOLLOW|IMPLEMENT|INSTALL|CONFIGURE|DEPLOY|PIN|LOCK|FREEZE|SIGN|TAG|AGREE|ASSIGN|AUDIT|ADOPT|DECIDE|PICK|START|STOP|PREFER|REQUIRE|INCLUDE|EXCLUDE|REMOVE|DELETE|UPDATE|MOVE|SPLIT|MERGE|LINK|CAPTURE|TRACK|MEASURE|MONITOR|ALERT|ENFORCE|BLOCK|ALLOW|DENY|PROTECT|ENCRYPT|ROTATE|SCAN|PATCH|BACK UP|RESTORE|PROVE"
+STACK = ["PostgreSQL", "Postgres", "MySQL", "MariaDB", "SQLite", "MongoDB", "Oracle", "SQL Server", "Redis", "Memcached", "Kafka", "RabbitMQ", "NATS",
+         "Node.js", "Express", "NestJS", "Django", "FastAPI", "Flask", "Spring", "Rails", "Laravel", "ASP.NET", "Rust ", "Prisma", "TypeORM", "Sequelize",
+         "Hibernate", "SQLAlchemy", "Flyway", "Alembic", "Jest", "Mocha", "Cypress", "Playwright", "Selenium", "pytest", "JUnit", "ESLint", "Prettier",
+         "Kubernetes", "Docker", "Terraform", "AWS", "Azure", "GCP", "Firebase", "Supabase", "Vercel", "Heroku", "Copilot", "Cursor"]
+CP = re.compile(r'<li\b[^>]*>(?:(?!</li>).)*?<div class="check-label">\s*<strong>(.*?)</strong>(.*?)</li>', re.S)
+ID = re.compile(r'^((?:[A-Z]{1,6}[0-9]*\.?)?[0-9]+(?:\.[0-9]+)?|[A-Z]{1,6}\.[0-9]+) (?:&middot;|·) (.*)$', re.S)
+HEAD = re.compile(r'class="section-divider[^"]*"[^>]*>\s*<span[^>]*>(?:Level |[A-Z]+ L)?[0-9]+ (?:—|&middot;|·) |<div class="pill"[^>]*>\s*[0-9]+ (?:&middot;|·) ', re.S)
+
+def raw(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", x))).strip()
+def txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).replace(" .", ".").replace(" ,", ",").strip()
+def cite(sub):
+    t = sub.rstrip().rstrip(".")
+    if not t.endswith(")"): return sub, ""
+    d = 0
+    for i in range(len(t) - 1, -1, -1):
+        if t[i] == ")": d += 1
+        elif t[i] == "(":
+            d -= 1
+            if d == 0: return t[:i].rstrip(), t[i+1:-1]
+    return sub, ""
+
+findings = []
+def add(rule, sev, page, where, text):
+    findings.append({"rule": rule, "severity": sev, "page": page, "at": where, "text": text[:220]})
+
+def sections(t):
+    parts = re.split(r'(?=<section\b)', t)
+    return [p[:p.find("</section>")] for p in parts if p.startswith("<section")] or [t]
+
+def check_page(path):
+    rel = os.path.relpath(path, ROOT); t = open(path, encoding="utf-8").read()
+    head = t[:t.find("</head>")] if "</head>" in t else ""
+    single = bool(re.match(r"Workshop/0[789]_[a-z]+/[a-z]+\.html$", rel))
+    if "workshop.css" not in t and not single: add("PAGE-SHAPE", "error", rel, "head", "workshop.css not linked")
+    if "<style" in head and not single: add("PAGE-SHAPE", "error", rel, "head", "<style> in <head>")
+    if not single and re.search(r"<nav\b|class=\"site-header\"", t): add("PAGE-SHAPE", "error", rel, "body", "page carries its own nav or header")
+    if "workshop-phase" not in t: add("PAGE-SHAPE", "error", rel, "script", "page does not post its path to the shell")
+    n = 0
+    for si, sec in enumerate(sections(t)):
+        sid = (re.search(r'<section id="([^"]+)"', sec) or [None, ""])[1]
+        heads = [m.start() for m in HEAD.finditer(sec)]
+        prev = None; seen = set()
+        for m in CP.finditer(sec):
+            strong, rest = m.group(1), m.group(2)
+            at = (sid + " " if single else "")
+            idm = ID.match(raw(strong)) if not strong.startswith("<") else None
+            if not idm:
+                add("UNNUMBERED", "error", rel, at.strip() or "-", raw(strong)); continue
+            cid, title = idm.group(1), idm.group(2).strip()
+            if re.fullmatch(r"[0-9]+", cid): continue   # numbered reference list, not a checkpoint
+            n += 1
+            at += cid
+            sub = txt(rest.split('<div class="sub">', 1)[1].split('<div class="check-where">')[0]) if '<div class="sub">' in rest else ""
+            cond, c = cite(sub)
+            if not re.fullmatch(r"[0-9]+\.[0-9]+", cid):
+                add("ID-FORMAT", "error", rel, at, cid + " · " + title)
+            else:
+                g, i = map(int, cid.split("."))
+                if cid in seen: add("ID-SEQUENCE", "error", rel, at, "duplicate ID")
+                ok = (prev is None and (g, i) == (1, 1)) or (prev and ((g == prev[0] and i == prev[1] + 1) or (g == prev[0] + 1 and i == 1)))
+                if not ok: add("ID-SEQUENCE", "error", rel, at, f"after {prev[0]}.{prev[1]}" if prev else "first ID is not 1.1")
+                prev = (g, i); seen.add(cid)
+            if re.search(r"[a-z]", title): add("TITLE-CASE", "error", rel, at, title)
+            if re.match(r"(?:" + COMMAND + r") (?:THE|A|AN|ALL|EVERY|EACH|YOUR|ANY|NO|ONE|ONLY|IT|THEM)\b", title.upper()): add("TITLE-COMMAND", "warning", rel, at, title)
+            if not c: add("CITATION", "error", rel, at, sub[-120:] or title)
+            cond_v = re.sub(r"\b(?:high|low|medium)-(?:risk|severity|priority|impact|traffic|cardinality|volume|level)\b|\bfail[- ]fast\b|\bClean/Hex\b|\bClean Architecture\b", " ", cond, flags=re.I)
+            cond_v = re.sub(r"\b(?:" + VAGUE + r")\b(?=\s*\([^)]*[0-9])", " ", cond_v, flags=re.I)   # defined with a number right after
+            cond_v = re.sub(r"[“\"‘'][^”\"’']{1,40}[”\"’']", " ", cond_v)                                   # quoted words describe the rule itself
+            cond_v = re.sub(r"\bhigh availability\b|\b(?:" + VAGUE + r")\b(?=\s*(?:≤|≥|<|>|=)\s*[0-9])", " ", cond_v, flags=re.I)
+            for w in sorted(set(x.lower() for x in re.findall(r"\b(?:" + VAGUE + r")\b", cond_v, re.I))):
+                add("VAGUE-WORD", "error", rel, at, f"'{w}' in: {cond}")
+            if not re.search(r"example|e\.g\.", cond, re.I):
+                for s in STACK:
+                    if re.search(r"(?<![A-Za-z])" + re.escape(s.strip()) + r"(?![A-Za-z])", cond.replace("JUnit XML", "")): add("STACK-NAME", "warning", rel, at, f"{s.strip()} in: {cond}")
+            if heads and m.start() < heads[0]: add("NO-GROUP", "warning", rel, at, "checkpoint before the first level or group heading")
+    return n
+
+def shell_pages():
+    s = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read(); out = set()
+    for p in re.findall(r'path: "([^"]+)"', s): out.add(p)
+    for m in re.finditer(r'dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', s):
+        for e in json.loads(m.group(2)):
+            if len(e) == 3: out |= {f"{m.group(1)}/{e[0]}{f}" for f, _ in e[2]}
+            else: out.add(f"{m.group(1)}/{e[0]}")
+    return out
+
+def main():
+    only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "0[1-9]_*", "**", "*.html"), recursive=True) if not only or f"/{only}/" in p)
+    counts = {}
+    for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
+    listed = shell_pages(); files = set(counts)
+    if not only:
+        for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
+        for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
+    # HTML = JSON
+    sj = os.path.join(WS, "02_folders", "structure.json")
+    if os.path.exists(sj) and (not only or only == "02_folders"):
+        d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
+        hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
+        if jn != hn: add("HTML-JSON", "error", "Workshop/02_folders/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+    for jf in sorted(glob.glob(os.path.join(WS, "04_design", "json", "[0-9]*.json"))):
+        if only and only != "04_design": break
+        d = json.load(open(jf)); hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
+        if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
+    by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
+    by_phase = collections.defaultdict(collections.Counter)
+    for f in findings: by_phase[f["page"].split("/")[1]][f["rule"]] += 1
+    report = {"checkedOn": datetime.date.today().isoformat(), "tool": "Workshop/00_html-checkpoint-checker/check_html.py",
+              "pages": len(pages), "checkpoints": sum(counts.values()),
+              "errors": sum(1 for f in findings if f["severity"] == "error"), "warnings": sum(1 for f in findings if f["severity"] == "warning"),
+              "byRule": {f"{r} ({s})": n for (r, s), n in sorted(by_rule.items())},
+              "byPhase": {k: dict(v) for k, v in sorted(by_phase.items())}, "findings": findings}
+    out_dir = os.path.join(ROOT, ".IDE_Plans", "workshop-check"); os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, f"{report['checkedOn']}-report.json")
+    json.dump(report, open(out, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    print(f"pages {report['pages']} · checkpoints {report['checkpoints']} · errors {report['errors']} · warnings {report['warnings']}")
+    for k, v in report["byRule"].items(): print(f"  {k:28} {v}")
+    print("report:", os.path.relpath(out, ROOT))
+    sys.exit(1 if report["errors"] else 0)
+main()
