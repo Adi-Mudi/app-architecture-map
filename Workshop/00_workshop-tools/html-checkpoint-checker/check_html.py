@@ -17,6 +17,7 @@ Rules (id · severity · what it checks):
   NO-GROUP       warning  a checkpoint sits outside a level or group heading
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
+  DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; traceability matrix stays .csv)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
 """
 import os, re, sys, json, glob, html, datetime, collections
@@ -25,6 +26,7 @@ WS = os.path.dirname(os.path.dirname(TOOL)); ROOT = os.path.dirname(WS)
 
 VAGUE = r"appropriate|adequate|proper|properly|sufficient|reasonable|as needed|where possible|robust|good|clean|fast|small|large|high|low|many|few|some|regular|regularly|periodic|periodically|timely|minimal|relevant|enough|consider"
 COMMAND = r"ADD|USE|CREATE|WRITE|COMMIT|RUN|SET|DEFINE|CHOOSE|SELECT|ENSURE|MAKE|CHECK|KEEP|AVOID|DO|DON'T|NEVER|ALWAYS|PUT|BUILD|DOCUMENT|RECORD|REVIEW|TEST|VERIFY|PLAN|LIST|NAME|MAP|STORE|SEND|LOG|APPLY|FOLLOW|IMPLEMENT|INSTALL|CONFIGURE|DEPLOY|PIN|LOCK|FREEZE|SIGN|TAG|AGREE|ASSIGN|AUDIT|ADOPT|DECIDE|PICK|START|STOP|PREFER|REQUIRE|INCLUDE|EXCLUDE|REMOVE|DELETE|UPDATE|MOVE|SPLIT|MERGE|LINK|CAPTURE|TRACK|MEASURE|MONITOR|ALERT|ENFORCE|BLOCK|ALLOW|DENY|PROTECT|ENCRYPT|ROTATE|SCAN|PATCH|BACK UP|RESTORE|PROVE"
+PLATFORM_MD = {"README.md", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "SUPPORT.md", "GOVERNANCE.md", "MAINTAINERS.md", "pull_request_template.md"}
 STACK = ["PostgreSQL", "Postgres", "MySQL", "MariaDB", "SQLite", "MongoDB", "Oracle", "SQL Server", "Redis", "Memcached", "Kafka", "RabbitMQ", "NATS",
          "Node.js", "Express", "NestJS", "Django", "FastAPI", "Flask", "Spring", "Rails", "Laravel", "ASP.NET", "Rust ", "Prisma", "TypeORM", "Sequelize",
          "Hibernate", "SQLAlchemy", "Flyway", "Alembic", "Jest", "Mocha", "Cypress", "Playwright", "Selenium", "pytest", "JUnit", "ESLint", "Prettier",
@@ -93,6 +95,8 @@ def check_page(path):
             if re.search(r"[a-z]", tcheck): add("TITLE-CASE", "error", rel, at, title)
             if re.match(r"(?:" + COMMAND + r") (?:THE|A|AN|ALL|EVERY|EACH|YOUR|ANY|NO|ONE|ONLY|IT|THEM)\b", title.upper()): add("TITLE-COMMAND", "warning", rel, at, title)
             if not c: add("CITATION", "error", rel, at, sub[-120:] or title)
+            for md in re.findall(r"[\w\[\]{}<>*.\-/]*\.md\b", title + " " + sub):
+                if md.split("/")[-1] not in PLATFORM_MD: add("DOC-FORMAT", "error", rel, at, md)
             cond_v = re.sub(r"\b(?:high|low|medium)-(?:risk|severity|priority|impact|traffic|cardinality|volume|level)\b|\bfail[- ]fast\b|\bClean/Hex\b|\bClean Architecture\b", " ", cond, flags=re.I)
             cond_v = re.sub(r"\b(?:" + VAGUE + r")\b(?=\s*\([^)]*[0-9])", " ", cond_v, flags=re.I)   # defined with a number right after
             cond_v = re.sub(r"[“\"‘'][^”\"’']{1,40}[”\"’']", " ", cond_v)                                   # quoted words describe the rule itself
