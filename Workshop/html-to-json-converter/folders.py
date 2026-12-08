@@ -1,11 +1,11 @@
 """HTML to JSON converter: builds Workshop/folders/structure.json from the 9 Folders-tab trees.
 The SRC block below is a line-for-line copy of the folder syntax cards in
 Workshop/folders/NN_<stage>/01_<stage>.html. Change the tab and this block together.
-Run:  python3 Workshop/folders/html-to-json-converter/html_to_json.py
+Run:  python3 Workshop/html-to-json-converter/html_to_json.py folders
 """
 import json, re, sys, os
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "structure.json")
+FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "folders"))
+OUT = os.path.join(FOLDERS, "structure.json")
 
 # line: path ; presence ; purpose [; key=value ...]
 # presence: R required · O optional · C:<condition> conditional
@@ -327,7 +327,7 @@ for p in paths:  # every parent folder listed (except the root)
         assert any(chain.startswith(f) or chain == f for f in folders | {""}), p
 
 import html as _h, glob as _g
-PAGES = os.path.join(HERE, "..")
+PAGES = FOLDERS
 def _txt(x): return _h.unescape(re.sub(r"<[^>]+>", "", x)).strip()
 def _split(sub):
     """'condition (citation).' -> (condition, citation); citation = last balanced (...) group."""
@@ -399,7 +399,7 @@ manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": "1.0.0",
   "title": "Repository folder structure — web + Android full-stack application",
-  "source": "Architecture Flow · Workshop/folders/ (10 tab pages) · built by Workshop/folders/html-to-json-converter/html_to_json.py",
+  "source": "Architecture Flow · Workshop/folders/ (10 tab pages) · built by Workshop/html-to-json-converter/html_to_json.py folders",
   "rules": {
     "unlistedTopLevel": "error",
     "unlistedFolderInClosedFolder": "error",

@@ -1,0 +1,2371 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "1.0.0",
+  "phase": "design",
+  "tab": {
+    "order": 10,
+    "id": "depdesign",
+    "label": "Deployment Design",
+    "folder": "Workshop/design/10_deployment"
+  },
+  "source": "Architecture Flow · Workshop/design/10_deployment · built by Workshop/html-to-json-converter/html_to_json.py design",
+  "checkpointCount": 298,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Overview",
+      "page": "Workshop/design/10_deployment/01_overview.html",
+      "title": "Deployment Design",
+      "lead": "How builds reach users safely: environments, promotion, strategy, migrations and rollback. Industry rule from release engineering: the artifact that passed tests is the exact artifact that ships — never rebuild for production.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Deployment charter",
+          "title": "Deployment charter",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Frame",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Requirements and System Architecture gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PURPOSE + SCOPE IN",
+                  "condition": "What is deployed (web front end, API, database, Android app) and to which environments — one paragraph",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 transition strategy"
+                },
+                {
+                  "id": "1.3",
+                  "title": "SCOPE OUT",
+                  "condition": "What this design does not cover and why — out-of-scope is never silently included",
+                  "citation": "ISO/IEC/IEEE 12207"
+                },
+                {
+                  "id": "1.4",
+                  "title": "DEPLOY ≠ RELEASE",
+                  "condition": "Deployment moves components into a live environment; release makes features available to users. Both are decided separately",
+                  "citation": "ITIL 4 deployment management vs release management"
+                },
+                {
+                  "id": "1.5",
+                  "title": "TRANSITION CONSTRAINTS",
+                  "condition": "Constraints from the live environment — hosting, store review time, downtime windows, data residency — recorded because they shape requirements and design",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 outcome"
+                },
+                {
+                  "id": "1.6",
+                  "title": "DESIGN INPUTS LISTED",
+                  "condition": "Requirements and design outputs this plan depends on are named: availability and RTO/RPO targets, security controls, observability signals, database migration rules",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 transition strategy · ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "1.7",
+                  "title": "RELEASE ACCEPTANCE CRITERIA AGREED",
+                  "condition": "Criteria a release must meet before it enters production — tests passed, no open critical defects, checks green — agreed with stakeholders before the first deploy",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · ISO/IEC/IEEE 12207 §6.4.10 stakeholder acceptance"
+                },
+                {
+                  "id": "1.8",
+                  "title": "ENABLING SYSTEMS NAMED",
+                  "condition": "CI/CD service, artifact registry, secrets manager, infrastructure-as-code tool and monitoring named, each with an owner, before transition starts",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 enabling systems · NIST SP 800-53 CM-9"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Policy & roles",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "RELEASE TYPES + FREQUENCY",
+                  "condition": "Major, minor, patch and emergency releases defined, with cadence and how each is managed",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "2.2",
+                  "title": "CM + CONTINGENCY POLICY",
+                  "condition": "Written configuration-management and contingency policy with procedures, an owner and a review date",
+                  "citation": "NIST SP 800-53 CM-1 · CP-1 · ISO/IEC 27001 A.5.1"
+                },
+                {
+                  "id": "2.3",
+                  "title": "CONFIGURATION MANAGEMENT PLAN",
+                  "condition": "Configuration items, baselines, roles, tools and change process written once",
+                  "citation": "NIST SP 800-53 CM-9 · IEEE 828 · NIST SP 800-128 planning phase"
+                },
+                {
+                  "id": "2.4",
+                  "title": "CM PLAN UNDER CONTROL",
+                  "condition": "The configuration management plan is version-controlled, approved and protected from unauthorized change",
+                  "citation": "NIST SP 800-53 CM-9 · ISO/IEC 27001 §7.5.3"
+                },
+                {
+                  "id": "2.5",
+                  "title": "ROLES NAMED",
+                  "condition": "Change authority, release manager, deployer and operator — one name each; RACI recorded",
+                  "citation": "ITIL 4 change enablement roles"
+                },
+                {
+                  "id": "2.6",
+                  "title": "SEGREGATION OF DUTIES",
+                  "condition": "The author of a change does not approve it; production deploy rights are separate from code-write rights. A one-person team records a compensating control",
+                  "citation": "ISO/IEC 27001 A.5.3 · NIST SP 800-53 AC-5"
+                },
+                {
+                  "id": "2.7",
+                  "title": "STANDARDS REGISTER ADOPTED",
+                  "condition": "S1–S21 apply; every checkpoint names its standard; “To check” clauses are verified before the lock",
+                  "citation": "governance"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Governance, risk & measures",
+          "title": "Governance, risk & measures",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Risk & measures",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "DEPLOYMENT RISK REGISTER",
+                  "condition": "Deployment risks (failed migration, signing-key loss, provider outage, store rejection, secret leak) listed with owner and treatment; residual risk accepted by its owner",
+                  "citation": "ISO/IEC 27001 §6.1.2 · §6.1.3"
+                },
+                {
+                  "id": "3.2",
+                  "title": "DELIVERY MEASURES + TARGETS",
+                  "condition": "DORA metrics — deployment frequency, change lead time, change fail rate, failed-deployment recovery time — plus release success rate, each with a target",
+                  "citation": "DORA · ISO/IEC 20000-1 §8.5.3 release success monitored"
+                },
+                {
+                  "id": "3.3",
+                  "title": "RELEASE REVIEW + IMPROVEMENT",
+                  "condition": "Failed, rolled-back and emergency releases are reviewed; actions are tracked to closure",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · §10.2 · ITIL 4 continual improvement"
+                },
+                {
+                  "id": "3.4",
+                  "title": "COMMUNICATION PLAN",
+                  "condition": "Who is told before, during and after a release — users, support, stakeholders — and through which channel",
+                  "citation": "ITIL 4 release management · ISO/IEC/IEEE 12207 §6.4.10"
+                },
+                {
+                  "id": "3.5",
+                  "title": "OPERATOR READINESS",
+                  "condition": "Operators and support are trained and runbooks exist before the first production release",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 · ISO/IEC 20000-1 §8.5.3 handover"
+                },
+                {
+                  "id": "3.6",
+                  "title": "DESIGN REVIEW CADENCE",
+                  "condition": "This deployment design is reviewed at least yearly and after any platform change; its version history is kept",
+                  "citation": "ISO/IEC 27001 §7.5 · NIST SP 800-128 maintain"
+                },
+                {
+                  "id": "3.7",
+                  "title": "DEPLOYMENT MODEL CHOSEN",
+                  "condition": "Push pipeline or GitOps pull model chosen; with GitOps, desired state is declarative, versioned, pulled automatically and continuously reconciled",
+                  "citation": "OpenGitOps principles v1.0"
+                },
+                {
+                  "id": "3.8",
+                  "title": "GOLDEN PATH",
+                  "condition": "One supported path from commit to production that teams use by default; deviations are recorded",
+                  "citation": "CNCF Platforms white paper"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Navigation & gate",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "READ ORDER + EVIDENCE RULE",
+                  "condition": "Overview → Environments → Build → Change → Rollout → Recovery → Lock. Every tick names its evidence: file, pipeline run, change record or drill result",
+                  "citation": "house rule"
+                },
+                {
+                  "id": "4.2",
+                  "title": "ERROR — DEPLOY = RELEASE",
+                  "condition": "Every deploy exposes features to all users at once; no flag or staged rollout",
+                  "citation": "DORA (Accelerate State of DevOps)"
+                },
+                {
+                  "id": "4.3",
+                  "title": "ERROR — MANUAL SNOWFLAKE STEPS",
+                  "condition": "Steps done by hand on servers and never written down",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "4.4",
+                  "title": "ERROR — NO WAY BACK",
+                  "condition": "Rollout planned with no tested rollback or roll-forward",
+                  "citation": "NIST SP 800-34"
+                },
+                {
+                  "id": "4.5",
+                  "title": "EXIT GATE — every item above present before leaving this subtab",
+                  "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "source": "S1",
+          "whatItDoes": "ISO/IEC/IEEE 12207:2017 §6.4.10 Transition",
+          "point": "Prepare the transition, install, check it works in the live environment, hand over to operations Primary"
+        },
+        {
+          "source": "S2",
+          "whatItDoes": "ISO/IEC 20000-1 §8.5.1 Change mgmt · §8.5.3 Release & deployment · §8.6 Incident & problem",
+          "point": "Build and test the release before deploying; plan and test a way to reverse a failed deployment; hand over to operations To check"
+        },
+        {
+          "source": "S3",
+          "whatItDoes": "ITIL 4 — Change enablement · Release mgmt · Deployment mgmt",
+          "point": "Standard / normal / emergency changes, risk assessed, authorised, scheduled; push or pull release; deploying is not the same as releasing To check"
+        },
+        {
+          "source": "S4",
+          "whatItDoes": "ISO/IEC 27001:2022 §6.1.2 · §7.5 · A.5.1 · A.5.3 · A.5.23 · A.5.26 · A.5.27 · A.5.29 · A.5.30 · A.8.2 · A.8.18 · A.8.4 · A.8.6 · A.8.8 · A.8.10 · A.8.15 · A.8.16 · A.8.17 · A.8.22 · A.8.24 · A.8.9 · A.8.13 · A.8.14 · A.8.19 · A.8.29 · A.8.31 · A.8.32 · A.8.33 · §6.1.3",
+          "point": "ICT readiness; source-code access; configuration management; backup; redundancy; controlled installs; security testing; dev / test / prod kept separate; change management; test data; risk acceptance To check"
+        },
+        {
+          "source": "S5",
+          "whatItDoes": "NIST SP 800-53 r5 CA-2 · CA-5 · CA-6 · CA-7 · CP-3 · CP-6 · CP-7 · CP-8 · CP-9(1) · CP-9(3) · CP-9(8) · AC-2 · CM-4(2) · CM-5(4) · SA-10 · SA-11 · SR-3 · CM-1 · CP-1 · AC-5 · AC-6 · AU-2 · AU-8 · SC-7 · SC-12 · SC-17 · SI-2 · RA-5 · CM-10 · CM-12 · CM-2 · CM-3 · CM-4 · CM-5 · CM-6 · CM-7 · CM-8 · CM-9 · CM-14 · SI-7 · CP-2 · CP-4 · CP-9 · CP-10",
+          "point": "Baseline configuration; change control with tests and records; security / privacy impact analysis; limits on who can change the system; secure settings; least functionality; inventory; CM plan; signed components; integrity; contingency plan, testing, backup, recovery Primary"
+        },
+        {
+          "source": "S6",
+          "whatItDoes": "IEEE 828-2012",
+          "point": "Configuration items, baselines, change control, status accounting, baseline audits, build and release engineering Primary"
+        },
+        {
+          "source": "S7",
+          "whatItDoes": "NIST SP 800-218 (SSDF) PO.3 · PO.5 · PS.1 · PS.2 · PS.3 · PW.4 · PW.6 · PW.7 · PW.8 · RV.1 · RV.2",
+          "point": "Secure build environment; integrity data for every release; releases archived with provenance To check"
+        },
+        {
+          "source": "S8",
+          "whatItDoes": "SLSA v1.2 Build L1–L3 (OpenSSF)",
+          "point": "Provenance exists → signed by the build platform → builds isolated from each other To check"
+        },
+        {
+          "source": "S9",
+          "whatItDoes": "NIST SP 800-190",
+          "point": "Only vetted, scanned, signed images; registry over encrypted links; least privilege on the orchestrator; secrets given at runtime, never baked in Primary"
+        },
+        {
+          "source": "S10",
+          "whatItDoes": "ISO 22301 §8.2.2 · §8.2.3 · §8.3 · §8.4.3 · §8.5 · ISO/IEC 27031:2025",
+          "point": "Business impact analysis sets RTO, RPO and minimum service level; IT recovery readiness is built and tested to meet them To check"
+        },
+        {
+          "source": "S11",
+          "whatItDoes": "DORA (dora.dev)",
+          "point": "Deployment frequency · change lead time · change fail rate · failed-deployment recovery time (targets set in the Overview) To check"
+        },
+        {
+          "source": "S12",
+          "whatItDoes": "Google Play (official docs) — App Signing · testing tracks · staged rollout · In-app Updates · pre-launch report · managed publishing · Android vitals",
+          "point": "Play App Signing; staged rollout raised by hand; halting is not a rollback (ship a new build); staged rollout for updates only Primary"
+        },
+        {
+          "source": "S13",
+          "whatItDoes": "Twelve-Factor App III · V · X (method, not a standards body)",
+          "point": "Config in the environment; build / release / run kept separate; dev and prod kept alike Primary"
+        },
+        {
+          "source": "S14",
+          "whatItDoes": "NIST SP 800-204D",
+          "point": "Supply-chain security in CI/CD: protected source, hash + signature evidence, protected signing keys, pipeline monitoring Primary"
+        },
+        {
+          "source": "S15",
+          "whatItDoes": "NIST SP 800-34 r1 (+ 800-53 CP family)",
+          "point": "Contingency planning in 7 steps: policy, business impact analysis (MTD / RTO / RPO), preventive controls, strategies, plan, test and exercise, maintain Primary"
+        },
+        {
+          "source": "S16",
+          "whatItDoes": "NIST SP 800-128",
+          "point": "Security-focused configuration management: planning, baselines, change control with security impact analysis, monitoring Primary"
+        },
+        {
+          "source": "S17",
+          "whatItDoes": "Google SRE Workbook (industry practice, not a standards body)",
+          "point": "Canary analysis: compare new vs old on several signals, promote or abort on written thresholds; error budget policy; roll back first, debug later; blameless postmortems Primary"
+        },
+        {
+          "source": "S18",
+          "whatItDoes": "Semantic Versioning 2.0.0 (semver.org, community spec)",
+          "point": "MAJOR.MINOR.PATCH: breaking change → MAJOR, new compatible feature → MINOR, fix → PATCH; a released version is never changed Primary"
+        },
+        {
+          "source": "S19",
+          "whatItDoes": "NTIA SBOM minimum elements (2021) · SPDX (ISO/IEC 5962) · CycloneDX (ECMA-424)",
+          "point": "SBOM holds supplier, component, version, unique ID, dependency relationship, author, timestamp; machine-readable standard format Primary"
+        },
+        {
+          "source": "S20",
+          "whatItDoes": "NIST SP 800-37 r2 (RMF) · NIST SP 800-137",
+          "point": "Authorize step: a named official decides to operate based on assessment results, risks and an action plan; ongoing authorization through continuous monitoring Primary"
+        },
+        {
+          "source": "S21",
+          "whatItDoes": "IEEE 1028-2008 · ISO/IEC 20246:2017 · ISO/IEC/IEEE 29148",
+          "point": "Independent reviews and audits of work products; requirements traced to what satisfies them To check"
+        }
+      ],
+      "standardsBasis": []
+    },
+    {
+      "order": 2,
+      "label": "Environments & Config Baseline",
+      "page": "Workshop/design/10_deployment/02_environments-and-config-baseline.html",
+      "title": "Environments & Config Baseline",
+      "lead": "",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Environments, data & access (decided once)",
+          "title": "Environments, data & access (decided once)",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Environments",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Overview gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "THREE ENVIRONMENTS, NAMED ONCE",
+                  "condition": "Local (developer machine), Staging (production-shaped test), Production (real users). Everything else is a copy of one of these three — no shadow environments.",
+                  "citation": ""
+                },
+                {
+                  "id": "1.3",
+                  "title": "WHAT DATA LIVES IN EACH",
+                  "condition": "Production data never enters staging unmasked. Staging uses synthetic or anonymized data. Local uses fixtures",
+                  "citation": "GDPR Art. 25 · ISO/IEC 27001:2022 A.8.33"
+                },
+                {
+                  "id": "1.4",
+                  "title": "WHO DEPLOYS WHERE",
+                  "condition": "Developers may deploy to staging freely; production requires the release checklist and a named approver",
+                  "citation": "ISO/IEC 27001:2022 A.8.32 · ITIL 4 change enablement"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ENVIRONMENTS ISOLATED",
+                  "condition": "Separate accounts or projects, networks and credentials per environment; staging cannot reach production data",
+                  "citation": "ISO 27001 A.8.31 · NIST CM-4(1)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "COMPONENT INVENTORY",
+                  "condition": "Every server, service, database, bucket and domain listed with its owner and environment",
+                  "citation": "NIST SP 800-53 CM-8"
+                },
+                {
+                  "id": "1.7",
+                  "title": "ENVIRONMENT IDENTIFIABLE",
+                  "condition": "Every environment shows its name (banner, hostname, colour, app label) so production is never mistaken for staging",
+                  "citation": "ISO/IEC 27001 A.8.31"
+                },
+                {
+                  "id": "1.8",
+                  "title": "ANDROID ENVIRONMENT MAPPING",
+                  "condition": "Build variants (debug / staging / release) and Play testing tracks (internal / closed / open / production) are mapped to Local, Staging and Production; each variant points only at its own backend",
+                  "citation": "Google Play testing tracks · Android build variants"
+                },
+                {
+                  "id": "1.9",
+                  "title": "ENVIRONMENT DECOMMISSION",
+                  "condition": "An unused environment is torn down, its data deleted and its inventory entry removed",
+                  "citation": "ISO/IEC 27001 A.8.10 · NIST SP 800-53 CM-8"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Data & access",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "PRODUCTION DATA COPY RULES",
+                  "condition": "Copying production data to a test environment needs written approval, is masked, logged, and deleted after use",
+                  "citation": "ISO/IEC 27001 A.8.33"
+                },
+                {
+                  "id": "2.2",
+                  "title": "INFORMATION LOCATION",
+                  "condition": "Where each data store and component physically sits (region, provider) is recorded and matches data-residency rules",
+                  "citation": "NIST SP 800-53 CM-12"
+                },
+                {
+                  "id": "2.3",
+                  "title": "PRIVILEGED ACCESS TO PRODUCTION",
+                  "condition": "Production admin access is named, MFA-protected, time-limited and logged; no shared admin accounts",
+                  "citation": "ISO/IEC 27001 A.8.2 · NIST SP 800-53 AC-6 · CM-5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Infrastructure & platform",
+          "title": "Infrastructure & platform",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Platform",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "WHERE IT RUNS",
+                  "condition": "Server/provider, region, and process manager or container platform — recorded once; changes go through an ADR",
+                  "citation": "ISO/IEC/IEEE 42010:2022 deployment view · MADR 4.0"
+                },
+                {
+                  "id": "3.2",
+                  "title": "DOMAINS & TLS",
+                  "condition": "Domain list, certificate source and renewal method. HTTPS termination point named",
+                  "citation": "OWASP ASVS 5.0 V12 · RFC 8446"
+                },
+                {
+                  "id": "3.3",
+                  "title": "STATIC ASSETS",
+                  "condition": "Where built assets live (CDN or origin) and their cache policy — hash-fingerprinted filenames so a new deploy never serves stale files.",
+                  "citation": ""
+                },
+                {
+                  "id": "3.4",
+                  "title": "INFRASTRUCTURE AS CODE",
+                  "condition": "All infrastructure defined in version-controlled code, reviewed, and applied only by the pipeline — no console changes",
+                  "citation": "NIST CM-2(2) · ISO 27001 A.8.9 · NIST SP 800-128"
+                },
+                {
+                  "id": "3.5",
+                  "title": "BACKING SERVICES ATTACHED BY CONFIG",
+                  "condition": "Database, cache, queue and mail are reached through a config URL and can be swapped without a code change",
+                  "citation": "12-Factor IV"
+                },
+                {
+                  "id": "3.6",
+                  "title": "HOSTING PROVIDER RESPONSIBILITIES",
+                  "condition": "Shared-responsibility split with the cloud or hosting provider written down, plus an exit plan if the provider is replaced",
+                  "citation": "ISO/IEC 27001 A.5.23 · ISO/IEC 27017"
+                },
+                {
+                  "id": "3.7",
+                  "title": "CAPACITY + QUOTAS",
+                  "condition": "Size of each environment, provider quotas and scaling limits recorded; alerts before a limit is reached",
+                  "citation": "ISO/IEC 27001 A.8.6 · ISO/IEC 20000-1 capacity management"
+                },
+                {
+                  "id": "3.8",
+                  "title": "POLICY AS CODE ON INFRASTRUCTURE",
+                  "condition": "Infrastructure changes checked by policy rules (no public buckets, encryption on, tags present) before apply",
+                  "citation": "policy as code (OPA / Conftest) · CIS Benchmarks"
+                },
+                {
+                  "id": "3.9",
+                  "title": "PREVIEW ENVIRONMENTS DECIDED",
+                  "condition": "Short-lived per-branch environments used or not; if used, they hold no production data and are destroyed automatically",
+                  "citation": "Twelve-Factor dev/prod parity"
+                },
+                {
+                  "id": "3.10",
+                  "title": "REGION CARBON CHOICE",
+                  "condition": "Hosting region choice records carbon intensity alongside latency and cost",
+                  "citation": "ISO/IEC 21031:2024 (SCI)"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Network & runtime",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "HOST OS MINIMAL + PATCHED",
+                  "condition": "Container hosts run a minimal, container-specific OS with a patch schedule (NIST SP 800-190 §4.5). N/A with reason if no containers.",
+                  "citation": ""
+                },
+                {
+                  "id": "4.2",
+                  "title": "ORCHESTRATOR LEAST PRIVILEGE",
+                  "condition": "Users get only the actions their role needs; workloads of different sensitivity run on separate nodes or clusters (NIST SP 800-190 §4.3). N/A with reason if no orchestrator.",
+                  "citation": ""
+                },
+                {
+                  "id": "4.3",
+                  "title": "CONTAINER RUNTIME HARDENING",
+                  "condition": "No privileged containers, read-only root filesystem (writable paths listed by name), resource limits set (NIST SP 800-190 §4.4). N/A with reason if no containers.",
+                  "citation": ""
+                },
+                {
+                  "id": "4.4",
+                  "title": "NETWORK SEGMENTATION",
+                  "condition": "Public, application and data tiers separated; only named ports open between them; databases never public",
+                  "citation": "ISO/IEC 27001 A.8.22 · NIST SP 800-53 SC-7"
+                },
+                {
+                  "id": "4.5",
+                  "title": "CERTIFICATE + KEY INVENTORY",
+                  "condition": "Every TLS certificate and key listed with expiry date; an alert fires before expiry",
+                  "citation": "ISO/IEC 27001 A.8.24 · NIST SP 800-53 SC-12 / SC-17"
+                },
+                {
+                  "id": "4.6",
+                  "title": "TIME SYNCHRONISED",
+                  "condition": "All hosts use one time source so logs and tokens line up across environments",
+                  "citation": "ISO/IEC 27001 A.8.17 · NIST SP 800-53 AU-8"
+                },
+                {
+                  "id": "4.7",
+                  "title": "PATCH + VULNERABILITY CADENCE",
+                  "condition": "OS, runtime and middleware in every environment scanned and patched on a set schedule; critical fixes within a stated time",
+                  "citation": "ISO/IEC 27001 A.8.8 · NIST SP 800-53 SI-2 / RA-5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Configuration baseline",
+          "title": "Configuration baseline",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Baseline",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "BASELINE CONFIGURATION PER ENVIRONMENT",
+                  "condition": "OS, runtime, middleware, library versions and key settings recorded as the approved baseline",
+                  "citation": "NIST CM-2 · IEEE 828"
+                },
+                {
+                  "id": "5.2",
+                  "title": "SECURE SETTINGS FROM A BENCHMARK",
+                  "condition": "Hardened settings taken from a named benchmark (e.g. CIS); every deviation recorded with a reason",
+                  "citation": "NIST CM-6"
+                },
+                {
+                  "id": "5.3",
+                  "title": "LEAST FUNCTIONALITY",
+                  "condition": "Unused ports, services, debug endpoints and admin consoles disabled in staging and production",
+                  "citation": "NIST CM-7"
+                },
+                {
+                  "id": "5.4",
+                  "title": "PREVIOUS BASELINE RETAINED",
+                  "condition": "The last known-good configuration is kept so it can be restored",
+                  "citation": "NIST CM-2(3)"
+                },
+                {
+                  "id": "5.5",
+                  "title": "CONFIGURATION ITEMS IDENTIFIED",
+                  "condition": "Each configuration item — infrastructure code, environment config, secret references, DNS records — has a unique name, owner and version",
+                  "citation": "IEEE 828 configuration identification · NIST SP 800-128"
+                },
+                {
+                  "id": "5.6",
+                  "title": "AUTHORIZED SOFTWARE ONLY",
+                  "condition": "Only listed software and packages may run in staging and production; anything else is blocked or flagged",
+                  "citation": "NIST SP 800-53 CM-7(5) · CM-10"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Config rules",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "CONFIG IN ENVIRONMENT VARIABLES",
+                  "condition": "Same code runs everywhere; only environment variables differ (12-factor). No environment name checks inside business logic.",
+                  "citation": ""
+                },
+                {
+                  "id": "6.2",
+                  "title": "SECRETS IN A SECRETS MANAGER",
+                  "condition": "Never in the image, never in git. Production secrets are mounted or injected at start-up; rotation plan exists",
+                  "citation": "Twelve-Factor config · OWASP ASVS 5.0 V13"
+                },
+                {
+                  "id": "6.3",
+                  "title": "ENVIRONMENT PARITY",
+                  "condition": "Staging mirrors production topology. “Works on my machine” failures are caught in staging, not by users",
+                  "citation": "Twelve-Factor App X dev/prod parity"
+                },
+                {
+                  "id": "6.4",
+                  "title": "CONFIG CHANGES CONTROLLED",
+                  "condition": "Environment config values are versioned and changed only through the normal change process, never edited by hand on a host",
+                  "citation": "IEEE 828 change control · NIST SP 800-53 CM-3 · 12-Factor III"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Drift & gate",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "DRIFT DETECTION",
+                  "condition": "Running configuration compared with the baseline automatically; unapproved differences raise an alert",
+                  "citation": "NIST CM-6 · SP 800-128 monitoring phase"
+                },
+                {
+                  "id": "7.2",
+                  "title": "BASELINE AUDIT CADENCE",
+                  "condition": "Baseline reviewed on a set schedule and after every major change",
+                  "citation": "NIST CM-2(1) · IEEE 828 baseline audits"
+                },
+                {
+                  "id": "7.3",
+                  "title": "UNAUTHORIZED CHANGE RESPONSE",
+                  "condition": "A detected unapproved change is reverted to the baseline or raised as a change record within a stated time",
+                  "citation": "NIST SP 800-53 CM-6(2) · CM-3(5)"
+                },
+                {
+                  "id": "7.4",
+                  "title": "CONFIGURATION STATUS ACCOUNTING",
+                  "condition": "For every environment the running version and baseline are recorded and visible at any time",
+                  "citation": "IEEE 828 status accounting · NIST SP 800-53 CM-8(1)"
+                },
+                {
+                  "id": "7.5",
+                  "title": "INVENTORY KEPT CURRENT",
+                  "condition": "Inventory is updated on every install or removal; unknown components are detected automatically",
+                  "citation": "NIST SP 800-53 CM-8(1) · CM-8(3)"
+                },
+                {
+                  "id": "7.6",
+                  "title": "CONFIG CHANGES LOGGED",
+                  "condition": "Every infrastructure and config change is logged with who, what and when; logs are protected from tampering",
+                  "citation": "ISO/IEC 27001 A.8.15 · NIST SP 800-53 AU-2 / CM-5(1)"
+                },
+                {
+                  "id": "7.7",
+                  "title": "ERROR — CONFIG IN IMAGES",
+                  "condition": "Environment-specific settings baked into images so the same artifact cannot move between environments",
+                  "citation": "Twelve-Factor config"
+                },
+                {
+                  "id": "7.8",
+                  "title": "ERROR — SHARED PROD CREDENTIALS",
+                  "condition": "Engineers share one production admin login",
+                  "citation": "ISO/IEC 27001:2022 A.8.2"
+                },
+                {
+                  "id": "7.9",
+                  "title": "EXIT GATE — every item above present before leaving this subtab",
+                  "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    },
+    {
+      "order": 3,
+      "label": "Build Pipeline & Artifact Integrity",
+      "page": "Workshop/design/10_deployment/03_build-pipeline-and-artifact-integrity.html",
+      "title": "Build Pipeline & Artifact Integrity",
+      "lead": "",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Source & dependencies",
+          "title": "Source & dependencies",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Source",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Environments & Config Baseline gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PROTECTED SOURCE",
+                  "condition": "Main branch protected; review required before merge; write access to the repository treated as high risk",
+                  "citation": "NIST SSDF PS.1 · ISO 27001 A.8.4 · NIST SP 800-204D"
+                },
+                {
+                  "id": "1.3",
+                  "title": "OUTSIDE CONTRIBUTIONS NEED APPROVAL",
+                  "condition": "CI does not run for outside contributors until a maintainer approves",
+                  "citation": "NIST SP 800-204D"
+                },
+                {
+                  "id": "1.4",
+                  "title": "SOURCE HISTORY PROTECTED",
+                  "condition": "Force-push and history rewrite blocked on protected branches; every change traceable to an author and a review",
+                  "citation": "SLSA Source track · ISO/IEC 27001 A.8.4"
+                },
+                {
+                  "id": "1.5",
+                  "title": "SIGNED COMMITS",
+                  "condition": "Commits and tags on protected branches are signed and verified",
+                  "citation": "NIST SP 800-204D · NIST SSDF PS.1.1"
+                },
+                {
+                  "id": "1.6",
+                  "title": "SECRET SCANNING ON EVERY COMMIT",
+                  "condition": "Pushes containing keys, tokens or passwords are blocked; a leaked secret is rotated, not just deleted",
+                  "citation": "NIST SSDF PS.1 · NIST SP 800-204D"
+                },
+                {
+                  "id": "1.7",
+                  "title": "PIPELINE AS CODE, REVIEWED",
+                  "condition": "Pipeline definitions live in the repository, versioned and reviewed like application code",
+                  "citation": "NIST SSDF PO.3.2 / PO.3.3 · NIST SP 800-204D"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Dependencies",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "DEPENDENCIES DECLARED + PINNED",
+                  "condition": "Every dependency declared with a lockfile; no hidden system packages",
+                  "citation": "12-Factor II · NIST SSDF"
+                },
+                {
+                  "id": "2.2",
+                  "title": "TRUSTED DEPENDENCY SOURCES",
+                  "condition": "Packages come only from approved registries or an internal mirror; new dependencies are vetted before first use",
+                  "citation": "NIST SSDF PW.4.1 / PW.4.4 · NIST SP 800-53 SR-3"
+                },
+                {
+                  "id": "2.3",
+                  "title": "BASE IMAGES TRUSTED + PINNED",
+                  "condition": "Base images from a trusted publisher, minimal, and pinned by digest, not by a moving tag (NIST SP 800-190 §4.1). N/A with reason if no containers.",
+                  "citation": ""
+                },
+                {
+                  "id": "2.4",
+                  "title": "LICENCE COMPLIANCE",
+                  "condition": "Licences of all dependencies checked against an allowed list in the pipeline",
+                  "citation": "NIST SP 800-53 CM-10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Pipeline & quality gates",
+          "title": "Pipeline & quality gates",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Stages & gates",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "PIPELINE STAGES DEFINED",
+                  "condition": "Build → unit tests → integration tests → security scans → package → deploy to staging → acceptance. The release is built and tested before deployment",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · ISO/IEC/IEEE 12207"
+                },
+                {
+                  "id": "3.2",
+                  "title": "A FAILED GATE STOPS THE PIPELINE",
+                  "condition": "No stage is skipped by hand; any exception is recorded with its approver",
+                  "citation": "NIST CM-3(2)"
+                },
+                {
+                  "id": "3.3",
+                  "title": "SECURITY TESTING IN THE PIPELINE",
+                  "condition": "SAST, dependency scanning (SCA) and DAST run automatically",
+                  "citation": "NIST SP 800-204D · SSDF PW.7 / PW.8 · ISO 27001 A.8.29"
+                },
+                {
+                  "id": "3.4",
+                  "title": "IMAGE SCAN + CONFIG CHECK BEFORE PUSH",
+                  "condition": "Images scanned for vulnerabilities, embedded secrets and bad configuration before they reach the registry",
+                  "citation": "NIST SP 800-190 §4.1"
+                },
+                {
+                  "id": "3.5",
+                  "title": "RELEASE ACCEPTANCE CRITERIA",
+                  "condition": "Written criteria the release must meet before it may be deployed",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Security gates & build settings",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "VULNERABILITY GATE THRESHOLDS",
+                  "condition": "Written thresholds: critical and high findings fail the build unless a time-limited, approved exception exists",
+                  "citation": "NIST SSDF PW.7 / PW.8 / RV.2 · ISO/IEC 27001 A.8.8"
+                },
+                {
+                  "id": "4.2",
+                  "title": "FINDINGS TRACKED TO CLOSURE",
+                  "condition": "Every scan finding becomes a tracked item with an owner and a fix deadline by severity",
+                  "citation": "NIST SSDF RV.1 / RV.2 · NIST SP 800-53 RA-5"
+                },
+                {
+                  "id": "4.3",
+                  "title": "SECURE BUILD SETTINGS",
+                  "condition": "Compiler and build tool settings fixed for security: warnings treated as errors, debug off, hardening flags on",
+                  "citation": "NIST SSDF PW.6.1 / PW.6.2"
+                },
+                {
+                  "id": "4.4",
+                  "title": "ANDROID RELEASE BUILD HARDENED",
+                  "condition": "Release variant has debuggable off, code shrinking and obfuscation (R8) on, and meets the current Google Play target API level",
+                  "citation": "NIST SSDF PW.6 · Google Play target API requirement"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Artifact integrity",
+          "title": "Artifact integrity",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Artifact",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "BUILD ONCE, PROMOTE THE SAME ARTIFACT",
+                  "condition": "The exact bytes that passed tests are the bytes that ship. Rebuilding for production is forbidden — it can produce different behaviour",
+                  "citation": "SLSA v1.2 · Humble & Farley, Continuous Delivery"
+                },
+                {
+                  "id": "5.2",
+                  "title": "BUILD, RELEASE, RUN KEPT SEPARATE",
+                  "condition": "Release = artifact + environment config + unique release ID; a release is never edited, only replaced",
+                  "citation": "12-Factor V"
+                },
+                {
+                  "id": "5.3",
+                  "title": "ARTIFACT REGISTRY",
+                  "condition": "Versioned, tags cannot be overwritten, access controlled, reached only over encrypted connections",
+                  "citation": "NIST SP 800-190 §4.2"
+                },
+                {
+                  "id": "5.4",
+                  "title": "STALE IMAGES REMOVED",
+                  "condition": "Old or vulnerable images expire from the registry; only approved versions can be deployed",
+                  "citation": "NIST SP 800-190 §4.2"
+                },
+                {
+                  "id": "5.5",
+                  "title": "ARTIFACT TRACEABLE TO COMMIT",
+                  "condition": "Version, commit hash and build ID are stamped into every artifact, so any running build traces back to its source",
+                  "citation": "IEEE 828 configuration identification · NIST SP 800-53 SA-10"
+                },
+                {
+                  "id": "5.6",
+                  "title": "MAPPING + SYMBOL FILES ARCHIVED",
+                  "condition": "Obfuscation mapping and debug symbol files stored with each release, so crash reports can be read",
+                  "citation": "Google Play deobfuscation files · NIST SSDF PS.3.1"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Signing & provenance",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "ARTIFACT SIGNED + HASHED",
+                  "condition": "Every artifact gets a digest and a signature",
+                  "citation": "NIST CM-14 · SI-7 · SSDF PS.2"
+                },
+                {
+                  "id": "6.2",
+                  "title": "SIGNING KEYS PROTECTED",
+                  "condition": "Keys held in a KMS or HSM, never online inside the build job; release signing needs 2 named key holders",
+                  "citation": "NIST SP 800-204D"
+                },
+                {
+                  "id": "6.3",
+                  "title": "PROVENANCE FROM THE BUILD PLATFORM",
+                  "condition": "The build platform records how the artifact was built and signs that record — target SLSA Build L2",
+                  "citation": "SLSA v1"
+                },
+                {
+                  "id": "6.4",
+                  "title": "SBOM FOR EACH RELEASE",
+                  "condition": "A software bill of materials lists every component in the release",
+                  "citation": "NIST SSDF PS.3.2"
+                },
+                {
+                  "id": "6.5",
+                  "title": "VERIFY BEFORE DEPLOY",
+                  "condition": "Signature and provenance are checked at deploy time; an unsigned or unknown artifact is rejected",
+                  "citation": "SLSA · NIST CM-14 · SP 800-190"
+                },
+                {
+                  "id": "6.6",
+                  "title": "RELEASES ARCHIVED",
+                  "condition": "Every release and its integrity data are archived and protected",
+                  "citation": "NIST SSDF PS.3.1"
+                },
+                {
+                  "id": "6.7",
+                  "title": "SBOM IN A STANDARD FORMAT",
+                  "condition": "SBOM written in SPDX or CycloneDX and holds the minimum elements: supplier, component, version, unique ID, dependency link, author, timestamp",
+                  "citation": "NTIA SBOM minimum elements · NIST SSDF PS.3.2"
+                },
+                {
+                  "id": "6.8",
+                  "title": "REPRODUCIBLE BUILD TARGET",
+                  "condition": "Builds are hermetic — all inputs declared — and the same source gives the same output where the toolchain allows; gaps recorded",
+                  "citation": "SLSA v1 · NIST SP 800-204D"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Build platform",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "BUILD ENVIRONMENT SECURED",
+                  "condition": "Hardened, isolated, short-lived build runners; pipeline credentials are least-privilege",
+                  "citation": "NIST SSDF PO.5 · SLSA Build L3"
+                },
+                {
+                  "id": "7.2",
+                  "title": "PIPELINE MONITORED",
+                  "condition": "CI/CD audit logs kept; suspicious activity and tampering raise alerts",
+                  "citation": "NIST SP 800-204D"
+                },
+                {
+                  "id": "7.3",
+                  "title": "PIPELINE CREDENTIALS SHORT-LIVED",
+                  "condition": "The pipeline gets short-lived, scoped credentials per run (workload identity / OIDC) instead of long-lived secrets",
+                  "citation": "NIST SP 800-204D · NIST SSDF PO.5.2"
+                },
+                {
+                  "id": "7.4",
+                  "title": "THIRD-PARTY CI STEPS PINNED",
+                  "condition": "External pipeline actions and plugins are pinned to a full commit hash and reviewed before use",
+                  "citation": "NIST SP 800-204D · NIST SP 800-53 SR-3"
+                },
+                {
+                  "id": "7.5",
+                  "title": "KEYLESS PIPELINE ACCESS",
+                  "condition": "Pipelines reach cloud accounts and registries through short-lived OIDC federation, not stored long-lived keys",
+                  "citation": "NIST SP 800-204D"
+                },
+                {
+                  "id": "7.6",
+                  "title": "PIPELINE ACTIONS PINNED",
+                  "condition": "Third-party CI actions and base images pinned by digest or commit SHA",
+                  "citation": "OpenSSF Scorecard pinned dependencies"
+                },
+                {
+                  "id": "7.7",
+                  "title": "VULNERABILITY HANDLING READY FOR CRA",
+                  "condition": "SBOM per release and a vulnerability handling process meet EU CRA Annex I part II before December 2027",
+                  "citation": "EU Cyber Resilience Act Annex I"
+                },
+                {
+                  "id": "7.8",
+                  "title": "ERROR — REBUILD PER ENVIRONMENT",
+                  "condition": "A new build is made for production instead of promoting the tested artifact",
+                  "citation": "SLSA"
+                },
+                {
+                  "id": "7.9",
+                  "title": "ERROR — UNSIGNED ARTIFACTS",
+                  "condition": "Artifacts deployed without signature or provenance check",
+                  "citation": "SLSA · Sigstore"
+                },
+                {
+                  "id": "7.10",
+                  "title": "EXIT GATE — every item above present before leaving this subtab",
+                  "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    },
+    {
+      "order": 4,
+      "label": "Change Control & Release Governance",
+      "page": "Workshop/design/10_deployment/04_change-control-and-release-governance.html",
+      "title": "Change Control & Release Governance",
+      "lead": "",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Change control",
+          "title": "Change control",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Policy & classification",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Build Pipeline & Artifact Integrity gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "CHANGE TYPES DEFINED",
+                  "condition": "Standard (pre-authorised), normal (request + assessment + approval) and emergency (approval within 1 hour, reviewed within 2 working days after)",
+                  "citation": "ITIL 4 change enablement · ISO/IEC 20000-1 §8.5.1"
+                },
+                {
+                  "id": "1.3",
+                  "title": "STANDARD-CHANGE CATALOGUE",
+                  "condition": "Each pre-approved change has its steps, risk controls and backout written",
+                  "citation": "ITIL 4"
+                },
+                {
+                  "id": "1.4",
+                  "title": "CHANGE AUTHORITY PER TYPE",
+                  "condition": "Who authorises each type and risk level is named — person, team or board",
+                  "citation": "ITIL 4"
+                },
+                {
+                  "id": "1.5",
+                  "title": "CHANGE SCOPE DEFINED",
+                  "condition": "The list of configuration items whose changes need a change record is written — code, infrastructure, config, database, DNS, store listing",
+                  "citation": "ISO/IEC 20000-1 §8.5.1.1 · NIST SP 800-53 CM-3"
+                },
+                {
+                  "id": "1.6",
+                  "title": "MAJOR-IMPACT CRITERIA",
+                  "condition": "Written criteria decide when a change needs a full design and risk review rather than normal change control",
+                  "citation": "ISO/IEC 20000-1 §8.5.1.1"
+                },
+                {
+                  "id": "1.7",
+                  "title": "RISK SCORING METHOD",
+                  "condition": "One method rates each change by likelihood and impact; the score decides the change type and authority",
+                  "citation": "ITIL 4 change enablement · ISO/IEC 27001 §6.1.2"
+                },
+                {
+                  "id": "1.8",
+                  "title": "LOW-RISK CHANGES AUTOMATED",
+                  "condition": "Standard changes pass through automated pipeline checks and peer review instead of a meeting",
+                  "citation": "ITIL 4 change enablement · DORA streamlined change approval"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Assessment & approval",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "REQUEST FOR CHANGE RECORDED",
+                  "condition": "What, why, risk, impact, backout plan and schedule recorded for every normal change",
+                  "citation": "NIST CM-3 · ISO 27001 A.8.32"
+                },
+                {
+                  "id": "2.2",
+                  "title": "IMPACT ANALYSIS",
+                  "condition": "Security and privacy impact assessed before approval",
+                  "citation": "NIST CM-4 · SP 800-128"
+                },
+                {
+                  "id": "2.3",
+                  "title": "BACKOUT PLAN CHECKED BEFORE APPROVAL",
+                  "condition": "A change without a workable backout plan is not approved",
+                  "citation": "ISO/IEC 20000-1 · ITIL 4"
+                },
+                {
+                  "id": "2.4",
+                  "title": "TEST EVIDENCE LINKED",
+                  "condition": "The change record links to the test results that validated it",
+                  "citation": "NIST CM-3(2)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "SECURITY REPRESENTATIVE",
+                  "condition": "A security representative is part of the change authority for normal changes",
+                  "citation": "NIST CM-3(4)"
+                },
+                {
+                  "id": "2.6",
+                  "title": "VERSION + CHANGELOG",
+                  "condition": "Release number and changelog entry exist. What changed is readable by someone who was not there",
+                  "citation": "SemVer 2.0.0 · Keep a Changelog 1.1"
+                },
+                {
+                  "id": "2.7",
+                  "title": "APPROVER NAMED",
+                  "condition": "One person owns the Go decision (ISO/IEC 20000-1 §8.5.3 · ITIL 4 release management). Self-approval of production is not allowed.",
+                  "citation": ""
+                },
+                {
+                  "id": "2.8",
+                  "title": "DUAL AUTHORISATION FOR HIGH-RISK",
+                  "condition": "High-risk production changes (schema drop, key rotation, permission change) need two named approvers",
+                  "citation": "NIST SP 800-53 CM-5(4)"
+                },
+                {
+                  "id": "2.9",
+                  "title": "EMERGENCY CHANGE AUTHORITY",
+                  "condition": "Who may approve an emergency change is named, with a maximum time before the full record and retro-approval are completed",
+                  "citation": "ITIL 4 emergency change · ISO/IEC 20000-1 §8.5.1.3"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Access",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "WHO MAY CHANGE PRODUCTION",
+                  "condition": "Only the pipeline service account and a named break-glass group of ≤ 3 people; access enforced and logged",
+                  "citation": "NIST CM-5 · CM-5(1)"
+                },
+                {
+                  "id": "3.2",
+                  "title": "PRODUCTION ACCESS REVIEW",
+                  "condition": "Production change rights reviewed on a set schedule and removed on role change",
+                  "citation": "NIST CM-5(5)"
+                },
+                {
+                  "id": "3.3",
+                  "title": "BREAK-GLASS PROCEDURE",
+                  "condition": "Emergency production access is sealed, used only with a recorded reason, alerts on use, and is reviewed afterwards",
+                  "citation": "NIST SP 800-53 CM-5 / AC-2 · ISO/IEC 27001 A.8.2 / A.8.18"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Release governance",
+          "title": "Release governance",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Planning",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "RELEASE PLAN",
+                  "condition": "Dates, deliverables, deployment method, and links to the changes, known errors and problems the release closes",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "4.2",
+                  "title": "CHANGE SCHEDULE + FREEZE WINDOWS",
+                  "condition": "Published calendar of planned changes and blackout periods; clashes checked",
+                  "citation": "ITIL 4 change schedule"
+                },
+                {
+                  "id": "4.3",
+                  "title": "PUSH OR PULL RELEASE",
+                  "condition": "States whether users get the release automatically (push, forced update) or choose it (pull, optional update)",
+                  "citation": "ITIL 4 release management"
+                },
+                {
+                  "id": "4.4",
+                  "title": "RELEASE COMMUNICATED",
+                  "condition": "Release notes sent to users, support and operations before go-live",
+                  "citation": "ITIL 4 · ISO/IEC/IEEE 12207"
+                },
+                {
+                  "id": "4.5",
+                  "title": "VERSIONING SCHEME DEFINED",
+                  "condition": "One versioning rule for every release — MAJOR.MINOR.PATCH — and how it maps to Android versionName / versionCode",
+                  "citation": "Semantic Versioning 2.0.0 · IEEE 828 identification"
+                },
+                {
+                  "id": "4.6",
+                  "title": "RELEASE UNIT DEFINED",
+                  "condition": "Which components ship together as one release and which may ship alone (web, API, database, Android) is written down",
+                  "citation": "ITIL 4 release management · IEEE 828 release engineering"
+                },
+                {
+                  "id": "4.7",
+                  "title": "KNOWN ERRORS DISCLOSED",
+                  "condition": "Known errors and workarounds shipped with the release are listed in the release notes and given to support",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1 §8.6.3"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Readiness & go",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "RELEASE CONFIGURATION AUDIT",
+                  "condition": "Before go, the release contents are checked against the approved list — functional (does what was approved) and physical (exactly these artifacts)",
+                  "citation": "IEEE 828 configuration audits · NIST SP 800-53 CM-3"
+                },
+                {
+                  "id": "5.2",
+                  "title": "ACCEPTANCE CRITERIA VERIFIED",
+                  "condition": "Each release acceptance criterion is ticked with evidence before deployment to production",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "5.3",
+                  "title": "GO / NO-GO READINESS REVIEW",
+                  "condition": "A short review with fixed inputs — tests, open defects, rollback ready, on-call ready, comms ready — ends in a recorded Go or No-Go",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 · ITIL 4 release management"
+                },
+                {
+                  "id": "5.4",
+                  "title": "STORE POLICY COMPLIANCE",
+                  "condition": "For app-store releases: Data safety form, privacy policy link, content rating and policy declarations are current before submission",
+                  "citation": "Google Play Developer Policy"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Record & review",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "RELEASE RECORD WRITTEN",
+                  "condition": "Date, version, strategy, approver, outcome, incident links — the audit trail",
+                  "citation": "IEEE 828 status accounting · NIST SP 800-53 CM-3"
+                },
+                {
+                  "id": "6.2",
+                  "title": "CONFIGURATION RECORDS UPDATED",
+                  "condition": "Inventory and configuration records updated after every deploy",
+                  "citation": "IEEE 828 status accounting · ISO/IEC 20000-1"
+                },
+                {
+                  "id": "6.3",
+                  "title": "EMERGENCY CHANGES REVIEWED AFTER",
+                  "condition": "Every emergency change is documented and reviewed once the service is stable",
+                  "citation": "ITIL 4"
+                },
+                {
+                  "id": "6.4",
+                  "title": "CHANGE REVIEW + SUCCESS RATE",
+                  "condition": "Failed and successful changes reviewed; lessons recorded; change success rate tracked",
+                  "citation": "ITIL 4"
+                },
+                {
+                  "id": "6.5",
+                  "title": "CHANGE RECORDS RETAINED",
+                  "condition": "Change records kept for a defined period for audit",
+                  "citation": "NIST CM-3"
+                },
+                {
+                  "id": "6.6",
+                  "title": "CONTROLS VERIFIED AFTER CHANGE",
+                  "condition": "After deployment, the security controls touched by the change are checked to still work as intended",
+                  "citation": "NIST SP 800-53 CM-4(2)"
+                },
+                {
+                  "id": "6.7",
+                  "title": "FAILED CHANGE RAISES INCIDENT + PROBLEM",
+                  "condition": "A failed or rolled-back change is logged as an incident and, if the cause is unclear, a problem record",
+                  "citation": "ISO/IEC 20000-1 §8.6.1 / §8.6.3 · ITIL 4"
+                },
+                {
+                  "id": "6.8",
+                  "title": "EVIDENCE-BASED APPROVAL",
+                  "condition": "Standard changes approved by automated evidence (tests, scans, peer review) instead of a weekly board",
+                  "citation": "ITIL 4 change enablement · DORA (Accelerate State of DevOps)"
+                },
+                {
+                  "id": "6.9",
+                  "title": "FINANCIAL SECTOR CHANGE RULES",
+                  "condition": "If the EU DORA regulation applies, ICT change management meets its documented, tested and approved change rules",
+                  "citation": "EU DORA Regulation 2022/2554 Art. 9"
+                },
+                {
+                  "id": "6.10",
+                  "title": "ERROR — CAB AS BOTTLENECK",
+                  "condition": "Every change waits for a meeting regardless of risk",
+                  "citation": "DORA (Accelerate State of DevOps)"
+                },
+                {
+                  "id": "6.11",
+                  "title": "ERROR — EMERGENCY CHANGE NEVER REVIEWED",
+                  "condition": "Emergency changes skip the after-the-fact review",
+                  "citation": "ITIL 4 change enablement"
+                },
+                {
+                  "id": "6.12",
+                  "title": "EXIT GATE — every item above present before leaving this subtab",
+                  "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    },
+    {
+      "order": 5,
+      "label": "Deployment Strategy & Rollout",
+      "page": "Workshop/design/10_deployment/05_deployment-strategy-and-rollout.html",
+      "title": "Deployment Strategy & Rollout",
+      "lead": "",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Strategy & execution",
+          "title": "Strategy & execution",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Strategy",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Change Control & Release Governance gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "DEPLOYMENT STRATEGY CHOSEN (ADR)",
+                  "condition": "Pick one and write it down: rolling (replace instances gradually), blue-green (two environments, instant switch), or canary (≤ 10% of users first, expand on healthy signals). Stored as an architecture decision record.",
+                  "citation": ""
+                },
+                {
+                  "id": "1.3",
+                  "title": "FEATURE FLAGS LIFECYCLE",
+                  "condition": "Flags gate risky releases. Every flag has an owner and a removal date; stale flags are deleted in the same sprint they expire — never left as permanent branches in code",
+                  "citation": "Fowler feature toggles · OpenFeature"
+                },
+                {
+                  "id": "1.4",
+                  "title": "STRATEGY EXECUTED AS WRITTEN",
+                  "condition": "Rolling, blue-green or canary runs exactly as 1.2 decided — no improvising the rollout shape at deploy time",
+                  "citation": "ITIL 4 deployment management"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ITIL APPROACH NAMED",
+                  "condition": "The chosen strategy is mapped to an ITIL deployment approach: phased, continuous delivery, big bang or pull",
+                  "citation": "ITIL 4 deployment management"
+                },
+                {
+                  "id": "1.6",
+                  "title": "DEPLOYMENT AUTOMATED",
+                  "condition": "Deploys run from the pipeline with no manual steps; only authorised, pipeline-installed software reaches production",
+                  "citation": "ITIL 4 · ISO 27001 A.8.19"
+                },
+                {
+                  "id": "1.7",
+                  "title": "CANARY PROMOTE / ABORT ON METRICS",
+                  "condition": "Canary compares error rate, p99 latency and one business signal with the old version; promote and abort thresholds written down",
+                  "citation": "Google SRE Workbook — industry practice"
+                },
+                {
+                  "id": "1.8",
+                  "title": "PROGRESSIVE STAGES + BAKE TIME",
+                  "condition": "Rollout stages written (e.g. 1% → 10% → 50% → 100%) with a minimum wait at each stage before moving on",
+                  "citation": "Google SRE Workbook canarying · ITIL 4 phased deployment"
+                },
+                {
+                  "id": "1.9",
+                  "title": "CANARY SIZE + DURATION",
+                  "condition": "Canary size (Example: 5% of traffic) and duration (Example: 30 minutes or ≥ 1,000 requests, whichever is later) written",
+                  "citation": "Google SRE Workbook canarying"
+                },
+                {
+                  "id": "1.10",
+                  "title": "ERROR BUDGET GATES RELEASES",
+                  "condition": "When the error budget for a service is spent, feature releases pause until reliability recovers; only fixes ship",
+                  "citation": "Google SRE Workbook error budget policy"
+                },
+                {
+                  "id": "1.11",
+                  "title": "AUTOMATED CANARY ANALYSIS",
+                  "condition": "Canary steps promote or abort automatically on error-rate and latency metrics compared to the baseline",
+                  "citation": "progressive delivery (Argo Rollouts / Flagger analysis)"
+                },
+                {
+                  "id": "1.12",
+                  "title": "FLAG STANDARD",
+                  "condition": "Feature flags evaluated through a vendor-neutral API so the flag provider can change",
+                  "citation": "CNCF OpenFeature spec"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Execution controls",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "TARGET ENVIRONMENT READY",
+                  "condition": "Before a deploy: capacity, config values, secrets and dependencies present in the target environment",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 prepare the operational environment"
+                },
+                {
+                  "id": "2.2",
+                  "title": "DEPLOY ORDER ACROSS COMPONENTS",
+                  "condition": "Order written: database change → API → web → Android; a provider always ships before the consumers that need it",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 · ITIL 4 release management"
+                },
+                {
+                  "id": "2.3",
+                  "title": "ONE DEPLOY AT A TIME PER ENVIRONMENT",
+                  "condition": "The pipeline locks an environment during a deploy so two releases never overlap",
+                  "citation": "ITIL 4 change schedule · NIST SP 800-53 CM-3"
+                },
+                {
+                  "id": "2.4",
+                  "title": "IMMUTABLE DEPLOYMENTS",
+                  "condition": "Running instances are never patched in place; every change ships as a new artifact that replaces the old one",
+                  "citation": "NIST SP 800-190 §4.4 · 12-Factor V"
+                },
+                {
+                  "id": "2.5",
+                  "title": "DEPLOY EVENTS LOGGED",
+                  "condition": "Each deploy logged with version, who, when and target; a marker appears on monitoring dashboards",
+                  "citation": "ISO/IEC 27001 A.8.19 audit log · NIST SP 800-53 AU-2"
+                },
+                {
+                  "id": "2.6",
+                  "title": "CAPACITY DURING ROLLOUT",
+                  "condition": "Spare capacity exists while old and new instances run side by side; the rollout never drops below the serving minimum",
+                  "citation": "ISO/IEC 27001 A.8.6"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Android release",
+          "title": "Android release",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Android release",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "MOBILE STAGED ROLLOUT",
+                  "condition": "App-store releases start at a staged percentage ≤ 10%, hold for a review window, then expand. Kill-switch and forced-update policy written; store review delay is planned, not discovered",
+                  "citation": "Google Play staged rollouts"
+                },
+                {
+                  "id": "3.2",
+                  "title": "APP BUNDLE + PLAY APP SIGNING",
+                  "condition": "Android builds ship as an app bundle (AAB); Google holds the app signing key; the upload key (RSA ≥ 2048) sits in a secrets manager",
+                  "citation": "Google Play"
+                },
+                {
+                  "id": "3.3",
+                  "title": "versionCode ALWAYS INCREASES",
+                  "condition": "Every upload has a higher versionCode; versionName follows the release version",
+                  "citation": "Google Play"
+                },
+                {
+                  "id": "3.4",
+                  "title": "TESTING TRACKS IN ORDER",
+                  "condition": "Internal → closed → open → production; a build moves up only after the track’s checks pass",
+                  "citation": "Google Play"
+                },
+                {
+                  "id": "3.5",
+                  "title": "HALT IS NOT ROLLBACK",
+                  "condition": "Halting a staged rollout stops new installs only; users who got the build keep it. The fix is a new build with a higher versionCode",
+                  "citation": "Google Play"
+                },
+                {
+                  "id": "3.6",
+                  "title": "ANDROID VITALS GATE",
+                  "condition": "Rollout widens only while user-perceived crash rate stays below 1.09% and ANR rate below 0.47%",
+                  "citation": "Android vitals"
+                },
+                {
+                  "id": "3.7",
+                  "title": "IN-APP UPDATES + MINIMUM VERSION",
+                  "condition": "Immediate (forced) or flexible update chosen per release; a minimum supported app version is enforced by the backend",
+                  "citation": "Google Play In-app Updates"
+                },
+                {
+                  "id": "3.8",
+                  "title": "PRE-LAUNCH REPORT REVIEWED",
+                  "condition": "The Play Console pre-launch report (crashes, accessibility, security warnings on real devices) is reviewed before production rollout",
+                  "citation": "Google Play pre-launch report"
+                },
+                {
+                  "id": "3.9",
+                  "title": "MANAGED PUBLISHING FOR TIMED RELEASES",
+                  "condition": "When go-live must match a date or a backend change, managed publishing holds the approved update until it is released by hand",
+                  "citation": "Google Play managed publishing"
+                },
+                {
+                  "id": "3.10",
+                  "title": "PLAY TARGET API LEVEL",
+                  "condition": "New apps and updates target API 36 (Android 16) from 31 Aug 2026; the release plan tracks the next yearly deadline",
+                  "citation": "Google Play target API policy"
+                },
+                {
+                  "id": "3.11",
+                  "title": "CRITICAL UPDATE PATH",
+                  "condition": "Immediate in-app update flow designed for critical fixes; minimum supported version enforced by the server",
+                  "citation": "Play in-app updates API"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Data & runtime",
+          "title": "Data & runtime",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Migrations",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "MIGRATIONS TESTED, BACKUP TAKEN",
+                  "condition": "Forward and rollback scripts run on a production-shaped copy; a fresh backup exists as the restore point",
+                  "citation": "Fowler parallel change · NIST SP 800-34"
+                },
+                {
+                  "id": "4.2",
+                  "title": "FORWARD MIGRATION IS REPEATABLE",
+                  "condition": "Runs with 0 errors on an empty database and on a copy of production data. Applied once, recorded in a migrations ledger",
+                  "citation": "Liquibase documentation · IEEE 828-2012"
+                },
+                {
+                  "id": "4.3",
+                  "title": "ORDER: MIGRATE BEFORE CODE, NEVER TOGETHER",
+                  "condition": "Old code must run against the new schema during the deploy window — so schema changes are backward compatible",
+                  "citation": "add columns first, remove them in a later release"
+                },
+                {
+                  "id": "4.4",
+                  "title": "MIGRATIONS RUN AS ONE-OFF TASKS",
+                  "condition": "Migrations run as a separate admin process against the same release and config, not inside app start-up",
+                  "citation": "12-Factor XII"
+                },
+                {
+                  "id": "4.5",
+                  "title": "MIGRATIONS ON BIG TABLES BATCHED + LOCK-SAFE",
+                  "condition": "Backfills on tables over 1 million rows run in batches of ≤ 10,000 rows, indexes built online, lock timeouts set, so a migration never blocks live traffic",
+                  "citation": "ISO/IEC 27001 A.8.32 · industry practice"
+                },
+                {
+                  "id": "4.6",
+                  "title": "MIGRATED DATA VERIFIED",
+                  "condition": "Row counts and checksums compared before and after; data integrity kept through the deploy",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · NIST SP 800-53 SI-7"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Zero-downtime",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "BACKWARD-COMPATIBLE CONTRACTS",
+                  "condition": "The API keeps working for the previous app version during rollout; removals wait for the deprecation window",
+                  "citation": "SemVer 2.0.0 · RFC 9745"
+                },
+                {
+                  "id": "5.2",
+                  "title": "HEALTH ENDPOINTS",
+                  "condition": "Liveness and readiness endpoints exist and are wired to the platform so broken instances are taken out automatically",
+                  "citation": "Kubernetes documentation — liveness and readiness probes"
+                },
+                {
+                  "id": "5.3",
+                  "title": "HEALTH CHECKS GREEN BEFORE TRAFFIC",
+                  "condition": "Readiness endpoint answers before the instance joins rotation. A not-ready instance receives no users",
+                  "citation": "Kubernetes documentation — readiness probes"
+                },
+                {
+                  "id": "5.4",
+                  "title": "CONNECTION DRAINING",
+                  "condition": "On shutdown, in-flight requests finish (or are retried elsewhere) before the process dies — no cut-off mid-response.",
+                  "citation": ""
+                },
+                {
+                  "id": "5.5",
+                  "title": "FEATURE FLAGS REMOVE CLEANLY",
+                  "condition": "When a flag expires it is deleted with its dead branches — the code returns to one path. Stale flags are treated as bugs",
+                  "citation": "Fowler feature toggles · OpenFeature"
+                },
+                {
+                  "id": "5.6",
+                  "title": "STATELESS PROCESSES",
+                  "condition": "No user state kept in process memory or local disk; sessions live in a backing store, so any instance can be replaced",
+                  "citation": "12-Factor VI"
+                },
+                {
+                  "id": "5.7",
+                  "title": "STARTUP ≤ 10 S",
+                  "condition": "Instances are ready to serve ≤ 10 s after start so rollouts and rollbacks finish within the deploy window",
+                  "citation": "12-Factor IX"
+                },
+                {
+                  "id": "5.8",
+                  "title": "FLAG CHANGES CONTROLLED + AUDITED",
+                  "condition": "Turning a production flag on or off is logged with who and why, and follows the change rules for its risk level",
+                  "citation": "NIST SP 800-53 CM-3 / CM-5 · ITIL 4"
+                },
+                {
+                  "id": "5.9",
+                  "title": "ERROR — BIG-BANG MIGRATION",
+                  "condition": "Schema change and code change shipped together with no expand-contract step",
+                  "citation": "Fowler parallel change"
+                },
+                {
+                  "id": "5.10",
+                  "title": "ERROR — 100% ROLLOUT ON DAY ONE",
+                  "condition": "Mobile release sent to all users without staged percentage",
+                  "citation": "Google Play staged rollouts"
+                },
+                {
+                  "id": "5.11",
+                  "title": "EXIT GATE — every item above present before leaving this subtab",
+                  "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    },
+    {
+      "order": 6,
+      "label": "Rollback, Recovery & Verification",
+      "page": "Workshop/design/10_deployment/06_rollback-recovery-and-verification.html",
+      "title": "Rollback, Recovery & Verification",
+      "lead": "",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Rollback",
+          "title": "Rollback",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Rollback",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Deployment Strategy & Rollout gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "ROLLBACK METHOD DEFINED PER STRATEGY",
+                  "condition": "How the previous version comes back: redeploy previous artifact, flip traffic back, or roll the store release. Written before the first deploy, not during the incident",
+                  "citation": "Google SRE Workbook · ITIL 4"
+                },
+                {
+                  "id": "1.3",
+                  "title": "ROLLBACK SCRIPT EXISTS",
+                  "condition": "Every migration has its reverse. If the reverse does not exist (data-destructive change), the backup from Rollout 4.1 is the rollback — stated explicitly.",
+                  "citation": ""
+                },
+                {
+                  "id": "1.4",
+                  "title": "ROLLBACK TRIGGER ARMED",
+                  "condition": "The concrete numbers that force a rollback are known in advance: error-rate spike, latency breach, smoke failure — and someone is authorized to pull it",
+                  "citation": "Google SRE Workbook — canarying releases"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ROLLBACK REHEARSED PER RELEASE TYPE",
+                  "condition": "Rollback tried on staging for each release type and timed",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "1.6",
+                  "title": "FIX-FORWARD RULE",
+                  "condition": "When rollback is impossible (data-destructive change, store build), the fix-forward path and its owner are written",
+                  "citation": "ISO/IEC 20000-1 · Google Play"
+                },
+                {
+                  "id": "1.7",
+                  "title": "PREVIOUS RELEASE KEPT",
+                  "condition": "Previous artifact and its config kept ready to redeploy",
+                  "citation": "NIST CM-2(3) · 12-Factor V"
+                },
+                {
+                  "id": "1.8",
+                  "title": "ROLLBACK DATA-SAFE",
+                  "condition": "The previous version can still read data written by the new one (expand / contract), so going back loses nothing",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · ISO/IEC 27001 A.8.19"
+                },
+                {
+                  "id": "1.9",
+                  "title": "CONFIG + INFRASTRUCTURE ROLLBACK",
+                  "condition": "Config, secrets and infrastructure-as-code changes have a reverse path too, not only the application",
+                  "citation": "NIST SP 800-53 CM-2(3) · IEEE 828"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Rollback decision",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "ROLLBACK FIRST, DEBUG LATER",
+                  "condition": "If a release is suspect, restore service first and investigate after; a time limit for the decision is written",
+                  "citation": "Google SRE Workbook"
+                },
+                {
+                  "id": "2.2",
+                  "title": "AUTOMATIC ROLLBACK ON GATE FAILURE",
+                  "condition": "A failed health check, canary analysis or smoke test rolls back without waiting for a human",
+                  "citation": "Google SRE Workbook · ITIL 4 deployment management"
+                },
+                {
+                  "id": "2.3",
+                  "title": "FLAG OFF AS FIRST LEVER",
+                  "condition": "For flagged features, turning the flag off is tried before a full redeploy",
+                  "citation": "ITIL 4 release management"
+                },
+                {
+                  "id": "2.4",
+                  "title": "ROLLBACK RECORDED AS A CHANGE",
+                  "condition": "Every rollback is logged on the change record with time, reason and who decided",
+                  "citation": "ISO/IEC 20000-1 §8.5.1 · ITIL 4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Recovery & continuity",
+          "title": "Recovery & continuity",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Business impact & plan",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "BUSINESS IMPACT ANALYSIS",
+                  "condition": "Critical services listed; maximum tolerable downtime (MTD) for each signed by its owner",
+                  "citation": "NIST SP 800-34 · ISO 22301 §8.2.2"
+                },
+                {
+                  "id": "3.2",
+                  "title": "RTO + RPO SET",
+                  "condition": "Recovery time objective shorter than the MTD; recovery point objective set for each data store",
+                  "citation": "NIST SP 800-34 · ISO/IEC 27031"
+                },
+                {
+                  "id": "3.3",
+                  "title": "CONTINGENCY PLAN WRITTEN",
+                  "condition": "Recovery plan with roles, contacts, steps and order of recovery",
+                  "citation": "NIST SP 800-34 · CP-2 · ISO 27001 A.5.30"
+                },
+                {
+                  "id": "3.4",
+                  "title": "DISRUPTION SCENARIOS",
+                  "condition": "Scenarios listed and rated: region or provider outage, ransomware, data corruption, signing-key or credential compromise, bad release",
+                  "citation": "ISO 22301 §8.2.3 · NIST SP 800-34 step 2"
+                },
+                {
+                  "id": "3.5",
+                  "title": "RECOVERY STRATEGY PER SERVICE",
+                  "condition": "Each service has a chosen strategy — backup-restore, standby, or active-active — that can meet its RTO and RPO",
+                  "citation": "ISO 22301 §8.3 · ISO/IEC 27031 · NIST SP 800-34 step 4"
+                },
+                {
+                  "id": "3.6",
+                  "title": "PLAN ACTIVATION + COMMUNICATION",
+                  "condition": "Who declares a disaster, how people are notified, and who talks to users and stakeholders is written",
+                  "citation": "NIST SP 800-34 activation phase · ISO 22301 §8.4.3"
+                },
+                {
+                  "id": "3.7",
+                  "title": "MAJOR INCIDENT PROCEDURE",
+                  "condition": "A major-incident path with roles (incident lead, communications, scribe) and escalation exists",
+                  "citation": "ISO/IEC 20000-1 §8.6.1 · ISO/IEC 27001 A.5.26 · ITIL 4"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Backup & DR",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "BACKUPS MEET THE RPO",
+                  "condition": "Backup frequency meets the RPO; backups encrypted and stored in another location",
+                  "citation": "ISO 27001 A.8.13 · NIST CP-9"
+                },
+                {
+                  "id": "4.2",
+                  "title": "RESTORE TESTED",
+                  "condition": "A restore is run every 90 days and timed against the RTO",
+                  "citation": "NIST CP-4 · SP 800-34"
+                },
+                {
+                  "id": "4.3",
+                  "title": "REDUNDANCY",
+                  "condition": "Failover or redundant instances exist where the availability target needs them",
+                  "citation": "ISO 27001 A.8.14"
+                },
+                {
+                  "id": "4.4",
+                  "title": "RECOVER TO A KNOWN SECURE STATE",
+                  "condition": "After an incident the system is rebuilt from the baseline and verified before reopening",
+                  "citation": "NIST CP-10"
+                },
+                {
+                  "id": "4.5",
+                  "title": "EXERCISE SCHEDULE + PLAN MAINTENANCE",
+                  "condition": "DR exercises scheduled; the plan is updated after each exercise and after major changes",
+                  "citation": "NIST SP 800-34 · ISO 22301 §8.5"
+                },
+                {
+                  "id": "4.6",
+                  "title": "BACKUP COVERAGE + RETENTION",
+                  "condition": "Backups cover every data store, uploaded files, config, infrastructure state and key material (including the Android upload key); retention period set",
+                  "citation": "ISO/IEC 27001 A.8.13 · NIST SP 800-53 CP-9"
+                },
+                {
+                  "id": "4.7",
+                  "title": "BACKUPS IMMUTABLE + SEPARATE ACCESS",
+                  "condition": "At least one backup copy cannot be changed or deleted and uses credentials separate from production",
+                  "citation": "NIST SP 800-53 CP-9(3) / CP-9(8) · ISO/IEC 27001 A.8.13"
+                },
+                {
+                  "id": "4.8",
+                  "title": "BACKUP INTEGRITY CHECKED",
+                  "condition": "Backups are checked for completeness and corruption every 7 days",
+                  "citation": "NIST SP 800-53 CP-9(1)"
+                },
+                {
+                  "id": "4.9",
+                  "title": "ALTERNATE STORAGE + PROCESSING SITE",
+                  "condition": "A second region or site is named for backups and, where the RTO needs it, for running the service",
+                  "citation": "NIST SP 800-53 CP-6 / CP-7"
+                },
+                {
+                  "id": "4.10",
+                  "title": "DEPENDENCY RECOVERY",
+                  "condition": "Recovery covers outside dependencies — DNS, email, payment, identity provider — with their SLAs and fallback",
+                  "citation": "NIST SP 800-53 CP-8 · ISO 22301 §8.3 · ISO/IEC 27001 A.5.30"
+                },
+                {
+                  "id": "4.11",
+                  "title": "IMMUTABLE BACKUP COPY",
+                  "condition": "At least one backup copy is immutable or offline so ransomware cannot delete it (3-2-1-1-0 rule)",
+                  "citation": "CISA ransomware guide · NIST SP 800-209"
+                },
+                {
+                  "id": "4.12",
+                  "title": "RECOVERY ORDER",
+                  "condition": "Order in which services, data stores and dependencies are restored is written down",
+                  "citation": "ISO 22301 · NIST SP 800-34"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "People & security",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "CONTINGENCY TRAINING",
+                  "condition": "Everyone with a recovery role is trained on it and refreshed every 12 months",
+                  "citation": "NIST SP 800-53 CP-3"
+                },
+                {
+                  "id": "5.2",
+                  "title": "SECURITY KEPT DURING DISRUPTION",
+                  "condition": "Security controls stay in force during recovery; any temporary exception is approved and removed afterwards",
+                  "citation": "ISO/IEC 27001 A.5.29"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Verification & handover",
+          "title": "Verification & handover",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Verification",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "SMOKE LIST DEFINED",
+                  "condition": "The 3–5 clicks that prove the release works: login, core flow, one write. Named before the deploy so anyone can run it",
+                  "citation": "ISO/IEC/IEEE 29119-2 · Google SRE"
+                },
+                {
+                  "id": "6.2",
+                  "title": "WATCH WINDOW PLANNED",
+                  "condition": "A named person is planned to watch error rate and latency for 30 minutes. Nobody walks away right after clicking deploy",
+                  "citation": "Google SRE Workbook"
+                },
+                {
+                  "id": "6.3",
+                  "title": "SMOKE RUN ON PRODUCTION PLANNED",
+                  "condition": "The pre-declared smoke checks are planned to run and pass on the real environment, not just staging",
+                  "citation": "ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "6.4",
+                  "title": "SUCCESS CHECKED AGAINST ACCEPTANCE CRITERIA",
+                  "condition": "Deployment success measured against the release acceptance criteria; a failed release is reversed or remediated",
+                  "citation": "ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "6.5",
+                  "title": "TRANSITION RESULTS RECORD DEFINED",
+                  "condition": "Where the outcome and any problems met during the transition will be recorded is defined",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10"
+                },
+                {
+                  "id": "6.6",
+                  "title": "AUTOMATED POST-DEPLOY CHECKS",
+                  "condition": "Smoke and synthetic checks run automatically right after each deploy and keep running afterwards",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · Google SRE Workbook"
+                },
+                {
+                  "id": "6.7",
+                  "title": "DEPLOYED VERSION CHECK DEFINED",
+                  "condition": "The version running in production is planned to be checked to be exactly the approved one, on every instance",
+                  "citation": "IEEE 828 status accounting · NIST SP 800-53 CM-8"
+                },
+                {
+                  "id": "6.8",
+                  "title": "SLO CHECK AFTER RELEASE DEFINED",
+                  "condition": "Service level objectives are planned to be compared before and after the release; a drop counts as a failed change",
+                  "citation": "Google SRE Workbook · ISO/IEC 20000-1 §8.3.3"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Handover & learning",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "HANDOVER TO OPERATIONS",
+                  "condition": "Runbook, monitoring, on-call and support ready; operators and users trained",
+                  "citation": "ISO/IEC/IEEE 12207 · ISO/IEC 20000-1"
+                },
+                {
+                  "id": "7.2",
+                  "title": "EARLY-LIFE SUPPORT",
+                  "condition": "A named owner gives extra support for 14 days after release",
+                  "citation": "ITIL"
+                },
+                {
+                  "id": "7.3",
+                  "title": "DORA METRICS DEFINED",
+                  "condition": "Measurement defined for deployment frequency, change lead time, change fail rate, failed-deployment recovery time and rework rate tracked to improve — not to rank teams",
+                  "citation": "DORA"
+                },
+                {
+                  "id": "7.4",
+                  "title": "RELEASE CLOSED BY OWNER",
+                  "condition": "The release is formally closed by its owner once early-life support ends and acceptance is confirmed",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 · ITIL 4 release management"
+                },
+                {
+                  "id": "7.5",
+                  "title": "BLAMELESS POST-INCIDENT REVIEW",
+                  "condition": "Every failed release or recovery gets a blameless review; actions feed the plans and checkpoints",
+                  "citation": "ISO/IEC 27001 A.5.27 · ISO/IEC 20000-1 §10.2 · Google SRE Workbook"
+                },
+                {
+                  "id": "7.6",
+                  "title": "ERROR — UNTESTED BACKUPS",
+                  "condition": "Backups taken but never restored",
+                  "citation": "NIST SP 800-34"
+                },
+                {
+                  "id": "7.7",
+                  "title": "ERROR — ROLLBACK THAT BREAKS DATA",
+                  "condition": "Code rolled back after a non-backward-compatible migration",
+                  "citation": "Fowler parallel change"
+                },
+                {
+                  "id": "7.8",
+                  "title": "EXIT GATE — every item above present before leaving this subtab",
+                  "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    },
+    {
+      "order": 7,
+      "label": "Deployment Lock",
+      "page": "Workshop/design/10_deployment/07_deployment-lock.html",
+      "title": "Deployment Lock",
+      "lead": "",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Readiness & evidence",
+          "title": "Readiness & evidence",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Readiness",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Rollback, Recovery & Verification gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "ALL THREE ENVIRONMENTS READY",
+                  "condition": "Local, staging and production exist with data rules and deploy permissions from the Environments subtab in force",
+                  "citation": "IEEE 1028-2008 · ISO/IEC 27001:2022 A.8.31"
+                },
+                {
+                  "id": "1.3",
+                  "title": "ROLLBACK PROVEN, NOT JUST WRITTEN",
+                  "condition": "A rollback was executed once on staging and timed. Untested rollback plans are not rollback plans",
+                  "citation": "Google SRE Workbook · NIST SP 800-34"
+                },
+                {
+                  "id": "1.4",
+                  "title": "CONFIG AND SECRETS WIRED PER ENVIRONMENT",
+                  "condition": "Environment variables and secrets manager entries exist for staging and production; nothing hardcoded",
+                  "citation": "Twelve-Factor App III · OWASP Secrets Management Cheat Sheet"
+                },
+                {
+                  "id": "1.5",
+                  "title": "STRATEGY + MOBILE ROLLOUT PLAN RECORDED",
+                  "condition": "Deploy strategy ADR written (Rollout 1.2) and, for app-store builds, staged rollout percentages and kill-switch decided.",
+                  "citation": ""
+                },
+                {
+                  "id": "1.6",
+                  "title": "BASELINE RECORDED PER ENVIRONMENT",
+                  "condition": "Approved baseline exists for staging and production",
+                  "citation": "NIST CM-2"
+                },
+                {
+                  "id": "1.7",
+                  "title": "PRODUCTION ACCESS LOCKED",
+                  "condition": "Only the pipeline and the break-glass group can change production",
+                  "citation": "NIST CM-5"
+                },
+                {
+                  "id": "1.8",
+                  "title": "MONITORING + ALERTS LIVE",
+                  "condition": "Dashboards, alerts and log collection run in production before the first release, not after",
+                  "citation": "ISO/IEC 27001 A.8.16 · ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "1.9",
+                  "title": "ON-CALL + RUNBOOKS IN PLACE",
+                  "condition": "On-call rota staffed; runbooks for deploy, rollback, restore and failover exist and were followed once by someone other than their author",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 · NIST SP 800-53 CP-3"
+                },
+                {
+                  "id": "1.10",
+                  "title": "UPSTREAM DESIGN LOCKS PASSED",
+                  "condition": "The design locks deployment depends on — Security, Database schema, Non-functional, Observability — are locked; their targets (RTO, RPO, SLOs, controls) are the ones used here",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 inputs"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Evidence",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "SIGNED ARTIFACT END-TO-END CHECK PLANNED",
+                  "condition": "One artifact is planned to be built, signed, provenance-checked and deployed on staging before first release",
+                  "citation": "SLSA · NIST CM-14"
+                },
+                {
+                  "id": "2.2",
+                  "title": "RESTORE DRILL PLANNED",
+                  "condition": "A restore drill that must meet the RTO and RPO is scheduled before first release",
+                  "citation": "NIST CP-4 · SP 800-34"
+                },
+                {
+                  "id": "2.3",
+                  "title": "ALL SUBTAB EXIT GATES PASSED",
+                  "condition": "The exit gates of Overview, Environments, Build Pipeline, Change Control, Rollout and Recovery are all ticked",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                },
+                {
+                  "id": "2.4",
+                  "title": "EVIDENCE INDEX",
+                  "condition": "One index linking every piece of evidence: records, pipeline runs, drill results",
+                  "citation": "ISO/IEC 20000-1 documented information"
+                },
+                {
+                  "id": "2.5",
+                  "title": "PRODUCTION REHEARSAL PLANNED",
+                  "condition": "A full dress rehearsal on staging is planned using the exact production procedure: pipeline, migration, strategy, smoke, watch window",
+                  "citation": "ISO/IEC 20000-1 §8.5.3 · ISO/IEC/IEEE 12207 §6.4.10"
+                },
+                {
+                  "id": "2.6",
+                  "title": "FIRST BUILD THROUGH INTERNAL TRACK PLANNED",
+                  "condition": "For Android: one signed AAB is planned to pass the internal testing track and the pre-launch report before production is attempted",
+                  "citation": "Google Play"
+                },
+                {
+                  "id": "2.7",
+                  "title": "DR TABLETOP EXERCISE SCHEDULED",
+                  "condition": "The recovery team is scheduled to walk through one disruption scenario end to end; gaps fed back into the plan",
+                  "citation": "NIST SP 800-53 CP-4 · ISO 22301 §8.5"
+                },
+                {
+                  "id": "2.8",
+                  "title": "SECURITY ASSESSMENT ON STAGING PLANNED",
+                  "condition": "Security testing of the deployed system on staging is planned — scans, configuration review, penetration test where risk requires — done with findings triaged",
+                  "citation": "NIST SP 800-53 CA-2 · ISO/IEC 27001 A.8.29"
+                },
+                {
+                  "id": "2.9",
+                  "title": "PRODUCTION READINESS REVIEW",
+                  "condition": "A readiness review covers architecture, capacity, monitoring, failure modes and on-call; open items tracked",
+                  "citation": "Google SRE production readiness review — industry practice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Baseline & assurance",
+          "title": "Baseline & assurance",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Baseline",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "DESIGN BASELINE IDENTIFIED",
+                  "condition": "The locked deployment design gets a baseline ID, version and date, is tagged in git and stored read-only",
+                  "citation": "IEEE 828 baseline establishment · NIST SP 800-53 CM-2"
+                },
+                {
+                  "id": "3.2",
+                  "title": "BASELINE AUDIT BEFORE LOCK",
+                  "condition": "Functional audit (every checkpoint has its evidence) and physical audit (the files and records listed actually exist) done before the baseline is approved",
+                  "citation": "IEEE 828 configuration audits"
+                },
+                {
+                  "id": "3.3",
+                  "title": "REQUIREMENTS TRACED",
+                  "condition": "Each deployment-related requirement (availability, RTO, RPO, security, store) traces to the checkpoints that meet it; untraced requirements are gaps",
+                  "citation": "ISO/IEC/IEEE 12207 traceability · ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "3.4",
+                  "title": "“TO CHECK” CLAUSES RESOLVED",
+                  "condition": "Every register clause marked “To check” is confirmed against the primary text, or the checkpoint is flagged as secondary-source",
+                  "citation": "house rule · governance"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Review & actions",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "INDEPENDENT DESIGN REVIEW",
+                  "condition": "Someone who did not write the deployment design reviews it against this checklist; findings recorded and closed",
+                  "citation": "IEEE 1028 software reviews · ISO/IEC 20246"
+                },
+                {
+                  "id": "4.2",
+                  "title": "PLAN OF ACTION + MILESTONES",
+                  "condition": "Every open weakness has an owner, a fix plan and a due date in one tracked list",
+                  "citation": "NIST SP 800-53 CA-5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Decision & after lock",
+          "title": "Decision & after lock",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Decision",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "GO / NO-GO BY A NAMED AUTHORITY",
+                  "condition": "Decision recorded by someone who is not the implementer",
+                  "citation": "ITIL 4 · NIST CM-3"
+                },
+                {
+                  "id": "5.2",
+                  "title": "RESIDUAL RISKS ACCEPTED",
+                  "condition": "Open risks listed, each with a named person who accepts it",
+                  "citation": "ISO 27001 §6.1.3"
+                },
+                {
+                  "id": "5.3",
+                  "title": "WAIVER PATH",
+                  "condition": "Who may waive a non-blocking gap, its expiry date and tracking ticket",
+                  "citation": "industry practice"
+                },
+                {
+                  "id": "5.4",
+                  "title": "AUTHORISATION BASIS RECORDED",
+                  "condition": "The Go decision records what it was based on: evidence index, assessment results, accepted risks, open action list",
+                  "citation": "NIST SP 800-53 CA-6 · NIST SP 800-37 authorize step"
+                },
+                {
+                  "id": "5.5",
+                  "title": "STAKEHOLDER SIGN-OFF",
+                  "condition": "Product owner, operations and security sign the lock; the release can then go to production",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.10 stakeholder acceptance · ISO/IEC 20000-1 §8.5.3"
+                },
+                {
+                  "id": "5.6",
+                  "title": "LOCK COMMUNICATED",
+                  "condition": "The lock, its baseline ID and the change rules from now on are announced to everyone who deploys or operates",
+                  "citation": "ITIL 4 release management · IEEE 828"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "After lock",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "CHANGES AFTER LOCK",
+                  "condition": "Any change after lock goes through change control and updates the baseline",
+                  "citation": "NIST CM-3 · IEEE 828"
+                },
+                {
+                  "id": "6.2",
+                  "title": "REVIEW DATES SCHEDULED",
+                  "condition": "Baseline audit, production access review and DR exercise dates set",
+                  "citation": "NIST CM-2(1) · CM-5(5) · CP-4"
+                },
+                {
+                  "id": "6.3",
+                  "title": "MEASUREMENT BASELINE PLANNED",
+                  "condition": "Capture of first values of the DORA metrics and release success rate recorded, so later releases can be compared",
+                  "citation": "DORA · ISO/IEC 20000-1 §9.1"
+                },
+                {
+                  "id": "6.4",
+                  "title": "CONTINUOUS MONITORING STRATEGY",
+                  "condition": "What is watched after lock — drift, vulnerabilities, access, backups, certificates — how often, and who reviews it",
+                  "citation": "NIST SP 800-53 CA-7 · NIST SP 800-137"
+                },
+                {
+                  "id": "6.5",
+                  "title": "RE-LOCK TRIGGERS",
+                  "condition": "Events that reopen the lock are written: new platform or provider, new environment, new release type, major incident, standard revision",
+                  "citation": "NIST SP 800-37 ongoing authorization · IEEE 828"
+                },
+                {
+                  "id": "6.6",
+                  "title": "ERROR — LOCK WITHOUT DRILLS SCHEDULED",
+                  "condition": "Design locked while restore and rollback drills have no date",
+                  "citation": "NIST SP 800-53 CP-4"
+                },
+                {
+                  "id": "6.7",
+                  "title": "ERROR — BASELINE NOT TAGGED",
+                  "condition": "Locked plans not tagged, so the approved version cannot be found",
+                  "citation": "IEEE 828"
+                },
+                {
+                  "id": "6.8",
+                  "title": "EXIT GATE — every item above present before the first production release",
+                  "condition": "Last ID in this subtab. Missing any item = Deployment Design is not locked",
+                  "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    }
+  ]
+}
