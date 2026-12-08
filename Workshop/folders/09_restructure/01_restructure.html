@@ -1,0 +1,231 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Folders · Restructure · Restructure</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../../workshop.css">
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("workshop-embedded");</script>
+
+<section id="fld-restructure" class="page visible" role="tabpanel">
+  <h1>Folders — Restructure</h1>
+  <p class="lead">Moving an existing repository into this folder structure: every file counted, duplicates reduced to one copy, files moved one top-level area per batch with their history kept, every reference fixed and the result verified by the checker before Folder Lock. A new project marks this tab not applicable.</p>
+  <div class="section-divider"><span>Folder syntax</span></div>
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Syntax</div><h4>Restructure records</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .75rem;">Names are defaults, roles are fixed. Every record is JSON so the checker and a JSON viewer read the same file. Flow: Inventory → Findings → Duplicates → Move map → Batches (move-only commit, then references) → Links → Verification → Folder Lock.</p><pre style="font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.65;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;overflow-x:auto;margin:0;">tools/structure/                              <span style="color:var(--fg-muted);"># the standard, copied from the Folders tab</span>&#10;├── structure.json                            <span style="color:var(--fg-muted);"># tailored manifest; tailoredFrom = master version</span>&#10;├── structure.schema.json                     <span style="color:var(--fg-muted);"># validates structure.json</span>&#10;└── [checker]                                 <span style="color:var(--fg-muted);"># compares the repository with structure.json, JSON output</span>&#10;&#10;docs/restructure/YYYY-MM-DD/                  <span style="color:var(--fg-muted);"># one folder per restructure run</span>&#10;├── inventory.json                            <span style="color:var(--fg-muted);"># every tracked file: path, bytes, SHA-256, last commit</span>&#10;├── findings.json                             <span style="color:var(--fg-muted);"># checker output before the move: rule, path, action</span>&#10;├── duplicates.json                           <span style="color:var(--fg-muted);"># identical-file groups: hash, canonical copy, decision</span>&#10;├── move-map.json                             <span style="color:var(--fg-muted);"># old path → new path, action, reason, batch, approver</span>&#10;├── verification.json                         <span style="color:var(--fg-muted);"># checker output after the move, counts, hash comparison</span>&#10;└── restructure-record.json                   <span style="color:var(--fg-muted);"># owner, batches, pull requests, move commits, sign-off</span>&#10;&#10;.git-blame-ignore-revs                        <span style="color:var(--fg-muted);"># move-only commits, 1 SHA per line with a comment</span></pre></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before any file is moved</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Inventory</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Every file counted before anything changes</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Findings</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The checker compares the repository with the manifest</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Duplicates</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">One copy of each file, every reference pointed to it</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Move plan</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Old path to new path, one area per batch</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl6').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 6</div>
+      <strong style="display:block;margin-bottom:.35rem;">Execute</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Move with history, then fix every reference</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl7').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 7</div>
+      <strong style="display:block;margin-bottom:.35rem;">Verification</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Proof that nothing was lost or broken</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('fld-restructure-lvl8').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 8</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Mistakes checked, then sign-off</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="fld-restructure-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; EXISTING REPOSITORY IN SCOPE</strong><div class="sub">The repository holds 1 or more tracked files created before this folder structure was adopted; a new project marks this tab not applicable with a one-line reason (ISO/IEC/IEEE 14764:2022 preventive maintenance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; MANIFEST COPIED AND PINNED</strong><div class="sub"><code>tools/structure/structure.json</code> is a copy of the Folders-tab manifest and its <code>tailoredFrom</code> field names the master version (SemVer 2.0.0 · IEEE 828-2012 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; MANIFEST VALID</strong><div class="sub"><code>structure.json</code> passes <code>structure.schema.json</code> with 0 errors (JSON Schema 2020-12).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; TAILORING RECORD DRAFTED</strong><div class="sub"><code>docs/adr/NNNN-folder-structure.md</code> exists with status proposed and lists the roles kept, renamed and dropped (MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; OWNER AND APPROVER NAMED</strong><div class="sub">1 restructure owner and 1 approver are named in <code>restructure-record.json</code> (IEEE 828-2012 change control).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; PRE-MOVE BASELINE TAGGED</strong><div class="sub">The commit before the first move is tagged <code>pre-restructure-YYYY-MM-DD</code> and the tag is written in the record (IEEE 828-2012 baseline).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; PIPELINE GREEN AT BASELINE</strong><div class="sub">Build and tests pass on the baseline commit; the test count, pass count and run link are written in the record (ISO/IEC/IEEE 29119-2:2021 regression testing).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; CHANGE WINDOW AGREED</strong><div class="sub">Start date and end date are in the record, and every open pull request that touches a path to be moved has a named rebase owner (ITIL 4 change enablement).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="fld-restructure-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Inventory</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in <code>inventory.json</code>.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Inventory</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; EVERY TRACKED FILE LISTED</strong><div class="sub"><code>inventory.json</code> has 1 row per tracked file; row count = file count reported by the version control system (EIA-649C configuration status accounting).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; FILE FACTS RECORDED</strong><div class="sub">Every row holds path, size in bytes, SHA-256, last commit SHA and last commit date (FIPS 180-4 · IEEE 828-2012).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; WORKING COPY CLEAN</strong><div class="sub">Untracked files that are not ignored = 0 when the inventory is taken (Git documentation (git-status)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; SECRETS SCANNED BEFORE MOVE</strong><div class="sub">A secret scan over the full history returns 0 open findings; every secret found is rotated before batch 1 (OWASP Secrets Management Cheat Sheet · NIST SSDF PS.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; LARGE FILES DECIDED</strong><div class="sub">Every file of 1 MB or more has one recorded decision: keep, move to binary storage outside the repository (Example: Git LFS) or delete (IEEE 828-2012 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; GENERATED FILES MARKED</strong><div class="sub">Every file produced by a tool is marked generated with its source file and generator name (IEEE 828-2012 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; OWNER PER CURRENT AREA</strong><div class="sub">Every current top-level folder has 1 named owner in the record (OpenSSF Scorecard Code-Review).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="fld-restructure-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Findings</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in <code>findings.json</code>.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">3 &middot; Checker findings</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; CHECKER RUN BEFORE MOVE</strong><div class="sub"><code>findings.json</code> is the checker output against <code>structure.json</code> on the baseline commit (architecture fitness functions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; FINDINGS COUNTED PER RULE</strong><div class="sub">Counts are recorded for all 5 rules: unlisted top-level, unlisted in a closed folder, missing required, never-committed present, duplicate content (EIA-649C physical configuration audit).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; EVERY FINDING HAS ONE ACTION</strong><div class="sub">100% of findings have 1 action: move, rename, merge, delete, create, ignore or keep (IEEE 828-2012 change control).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; KEEP NEEDS A DECISION RECORD</strong><div class="sub">Every finding with action keep names a decision record in <code>docs/adr/</code>; keeps without a record = 0 (MADR 4.0).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; MISSING REQUIRED FILES PLANNED</strong><div class="sub">Every missing required file has 1 owner and 1 batch number (ISO/IEC/IEEE 12207:2026 configuration management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; NEVER-COMMITTED FILES UNTRACKED</strong><div class="sub">Every never-committed file found is removed from tracking and its pattern added to the ignore file in the same commit (Git documentation (gitignore)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; HISTORY REWRITE ONLY BY DECISION</strong><div class="sub">Past history is rewritten only with an approved decision record and every clone re-cloned; otherwise the secret is rotated and history kept (OWASP Secrets Management Cheat Sheet · IEEE 828-2012).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="fld-restructure-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Duplicates</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in <code>duplicates.json</code>.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">4 &middot; Exact duplicates</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; EXACT DUPLICATES FOUND BY HASH</strong><div class="sub">Files with the same size and SHA-256 are grouped in <code>duplicates.json</code> and each group is confirmed byte by byte (Example: jdupes · fclones · rdfind) (FIPS 180-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; ONE CANONICAL COPY PER GROUP</strong><div class="sub">Each group names 1 canonical path: the path the manifest allows; when 2 paths are allowed, the copy with the latest commit (EIA-649C one identifier per item).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; REFERENCES REPOINTED BEFORE DELETE</strong><div class="sub">Links, imports, includes and config paths that name a non-canonical copy = 0 before that copy is deleted (ISO/IEC 25010:2023 maintainability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; EVERY DELETION APPROVED</strong><div class="sub">Every deleted copy has a <code>move-map.json</code> row with action delete and the approver's name (IEEE 828-2012 change control).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; ONLY LISTED DUPLICATES REMAIN</strong><div class="sub">Exact duplicates after the move = 0, except paths matching <code>rules.duplicateAllowed</code> in <code>structure.json</code> (IEEE 828-2012 configuration identification).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">5 &middot; Near duplicates</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; NEAR DUPLICATES SCANNED</strong><div class="sub">Code and text files are scanned for partial copies and the threshold is recorded (Example: clone detector, 50 tokens or more) (ISO/IEC 5055:2021 · CWE-1041).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; NEAR-DUPLICATE DOCUMENTS MERGED</strong><div class="sub">2 documents on the same subject become 1 file at the manifest path, reviewed by its owner; the other file has a row with action merge (ISO/IEC/IEEE 15289:2019 information items).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; NO COPY-MARKER FILE NAMES</strong><div class="sub">Files whose names carry a copy marker (<code>-copy</code>, <code>-old</code>, <code>-v2</code>, <code>-final</code>, <code>(1)</code>, <code>.bak</code>) = 0 after the move; versions live in version control (IEEE 828-2012 version control).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="fld-restructure-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Move plan</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in <code>move-map.json</code>.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">6 &middot; Move map</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; MOVE MAP COVERS EVERY FINDING</strong><div class="sub"><code>move-map.json</code> has 1 row per move, rename, merge or delete; rows missing old path, new path, action, reason or batch = 0 (EIA-649C configuration status accounting).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; NEW PATHS ALLOWED BY THE MANIFEST</strong><div class="sub">The checker run on the list of new paths reports 0 findings before any file moves (architecture fitness functions).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; MAP APPROVED BEFORE BATCH 1</strong><div class="sub">The approver approves <code>move-map.json</code> in a pull request before batch 1 starts (IEEE 1028-2008 review).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">7 &middot; Batches</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; ONE AREA PER BATCH</strong><div class="sub">Each batch moves 1 top-level area and is 1 pull request (Beck, Tidy First? (2023) · DORA 2025 batch size).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; BATCH ORDER RECORDED</strong><div class="sub">Batch order is in <code>move-map.json</code>: documents and design first, then code in import order, providers before consumers (ISO/IEC/IEEE 12207:2026 configuration management).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; EACH BATCH REVERTS ALONE</strong><div class="sub">Each batch is undone by reverting its 1 merge commit; batches that need a later batch to build = 0 (IEEE 828-2012 change control).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; NO BEHAVIOUR CHANGE IN A BATCH</strong><div class="sub">Feature, fix or refactoring changes inside a restructure pull request = 0 (Beck, Tidy First? (2023)).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 6" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="fld-restructure-lvl6" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 6 — Execute</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the batch pull request.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">8 &middot; Moving files</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; MOVE-ONLY COMMIT</strong><div class="sub">The first commit of each batch only renames paths; files with content changes in that commit = 0 (Git documentation (gitdiffcore rename detection)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; REFERENCE UPDATES IN A SECOND COMMIT</strong><div class="sub">Import, link, include and config path edits are in a separate commit in the same pull request (Beck, Tidy First? (2023)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; HISTORY FOLLOWS EVERY MOVED FILE</strong><div class="sub">For 100% of moved files, the history of the new path shows the commits made before the move, checked by script (Example: <code>git log --follow</code>) (Git documentation (git-log, 50% default rename threshold)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; MOVE COMMIT KEPT AT MERGE</strong><div class="sub">Restructure pull requests merge with a merge commit or rebase; squash merges = 0, so the move-only commit survives (Git documentation (git-merge)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; MOVE COMMITS HIDDEN FROM BLAME</strong><div class="sub">Every move-only commit SHA is in <code>.git-blame-ignore-revs</code> at the repository root with a one-line comment (Git documentation (git-blame --ignore-revs-file)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6 &middot; GENERATED FILES REBUILT</strong><div class="sub">Generated files are rebuilt from their sources at the new path; generated files moved by hand = 0 (IEEE 828-2012 configuration identification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.7 &middot; OWNERS AND IGNORE RULES IN THE SAME PULL REQUEST</strong><div class="sub"><code>CODEOWNERS</code> and the ignore file match the new paths in the batch pull request; owner lines naming removed paths = 0 (OpenSSF Scorecard Code-Review).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">9 &middot; References &amp; links</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; OLD PATHS GONE</strong><div class="sub">A search for every old path in <code>move-map.json</code> returns 0 hits outside the restructure records (EIA-649C configuration verification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; INTERNAL LINKS RESOLVE</strong><div class="sub">A link checker over all documents reports 0 broken internal links (Example: lychee) (EIA-649C configuration verification).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.3 &middot; PIPELINE AND TOOL PATHS UPDATED</strong><div class="sub">Pipeline, build, lint and coverage configs name only new paths; jobs skipped because a path vanished = 0 (NIST SSDF PO.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.4 &middot; PUBLISHED URLS REDIRECTED</strong><div class="sub">Every published document URL that changed has a 1-hop permanent redirect kept for 90 days or more (RFC 9110 §15.4.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.5 &middot; FOLDER MAP UPDATED</strong><div class="sub"><code>docs/README.md</code> lists the new folders; difference between map and repository = 0 (EIA-649C physical configuration audit).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 7" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="fld-restructure-lvl7" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 7 — Verification</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in <code>verification.json</code>.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">10 &middot; Verification</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.1 &middot; CHECKER CLEAN AFTER MOVE</strong><div class="sub"><code>verification.json</code> shows 0 errors for all 5 rules on the last batch commit (architecture fitness functions · EIA-649C).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.2 &middot; FILE COUNT BALANCED</strong><div class="sub">Files after = files before − deleted + created, each counted from <code>move-map.json</code>; unexplained difference = 0 (EIA-649C configuration status accounting).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.3 &middot; MOVED CONTENT UNCHANGED</strong><div class="sub">For every row with action move or rename, SHA-256 before = SHA-256 after, except files edited in a reference-update commit (FIPS 180-4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.4 &middot; BUILD AND TESTS MATCH BASELINE</strong><div class="sub">Build passes, and test count and pass count equal the baseline numbers from Entry; lost tests = 0 (ISO/IEC/IEEE 29119-2:2021 regression testing).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.5 &middot; SMOKE TESTS PASS ON STAGING</strong><div class="sub">Smoke tests pass on staging after the last code batch (ISO/IEC/IEEE 29119-2:2021).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.6 &middot; RECORD COMPLETE</strong><div class="sub"><code>restructure-record.json</code> lists every batch, pull request link, move-commit SHA, finding counts before and after, decision and approver (IEEE 828-2012 status accounting).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.7 &middot; STRUCTURE CHECK REQUIRED</strong><div class="sub">From the merge of the last batch the checker runs on every pull request as a required status check (OpenSSF Scorecard Branch-Protection).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 8" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="fld-restructure-lvl8" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 8 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 0 occurrences, then sign.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">11 &middot; Common errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.1 &middot; MOVE AND EDIT IN ONE COMMIT</strong><div class="sub">Commits that move a file and change more than 50% of it = 0 (Git documentation (gitdiffcore)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.2 &middot; SQUASHED MOVE</strong><div class="sub">Restructure pull requests merged by squash = 0 (Git documentation (git-merge)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.3 &middot; BIG-BANG RESTRUCTURE</strong><div class="sub">Pull requests that move more than 1 top-level area = 0 (DORA 2025 batch size).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.4 &middot; DELETE WITHOUT A MAP ROW</strong><div class="sub">Deleted files missing from <code>move-map.json</code> = 0 (IEEE 828-2012 change control).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.5 &middot; COPY INSTEAD OF MOVE</strong><div class="sub">Files present at both the old and the new path = 0 (EIA-649C one identifier per item).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.6 &middot; CHECKER LEFT ADVISORY</strong><div class="sub">Structure check set to warning-only after the last batch = 0 (OpenSSF Scorecard Branch-Protection).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.7 &middot; SECRET MOVED, NOT ROTATED</strong><div class="sub">Secrets found in the inventory that are still valid = 0 (OWASP Secrets Management Cheat Sheet).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">12 &middot; Restructure exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.1 &middot; RESTRUCTURE SIGNED</strong><div class="sub">Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the owner, the tech lead and the approver sign <code>restructure-record.json</code> with date and the tag <code>post-restructure-YYYY-MM-DD</code> (IEEE 1028-2008 · IEEE 828-2012).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-divider"><span>Reference — community and industry practice</span></div>
+  <h4 style="margin:.75rem 0 .4rem;">Restructure</h4>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Source</th><th>What it does</th><th>Point for this workshop</th></tr></thead><tbody><tr><td>Git documentation (git-mv · git-log --follow · gitdiffcore · git-blame)</td><td>history follows a renamed file when content stays 50% or more similar; blame can skip listed commits</td><td>move-only commits, references in a second commit, <code>.git-blame-ignore-revs</code></td></tr><tr><td>Beck, Tidy First? (2023)</td><td>structure changes and behaviour changes in separate pull requests or commits</td><td>no feature work inside a restructure batch</td></tr><tr><td>IEEE 828-2012 · EIA-649C</td><td>identification, change control, status accounting, audits</td><td>inventory, move map, verification record</td></tr><tr><td>ISO/IEC/IEEE 14764:2022</td><td>restructuring an existing system is planned, recorded maintenance</td><td>restructure is a maintenance change with an owner and a record</td></tr><tr><td>FIPS 180-4 (SHA-256)</td><td>content identity by hash</td><td>duplicate groups and moved-content check</td></tr><tr><td>ISO/IEC 5055:2021 · CWE-1041</td><td>redundant code lowers maintainability</td><td>near-duplicate scan</td></tr><tr><td>RFC 9110 §15.4.2</td><td>301 permanent redirect</td><td>published document URLs keep working</td></tr><tr><td>Architecture fitness functions</td><td>automated checks that keep a structure rule true</td><td>checker before, during and after the move</td></tr></tbody></table></div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC/IEEE 14764:2022 · ISO/IEC/IEEE 12207:2026 · IEEE 828-2012 · EIA-649C · IEEE 1028-2008 · ISO/IEC/IEEE 29119-2:2021 · ISO/IEC/IEEE 15289:2019 · ISO/IEC 25010:2023 · ISO/IEC 5055:2021 · FIPS 180-4 · RFC 9110 · NIST SSDF · OWASP Secrets Management Cheat Sheet · OpenSSF Scorecard · MADR 4.0 · JSON Schema 2020-12 · SemVer 2.0.0 · ITIL 4 · DORA 2025 · Beck, Tidy First? (2023) · Git documentation · architecture fitness functions</p>
+</section>
+
+<script>
+(function () {
+  try {
+    if (window.parent !== window) {
+      var p = (location.pathname || '').replace(/\\/g, '/');
+      var i = p.indexOf('/Workshop/');
+      var file = i >= 0 ? p.slice(i + 10) : p.split('/').slice(-3).join('/');
+      window.parent.postMessage({ source: 'workshop-phase', file: decodeURIComponent(file), section: file.split('/').pop() }, '*');
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
