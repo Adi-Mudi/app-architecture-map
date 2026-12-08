@@ -1,0 +1,516 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "structure.schema.json",
+  "title": "Folder structure manifest",
+  "description": "Rules a structure.json file must meet. The checker reads structure.json only after it passes this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "manifestVersion",
+    "title",
+    "source",
+    "rules",
+    "neverCommitted",
+    "placeholders",
+    "entries",
+    "tabs"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "manifestVersion": {
+      "description": "SemVer 2.0.0 version of this manifest; projects pin it.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tailoredFrom": {
+      "description": "Project copies only: the master manifestVersion this copy was tailored from.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unlistedTopLevel",
+        "unlistedInClosedFolder",
+        "missingRequired",
+        "neverCommittedPresent",
+        "duplicateContent",
+        "folderNameCase",
+        "duplicateHash",
+        "duplicateAllowed"
+      ],
+      "properties": {
+        "unlistedTopLevel": {
+          "$ref": "#/$defs/severity"
+        },
+        "unlistedInClosedFolder": {
+          "$ref": "#/$defs/severity"
+        },
+        "missingRequired": {
+          "$ref": "#/$defs/severity"
+        },
+        "neverCommittedPresent": {
+          "$ref": "#/$defs/severity"
+        },
+        "duplicateContent": {
+          "$ref": "#/$defs/severity"
+        },
+        "folderNameCase": {
+          "enum": [
+            "kebab-case",
+            "snake_case",
+            "any"
+          ]
+        },
+        "duplicateHash": {
+          "const": "SHA-256"
+        },
+        "duplicateAllowed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "neverCommitted": {
+      "description": "Glob patterns that must be in the ignore file and never appear in the repository.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "placeholders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variables",
+        "tailoring"
+      ],
+      "properties": {
+        "variables": {
+          "description": "Names that repeat per instance (one per feature, release, locale ...). Each value must match its regex.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/placeholderName"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pattern",
+              "example"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "format": "regex",
+                "pattern": "^\\^.*\\$$"
+              },
+              "example": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "tailoring": {
+          "description": "Names chosen once per project. A project copy replaces each one with the real name.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/placeholderName"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "example",
+              "description"
+            ],
+            "properties": {
+              "example": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "description": "Project copies only: the chosen real name.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "tabs": {
+      "description": "The Folders tab pages as data: same lead, folder syntax, levels, groups, checkpoints and references as the HTML.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/tab"
+      }
+    }
+  },
+  "$defs": {
+    "severity": {
+      "enum": [
+        "error",
+        "warning",
+        "off"
+      ]
+    },
+    "placeholderName": {
+      "type": "string",
+      "pattern": "^[a-z]+(-[a-z]+)*$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "stage",
+        "presence",
+        "purpose"
+      ],
+      "properties": {
+        "path": {
+          "description": "Repository-relative path. Folders end with '/'. {name} = placeholder. No leading '/', no '..', no spaces.",
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)(?!.*//)[A-Za-z0-9_.{}\\-/]+$"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "folder"
+          ]
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "presence": {
+          "enum": [
+            "required",
+            "optional",
+            "conditional"
+          ]
+        },
+        "condition": {
+          "description": "When a conditional entry applies, stated as a yes/no fact.",
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "closed": {
+          "description": "true = anything inside this folder that is not listed is an error.",
+          "type": "boolean"
+        },
+        "repeat": {
+          "description": "true = the path holds a variable placeholder and may occur many times.",
+          "type": "boolean"
+        },
+        "generated": {
+          "description": "true = produced by a tool from another file; never hand-edited.",
+          "type": "boolean"
+        },
+        "committed": {
+          "description": "false = must stay out of the repository.",
+          "type": "boolean"
+        },
+        "readOnlyAfter": {
+          "enum": [
+            "design-gate",
+            "contract-lock",
+            "observability-lock"
+          ]
+        },
+        "pathIsPrefix": {
+          "description": "true = path names a file prefix; the extension is chosen by the platform.",
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "pattern": "/$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "path": {
+                "not": {
+                  "pattern": "/$"
+                }
+              },
+              "closed": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "presence": {
+                "const": "conditional"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "condition"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "condition"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "repeat"
+            ],
+            "properties": {
+              "repeat": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "pattern": "\\{[a-z-]+\\}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stage": {
+      "enum": [
+        "overview",
+        "requirements",
+        "design",
+        "implementation",
+        "testing",
+        "review",
+        "release",
+        "maintenance",
+        "restructure",
+        "folder-lock"
+      ]
+    },
+    "tab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "stage",
+        "page",
+        "title",
+        "lead",
+        "syntax",
+        "levels",
+        "references",
+        "standardsBasis"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^Workshop/folders/[0-9]{2}_[a-z-]+/01_[a-z-]+\\.html$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lead": {
+          "type": "string",
+          "minLength": 1
+        },
+        "syntax": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/level"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "whatItDoes",
+              "point"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "whatItDoes": {
+                "type": "string",
+                "minLength": 1
+              },
+              "point": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "standardsBasis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "title",
+        "confirm",
+        "groups"
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "string"
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/group"
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group",
+        "title",
+        "checkpoints"
+      ],
+      "properties": {
+        "group": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/checkpoint"
+          }
+        }
+      }
+    },
+    "checkpoint": {
+      "description": "One checkpoint: decimal group.item ID, UPPER-CASE condition title, one exact pass condition, one citation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "condition",
+        "citation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "^[^a-z]+$"
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
