@@ -16,6 +16,7 @@ PHASES = {
     "requirements": ("checklist.py", {"PHASE": "requirements", "PHASE_DIR": "03_requirements", "SHELL_VAR": "REQ_SECONDARY"}),
     "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "04_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
     "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "05_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
+    "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "06_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
 }
 arg = sys.argv[1] if len(sys.argv) > 1 else ""
 if arg not in list(PHASES) + ["all"]:
