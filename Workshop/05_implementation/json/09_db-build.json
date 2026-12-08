@@ -1,0 +1,1283 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "1.0.0",
+  "phase": "implementation",
+  "tab": {
+    "order": 9,
+    "id": "dbbuild",
+    "label": "DB Build",
+    "folder": "Workshop/05_implementation/09_db-build"
+  },
+  "source": "Architecture Flow · Workshop/05_implementation/09_db-build · built by Workshop/00_html-to-json-converter/html_to_json.py design",
+  "checkpointCount": 166,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Migration Path",
+      "page": "Workshop/05_implementation/09_db-build/01_migration-path.html",
+      "title": "DB Build — Migration Path",
+      "lead": "How the schema moves from a developer machine to production: one selected database engine at one pinned version in every environment, every change as a Liquibase changeset, applied in the same order everywhere.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry & engine",
+          "title": "Entry & engine",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "SCHEMA LOCK RECORDED",
+                  "condition": "Database Design › Schema Lock is signed and its baseline tag is named",
+                  "citation": "IEEE 828 · Database Design lock"
+                },
+                {
+                  "id": "1.2",
+                  "title": "ENGINE SELECTED AND PINNED",
+                  "condition": "The database engine and its exact version are recorded in the stack register with an Accepted ADR",
+                  "citation": "MADR 4.0 · Stack Lock"
+                },
+                {
+                  "id": "1.3",
+                  "title": "LIQUIBASE VERSION PINNED",
+                  "condition": "The Liquibase CLI version is pinned in the toolchain version file",
+                  "citation": "IEEE 828 · Stack Lock"
+                },
+                {
+                  "id": "1.4",
+                  "title": "DATABASE FOUNDATION LOCKED",
+                  "condition": "Foundation › Database Foundation is locked: connection, baseline changelog and pool in place",
+                  "citation": "Stage-Gate"
+                },
+                {
+                  "id": "1.5",
+                  "title": "BACKUP AND RESTORE DESIGNED",
+                  "condition": "Design › Database › Operations & Resilience states RPO, RTO and the backup method",
+                  "citation": "ISO 22301 · NIST SP 800-34"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Same engine everywhere",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "SAME ENGINE IN ALL ENVIRONMENTS",
+                  "condition": "Local, CI, staging and production run the same engine at the same major and minor version",
+                  "citation": "Twelve-Factor X"
+                },
+                {
+                  "id": "2.2",
+                  "title": "LOCAL ENGINE FROM THE COMPOSE FILE",
+                  "condition": "Developers run the engine from the committed compose file, not a hand-installed server",
+                  "citation": "Twelve-Factor X · NIST SSDF PO.5"
+                },
+                {
+                  "id": "2.3",
+                  "title": "EMBEDDED ENGINE ONLY WHEN SELECTED",
+                  "condition": "An embedded or file-based engine is used only if it is the engine selected for production (Example: an on-device store in the Flutter app)",
+                  "citation": "Twelve-Factor X · MADR 4.0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Plan & order",
+          "title": "Plan & order",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Migration plan",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "CHANGELOG FORMAT RECORDED",
+                  "condition": "The ADR records the changelog format (formatted SQL, YAML or XML) and the folder layout (per release or per feature)",
+                  "citation": "MADR 4.0 · Liquibase docs"
+                },
+                {
+                  "id": "3.2",
+                  "title": "MIGRATIONS RUN AS A PIPELINE JOB",
+                  "condition": "Production migrations run as their own pipeline step before the new code deploys, never at application start-up on every instance",
+                  "citation": "Twelve-Factor XII · DORA"
+                },
+                {
+                  "id": "3.3",
+                  "title": "SEPARATE MIGRATION USER",
+                  "condition": "Migrations run with a database user that holds schema rights; the application user holds data rights only",
+                  "citation": "ISO/IEC 27001:2022 A.8.2 · CIS Benchmarks"
+                },
+                {
+                  "id": "3.4",
+                  "title": "SCHEMA WORKS WITH TWO APP VERSIONS",
+                  "condition": "Each production schema works with the current and the previous back-end version, so rolling deploys and rollbacks keep running",
+                  "citation": "Parallel change (Fowler) · DORA"
+                },
+                {
+                  "id": "3.5",
+                  "title": "CONTRACT STEP TIMED",
+                  "condition": "A contract step (drop, rename, NOT NULL) runs only after every instance and every supported Android app version stops using the old shape; the release number is recorded",
+                  "citation": "Parallel change (Fowler) · Android app compatibility"
+                },
+                {
+                  "id": "3.6",
+                  "title": "ROLLBACK OR ROLL-FORWARD PER CHANGESET",
+                  "condition": "Each production changeset states its recovery: Liquibase rollback, roll-forward fix or restore from backup",
+                  "citation": "ISO/IEC 27001:2022 A.8.32 · NIST SP 800-34"
+                },
+                {
+                  "id": "3.7",
+                  "title": "LOCK TIME BUDGET",
+                  "condition": "Each production changeset holds table locks for ≤ the stated budget (Example: 2 s); longer work is split or uses an online method",
+                  "citation": "Google SRE · selected engine docs"
+                },
+                {
+                  "id": "3.8",
+                  "title": "STAGING DATA LIKE PRODUCTION",
+                  "condition": "Staging holds anonymised data of production size, so migration time measured there predicts production",
+                  "citation": "ISO/IEC 27001:2022 A.8.33 · GDPR Art. 25"
+                },
+                {
+                  "id": "3.9",
+                  "title": "EXISTING DATABASE BASELINED",
+                  "condition": "If an existing database is adopted, its current schema is captured once as a baseline changelog and marked applied with changelog-sync",
+                  "citation": "Liquibase changelog-sync · IEEE 828"
+                },
+                {
+                  "id": "3.10",
+                  "title": "PARALLEL BRANCHES RE-APPLIED",
+                  "condition": "When 2 branches both add changesets, the later one is rebased and the full changelog is re-applied on a fresh database before merge",
+                  "citation": "Liquibase docs · DORA trunk-based development"
+                },
+                {
+                  "id": "3.11",
+                  "title": "RELEASE TAG NAMING",
+                  "condition": "Liquibase tags use the release SemVer (Example: release-1.4.0)",
+                  "citation": "SemVer 2.0.0 · IEEE 828"
+                },
+                {
+                  "id": "3.12",
+                  "title": "APP ROLLBACK TESTED ON THE NEW SCHEMA",
+                  "condition": "The previous back-end version is run against the migrated schema in staging before production",
+                  "citation": "Parallel change (Fowler) · DORA"
+                },
+                {
+                  "id": "3.13",
+                  "title": "NEW COLUMNS READ BEHIND A FLAG",
+                  "condition": "Code that reads a new column or table is behind a feature flag until the migration is applied in every environment",
+                  "citation": "OpenFeature · feature toggles (Fowler)"
+                },
+                {
+                  "id": "3.14",
+                  "title": "ABORT CRITERIA SET",
+                  "condition": "Each production apply states its abort rule (Example: lock wait over 2 s, error rate up 1 percentage point, replica lag over 30 s)",
+                  "citation": "Google SRE · ISO/IEC 27001:2022 A.8.32"
+                },
+                {
+                  "id": "3.15",
+                  "title": "DOWNTIME NOTICE WHEN UNAVOIDABLE",
+                  "condition": "A change that needs downtime has a maintenance window and a user notice ≥ 48 hours ahead",
+                  "citation": "ITIL 4 change enablement · ISO/IEC 20000-1"
+                },
+                {
+                  "id": "3.16",
+                  "title": "CHANGE RECORD LINKED",
+                  "condition": "Each production apply links its change record with risk class and approver",
+                  "citation": "ITIL 4 change enablement · ISO/IEC 27001:2022 A.8.32"
+                },
+                {
+                  "id": "3.17",
+                  "title": "ALL TENANT SCHEMAS APPLIED",
+                  "condition": "If tenants have their own schemas or databases, every one receives the changeset and progress is tracked to 100%",
+                  "citation": "Liquibase docs · AWS SaaS Lens"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Runner and checks",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "RUNNER PINNED",
+                  "condition": "Liquibase runs from a pinned container image or pinned CLI version in the pipeline",
+                  "citation": "SLSA v1.2 · NIST SSDF PO.3"
+                },
+                {
+                  "id": "4.2",
+                  "title": "CREDENTIALS FROM THE SECRET STORE",
+                  "condition": "Connection details reach Liquibase from the secret store; committed liquibase.properties holds 0 credentials",
+                  "citation": "Twelve-Factor III · CWE-798"
+                },
+                {
+                  "id": "4.3",
+                  "title": "VALIDATE IN CI",
+                  "condition": "liquibase validate runs on every pull request and fails on duplicate ids or bad syntax",
+                  "citation": "Liquibase validate · NIST SSDF PW.7"
+                },
+                {
+                  "id": "4.4",
+                  "title": "FRESH DATABASE PER PULL REQUEST",
+                  "condition": "CI applies the full changelog to a fresh database of the selected engine on every pull request",
+                  "citation": "ISO/IEC/IEEE 29119 · Liquibase docs"
+                },
+                {
+                  "id": "4.5",
+                  "title": "DRIFT CHECK SCHEDULED",
+                  "condition": "A diff between production and the changelog runs every 7 days; unexplained differences = 0",
+                  "citation": "Liquibase diff · IEEE 828"
+                },
+                {
+                  "id": "4.6",
+                  "title": "HISTORY TABLES PROTECTED",
+                  "condition": "The Liquibase history and lock tables are writable only by the migration user",
+                  "citation": "ISO/IEC 27001:2022 A.8.2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Changelog path",
+          "title": "Changelog path",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Changelog structure",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "MASTER CHANGELOG FILE",
+                  "condition": "db/changelog/db.changelog-master.yaml includes every changeset file in order",
+                  "citation": "Liquibase · IEEE 828"
+                },
+                {
+                  "id": "5.2",
+                  "title": "ONE CHANGESET PER CHANGE",
+                  "condition": "Each schema change is one changeset with a unique id and author (Example: 20261206-01-create-orders)",
+                  "citation": "Liquibase · IEEE 828"
+                },
+                {
+                  "id": "5.3",
+                  "title": "CHECKSUMS NEVER EDITED",
+                  "condition": "A changeset that has run in any shared environment is never edited; a fix is a new changeset",
+                  "citation": "Liquibase checksum · IEEE 828"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Promotion order",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "SAME CHANGELOG IN EVERY ENVIRONMENT",
+                  "condition": "The identical changelog file set is applied to CI, staging and production",
+                  "citation": "IEEE 828 · ISO/IEC 27001:2022 A.8.32"
+                },
+                {
+                  "id": "6.2",
+                  "title": "STAGING BEFORE PRODUCTION",
+                  "condition": "Every changeset runs successfully on staging before production; the staging run is recorded",
+                  "citation": "ISO/IEC 27001:2022 A.8.32 · A.8.31"
+                },
+                {
+                  "id": "6.3",
+                  "title": "STATUS CHECKED BEFORE APPLY",
+                  "condition": "liquibase status shows the exact pending changesets before every staging or production update",
+                  "citation": "Liquibase · ISO/IEC 27001:2022 A.8.32"
+                },
+                {
+                  "id": "6.4",
+                  "title": "LOCK TABLE WATCHED",
+                  "condition": "An apply that finds the Liquibase lock held for > 10 minutes stops and alerts instead of forcing the lock",
+                  "citation": "Liquibase (DATABASECHANGELOGLOCK)"
+                },
+                {
+                  "id": "6.5",
+                  "title": "PRODUCTION APPLY APPROVED",
+                  "condition": "A production apply needs an approval from the data owner in the pipeline's protected environment",
+                  "citation": "ISO/IEC 27001:2022 A.8.32 · OpenSSF SCM Best Practices Guide"
+                },
+                {
+                  "id": "6.6",
+                  "title": "SQL PREVIEW ATTACHED",
+                  "condition": "update-sql output for the production run is attached to the release and reviewed",
+                  "citation": "Liquibase update-sql"
+                },
+                {
+                  "id": "6.7",
+                  "title": "RESTORE POINT BEFORE APPLY",
+                  "condition": "A backup or snapshot is taken and verified before each production apply; its time is recorded",
+                  "citation": "ISO/IEC 27001:2022 A.8.13 · NIST SP 800-34"
+                },
+                {
+                  "id": "6.8",
+                  "title": "TAG BEFORE APPLY",
+                  "condition": "liquibase tag marks the state before each release so rollback-to-tag is possible",
+                  "citation": "Liquibase tag"
+                },
+                {
+                  "id": "6.9",
+                  "title": "APPLIED STATE VERIFIED",
+                  "condition": "After apply, liquibase status shows 0 pending changesets and a smoke query passes",
+                  "citation": "Liquibase status · ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "6.10",
+                  "title": "APPLY LOG KEPT",
+                  "condition": "The apply log is stored with the release evidence",
+                  "citation": "IEEE 828 · ISO/IEC 27001:2022 A.8.15"
+                },
+                {
+                  "id": "6.11",
+                  "title": "REPLICATION LAG WATCHED",
+                  "condition": "During a production apply, replica lag is watched and the apply pauses above the stated limit (Example: 30 s)",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "6.12",
+                  "title": "NO APPLY FROM A LAPTOP",
+                  "condition": "Production applies run only from the pipeline; direct applies by a person = 0 except a logged break-glass",
+                  "citation": "ISO/IEC 27001:2022 A.8.2 · A.8.32"
+                },
+                {
+                  "id": "6.13",
+                  "title": "PERFORMANCE CHECKED AFTER APPLY",
+                  "condition": "Query p95 for the 10 most frequent queries is compared 24 hours before and after the apply; a rise over 20% opens an issue",
+                  "citation": "Google SRE · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "6.14",
+                  "title": "FAILED MIGRATION RATE TRACKED",
+                  "condition": "Production migrations that failed or needed recovery are counted per quarter",
+                  "citation": "DORA change failure rate"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "On-device database",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "LOCAL SCHEMA VERSIONED",
+                  "condition": "If the Flutter app stores data on the device, the local schema has a version number bumped with each change",
+                  "citation": "Android app compatibility · OWASP MASVS v2.1 STORAGE"
+                },
+                {
+                  "id": "7.2",
+                  "title": "UPGRADE FROM EVERY SUPPORTED VERSION",
+                  "condition": "Upgrade tests run from every app version still supported to the new version without data loss",
+                  "citation": "Android app compatibility · ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "7.3",
+                  "title": "SENSITIVE LOCAL DATA ENCRYPTED",
+                  "condition": "Sensitive data on the device is encrypted with a key held in the Android Keystore (Example: SQLCipher)",
+                  "citation": "OWASP MASVS v2.1 STORAGE · CRYPTO"
+                },
+                {
+                  "id": "7.4",
+                  "title": "LOCAL DATA CLEARED ON SIGN-OUT",
+                  "condition": "Account data on the device is removed on sign-out or account deletion",
+                  "citation": "GDPR Art. 17 · OWASP MASVS v2.1 PRIVACY"
+                }
+              ]
+            },
+            {
+              "group": 8,
+              "title": "Engine and tool lifecycle",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "ENGINE PATCHES APPLIED",
+                  "condition": "Engine minor and security patches are applied within 30 days of release, staging first",
+                  "citation": "NIST SP 800-40r4 · ISO/IEC 27001:2022 A.8.8"
+                },
+                {
+                  "id": "8.2",
+                  "title": "MAJOR UPGRADE PLANNED BEFORE END OF SUPPORT",
+                  "condition": "A major engine upgrade is rehearsed on a production-size copy and completed before the version's end of support",
+                  "citation": "NIST SP 800-40r4 · selected engine docs"
+                },
+                {
+                  "id": "8.3",
+                  "title": "LIQUIBASE UPGRADE TESTED",
+                  "condition": "A new Liquibase version runs validate, update-sql and a full apply in CI before it is pinned",
+                  "citation": "NIST SSDF PO.3 · IEEE 828"
+                },
+                {
+                  "id": "8.4",
+                  "title": "COLLATION CHANGE CHECKED",
+                  "condition": "After an operating-system or engine upgrade, collation versions are checked and affected indexes rebuilt",
+                  "citation": "selected engine docs · ISO/IEC 25012"
+                },
+                {
+                  "id": "8.5",
+                  "title": "ONLINE CHANGE METHOD FOR BIG TABLES",
+                  "condition": "Changes too slow for the lock budget use an online method recorded in the ADR (Example: pg_repack, gh-ost)",
+                  "citation": "selected engine docs · Google SRE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Common errors & exit",
+          "title": "Common errors & exit",
+          "groups": [
+            {
+              "group": 9,
+              "title": "Common migration-path errors",
+              "checkpoints": [
+                {
+                  "id": "9.1",
+                  "title": "DIFFERENT ENGINE IN DEVELOPMENT",
+                  "condition": "Developers run one engine while production runs another",
+                  "citation": "Twelve-Factor X"
+                },
+                {
+                  "id": "9.2",
+                  "title": "HAND-EDITED DATABASE",
+                  "condition": "A table or column created or changed outside a changeset",
+                  "citation": "IEEE 828"
+                },
+                {
+                  "id": "9.3",
+                  "title": "EDITED APPLIED CHANGESET",
+                  "condition": "A changeset changed after it ran in a shared environment",
+                  "citation": "Liquibase checksum"
+                },
+                {
+                  "id": "9.4",
+                  "title": "MIGRATIONS ON START-UP",
+                  "condition": "Every instance runs migrations as it starts, racing for the lock",
+                  "citation": "Twelve-Factor XII"
+                },
+                {
+                  "id": "9.5",
+                  "title": "CONTRACT STEP TOO EARLY",
+                  "condition": "A column dropped while an old app version still reads it",
+                  "citation": "Parallel change (Fowler)"
+                },
+                {
+                  "id": "9.6",
+                  "title": "NO RESTORE POINT",
+                  "condition": "An irreversible production changeset run without a verified backup",
+                  "citation": "NIST SP 800-34"
+                },
+                {
+                  "id": "9.7",
+                  "title": "APPLY FROM A LAPTOP",
+                  "condition": "A production apply made from a personal machine",
+                  "citation": "ISO/IEC 27001:2022 A.8.32"
+                },
+                {
+                  "id": "9.8",
+                  "title": "BRANCH ORDER CLASH",
+                  "condition": "Two changesets from parallel branches merged without a full re-apply",
+                  "citation": "Liquibase docs"
+                },
+                {
+                  "id": "9.9",
+                  "title": "END-OF-SUPPORT ENGINE",
+                  "condition": "A production engine version past its end of support",
+                  "citation": "NIST SP 800-40r4"
+                }
+              ]
+            },
+            {
+              "group": 10,
+              "title": "Migration path exit",
+              "checkpoints": [
+                {
+                  "id": "10.1",
+                  "title": "ALL GROUPS TICKED",
+                  "condition": "Groups 1–9 ticked or marked N/A with a reason",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "10.2",
+                  "title": "EXIT TICKS",
+                  "condition": "Migration path in force; Build Rules may start",
+                  "citation": "Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 828",
+        "Twelve-Factor III",
+        "X",
+        "XII",
+        "Liquibase docs (changelog, changeset, rollback, checksum, status, update-sql, tag, validate, diff, changelog-sync)",
+        "parallel change (Fowler)",
+        "DORA",
+        "ISO/IEC 27001:2022 A.8.13",
+        "A.8.31",
+        "A.8.32",
+        "NIST SP 800-34",
+        "ISO 22301",
+        "Google SRE",
+        "Android app compatibility",
+        "OWASP MASVS v2.1",
+        "MADR 4.0",
+        "Stage-Gate"
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Build Rules",
+      "page": "Workshop/05_implementation/09_db-build/02_build-rules.html",
+      "title": "DB Build — Build Rules",
+      "lead": "Rules every database change follows while features are built: changeset first, rollback tested, generated diffs reviewed, code and schema merged together, seeds kept out of production, secrets out of code, pooling and monitoring in place before the first production deploy.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Before the first table",
+          "title": "Before the first table",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "MIGRATION PATH EXIT TICKED",
+                  "condition": "Migration Path subtab closed",
+                  "citation": "Stage-Gate"
+                },
+                {
+                  "id": "1.2",
+                  "title": "FEATURE LEVEL 4 APPROVED",
+                  "condition": "The feature's Contract Build Level 4 (Repository ↔ Database) is Approved",
+                  "citation": "Stage-Gate"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Set-up",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "LIQUIBASE SET UP BEFORE THE FIRST TABLE",
+                  "condition": "The master changelog exists and the first table is created by the first changeset; no table is created by a raw SQL file or by editing the database directly",
+                  "citation": "Liquibase · IEEE 828"
+                },
+                {
+                  "id": "2.2",
+                  "title": "DATABASE URL IS AN ENVIRONMENT VARIABLE",
+                  "condition": "No URL, password or host is in source code or committed files;.env.example documents the variable name and format;.env is in.gitignore",
+                  "citation": "Twelve-Factor III · OWASP Secrets Management CS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Plan & order",
+          "title": "Plan & order",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Change classes and order",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "CHANGE CLASS RECORDED",
+                  "condition": "Each changeset is classed: additive, backward-compatible change or breaking change; breaking changes need the expand-contract steps",
+                  "citation": "Parallel change (Fowler) · IEEE 828"
+                },
+                {
+                  "id": "3.2",
+                  "title": "ORDER PER FEATURE",
+                  "condition": "Per feature: changeset → apply locally → repository tests → review → merge → staging apply → production apply",
+                  "citation": "ISO/IEC/IEEE 12207 · DORA"
+                },
+                {
+                  "id": "3.3",
+                  "title": "EXPAND-CONTRACT STEPS TRACKED",
+                  "condition": "Each expand-contract change has one issue per step with the release number of each step",
+                  "citation": "Parallel change (Fowler) · IEEE 828"
+                },
+                {
+                  "id": "3.4",
+                  "title": "DATA CHANGES APART FROM SCHEMA CHANGES",
+                  "condition": "Data backfills are separate changesets from schema changes, idempotent, batched and resumable",
+                  "citation": "Liquibase docs · ISO/IEC 25012"
+                },
+                {
+                  "id": "3.5",
+                  "title": "DANGEROUS OPERATIONS LISTED",
+                  "condition": "A list of blocked or reviewed operations exists: table rewrites, non-concurrent index builds, type changes, NOT NULL on existing rows, drops",
+                  "citation": "Liquibase docs · selected engine docs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Per change",
+          "title": "Per change",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Every changeset",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "EVERY CHANGESET HAS A ROLLBACK",
+                  "condition": "Each changeset has a rollback block (or an auto-rollback Liquibase supports for that change type); a changeset without one fails review",
+                  "citation": "Liquibase rollback · IEEE 828"
+                },
+                {
+                  "id": "4.2",
+                  "title": "ROLLBACK TESTED BEFORE MERGE",
+                  "condition": "CI runs update, then rollback-count 1, then update again on every pull request with a changeset",
+                  "citation": "Liquibase · NIST SSDF PW.7"
+                },
+                {
+                  "id": "4.3",
+                  "title": "GENERATED DIFF REVIEWED, NEVER APPLIED BLIND",
+                  "condition": "A changeset produced by liquibase diff-changelog is read line by line before commit; expression indexes, partial indexes and CHECK constraints are added by hand when the diff misses them",
+                  "citation": "Liquibase diff · IEEE 828"
+                },
+                {
+                  "id": "4.4",
+                  "title": "SCHEMA CHANGE MERGED WITH ITS CODE",
+                  "condition": "The changeset and the repository or service code that uses it are in the same pull request; a changeset with no code using it, or code merged before its changeset, is a defect",
+                  "citation": "IEEE 828 · DORA small batches"
+                },
+                {
+                  "id": "4.5",
+                  "title": "SEEDS NEVER RUN IN PRODUCTION",
+                  "condition": "Seed changesets carry context dev or test; the production update command runs with context prod only, and CI fails if a seed changeset lacks a context",
+                  "citation": "Liquibase contexts · ISO/IEC 27001:2022 A.8.33"
+                },
+                {
+                  "id": "4.6",
+                  "title": "PORTABLE SQL UNLESS THE ENGINE IS FIXED",
+                  "condition": "Changesets use Liquibase change types or ISO/IEC 9075 SQL; engine-specific SQL is allowed only inside changesets marked with dbms for the selected engine",
+                  "citation": "ISO/IEC 9075 · Liquibase dbms attribute"
+                },
+                {
+                  "id": "4.7",
+                  "title": "MIGRATION LINT IN CI",
+                  "condition": "A lint step flags the listed dangerous operations and fails the build (Example: Liquibase quality checks, Squawk for PostgreSQL)",
+                  "citation": "NIST SSDF PW.7 · selected engine docs"
+                },
+                {
+                  "id": "4.8",
+                  "title": "LOCK AND STATEMENT TIMEOUTS SET",
+                  "condition": "Changesets on existing tables set a lock timeout and a statement timeout (Example: lock_timeout 2 s)",
+                  "citation": "selected engine docs · Google SRE"
+                },
+                {
+                  "id": "4.9",
+                  "title": "NON-BLOCKING INDEX BUILDS",
+                  "condition": "Indexes on existing tables use the engine's non-blocking build outside a transaction (Example: CREATE INDEX CONCURRENTLY with runInTransaction false)",
+                  "citation": "selected engine docs · Liquibase runInTransaction"
+                },
+                {
+                  "id": "4.10",
+                  "title": "NAMES FROM THE NAMING RULE",
+                  "condition": "Tables, columns, indexes and constraints follow the naming rule; engine-generated names = 0",
+                  "citation": "ISO/IEC 11179-5"
+                },
+                {
+                  "id": "4.11",
+                  "title": "FOREIGN KEYS INDEXED",
+                  "condition": "Every foreign-key column has an index",
+                  "citation": "selected engine docs · Database Design lock"
+                },
+                {
+                  "id": "4.12",
+                  "title": "TYPES FROM THE DESIGN",
+                  "condition": "Column types follow the Database Design type rules (Example: money as integer minor units, timestamps in UTC with time zone)",
+                  "citation": "ISO 4217 · RFC 3339"
+                },
+                {
+                  "id": "4.13",
+                  "title": "COMMENTS ON TABLES AND COLUMNS",
+                  "condition": "Each new table and column has a remarks comment used by the data dictionary",
+                  "citation": "ISO/IEC 11179 · Liquibase remarks"
+                },
+                {
+                  "id": "4.14",
+                  "title": "PERSONAL DATA COLUMNS TAGGED",
+                  "condition": "New personal-data columns are tagged, listed in the data inventory and encrypted when their class requires it",
+                  "citation": "GDPR Art. 30 · Art. 32 · ISO/IEC 27001:2022 A.8.24"
+                },
+                {
+                  "id": "4.15",
+                  "title": "GRANTS IN CHANGESETS",
+                  "condition": "Table rights for the application user are granted in changesets; grants to PUBLIC = 0",
+                  "citation": "CIS Benchmarks · ISO/IEC 27001:2022 A.8.2"
+                },
+                {
+                  "id": "4.16",
+                  "title": "VIEWS AND FUNCTIONS RE-RUN ON CHANGE",
+                  "condition": "Views, functions and triggers sit in runOnChange changesets",
+                  "citation": "Liquibase runOnChange"
+                },
+                {
+                  "id": "4.17",
+                  "title": "PRECONDITIONS ON RISKY CHANGES",
+                  "condition": "Drops, renames and type changes carry preconditions",
+                  "citation": "Liquibase preconditions"
+                },
+                {
+                  "id": "4.18",
+                  "title": "FEATURE LABEL",
+                  "condition": "Each changeset carries its FEAT-NNN label",
+                  "citation": "Liquibase labels"
+                },
+                {
+                  "id": "4.19",
+                  "title": "MIGRATION TIME MEASURED",
+                  "condition": "Each changeset on an existing table is timed on production-size data; time ≤ the lock budget",
+                  "citation": "Google SRE · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "4.20",
+                  "title": "QUERY PLANS FOR NEW QUERIES",
+                  "condition": "New queries have their plan checked on production-size data; full scans on tables over 10 000 rows = 0 unless recorded",
+                  "citation": "selected engine docs · ISO/IEC 5055"
+                },
+                {
+                  "id": "4.21",
+                  "title": "TEST DATA SYNTHETIC",
+                  "condition": "Test and seed data are synthetic or anonymised; copies of production personal data = 0",
+                  "citation": "GDPR Art. 25 · ISO/IEC 27001:2022 A.8.33"
+                },
+                {
+                  "id": "4.22",
+                  "title": "CHANGESET CITES REQUIREMENTS OR GAPS",
+                  "condition": "Each changeset comment and its pull request name the requirement IDs or gap IDs it implements, and design/db/coverage/ files change in the same pull request",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 29148 §6.5"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Data design in changesets",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "KEY TYPE SIZED",
+                  "condition": "Primary keys use 64-bit integers or UUIDs (Example: bigint identity, UUIDv7); 32-bit keys on growing tables = 0",
+                  "citation": "RFC 9562 · selected engine docs"
+                },
+                {
+                  "id": "5.2",
+                  "title": "SERVER TIME ZONE UTC",
+                  "condition": "The database server and session time zone are UTC",
+                  "citation": "RFC 3339 · ISO 8601"
+                },
+                {
+                  "id": "5.3",
+                  "title": "ENCODING AND COLLATION FIXED",
+                  "condition": "The database uses UTF-8 and the collation recorded in the Database Design",
+                  "citation": "Unicode · selected engine docs"
+                },
+                {
+                  "id": "5.4",
+                  "title": "CONSTRAINTS ADDED WITHOUT LONG LOCKS",
+                  "condition": "New constraints on existing tables are added unvalidated, then validated in a separate step (Example: NOT VALID then VALIDATE CONSTRAINT)",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "5.5",
+                  "title": "PARTITIONING DECIDED FOR BIG TABLES",
+                  "condition": "Tables projected over the stated size (Example: 50 million rows or 100 GB in 2 years) have a partitioning decision recorded",
+                  "citation": "selected engine docs · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "5.6",
+                  "title": "JSON COLUMNS LIMITED",
+                  "condition": "JSON columns hold only data that is not filtered or joined on; filtered fields are real columns",
+                  "citation": "ISO/IEC 9075 · ISO/IEC 25012"
+                },
+                {
+                  "id": "5.7",
+                  "title": "SOFT DELETE AND UNIQUE RULES AGREE",
+                  "condition": "Tables with soft delete use unique rules that ignore deleted rows (Example: partial unique index)",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "5.8",
+                  "title": "STATISTICS REFRESHED AFTER BULK LOADS",
+                  "condition": "Table statistics are refreshed after each bulk load or backfill (Example: ANALYZE)",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "5.9",
+                  "title": "NO SECRETS IN CHANGESETS",
+                  "condition": "Passwords and keys for database users never appear in changesets; they come from the secret store",
+                  "citation": "CWE-798 · OWASP Secrets Management CS"
+                },
+                {
+                  "id": "5.10",
+                  "title": "DYNAMIC SQL PARAMETERISED",
+                  "condition": "Database functions that build SQL use parameters or quoted identifiers; string-built SQL = 0",
+                  "citation": "CWE-89 · OWASP Database Security CS"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Testing the database",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "INTEGRATION TESTS ON THE REAL ENGINE",
+                  "condition": "Repository tests run against the selected engine in a container (Example: Testcontainers)",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "6.2",
+                  "title": "CONSTRAINTS AND FUNCTIONS TESTED",
+                  "condition": "Database constraints, triggers and functions have their own tests (Example: pgTAP)",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "6.3",
+                  "title": "GENERATED SQL VISIBLE IN TESTS",
+                  "condition": "SQL produced by the data-access library is logged in tests and reviewed for new queries",
+                  "citation": "ISO/IEC 5055 · selected data-access library docs"
+                },
+                {
+                  "id": "6.4",
+                  "title": "ERASURE PATH TESTED",
+                  "condition": "Deleting a user removes or anonymises their data in every table holding it; a test proves it",
+                  "citation": "GDPR Art. 17 · ISO/IEC 27701"
+                },
+                {
+                  "id": "6.5",
+                  "title": "SCHEMA MATCHES THE COVERAGE FILES",
+                  "condition": "A pipeline check compares the built schema with field-mapping.csv and data-requirements-inventory.csv : columns without an element ID, and elements without a column, = 0",
+                  "citation": "ISO/IEC/IEEE 29148 §6.5 · EIA-649C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Before the first production deploy",
+          "title": "Before the first production deploy",
+          "groups": [
+            {
+              "group": 7,
+              "title": "Connections",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "POOL SIZE CALCULATED",
+                  "condition": "Pool size per instance × number of instances ≤ engine maximum connections minus reserved admin connections; the numbers are recorded",
+                  "citation": "Little's law · selected engine docs"
+                },
+                {
+                  "id": "7.2",
+                  "title": "POOL OR PROXY CONFIGURED",
+                  "condition": "A connection pool or pooling proxy sits between the application and the engine; its settings (size, timeout, max lifetime) are recorded, not left at defaults",
+                  "citation": "Google SRE · selected engine docs"
+                },
+                {
+                  "id": "7.3",
+                  "title": "DEFAULT STATEMENT TIMEOUT",
+                  "condition": "The application connection has a default statement timeout (Example: 5 s) and an idle-in-transaction timeout",
+                  "citation": "selected engine docs · Google SRE"
+                },
+                {
+                  "id": "7.4",
+                  "title": "TLS TO THE DATABASE",
+                  "condition": "Application connections use TLS with server certificate checks (Example: sslmode verify-full)",
+                  "citation": "ISO/IEC 27001:2022 A.8.24 · OWASP Database Security CS"
+                },
+                {
+                  "id": "7.5",
+                  "title": "TRANSIENT ERRORS RETRIED",
+                  "condition": "Connection failures and serialisation errors are retried ≤ 3 times with back-off and jitter",
+                  "citation": "Google SRE · AWS Builders' Library"
+                },
+                {
+                  "id": "7.6",
+                  "title": "POOLER MODE FITS THE DRIVER",
+                  "condition": "The pooler mode is compatible with prepared statements and session settings the app uses (Example: transaction mode with prepared statements turned off)",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "7.7",
+                  "title": "CONNECTION LIMIT PER SERVICE",
+                  "condition": "Each service has its own database user and a connection limit",
+                  "citation": "ISO/IEC 27001:2022 A.8.2 · Google SRE"
+                }
+              ]
+            },
+            {
+              "group": 8,
+              "title": "Monitoring",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "SLOW-QUERY LOGGING ON",
+                  "condition": "Queries slower than 100 ms are logged with their normalised text",
+                  "citation": "Google SRE · OpenTelemetry database semantic conventions"
+                },
+                {
+                  "id": "8.2",
+                  "title": "CONNECTION COUNT ALERTED",
+                  "condition": "An alert fires at 80% of maximum connections",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "8.3",
+                  "title": "DISK USAGE ALERTED",
+                  "condition": "An alert fires at 80% of disk capacity",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "8.4",
+                  "title": "QUERY STATISTICS COLLECTED",
+                  "condition": "Per-query call count and total time are collected by the engine's statistics feature and shown on a dashboard (Example: pg_stat_statements for PostgreSQL, Performance Schema for MySQL)",
+                  "citation": "selected engine docs · OpenTelemetry"
+                },
+                {
+                  "id": "8.5",
+                  "title": "DATABASE SPANS RECORDED",
+                  "condition": "Database calls create OpenTelemetry spans with the operation and table; query parameters with personal data are never recorded",
+                  "citation": "OpenTelemetry database semantic conventions · GDPR Art. 5(1)(c)"
+                },
+                {
+                  "id": "8.6",
+                  "title": "QUERIES TAGGED WITH TRACE ID",
+                  "condition": "Queries carry a comment with the trace ID so slow-query logs link to traces (Example: sqlcommenter)",
+                  "citation": "W3C Trace Context · OpenTelemetry"
+                }
+              ]
+            },
+            {
+              "group": 9,
+              "title": "Security and recovery",
+              "checkpoints": [
+                {
+                  "id": "9.1",
+                  "title": "NOT PUBLICLY REACHABLE",
+                  "condition": "The database accepts connections only from the application network and the migration runner",
+                  "citation": "ISO/IEC 27001:2022 A.8.20 · CIS Benchmarks"
+                },
+                {
+                  "id": "9.2",
+                  "title": "ENCRYPTION AT REST",
+                  "condition": "Storage and backups are encrypted with managed keys",
+                  "citation": "ISO/IEC 27001:2022 A.8.24 · NIST SP 800-57"
+                },
+                {
+                  "id": "9.3",
+                  "title": "CREDENTIALS ROTATED",
+                  "condition": "Database credentials rotate every 90 days or use short-lived identity-based credentials",
+                  "citation": "OWASP Secrets Management CS · NIST SP 800-57"
+                },
+                {
+                  "id": "9.4",
+                  "title": "PRIVILEGED ACTIONS AUDITED",
+                  "condition": "Schema changes and privileged logins are written to an audit log (Example: pgaudit)",
+                  "citation": "ISO/IEC 27001:2022 A.8.15 · OWASP Database Security CS"
+                },
+                {
+                  "id": "9.5",
+                  "title": "AUTOMATED BACKUPS",
+                  "condition": "Backups run automatically with point-in-time recovery to meet the stated RPO",
+                  "citation": "ISO/IEC 27001:2022 A.8.13 · NIST SP 800-34"
+                },
+                {
+                  "id": "9.6",
+                  "title": "RESTORE TESTED EVERY 90 DAYS",
+                  "condition": "A restore to a separate environment is tested every 90 days and timed against the RTO",
+                  "citation": "ISO 22301 · NIST SP 800-34"
+                },
+                {
+                  "id": "9.7",
+                  "title": "READ-ONLY USER FOR REPORTING",
+                  "condition": "Reporting and analytics use a read-only user or a replica",
+                  "citation": "ISO/IEC 27001:2022 A.8.2 · CIS Benchmarks"
+                },
+                {
+                  "id": "9.8",
+                  "title": "NON-PRODUCTION REFRESH MASKED",
+                  "condition": "Any copy of production data into a lower environment is masked first; refresh cadence recorded",
+                  "citation": "GDPR Art. 25 · Art. 32 · ISO/IEC 27001:2022 A.8.11"
+                },
+                {
+                  "id": "9.9",
+                  "title": "DATA REGION RECORDED",
+                  "condition": "The region of the database, replicas and backups is recorded and matches the data residency rule",
+                  "citation": "GDPR Art. 44–46"
+                },
+                {
+                  "id": "9.10",
+                  "title": "BACKUP RETENTION MATCHES ERASURE POLICY",
+                  "condition": "Backup retention is stated and deleted data ages out of backups within that period",
+                  "citation": "GDPR Art. 17 · ISO/IEC 27001:2022 A.8.13"
+                }
+              ]
+            },
+            {
+              "group": 10,
+              "title": "More monitoring",
+              "checkpoints": [
+                {
+                  "id": "10.1",
+                  "title": "REPLICATION LAG ALERTED",
+                  "condition": "An alert fires when replica lag exceeds the stated limit (Example: 30 s)",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "10.2",
+                  "title": "LONG TRANSACTIONS ALERTED",
+                  "condition": "Transactions open over 5 minutes and idle-in-transaction sessions are alerted",
+                  "citation": "selected engine docs · Google SRE"
+                },
+                {
+                  "id": "10.3",
+                  "title": "DEADLOCKS AND LOCK WAITS COUNTED",
+                  "condition": "Deadlocks and lock waits over 1 s are counted and shown on the dashboard",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "10.4",
+                  "title": "BACKUP RESULT ALERTED",
+                  "condition": "A failed or missing daily backup raises an alert",
+                  "citation": "ISO/IEC 27001:2022 A.8.13"
+                },
+                {
+                  "id": "10.5",
+                  "title": "MAINTENANCE HEALTH WATCHED",
+                  "condition": "Engine maintenance (Example: autovacuum in PostgreSQL) and table bloat are watched with an alert threshold",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "10.6",
+                  "title": "DISK GROWTH FORECAST",
+                  "condition": "Disk growth over the last 90 days is projected; projected full in under 90 days raises a ticket",
+                  "citation": "Google SRE capacity planning"
+                }
+              ]
+            },
+            {
+              "group": 11,
+              "title": "Proof",
+              "checkpoints": [
+                {
+                  "id": "11.1",
+                  "title": "MISSING ROLLBACK BLOCKED",
+                  "condition": "A test changeset without a rollback fails CI",
+                  "citation": "Liquibase rollback · NIST SSDF PW.7"
+                },
+                {
+                  "id": "11.2",
+                  "title": "SEED WITHOUT CONTEXT BLOCKED",
+                  "condition": "A test seed changeset without a context fails CI",
+                  "citation": "Liquibase contexts"
+                },
+                {
+                  "id": "11.3",
+                  "title": "DANGEROUS OPERATION BLOCKED",
+                  "condition": "A test non-concurrent index build on an existing table fails the migration lint",
+                  "citation": "NIST SSDF PW.7"
+                },
+                {
+                  "id": "11.4",
+                  "title": "EDITED CHANGESET BLOCKED",
+                  "condition": "Changing an applied changeset fails liquibase validate with a checksum error",
+                  "citation": "Liquibase checksum"
+                },
+                {
+                  "id": "11.5",
+                  "title": "RESTORE DRILL PASSED",
+                  "condition": "The last restore drill met the RTO and its date is within 90 days",
+                  "citation": "ISO 22301"
+                }
+              ]
+            },
+            {
+              "group": 12,
+              "title": "Operations readiness",
+              "checkpoints": [
+                {
+                  "id": "12.1",
+                  "title": "DATABASE RUNBOOKS",
+                  "condition": "Runbooks exist for disk full, connection exhaustion, replication failure, lock storm and failed migration",
+                  "citation": "Google SRE · ITIL 4 incident management"
+                },
+                {
+                  "id": "12.2",
+                  "title": "KILL-QUERY STEPS KNOWN",
+                  "condition": "On-call staff can find and stop a runaway query within 5 minutes using the runbook",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "12.3",
+                  "title": "UNUSED INDEXES REVIEWED EVERY 90 DAYS",
+                  "condition": "Unused and duplicate indexes are listed every 90 days; duplicates = 0",
+                  "citation": "selected engine docs · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "12.4",
+                  "title": "KEY EXHAUSTION WATCHED",
+                  "condition": "Sequences and identity columns alert at 70% of their maximum value",
+                  "citation": "selected engine docs · Google SRE"
+                },
+                {
+                  "id": "12.5",
+                  "title": "STORAGE COST TRACKED",
+                  "condition": "Database storage, backup and I/O cost is tracked every month against the budget",
+                  "citation": "FinOps Framework"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Level 5 — Common errors & exit",
+          "title": "Common errors & exit",
+          "groups": [
+            {
+              "group": 13,
+              "title": "Common DB build errors",
+              "checkpoints": [
+                {
+                  "id": "13.1",
+                  "title": "CHANGESET WITHOUT ROLLBACK",
+                  "condition": "A changeset merged with no rollback",
+                  "citation": "Liquibase rollback"
+                },
+                {
+                  "id": "13.2",
+                  "title": "SEED DATA IN PRODUCTION",
+                  "condition": "Seed or test data present in the production database",
+                  "citation": "ISO/IEC 27001:2022 A.8.33"
+                },
+                {
+                  "id": "13.3",
+                  "title": "DEFAULT POOL SETTINGS",
+                  "condition": "Pool size never calculated, left at the library default",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "13.4",
+                  "title": "UNMONITORED DATABASE",
+                  "condition": "Production traffic reached the database before slow-query logging and alerts existed",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "13.5",
+                  "title": "BLOCKING INDEX BUILD",
+                  "condition": "An index built on a live table with a blocking build",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "13.6",
+                  "title": "SCHEMA AND DATA IN ONE CHANGESET",
+                  "condition": "A backfill bundled with a schema change in one changeset",
+                  "citation": "Liquibase docs"
+                },
+                {
+                  "id": "13.7",
+                  "title": "UNTESTED RESTORE",
+                  "condition": "Backups that were never restored",
+                  "citation": "ISO 22301"
+                },
+                {
+                  "id": "13.8",
+                  "title": "DATABASE OPEN TO THE INTERNET",
+                  "condition": "A database reachable from outside the application network",
+                  "citation": "CIS Benchmarks"
+                },
+                {
+                  "id": "13.9",
+                  "title": "32-BIT KEY OVERFLOW",
+                  "condition": "A 32-bit key column on a growing table",
+                  "citation": "selected engine docs"
+                },
+                {
+                  "id": "13.10",
+                  "title": "UNMASKED PRODUCTION COPY",
+                  "condition": "Production personal data copied into a test environment unmasked",
+                  "citation": "GDPR Art. 32"
+                }
+              ]
+            },
+            {
+              "group": 14,
+              "title": "Build rules exit",
+              "checkpoints": [
+                {
+                  "id": "14.1",
+                  "title": "BUILD RULES SIGNED",
+                  "condition": "Back-end lead and data owner sign the DB build record with the date",
+                  "citation": "IEEE 1028 · Stage-Gate"
+                },
+                {
+                  "id": "14.2",
+                  "title": "ALL GROUPS TICKED",
+                  "condition": "Groups 1–13 ticked or marked N/A with a reason",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "14.3",
+                  "title": "EXIT TICKS",
+                  "condition": "DB build rules in force for every feature",
+                  "citation": "Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Liquibase docs (changeset, rollback, diff, contexts, labels, preconditions, runOnChange, runInTransaction)",
+        "ISO/IEC 9075",
+        "ISO/IEC 11179-5",
+        "IEEE 828",
+        "Twelve-Factor III",
+        "OWASP Secrets Management CS",
+        "OWASP Database Security CS",
+        "CIS Benchmarks",
+        "ISO/IEC 27001:2022 A.8.2",
+        "A.8.13",
+        "A.8.15",
+        "A.8.24",
+        "A.8.33",
+        "GDPR Art. 25",
+        "30",
+        "32",
+        "NIST SP 800-57",
+        "Google SRE",
+        "OpenTelemetry database semantic conventions",
+        "Little's law",
+        "selected engine docs",
+        "NIST SSDF PW.7",
+        "DORA",
+        "Stage-Gate"
+      ]
+    }
+  ]
+}

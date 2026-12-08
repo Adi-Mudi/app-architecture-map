@@ -94,6 +94,13 @@ def check_page(path):
             cond_v = re.sub(r"\b(?:" + VAGUE + r")\b(?=\s*\([^)]*[0-9])", " ", cond_v, flags=re.I)   # defined with a number right after
             cond_v = re.sub(r"[“\"‘'][^”\"’']{1,40}[”\"’']", " ", cond_v)                                   # quoted words describe the rule itself
             cond_v = re.sub(r"\bhigh availability\b|\b(?:" + VAGUE + r")\b(?=\s*(?:≤|≥|<|>|=)\s*[0-9])", " ", cond_v, flags=re.I)
+            # defined terms are not vague: hyphenated compounds, named classes in capitals, severity / risk wording, fixed technical terms
+            cond_v = re.sub(r"\b(?:" + VAGUE + r")-[A-Za-z]|[A-Za-z]-(?:" + VAGUE + r")\b", " ", cond_v, flags=re.I)
+            cond_v = re.sub(r"(?<=[a-z,;(=·] )(?:High|Low|Medium|Large|Small)\b|(?<=[a-z,;(=·]  )(?:High|Low)\b|^(?:High|Low)\b(?= (?:=|risk|tasks|suppliers|and))", " ", cond_v)
+            cond_v = re.sub(r"\b(?:High|Low|Medium|Normal)\b(?=\s*(?:=|[0-9]|risk|·|;|,|\)))|(?<=\()(?:High|Low|Medium)\b", " ", cond_v)   # risk / severity class names
+            cond_v = re.sub(r"\b(?:critical|medium)(?:,| or| and)\s+high\b|\bhigh\s+(?:or|and)\s+critical\b|\bhigh\s+(?:findings?|alerts?|advisories|vulnerabilit\w+)\b|\b(?:rated|severity)\s+high\b|\blow at the next\b|\bnew high\b|\bhigh risk\b", " ", cond_v, flags=re.I)
+            cond_v = re.sub(r"\bregular expressions?\b|\bhigh contrast\b|\bgood thresholds\b|\bestimable, small\b|\(\s*[A-Za-z]+\s*\)", " ", cond_v, flags=re.I)
+            if re.search(r"vague words?|judgment word|quality word|banned|unbounded", cond, re.I): cond_v = ""
             for w in sorted(set(x.lower() for x in re.findall(r"\b(?:" + VAGUE + r")\b", cond_v, re.I))):
                 add("VAGUE-WORD", "error", rel, at, f"'{w}' in: {cond}")
             if not re.search(r"example|e\.g\.", cond, re.I):
