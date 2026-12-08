@@ -1,0 +1,2861 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "1.0.0",
+  "phase": "implementation",
+  "tab": {
+    "order": 13,
+    "id": "contractverify",
+    "label": "Contract Verification",
+    "folder": "Workshop/05_implementation/13_contract-verification"
+  },
+  "source": "Architecture Flow · Workshop/05_implementation/13_contract-verification · built by Workshop/00_html-to-json-converter/html_to_json.py design",
+  "checkpointCount": 392,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Scope & Entry",
+      "page": "Workshop/05_implementation/13_contract-verification/01_scope-entry.html",
+      "title": "Contract Verification — Scope & Entry",
+      "lead": "Implementation phase, after each feature is built: prove the built code honors every frozen contract from Design → Contract (Lock baseline) — external API, internal layers, inter-service, async, third-party and components. Runs per feature after build and again on every release regression and re-verification trigger. Production drift is watched in Maintenance → Contract Monitoring. Four subtabs: scope and baseline → conformance per stage → runtime, defects and evidence → common errors and go / no-go. What to check only — no how-to.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "CONTRACT LOCK BASELINE TAGGED",
+                  "condition": "The frozen contract set for this feature carries a baseline tag (Example: contract-v1.4.0) and a checksum per file",
+                  "citation": "IEEE 828 · EIA-649C"
+                },
+                {
+                  "id": "1.2",
+                  "title": "CONTRACT BUILD EXECUTION GATE PASSED",
+                  "condition": "The Contract Build execution gate for this feature is signed, naming the same contract tag",
+                  "citation": "IEEE 1028 · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "1.3",
+                  "title": "FEATURE MERGED TO MAIN",
+                  "condition": "The feature branch is merged and main is green on the commit under verification",
+                  "citation": "DORA · Scrum Guide Definition of Done"
+                },
+                {
+                  "id": "1.4",
+                  "title": "ARTIFACT BUILT ONCE",
+                  "condition": "One build artifact per commit exists with a recorded digest; the same digest is deployed to staging",
+                  "citation": "SLSA v1.2 Build · NIST SSDF PS.3"
+                },
+                {
+                  "id": "1.5",
+                  "title": "DB BUILD GATE PASSED",
+                  "condition": "Liquibase changesets for the feature are applied on staging and their gate is signed",
+                  "citation": "IEEE 828 · Liquibase docs"
+                },
+                {
+                  "id": "1.6",
+                  "title": "FEATURE SPEC APPROVED",
+                  "condition": "The feature spec and its handoff checklist are approved and linked from the RTM row",
+                  "citation": "ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "1.7",
+                  "title": "TEST PLAN BASELINE",
+                  "condition": "The Requirements test plan is baselined and names contract verification as a test level",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "1.8",
+                  "title": "SECURE BUILD GATE PASSED",
+                  "condition": "The artifact under test is signed and has its SBOM; the Supply Chain Lock gate for this build is signed",
+                  "citation": "SLSA v1.2 · NIST SSDF PS.2"
+                },
+                {
+                  "id": "1.9",
+                  "title": "PLATFORM MATRIX FIXED",
+                  "condition": "The Stack Lock names the Android API levels, device classes and web browsers that client checks run on",
+                  "citation": "Stack Lock · Android compatibility definition"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Plan & order",
+          "title": "Plan & order",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Verification plan",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "PLAN FILE EXISTS",
+                  "condition": "`docs/verification/<feature>-plan.md` lists scope, risk tier, environments, data, tools, entry and exit criteria",
+                  "citation": "ISO/IEC/IEEE 29119-3 test plan · IEEE 1012-2024"
+                },
+                {
+                  "id": "2.2",
+                  "title": "CHECK ORDER FIXED",
+                  "condition": "Order recorded: static checks (lint, diff, layer rules) → component and unit contract tests → consumer and provider contract tests → staging deploy → API conformance and fuzz → security and authorisation → async and vendor → performance → runtime and observability → evidence → go / no-go",
+                  "citation": "ISO/IEC/IEEE 29119-2 · NIST SSDF PW.8"
+                },
+                {
+                  "id": "2.3",
+                  "title": "RUN SETS PER TRIGGER",
+                  "condition": "Plan names which checks run on each pull request, each merge to main, each nightly run and each release candidate",
+                  "citation": "ISO/IEC/IEEE 29119-2 · DORA"
+                },
+                {
+                  "id": "2.4",
+                  "title": "TIME BUDGET PER SET",
+                  "condition": "Each run set has a maximum duration (Example: pull request ≤ 15 min, nightly ≤ 2 h) and a run over budget is reported as a defect",
+                  "citation": "DORA · ISO/IEC 25010:2023 time behaviour"
+                },
+                {
+                  "id": "2.5",
+                  "title": "EXIT CRITERIA WRITTEN FIRST",
+                  "condition": "Exit criteria (pass rates, open defect limits, coverage numbers) are written in the plan before the first run",
+                  "citation": "ISO/IEC/IEEE 29119-2 test completion · IEEE 1012-2024"
+                },
+                {
+                  "id": "2.6",
+                  "title": "RISK TIER PER CONTRACT",
+                  "condition": "Each contract in scope carries its tier: full rigor (public, personal-data or security-related) or stated minimum (internal, no personal data)",
+                  "citation": "IEEE 1012-2024 integrity levels · ISO 31000"
+                },
+                {
+                  "id": "2.7",
+                  "title": "TEST DESIGN TECHNIQUES NAMED",
+                  "condition": "Per stage the plan names the techniques used: equivalence partitions, boundary values, state transitions, negative tests, property-based generation",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "2.8",
+                  "title": "ROLES NAMED",
+                  "condition": "Plan names verification owner, contract owner, consumer representatives and the go / no-go approver",
+                  "citation": "IEEE 1012-2024 · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "2.9",
+                  "title": "REGRESSION SCOPE RULE",
+                  "condition": "Release regression runs the full verification set for every contract, changed or not",
+                  "citation": "ISO/IEC/IEEE 29119-2 · IEEE 1012-2024"
+                },
+                {
+                  "id": "2.10",
+                  "title": "INDEPENDENCE LEVEL",
+                  "condition": "Who verifies is recorded: the person who wrote the code is not the only reviewer of the evidence for full-rigor contracts",
+                  "citation": "IEEE 1012-2024 independent V&V"
+                },
+                {
+                  "id": "2.11",
+                  "title": "CONTRACT ELEMENT INVENTORY",
+                  "condition": "`docs/verification/<feature>-elements.md` lists every operation, message, table, component and vendor call in scope; each row maps to at least one test",
+                  "citation": "ISO/IEC/IEEE 29119-3 test basis · ISO/IEC/IEEE 29148 traceability"
+                },
+                {
+                  "id": "2.12",
+                  "title": "CONTRACT CHANGE REPORT",
+                  "condition": "The diff between the previously verified contract tag and the current tag is attached; every changed element has at least one new or updated test",
+                  "citation": "ISO/IEC/IEEE 29119-2 · IEEE 828"
+                },
+                {
+                  "id": "2.13",
+                  "title": "TEST ORACLE NAMED",
+                  "condition": "For every check the expected result comes from the tagged contract file, not from the running code",
+                  "citation": "ISO/IEC/IEEE 29119-1 test oracle · IEEE 828"
+                },
+                {
+                  "id": "2.14",
+                  "title": "EFFORT IN THE FEATURE TASKS",
+                  "condition": "Verification tasks with estimates are on the feature's task list before build starts",
+                  "citation": "Scrum Guide · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "2.15",
+                  "title": "RELEASE DEPENDENCIES",
+                  "condition": "Features that share a contract in the same release are listed, and their verification order is recorded",
+                  "citation": "ISO/IEC/IEEE 29119-2 · Stage-Gate"
+                },
+                {
+                  "id": "2.16",
+                  "title": "PLAN REVIEWED",
+                  "condition": "The plan is reviewed by the contract owner and one consumer representative before the first run",
+                  "citation": "ISO/IEC 20246 · IEEE 1028"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Verification tools: select → record → verify → lock",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "TOOL NEEDS LISTED",
+                  "condition": "Needs listed per area: spec lint, spec diff, mock server, schema fuzzer, contract broker, security scanner, schema registry check, component catalog, runtime validator",
+                  "citation": "ISO/IEC/IEEE 29119-2 · NIST SSDF PO.3"
+                },
+                {
+                  "id": "3.2",
+                  "title": "SELECTION CRITERIA",
+                  "condition": "Each candidate scored on: contract style support, CI integration, machine-readable reports (JUnit XML or SARIF 2.1.0), licence, maintenance in the last 12 months, security record",
+                  "citation": "ISO/IEC 25010:2023 · OpenSSF Scorecard · SARIF 2.1.0"
+                },
+                {
+                  "id": "3.3",
+                  "title": "SELECTION RECORDED",
+                  "condition": "Options compared and the choice recorded in an ADR per area",
+                  "citation": "MADR 4.0 · ISO/IEC/IEEE 42010"
+                },
+                {
+                  "id": "3.4",
+                  "title": "TOOL PROVEN WITH A PLANTED DEFECT",
+                  "condition": "Each selected tool fails the run on one planted contract violation (Example: an extra response field, a wrong status code) before it is trusted",
+                  "citation": "IEEE 1012-2024 tool qualification · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "3.5",
+                  "title": "TOOL VERSIONS PINNED",
+                  "condition": "Every verification tool runs at a pinned version recorded in the repository",
+                  "citation": "NIST SSDF PO.3 · SLSA v1.2"
+                },
+                {
+                  "id": "3.6",
+                  "title": "TOOL UPGRADE RE-PROVEN",
+                  "condition": "A tool version change re-runs the planted-defect proof before the new version is used for go / no-go",
+                  "citation": "IEEE 1012-2024 · IEEE 828"
+                },
+                {
+                  "id": "3.7",
+                  "title": "TEST CODE REVIEWED",
+                  "condition": "Verification test code goes through the same pull-request review and CODEOWNERS rules as product code",
+                  "citation": "ISO/IEC 20246 · OpenSSF SCM best practices"
+                },
+                {
+                  "id": "3.8",
+                  "title": "AI-GENERATED TESTS MARKED",
+                  "condition": "Tests written with AI assistance are labelled in the pull request and each assertion is checked against the contract by a person",
+                  "citation": "OWASP Secure Coding with AI CS · NIST SP 800-218A"
+                },
+                {
+                  "id": "3.9",
+                  "title": "REPORTS IN ONE FORMAT",
+                  "condition": "Every tool writes results in JUnit XML or SARIF 2.1.0 so one report can merge them",
+                  "citation": "SARIF 2.1.0 · ISO/IEC/IEEE 29119-3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Scope & baseline",
+          "title": "Scope & baseline",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Scope & entry criteria",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "STAGES IN SCOPE",
+                  "condition": "The stages this feature touched are listed (1–6); every other group below is marked N/A with reason",
+                  "citation": "IEEE 1012"
+                },
+                {
+                  "id": "4.2",
+                  "title": "FROZEN CONTRACT VERSION",
+                  "condition": "The frozen contract tag / version each stage is verified against is named",
+                  "citation": "IEEE 828 baseline"
+                },
+                {
+                  "id": "4.3",
+                  "title": "BUILD UNDER TEST",
+                  "condition": "Commit SHA or artifact digest of the build being verified is recorded",
+                  "citation": "SLSA · IEEE 828"
+                },
+                {
+                  "id": "4.4",
+                  "title": "ENVIRONMENT",
+                  "condition": "Verification runs on a staging environment built like production, with test data only",
+                  "citation": "ISO/IEC/IEEE 29119 · Twelve-Factor X"
+                },
+                {
+                  "id": "4.5",
+                  "title": "ENTRY CRITERIA MET",
+                  "condition": "All stage freeze gates passed and unit tests green before verification starts",
+                  "citation": "IEEE 1028 · ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "4.6",
+                  "title": "TOOLCHAIN NAMED",
+                  "condition": "Tools used per stage named (Example: Spectral, oasdiff, Schemathesis, Pact, an architecture rule checker, Widgetbook goldens)",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "4.7",
+                  "title": "AUTOMATED IN CI",
+                  "condition": "Every check below that can run automatically runs in the pipeline, not by hand",
+                  "citation": "DORA · NIST SSDF PW.8"
+                },
+                {
+                  "id": "4.8",
+                  "title": "EVIDENCE LOCATION",
+                  "condition": "Where reports, logs and screenshots are stored is named and linked from the RTM",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "4.9",
+                  "title": "OWNER",
+                  "condition": "One person owns the verification result for this feature",
+                  "citation": "IEEE 1012"
+                },
+                {
+                  "id": "4.10",
+                  "title": "RIGOR BY RISK",
+                  "condition": "Verification depth set by risk: public, personal-data or security-related contracts get the full set; internal contracts with no personal data get a stated minimum",
+                  "citation": "IEEE 1012-2024 integrity levels"
+                },
+                {
+                  "id": "4.11",
+                  "title": "RE-VERIFICATION TRIGGERS",
+                  "condition": "Verification re-runs on: new contract version, framework or dependency upgrade, vendor version change, infrastructure change, and every release regression run",
+                  "citation": "IEEE 1012 · ISO/IEC/IEEE 12207 §6.4.9"
+                },
+                {
+                  "id": "4.12",
+                  "title": "SYNTHETIC TEST DATA",
+                  "condition": "Test data synthetic or masked, covering edge values (empty, max length, Unicode, zero, negative)",
+                  "citation": "ISO/IEC/IEEE 29119-4 · GDPR Art. 25"
+                },
+                {
+                  "id": "4.13",
+                  "title": "REPRODUCIBLE ENVIRONMENT",
+                  "condition": "Environment built from code with pinned versions so a failing run can be repeated exactly",
+                  "citation": "Twelve-Factor · NIST SSDF PW.6"
+                },
+                {
+                  "id": "4.14",
+                  "title": "STYLE-SPECIFIC TOOLS",
+                  "condition": "Checks match the chosen style. Example: OpenAPI (Spectral, oasdiff, Schemathesis), GraphQL (GraphQL Inspector), gRPC (buf), events (AsyncAPI, registry)",
+                  "citation": "GraphQL Inspector · buf docs · AsyncAPI 3.0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Environment & test data",
+          "title": "Environment & test data",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Staging parity",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "CONFIG DIFF AGAINST PRODUCTION",
+                  "condition": "An automated config comparison lists every staging-versus-production difference; 0 undeclared differences",
+                  "citation": "Twelve-Factor X · NIST SP 800-128"
+                },
+                {
+                  "id": "5.2",
+                  "title": "SAME ENGINE AND BROKER VERSIONS",
+                  "condition": "Database engine, broker, cache and runtime versions on staging equal production versions",
+                  "citation": "Twelve-Factor X · IEEE 828"
+                },
+                {
+                  "id": "5.3",
+                  "title": "FEATURE-FLAG STATE RECORDED",
+                  "condition": "The state of every feature flag during the run is recorded; flagged features are verified with the flag on and off",
+                  "citation": "OpenFeature spec · ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "5.4",
+                  "title": "CLOCKS IN UTC",
+                  "condition": "Staging servers run in UTC with synchronised time; date and time tests include one non-UTC client time zone",
+                  "citation": "RFC 3339 · NIST SP 800-53 AU-8"
+                },
+                {
+                  "id": "5.5",
+                  "title": "ISOLATED RUNS",
+                  "condition": "Parallel verification runs use separate data or separate environments; one run never changes another run's data",
+                  "citation": "ISO/IEC/IEEE 29119-2 · Twelve-Factor"
+                },
+                {
+                  "id": "5.6",
+                  "title": "VIRTUALISED DEPENDENCIES MARKED",
+                  "condition": "Any dependency replaced by a mock or virtual service is listed in the report with the reason",
+                  "citation": "ISO/IEC/IEEE 29119-3 · Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "5.7",
+                  "title": "STAGING NOT PUBLIC",
+                  "condition": "Staging is reachable only through the company network or with a credential; it is not indexed by search engines",
+                  "citation": "NIST SP 800-53 SC-7 · OWASP API9:2023"
+                },
+                {
+                  "id": "5.8",
+                  "title": "PREVIEW ENVIRONMENTS REMOVED",
+                  "condition": "Per-branch preview environments are deleted within 24 h of merge or close",
+                  "citation": "NIST SP 800-128 · FinOps"
+                },
+                {
+                  "id": "5.9",
+                  "title": "SAME DEPLOY METHOD",
+                  "condition": "Staging is deployed by the same pipeline job and configuration templates as production",
+                  "citation": "Twelve-Factor X · DORA"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Test data and accounts",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "ACCOUNT PER ROLE",
+                  "condition": "Test accounts exist for every role in the contract plus one unauthenticated client",
+                  "citation": "OWASP API5:2023 · OWASP WSTG"
+                },
+                {
+                  "id": "6.2",
+                  "title": "TWO TENANTS OR TWO USERS",
+                  "condition": "At least 2 tenants (or 2 ordinary users) with data exist so cross-access tests have a target",
+                  "citation": "OWASP API1:2023"
+                },
+                {
+                  "id": "6.3",
+                  "title": "DATA RESET PER RUN",
+                  "condition": "Seed data is reloaded from version control at the start of each run",
+                  "citation": "ISO/IEC/IEEE 29119-2 · Liquibase contexts"
+                },
+                {
+                  "id": "6.4",
+                  "title": "BOUNDARY DATA SET",
+                  "condition": "Data includes empty, maximum length, multi-byte Unicode, zero, negative and maximum numeric values for every field type",
+                  "citation": "ISO/IEC/IEEE 29119-4 boundary values"
+                },
+                {
+                  "id": "6.5",
+                  "title": "NO PRODUCTION PERSONAL DATA",
+                  "condition": "0 production personal records on staging; any copy is masked before load",
+                  "citation": "GDPR Art. 25 · ISO/IEC 27001:2022 A.8.33"
+                },
+                {
+                  "id": "6.6",
+                  "title": "TEST CREDENTIALS SCOPED",
+                  "condition": "Test-account and vendor-sandbox credentials work only on staging and are stored in the secret store",
+                  "citation": "ISO/IEC 27001:2022 A.8.31 · OWASP Secrets Management CS"
+                },
+                {
+                  "id": "6.7",
+                  "title": "CONTROLLED CLOCK",
+                  "condition": "Time-dependent rules (expiry, schedules, daylight-saving change) are tested with a controllable test clock",
+                  "citation": "ISO/IEC/IEEE 29119-4 · RFC 3339"
+                },
+                {
+                  "id": "6.8",
+                  "title": "LOCALE DATA SET",
+                  "condition": "Data includes right-to-left text, combining characters and every locale the contract supports",
+                  "citation": "W3C i18n · BCP 47"
+                },
+                {
+                  "id": "6.9",
+                  "title": "GENERATOR SEEDED",
+                  "condition": "Synthetic data generators use a recorded seed so a run can be reproduced",
+                  "citation": "ISO/IEC/IEEE 29119-2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Level 5 — Common errors & exit",
+          "title": "Common errors & exit",
+          "groups": [
+            {
+              "group": 7,
+              "title": "Common scope errors",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "VERIFYING AGAINST A DRAFT",
+                  "condition": "Checks run against a contract file that has no baseline tag",
+                  "citation": "IEEE 828"
+                },
+                {
+                  "id": "7.2",
+                  "title": "TOUCHED STAGE LEFT OUT",
+                  "condition": "A stage the feature changed is missing from scope with no N/A reason",
+                  "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "7.3",
+                  "title": "PLAN WRITTEN AFTER THE RUN",
+                  "condition": "Exit criteria were set after results were known",
+                  "citation": "ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "7.4",
+                  "title": "BUILD NOT IDENTIFIED",
+                  "condition": "The report names a branch instead of a commit SHA or digest",
+                  "citation": "SLSA v1.2 · IEEE 828"
+                },
+                {
+                  "id": "7.5",
+                  "title": "UNPROVEN TOOL",
+                  "condition": "A tool used for go / no-go never caught a planted defect",
+                  "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "7.6",
+                  "title": "SHARED MUTABLE STAGING DATA",
+                  "condition": "Two runs used the same records and changed each other's results",
+                  "citation": "ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "7.7",
+                  "title": "ELEMENTS WITHOUT TESTS",
+                  "condition": "A contract element in the inventory maps to 0 tests",
+                  "citation": "ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "7.8",
+                  "title": "PLATFORM MATRIX IGNORED",
+                  "condition": "Client checks ran on one emulator only, outside the Stack Lock matrix",
+                  "citation": "Android compatibility definition"
+                },
+                {
+                  "id": "7.9",
+                  "title": "PREVIEW ENVIRONMENT LEFT RUNNING",
+                  "condition": "A preview environment with test credentials still runs after its branch is closed",
+                  "citation": "NIST SP 800-128"
+                }
+              ]
+            },
+            {
+              "group": 8,
+              "title": "Scope gate",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "SCOPE GATE SIGNED",
+                  "condition": "Entry ticks, plan, tools, scope, environment and data groups are ticked or N/A with reason; verification owner signs `docs/verification/<feature>-plan.md`",
+                  "citation": "IEEE 1028 · ISO/IEC/IEEE 29119-2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 1012-2024 (integrity levels, V&V tasks)",
+        "ISO/IEC/IEEE 29119-1/-2/-3/-4 (test process, plan, design techniques)",
+        "ISO/IEC/IEEE 12207 §6.4.9",
+        "IEEE 828 baseline",
+        "SLSA v1.2",
+        "NIST SSDF PW.8",
+        "Twelve-Factor X",
+        "GDPR Art. 25",
+        "ISO/IEC 27001:2022 A.8.31",
+        "A.8.33",
+        "MADR 4.0",
+        "DORA",
+        "ISO/IEC 20246",
+        "ISO/IEC/IEEE 29119-5",
+        "OWASP Secure Coding with AI CS",
+        "NIST SP 800-53 SC-7",
+        "Android compatibility definition"
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Conformance per Stage",
+      "page": "Workshop/05_implementation/13_contract-verification/02_conformance.html",
+      "title": "Contract Verification — Conformance per Stage",
+      "lead": "Contract is the truth: a mismatch is a defect in the code or a new contract version — never silently accepted. One group per contract stage; groups for stages outside scope are marked N/A with reason.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "SCOPE SIGN-OFF PRESENT",
+                  "condition": "`docs/verification/<feature>-plan.md` is signed by the verification owner",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "1.2",
+                  "title": "BUILD DIGEST ON STAGING",
+                  "condition": "Staging runs the artifact digest named in the plan",
+                  "citation": "SLSA v1.2 · IEEE 828"
+                },
+                {
+                  "id": "1.3",
+                  "title": "MOCKS FROM THE FROZEN CONTRACT",
+                  "condition": "Every mock server used is generated from the tagged contract, not hand-written",
+                  "citation": "Consumer-driven contracts (Fowler) · OpenAPI 3.1"
+                },
+                {
+                  "id": "1.4",
+                  "title": "SPEC LINT AT 0 ERRORS",
+                  "condition": "The tagged contract passes the selected lint ruleset version with 0 errors",
+                  "citation": "OpenAPI 3.1 · API lint ruleset (Example: Spectral)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — External API",
+          "title": "External API",
+          "groups": [
+            {
+              "group": 2,
+              "title": "External API conformance — shape & operations",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "CONTRACT TESTS PASS BOTH SIDES",
+                  "condition": "Consumer tested against a mock of the contract; provider tested against the real contract. Both green",
+                  "citation": "Consumer-driven contracts (Fowler) · selected contract-testing tool documentation (Example: Pact)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "EVERY OPERATION IMPLEMENTED",
+                  "condition": "No endpoint declared in the spec but missing in code, and no endpoint in code that the spec does not declare",
+                  "citation": "OpenAPI 3.1"
+                },
+                {
+                  "id": "2.3",
+                  "title": "ERROR RESPONSES MATCH",
+                  "condition": "No invented error shapes. Every error the code returns is one the contract declared (shared error format, RFC 9457 problem details)",
+                  "citation": "RFC 9457"
+                },
+                {
+                  "id": "2.4",
+                  "title": "EXAMPLES VALIDATE",
+                  "condition": "The documented examples still parse under the current schema — stale examples fail this check",
+                  "citation": "OpenAPI 3.1 · Spectral"
+                },
+                {
+                  "id": "2.5",
+                  "title": "BREAKING-CHANGE CHECK PASSED",
+                  "condition": "Diff against the previous contract version: no removed required field, no narrowed values, no added required parameter",
+                  "citation": "OpenAPI diff tool (Example: oasdiff)"
+                },
+                {
+                  "id": "2.6",
+                  "title": "VERSION MATCHES INFO.VERSION",
+                  "condition": "What the API reports equals what the contract file declares — no silent version drift",
+                  "citation": "OpenAPI 3.1 · SemVer 2.0.0"
+                },
+                {
+                  "id": "2.7",
+                  "title": "STATUS AND HEADERS MATCH",
+                  "condition": "Status codes, content types and declared headers (ETag, RateLimit, Deprecation, Location) match per operation",
+                  "citation": "RFC 9110 · IETF RateLimit draft"
+                },
+                {
+                  "id": "2.8",
+                  "title": "NO EXTRA DATA",
+                  "condition": "Responses carry no fields beyond the schema (no internal or sensitive properties)",
+                  "citation": "OWASP API3:2023"
+                },
+                {
+                  "id": "2.9",
+                  "title": "CODE SPEC EQUALS DESIGN SPEC",
+                  "condition": "Spec generated from code (if any) diffs with 0 differences against the frozen design spec",
+                  "citation": "oasdiff · OpenAPI 3.1"
+                },
+                {
+                  "id": "2.10",
+                  "title": "INVALID INPUT REJECTED",
+                  "condition": "Bad input returns 400 / 422 with every error listed (errors[] with JSON Pointer), never 500",
+                  "citation": "RFC 9457 · RFC 6901 · OWASP Input Validation"
+                },
+                {
+                  "id": "2.11",
+                  "title": "GENERATED CLIENT BUILDS",
+                  "condition": "Clients and types generated from the frozen contract compile and pass their tests",
+                  "citation": "OpenAPI 3.1 · selected code generator documentation (Example: OpenAPI Generator)"
+                },
+                {
+                  "id": "2.12",
+                  "title": "EVERY DECLARED RESPONSE EXERCISED",
+                  "condition": "Each status code declared per operation is produced at least once by a test",
+                  "citation": "ISO/IEC/IEEE 29119-4 · OpenAPI 3.1"
+                },
+                {
+                  "id": "2.13",
+                  "title": "SERVER URL AND VERSION PREFIX",
+                  "condition": "Base path and version prefix served equal the `servers` entry of the contract",
+                  "citation": "OpenAPI 3.1"
+                },
+                {
+                  "id": "2.14",
+                  "title": "UNSUPPORTED MEDIA TYPES",
+                  "condition": "An unsupported Accept returns 406; an unsupported Content-Type returns 415, both as RFC 9457 bodies",
+                  "citation": "RFC 9110 §15.5.7 · §15.5.16 · RFC 9457"
+                },
+                {
+                  "id": "2.15",
+                  "title": "UNKNOWN REQUEST FIELDS",
+                  "condition": "Unknown request fields are rejected with 400 or ignored, exactly as the contract states",
+                  "citation": "OpenAPI 3.1 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "2.16",
+                  "title": "DATE-TIME AND NUMBER FORMATS",
+                  "condition": "Date-time values carry an RFC 3339 offset; integers above 2^53 and decimal amounts travel as strings where the contract says so",
+                  "citation": "RFC 3339 · RFC 7493 I-JSON"
+                },
+                {
+                  "id": "2.17",
+                  "title": "NULL VERSUS ABSENT",
+                  "condition": "A PATCH with a null field clears it and an absent field leaves it unchanged, as the contract declares",
+                  "citation": "RFC 7396"
+                },
+                {
+                  "id": "2.18",
+                  "title": "PAGINATION WALK",
+                  "condition": "A full walk through every page returns each item once, in the declared order; a tampered cursor returns 400",
+                  "citation": "Google AIP-158 · RFC 9457"
+                },
+                {
+                  "id": "2.19",
+                  "title": "LONG-RUNNING OPERATIONS",
+                  "condition": "Operations declared as long-running return 202 with a status URL whose states match the contract",
+                  "citation": "RFC 9110 §15.3.3 · Google AIP-151"
+                },
+                {
+                  "id": "2.20",
+                  "title": "LOCALISED ERRORS",
+                  "condition": "With Accept-Language set, problem titles come back in the declared locale or the declared fallback",
+                  "citation": "BCP 47 · RFC 9457"
+                },
+                {
+                  "id": "2.21",
+                  "title": "DEPRECATION HEADERS",
+                  "condition": "Every operation the contract marks deprecated returns Deprecation and Sunset headers with the declared dates",
+                  "citation": "RFC 9745 · RFC 8594"
+                },
+                {
+                  "id": "2.22",
+                  "title": "UTF-8 EVERYWHERE",
+                  "condition": "Every text body is UTF-8 and declares its charset; non-UTF-8 input is rejected with the declared error",
+                  "citation": "RFC 8259 · RFC 9110"
+                },
+                {
+                  "id": "2.23",
+                  "title": "PATH MATCHING RULE",
+                  "condition": "Trailing slash and letter case in paths behave as the contract states (one form served, the other redirected or 404)",
+                  "citation": "RFC 3986 · OpenAPI 3.1"
+                },
+                {
+                  "id": "2.24",
+                  "title": "HEAD AND OPTIONS",
+                  "condition": "HEAD returns the same headers as GET without a body; OPTIONS lists the allowed methods",
+                  "citation": "RFC 9110 §9.3.2 · §9.3.7"
+                },
+                {
+                  "id": "2.25",
+                  "title": "STRICT SCHEMA ON INPUT",
+                  "condition": "Request schemas reject properties not declared where the contract sets additionalProperties false",
+                  "citation": "JSON Schema 2020-12"
+                },
+                {
+                  "id": "2.26",
+                  "title": "REQUEST ID ECHOED",
+                  "condition": "The trace or request ID sent by the client is returned in the declared response header",
+                  "citation": "W3C Trace Context · RFC 9457"
+                },
+                {
+                  "id": "2.27",
+                  "title": "STYLE-SPECIFIC LIMITS",
+                  "condition": "For GraphQL: query depth and cost limits enforced and introspection off outside development; for gRPC: status codes map as declared",
+                  "citation": "GraphQL spec · gRPC status codes · OWASP GraphQL CS"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "External API conformance — security",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "DECLARED SECURITY ENFORCED",
+                  "condition": "Every operation marked protected rejects unauthenticated calls; every open operation is intentionally open",
+                  "citation": "OWASP API2:2023 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "3.2",
+                  "title": "OBJECT-LEVEL AUTHORIZATION",
+                  "condition": "User A cannot read or change user B's objects on any operation with an ID",
+                  "citation": "OWASP API1:2023"
+                },
+                {
+                  "id": "3.3",
+                  "title": "MASS ASSIGNMENT BLOCKED",
+                  "condition": "readOnly and server-owned fields sent by a client are rejected or ignored as the contract says",
+                  "citation": "OWASP API3:2023"
+                },
+                {
+                  "id": "3.4",
+                  "title": "FUNCTION-LEVEL AUTHORIZATION",
+                  "condition": "Admin and privileged operations refuse ordinary users",
+                  "citation": "OWASP API5:2023"
+                },
+                {
+                  "id": "3.5",
+                  "title": "SCOPES PER OPERATION",
+                  "condition": "Each operation accepts only tokens carrying its declared scopes",
+                  "citation": "OAuth 2.1 · OpenAPI 3.1 security requirements"
+                },
+                {
+                  "id": "3.6",
+                  "title": "CORS AND SECURITY HEADERS",
+                  "condition": "CORS allows only declared origins; security headers present on every response",
+                  "citation": "OWASP Secure Headers · OWASP API8:2023"
+                },
+                {
+                  "id": "3.7",
+                  "title": "DAST SCAN",
+                  "condition": "Dynamic scan driven by the contract (e.g. ZAP API scan) run on staging; high findings block",
+                  "citation": "OWASP ZAP API scan · NIST SSDF PW.8"
+                },
+                {
+                  "id": "3.8",
+                  "title": "BUSINESS-FLOW ABUSE LIMITS",
+                  "condition": "Sensitive flows named in the contract (Example: sign-up, password reset, invitations) stop at their declared per-account rate",
+                  "citation": "OWASP API6:2023"
+                },
+                {
+                  "id": "3.9",
+                  "title": "SERVER-SIDE REQUEST FORGERY",
+                  "condition": "Inputs that carry URLs reach only allow-listed hosts; a private-network address is refused",
+                  "citation": "OWASP API7:2023 · OWASP SSRF Prevention CS"
+                },
+                {
+                  "id": "3.10",
+                  "title": "NO VERBOSE ERRORS",
+                  "condition": "0 stack traces, framework names or version numbers in error bodies and response headers",
+                  "citation": "OWASP API8:2023 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "3.11",
+                  "title": "TRANSPORT SETTINGS",
+                  "condition": "Only TLS 1.2 or 1.3 accepted; HSTS present on every web response",
+                  "citation": "RFC 9325 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "3.12",
+                  "title": "FILE UPLOAD LIMITS",
+                  "condition": "Upload operations refuse undeclared file types and sizes above the declared maximum with the declared error",
+                  "citation": "OWASP File Upload CS · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "3.13",
+                  "title": "RETIRED VERSIONS UNREACHABLE",
+                  "condition": "Retired API versions return 410 or 404; no undocumented version or debug route answers",
+                  "citation": "OWASP API9:2023 · RFC 9110"
+                },
+                {
+                  "id": "3.14",
+                  "title": "TOKEN EDGE CASES",
+                  "condition": "Expired, wrong-audience and tampered tokens are each rejected with 401",
+                  "citation": "OAuth 2.1 · RFC 9700 · OWASP API2:2023"
+                },
+                {
+                  "id": "3.15",
+                  "title": "SENSITIVE RESPONSES NOT CACHED",
+                  "condition": "Responses with personal or account data carry Cache-Control no-store",
+                  "citation": "RFC 9111 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "3.16",
+                  "title": "COOKIE SESSIONS PROTECTED",
+                  "condition": "If cookies carry the session: Secure, HttpOnly and SameSite set, and state-changing calls without the CSRF defence are refused",
+                  "citation": "OWASP CSRF Prevention CS · RFC 6265bis"
+                },
+                {
+                  "id": "3.17",
+                  "title": "AUTHENTICATION ON EVERY OPERATION",
+                  "condition": "An automated sweep calls every operation with no token; only operations declared open answer with 2xx",
+                  "citation": "OWASP API2:2023 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "3.18",
+                  "title": "TENANT ISOLATION SWEEP",
+                  "condition": "Every operation with an object ID is called with an ID from the other test tenant; each returns 403 or 404",
+                  "citation": "OWASP API1:2023"
+                },
+                {
+                  "id": "3.19",
+                  "title": "AUTHENTICATED SCAN",
+                  "condition": "The dynamic scan runs both unauthenticated and signed in as each role",
+                  "citation": "OWASP WSTG · NIST SSDF PW.8"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "External API conformance — behaviour & compatibility",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "LIVE SMOKE ON STAGING",
+                  "condition": "Real calls to the running staging build, not just mocks — the contract holds against the deployed code",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "4.2",
+                  "title": "SCHEMA-BASED FUZZ",
+                  "condition": "Generated requests from the spec produce no 5xx and no response outside the schema",
+                  "citation": "property-based API testing (Example: Schemathesis)"
+                },
+                {
+                  "id": "4.3",
+                  "title": "LIMITS ENFORCED",
+                  "condition": "Page-size max, payload max (413) and rate limit (429 + Retry-After) behave as declared",
+                  "citation": "OWASP API4:2023 · RFC 6585"
+                },
+                {
+                  "id": "4.4",
+                  "title": "IDEMPOTENCY BEHAVIOUR",
+                  "condition": "Same Idempotency-Key replays the first result; same key with a different body is rejected",
+                  "citation": "IETF Idempotency-Key draft"
+                },
+                {
+                  "id": "4.5",
+                  "title": "WORKFLOWS PASS",
+                  "condition": "Multi-step journeys (Arazzo or scripted) pass end to end",
+                  "citation": "Arazzo 1.0"
+                },
+                {
+                  "id": "4.6",
+                  "title": "CACHING AND CONDITIONAL REQUESTS",
+                  "condition": "Cache-Control as declared; If-None-Match returns 304, stale If-Match returns 412",
+                  "citation": "RFC 9111 · RFC 9110"
+                },
+                {
+                  "id": "4.7",
+                  "title": "OLD CLIENT COMPATIBILITY",
+                  "condition": "Previous released app / SDK version still works against the new build",
+                  "citation": "Android app compatibility · Fowler Parallel Change"
+                },
+                {
+                  "id": "4.8",
+                  "title": "PERFORMANCE BUDGET",
+                  "condition": "p95 latency and error rate per key operation within the contract / NFR budget at the NFR peak load",
+                  "citation": "ISO/IEC 25010 · Google SRE"
+                },
+                {
+                  "id": "4.9",
+                  "title": "FUZZ DEPTH RECORDED",
+                  "condition": "The number of generated cases per operation is recorded (Example: ≥ 100) and the seed is kept so a failure can be replayed",
+                  "citation": "ISO/IEC/IEEE 29119-4 · property-based API testing (Example: Schemathesis)"
+                },
+                {
+                  "id": "4.10",
+                  "title": "STATEFUL SEQUENCES",
+                  "condition": "Generated create → read → update → delete sequences follow the contract links without 5xx",
+                  "citation": "OpenAPI 3.1 links · ISO/IEC/IEEE 29119-4 state transitions"
+                },
+                {
+                  "id": "4.11",
+                  "title": "CONCURRENT UPDATE",
+                  "condition": "Two updates with the same ETag: one succeeds, the other gets 412",
+                  "citation": "RFC 9110 §13"
+                },
+                {
+                  "id": "4.12",
+                  "title": "RELEASED APP VERSIONS LISTED",
+                  "condition": "Compatibility tests run against every app version still supported (Example: the last 2 released versions)",
+                  "citation": "Android app compatibility · Fowler Parallel Change"
+                },
+                {
+                  "id": "4.13",
+                  "title": "RATE-LIMIT HEADERS TRUTHFUL",
+                  "condition": "RateLimit header values decrease with each call and reset at the stated time",
+                  "citation": "IETF RateLimit draft"
+                },
+                {
+                  "id": "4.14",
+                  "title": "MAXIMUM PAYLOAD BOUNDARY",
+                  "condition": "A body at the declared maximum is accepted; one byte over returns 413",
+                  "citation": "RFC 9110 §15.5.14 · OWASP API4:2023"
+                },
+                {
+                  "id": "4.15",
+                  "title": "COMPRESSION AS DECLARED",
+                  "condition": "Compressed responses are served only where the contract allows, and the uncompressed result is identical",
+                  "citation": "RFC 9110 §8.4"
+                },
+                {
+                  "id": "4.16",
+                  "title": "BATCH PARTIAL FAILURE",
+                  "condition": "Batch operations report per-item results exactly as the contract declares",
+                  "citation": "Google AIP-233 · RFC 9457"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Client conformance (app and generated client)",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "CLIENT GENERATED FROM THE TAG",
+                  "condition": "The app's API client and models are generated from the tagged contract; 0 hand edits in generated files",
+                  "citation": "OpenAPI 3.1 · IEEE 828"
+                },
+                {
+                  "id": "5.2",
+                  "title": "EVERY EXAMPLE DECODES",
+                  "condition": "Each example payload in the contract decodes in the client without error",
+                  "citation": "OpenAPI 3.1 · Flutter testing docs"
+                },
+                {
+                  "id": "5.3",
+                  "title": "UNKNOWN ENUM VALUE TOLERATED",
+                  "condition": "An enum value the client does not know maps to a declared fallback and does not crash",
+                  "citation": "OpenAPI 3.1 · Tolerant Reader (Fowler)"
+                },
+                {
+                  "id": "5.4",
+                  "title": "UNKNOWN FIELDS IGNORED",
+                  "condition": "Extra response fields are ignored by the client",
+                  "citation": "Tolerant Reader (Fowler)"
+                },
+                {
+                  "id": "5.5",
+                  "title": "ERROR BODIES MAPPED",
+                  "condition": "Each problem type the contract declares maps to a user message key in the app",
+                  "citation": "RFC 9457 · ISO 9241-110"
+                },
+                {
+                  "id": "5.6",
+                  "title": "RETRY RULES FOLLOWED",
+                  "condition": "The client retries only retryable responses, honours Retry-After and reuses the same Idempotency-Key on retry",
+                  "citation": "RFC 9110 · IETF Idempotency-Key draft"
+                },
+                {
+                  "id": "5.7",
+                  "title": "SESSION EXPIRY PATH",
+                  "condition": "A 401 triggers one token refresh and one retry, then the sign-in screen",
+                  "citation": "OAuth 2.1 · OWASP MASVS v2.1"
+                },
+                {
+                  "id": "5.8",
+                  "title": "UPGRADE-REQUIRED PATH",
+                  "condition": "A minimum-version response (Example: 426 or a declared problem type) shows the update screen",
+                  "citation": "RFC 9110 · Android app compatibility"
+                },
+                {
+                  "id": "5.9",
+                  "title": "CLIENT TIME-OUTS",
+                  "condition": "Client connect and read time-outs equal the values written in the contract",
+                  "citation": "ISO/IEC 25010:2023 · Flutter networking docs"
+                },
+                {
+                  "id": "5.10",
+                  "title": "OFFLINE QUEUE REPLAY",
+                  "condition": "Actions queued offline replay in order and apply the declared conflict rule on 409 or 412",
+                  "citation": "RFC 9110 · Android offline-first guide"
+                },
+                {
+                  "id": "5.11",
+                  "title": "PLATFORM MATRIX RUN",
+                  "condition": "Client checks pass on every Android API level and web browser in the Stack Lock matrix, including 1 device with ≤ 4 GB RAM",
+                  "citation": "Android compatibility definition · WebDX Baseline"
+                },
+                {
+                  "id": "5.12",
+                  "title": "DEEP LINKS VERIFIED",
+                  "condition": "Every deep link the contract declares opens its screen; Android App Links verify against the published asset file",
+                  "citation": "Android App Links · RFC 8615"
+                },
+                {
+                  "id": "5.13",
+                  "title": "PUSH PAYLOAD CONTRACT",
+                  "condition": "Push messages carry only the declared fields, no personal data, and open the declared screen",
+                  "citation": "selected push service documentation · OWASP MASVS v2.1 PRIVACY"
+                },
+                {
+                  "id": "5.14",
+                  "title": "ANALYTICS EVENTS MATCH THE PLAN",
+                  "condition": "Event names and parameters sent by the app equal the tracking plan; 0 undeclared events",
+                  "citation": "GDPR Art. 5(1)(c) · ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "5.15",
+                  "title": "TOKENS STORED AS DECLARED",
+                  "condition": "Tokens are kept only in the secure storage the contract names; 0 tokens in plain preferences or logs",
+                  "citation": "OWASP MASVS v2.1 STORAGE"
+                },
+                {
+                  "id": "5.16",
+                  "title": "WEB BUILD PARITY",
+                  "condition": "The web build passes the same client checks as the Android build",
+                  "citation": "Flutter web docs · WebDX Baseline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Internal layers & database",
+          "title": "Internal layers & database",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Internal layers conformance",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "BOUNDARY RULES PASS",
+                  "condition": "Architecture rule checker layer contract green (Example: import-linter, ArchUnit, dependency-cruiser) — no skip-layer or upward import",
+                  "citation": "fitness functions · architecture rule checker"
+                },
+                {
+                  "id": "6.2",
+                  "title": "TYPE CHECK: 0 ERRORS",
+                  "condition": "Strict type check passes on all layer signatures",
+                  "citation": "Dart analyzer · selected back-end type checker"
+                },
+                {
+                  "id": "6.3",
+                  "title": "ERROR MAPPING VERIFIED",
+                  "condition": "Each domain exception maps to its declared problem type and status",
+                  "citation": "RFC 9457 · Fowler PoEAA"
+                },
+                {
+                  "id": "6.4",
+                  "title": "TRANSACTION ROLLBACK VERIFIED",
+                  "condition": "A failure mid-service rolls back the whole unit of work",
+                  "citation": "Fowler Unit of Work"
+                },
+                {
+                  "id": "6.5",
+                  "title": "NO DOMAIN LEAK",
+                  "condition": "No ORM or domain object serialised directly to a response",
+                  "citation": "Fowler Data Transfer Object"
+                },
+                {
+                  "id": "6.6",
+                  "title": "VALIDATION SPLIT VERIFIED",
+                  "condition": "Shape errors stop at the controller; business-rule errors come from the service; constraint errors are translated",
+                  "citation": "OWASP Input Validation Cheat Sheet · Fowler PoEAA"
+                },
+                {
+                  "id": "6.7",
+                  "title": "NO IMPORT CYCLES",
+                  "condition": "Dependency graph has no cycles between modules",
+                  "citation": "fitness functions · architecture rule checker"
+                },
+                {
+                  "id": "6.8",
+                  "title": "SERVICE UNIT TESTS PASS",
+                  "condition": "Service unit tests exist and pass with HTTP and database both mocked",
+                  "citation": "Test Pyramid (Fowler)"
+                },
+                {
+                  "id": "6.9",
+                  "title": "CONTROLLER TESTS PASS",
+                  "condition": "Controller tests cover valid input, invalid input and error mapping",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "6.10",
+                  "title": "REPOSITORY TESTS PASS",
+                  "condition": "Repository tests run against a real (or in-memory) database, isolated per run",
+                  "citation": "ISO/IEC/IEEE 29119 · Testcontainers"
+                },
+                {
+                  "id": "6.11",
+                  "title": "SERVICE COVERAGE MET",
+                  "condition": "Coverage report shows every service method has at least one test",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "6.12",
+                  "title": "DTO MAPPING TESTS PASS",
+                  "condition": "Request and response mappings tested both ways",
+                  "citation": "xUnit Test Patterns (Meszaros)"
+                },
+                {
+                  "id": "6.13",
+                  "title": "ISOLATION LEVEL AS DECLARED",
+                  "condition": "Each service transaction runs at the isolation level the contract names",
+                  "citation": "ISO/IEC 9075 · Fowler PoEAA"
+                },
+                {
+                  "id": "6.14",
+                  "title": "OPTIMISTIC LOCK CONFLICT",
+                  "condition": "Two concurrent updates of one record end in one success and one declared conflict error",
+                  "citation": "Fowler Optimistic Offline Lock · RFC 9110"
+                },
+                {
+                  "id": "6.15",
+                  "title": "CACHE INVALIDATED ON WRITE",
+                  "condition": "After a write, the next read returns the new value within the declared staleness limit",
+                  "citation": "ISO/IEC 25010:2023 · RFC 9111"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Database conformance",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "SCHEMA EQUALS THE FROZEN MODEL",
+                  "condition": "Liquibase update on an empty database followed by a diff against the frozen physical model reports 0 differences",
+                  "citation": "Liquibase docs (diff) · IEEE 828"
+                },
+                {
+                  "id": "7.2",
+                  "title": "CONSTRAINTS AND INDEXES PRESENT",
+                  "condition": "Every primary key, foreign key, unique, check constraint and index in the model exists by its declared name",
+                  "citation": "ISO/IEC 9075 · ISO/IEC 11179-5"
+                },
+                {
+                  "id": "7.3",
+                  "title": "ROLLBACK TESTED",
+                  "condition": "The feature's changesets roll back and re-apply on staging with 0 errors",
+                  "citation": "Liquibase docs (rollback)"
+                },
+                {
+                  "id": "7.4",
+                  "title": "PREVIOUS BUILD ON NEW SCHEMA",
+                  "condition": "The previous released build runs its test suite against the new schema with 0 failures",
+                  "citation": "Fowler Parallel Change · expand → migrate → contract"
+                },
+                {
+                  "id": "7.5",
+                  "title": "KEY QUERIES USE DECLARED INDEXES",
+                  "condition": "Query plans for the contract's key queries use the indexes declared for them",
+                  "citation": "ISO/IEC 25010:2023 · selected engine documentation"
+                },
+                {
+                  "id": "7.6",
+                  "title": "REFERENCE DATA EQUALS CONTRACT ENUMS",
+                  "condition": "Lookup tables hold exactly the values the contract enums declare",
+                  "citation": "ISO/IEC/IEEE 29119-4 · DAMA-DMBOK2"
+                },
+                {
+                  "id": "7.7",
+                  "title": "ERD EQUALS DEPLOYED SCHEMA",
+                  "condition": "The DrawDB ERD for the release matches the deployed schema table for table",
+                  "citation": "DrawDB · IEEE 828"
+                },
+                {
+                  "id": "7.8",
+                  "title": "ON-DEVICE DATABASE UPGRADE",
+                  "condition": "The app's local database upgrades from every supported released schema version with data kept",
+                  "citation": "Android app compatibility · Flutter docs"
+                },
+                {
+                  "id": "7.9",
+                  "title": "APPLIED CHANGESETS UNCHANGED",
+                  "condition": "Liquibase validate reports 0 checksum changes on applied changesets",
+                  "citation": "Liquibase docs (validate)"
+                },
+                {
+                  "id": "7.10",
+                  "title": "GRANTS AS DECLARED",
+                  "condition": "The application database user has exactly the declared privileges; 0 owner or superuser rights",
+                  "citation": "ISO/IEC 27001:2022 A.8.2 · CIS database benchmarks"
+                },
+                {
+                  "id": "7.11",
+                  "title": "TENANT FILTER ENFORCED",
+                  "condition": "Where the model declares row-level tenant rules, a query as tenant A returns 0 rows of tenant B",
+                  "citation": "OWASP API1:2023 · selected engine documentation"
+                },
+                {
+                  "id": "7.12",
+                  "title": "ENCRYPTED COLUMNS",
+                  "condition": "Columns the model marks encrypted hold no plain text when read directly",
+                  "citation": "ISO/IEC 27001:2022 A.8.24 · GDPR Art. 32"
+                },
+                {
+                  "id": "7.13",
+                  "title": "RETENTION JOB",
+                  "condition": "The retention job deletes or anonymises records older than the declared period on staging data",
+                  "citation": "GDPR Art. 5(1)(e) · ISO/IEC 27001:2022 A.8.10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Between services, async & vendors",
+          "title": "Between services, async & vendors",
+          "groups": [
+            {
+              "group": 8,
+              "title": "Inter-service conformance",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "PROVIDER VERIFIES DEPLOYED PACTS",
+                  "condition": "Provider build verifies pacts of every consumer version in each environment",
+                  "citation": "selected contract-testing tool documentation (Example: Pact)"
+                },
+                {
+                  "id": "8.2",
+                  "title": "CAN-I-DEPLOY GREEN",
+                  "condition": "Deploy allowed only when the broker says all pairs are compatible",
+                  "citation": "contract broker deploy check (Example: Pact Broker can-i-deploy)"
+                },
+                {
+                  "id": "8.3",
+                  "title": "DEPLOYMENT RECORDED",
+                  "condition": "Deployments recorded so the broker knows what runs where",
+                  "citation": "contract broker deployment record (Example: Pact Broker record-deployment)"
+                },
+                {
+                  "id": "8.4",
+                  "title": "DEADLINES OBSERVED",
+                  "condition": "Every outbound call carries the declared deadline / timeout",
+                  "citation": "gRPC deadlines guide"
+                },
+                {
+                  "id": "8.5",
+                  "title": "MTLS AND IDENTITY ENFORCED",
+                  "condition": "Calls without a valid service identity are rejected",
+                  "citation": "NIST SP 800-204A"
+                },
+                {
+                  "id": "8.6",
+                  "title": "PROTO / SCHEMA BREAKING CHECK",
+                  "condition": "Breaking-change check (Example: buf breaking, oasdiff) green against the frozen version",
+                  "citation": "buf docs · oasdiff"
+                },
+                {
+                  "id": "8.7",
+                  "title": "PROVIDER STATES COVERED",
+                  "condition": "Every provider state used by consumer pacts is set up and passes",
+                  "citation": "selected contract-testing tool documentation: provider states (Example: Pact)"
+                },
+                {
+                  "id": "8.8",
+                  "title": "PENDING AND WIP SETTINGS",
+                  "condition": "Pending and work-in-progress pacts enabled so new consumer expectations never break the provider build silently",
+                  "citation": "Pact pending pacts · Pact WIP pacts"
+                },
+                {
+                  "id": "8.9",
+                  "title": "RESILIENCE UNDER FAULTS",
+                  "condition": "With a dependency slowed or down, retries, circuit breaker and fallback behave as written",
+                  "citation": "Azure Circuit Breaker pattern · Chaos Engineering"
+                },
+                {
+                  "id": "8.10",
+                  "title": "CONSUMER TESTS GREEN",
+                  "condition": "Consumer test exists and is named in CI",
+                  "citation": "Consumer-driven contracts (Fowler) · Example: Pact"
+                },
+                {
+                  "id": "8.11",
+                  "title": "MESSAGE PACTS VERIFIED",
+                  "condition": "Message pact or equivalent exists if link style = queue",
+                  "citation": "message contract tests (Example: Pact message pacts)"
+                },
+                {
+                  "id": "8.12",
+                  "title": "CROSS-READ TEST PASSES",
+                  "condition": "Full cross-read test: v1 payload reads with v2 schema, and the reverse",
+                  "citation": "schema registry compatibility modes (Example: Confluent, Apicurio)"
+                },
+                {
+                  "id": "8.13",
+                  "title": "VERIFICATION ON PACT CHANGE WORKS",
+                  "condition": "A webhook triggers provider verification whenever a pact changes",
+                  "citation": "contract broker webhooks (Example: Pact Broker)"
+                },
+                {
+                  "id": "8.14",
+                  "title": "CONSUMER VERSIONS SELECTED",
+                  "condition": "Provider verification covers the main-branch consumer and every deployed and released consumer version",
+                  "citation": "Consumer-driven contracts (Fowler) · selected contract-testing tool documentation (Example: Pact consumer version selectors)"
+                },
+                {
+                  "id": "8.15",
+                  "title": "BI-DIRECTIONAL COMPARISON",
+                  "condition": "Where the provider publishes its own spec, consumer expectations are compared against that spec and the comparison is green",
+                  "citation": "bi-directional contract testing · OpenAPI 3.1"
+                },
+                {
+                  "id": "8.16",
+                  "title": "ERROR PROPAGATION",
+                  "condition": "A downstream error reaches the caller as the declared problem type, not as a raw downstream body",
+                  "citation": "RFC 9457 · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "8.17",
+                  "title": "DEADLINE BUDGET CHAIN",
+                  "condition": "The sum of downstream time-outs stays below the caller's time-out on every declared call path",
+                  "citation": "Google SRE · gRPC deadlines guide"
+                },
+                {
+                  "id": "8.18",
+                  "title": "SAGA COMPENSATION",
+                  "condition": "A failure at each step of a declared saga triggers its compensation and leaves 0 half-finished records",
+                  "citation": "microservices.io Saga"
+                },
+                {
+                  "id": "8.19",
+                  "title": "IDEMPOTENT ACROSS SERVICES",
+                  "condition": "A retried inter-service write with the same key produces one effect",
+                  "citation": "IETF Idempotency-Key draft"
+                }
+              ]
+            },
+            {
+              "group": 9,
+              "title": "Async conformance",
+              "checkpoints": [
+                {
+                  "id": "9.1",
+                  "title": "CHANNELS MATCH ASYNCAPI",
+                  "condition": "Every channel and message in code is in the AsyncAPI document and the reverse",
+                  "citation": "AsyncAPI 3.0"
+                },
+                {
+                  "id": "9.2",
+                  "title": "REGISTRY COMPATIBILITY GREEN",
+                  "condition": "Schema registry accepted every new schema version under the declared mode",
+                  "citation": "selected schema registry documentation (Example: Confluent Schema Registry)"
+                },
+                {
+                  "id": "9.3",
+                  "title": "SAMPLED MESSAGES VALIDATE",
+                  "condition": "Messages captured on staging validate against their schemas, envelope included",
+                  "citation": "CloudEvents 1.0 · AsyncAPI 3.0"
+                },
+                {
+                  "id": "9.4",
+                  "title": "DUPLICATE DELIVERY SAFE",
+                  "condition": "Redelivered message produces no second side effect",
+                  "citation": "microservices.io Idempotent Consumer"
+                },
+                {
+                  "id": "9.5",
+                  "title": "FAILURE PATH WORKS",
+                  "condition": "Forced failure retries, lands in the DLQ and fires the alert",
+                  "citation": "Enterprise Integration Patterns"
+                },
+                {
+                  "id": "9.6",
+                  "title": "TRACE CONTINUES",
+                  "condition": "Producer traceparent appears on the consumer span",
+                  "citation": "W3C Trace Context · OpenTelemetry"
+                },
+                {
+                  "id": "9.7",
+                  "title": "ORDER PER KEY",
+                  "condition": "Where order is promised, messages for one key are processed in order",
+                  "citation": "selected broker documentation: partition ordering (Example: Kafka) · AsyncAPI 3.0"
+                },
+                {
+                  "id": "9.8",
+                  "title": "NO DUAL WRITE",
+                  "condition": "Killing the process between commit and publish loses no message (outbox proven)",
+                  "citation": "microservices.io Transactional Outbox"
+                },
+                {
+                  "id": "9.9",
+                  "title": "CRON BEHAVIOUR",
+                  "condition": "Overlap is prevented and a missed run follows the declared policy on staging",
+                  "citation": "Kubernetes CronJob docs"
+                },
+                {
+                  "id": "9.10",
+                  "title": "CROSS-READ TEST PASSES",
+                  "condition": "Cross-read test exists: v1 message parses with v2 schema, and the reverse",
+                  "citation": "selected schema registry documentation (Example: Confluent Schema Registry)"
+                },
+                {
+                  "id": "9.11",
+                  "title": "MESSAGE ACCOUNTING COMPLETE",
+                  "condition": "No test drops messages silently — every test run accounts for consumed, failed and DLQ counts",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "9.12",
+                  "title": "MESSAGE CONTRACT TEST GREEN",
+                  "condition": "Consumer expectations verified against the producer (Example: Pact message pacts, or a schema-based test)",
+                  "citation": "selected contract-testing tool documentation (Example: Pact)"
+                },
+                {
+                  "id": "9.13",
+                  "title": "REORDER SAFE",
+                  "condition": "Events delivered twice and in reverse order give the same final state",
+                  "citation": "microservices.io Idempotent Consumer"
+                },
+                {
+                  "id": "9.14",
+                  "title": "INBOUND WEBHOOK SIGNATURE TEST PASSES",
+                  "condition": "Bad signature and old timestamp rejected; valid one accepted",
+                  "citation": "OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "9.15",
+                  "title": "ENVELOPE ATTRIBUTES",
+                  "condition": "Every event carries id, source, type, specversion and time; type names follow the declared naming rule",
+                  "citation": "CloudEvents 1.0"
+                },
+                {
+                  "id": "9.16",
+                  "title": "POISON MESSAGE",
+                  "condition": "A message that never parses goes to the dead-letter queue after the declared retry count and does not block the queue",
+                  "citation": "Enterprise Integration Patterns"
+                },
+                {
+                  "id": "9.17",
+                  "title": "DEAD-LETTER REDRIVE",
+                  "condition": "Messages in the dead-letter queue can be replayed after a fix and are processed once",
+                  "citation": "Enterprise Integration Patterns · microservices.io Idempotent Consumer"
+                },
+                {
+                  "id": "9.18",
+                  "title": "OUTBOUND WEBHOOKS",
+                  "condition": "Webhooks this system sends carry the declared signature headers and follow the declared retry schedule",
+                  "citation": "Standard Webhooks · OWASP Webhook Security CS"
+                },
+                {
+                  "id": "9.19",
+                  "title": "REBALANCE WITHOUT LOSS",
+                  "condition": "Adding or removing a consumer instance during a run loses 0 messages and processes none twice beyond the idempotency rule",
+                  "citation": "Enterprise Integration Patterns · selected broker documentation"
+                },
+                {
+                  "id": "9.20",
+                  "title": "MESSAGE SIZE LIMIT",
+                  "condition": "A message above the declared size is refused at publish or sent by claim check",
+                  "citation": "Enterprise Integration Patterns claim check"
+                },
+                {
+                  "id": "9.21",
+                  "title": "EXPIRY HONOURED",
+                  "condition": "Messages past their declared time-to-live are not processed",
+                  "citation": "CloudEvents 1.0 · AsyncAPI 3.0"
+                },
+                {
+                  "id": "9.22",
+                  "title": "SCHEMA VERSION CARRIED",
+                  "condition": "Every message names its schema version as the contract declares",
+                  "citation": "AsyncAPI 3.0 · CloudEvents dataschema"
+                }
+              ]
+            },
+            {
+              "group": 10,
+              "title": "Third-party conformance",
+              "checkpoints": [
+                {
+                  "id": "10.1",
+                  "title": "SANDBOX INTEGRATION GREEN",
+                  "condition": "Live sandbox test per vendor passes on the build",
+                  "citation": "ISO/IEC 27001 A.8.31"
+                },
+                {
+                  "id": "10.2",
+                  "title": "PINNED VERSION IN CODE",
+                  "condition": "API and SDK versions in code equal those in the contract",
+                  "citation": "vendor API version pinning (Example: date-pinned vendor API versions)"
+                },
+                {
+                  "id": "10.3",
+                  "title": "WEBHOOK VERIFICATION WORKS",
+                  "condition": "Bad signature and old timestamp rejected; valid delivery accepted once",
+                  "citation": "OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "10.4",
+                  "title": "TIMEOUTS AND RETRIES CONFIGURED",
+                  "condition": "Configured timeouts, retry counts and breaker settings equal the contract",
+                  "citation": "AWS Builders' Library"
+                },
+                {
+                  "id": "10.5",
+                  "title": "NO SECRETS IN CODE",
+                  "condition": "Secret scan reports 0 findings; no vendor secret key in the app bundle",
+                  "citation": "OWASP MASVS · NIST SSDF"
+                },
+                {
+                  "id": "10.6",
+                  "title": "WEBHOOK DUPLICATE AND REPLAY",
+                  "condition": "Same vendor event delivered twice acts once; an old replayed delivery is rejected",
+                  "citation": "OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "10.7",
+                  "title": "RECONCILIATION DRY RUN",
+                  "condition": "Reconciliation job run against sandbox data finds a planted mismatch",
+                  "citation": "PCI DSS v4.0 · ISO/IEC 27001 A.8.16"
+                },
+                {
+                  "id": "10.8",
+                  "title": "VENDOR OUTAGE SIMULATED",
+                  "condition": "Vendor timeout / 5xx simulated: breaker opens, user sees the declared message, nothing crashes",
+                  "citation": "ISO 22301 · Azure Circuit Breaker pattern"
+                },
+                {
+                  "id": "10.9",
+                  "title": "WRAPPER TESTS GREEN",
+                  "condition": "Wrapper tests exist: vendor call mocked in unit tests; one live integration test in sandbox in CI schedule",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "10.10",
+                  "title": "FIXTURES RECORDED, DRIFT CHECK SCHEDULED",
+                  "condition": "Fixtures recorded from sandbox; scheduled check flags when vendor responses change shape",
+                  "citation": "Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "10.11",
+                  "title": "VENDOR FAILURE MODES HANDLED",
+                  "condition": "Timeout, 429, 5xx and malformed responses injected (e.g. WireMock) and handled",
+                  "citation": "ISO/IEC/IEEE 29119 · Chaos Engineering"
+                },
+                {
+                  "id": "10.12",
+                  "title": "KEY ROTATION DRILL DONE",
+                  "condition": "Rotation period and a tested rotate / revoke procedure per vendor key",
+                  "citation": "NIST SP 800-57"
+                },
+                {
+                  "id": "10.13",
+                  "title": "VENDOR DATA VALIDATED",
+                  "condition": "Every vendor response is validated against the expected schema before use; an invalid one is rejected and logged",
+                  "citation": "OWASP API10:2023"
+                },
+                {
+                  "id": "10.14",
+                  "title": "EGRESS ALLOW-LIST",
+                  "condition": "Outbound calls reach only the vendor hosts listed in the contract; any other host is blocked",
+                  "citation": "OWASP API10:2023 · ISO/IEC 27001:2022 A.8.20"
+                },
+                {
+                  "id": "10.15",
+                  "title": "VENDOR ERROR MAP",
+                  "condition": "Each vendor error code in the contract maps to its declared internal error and user message",
+                  "citation": "RFC 9457 · ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "10.16",
+                  "title": "VENDOR QUOTA RESPECTED",
+                  "condition": "Under the NFR peak load the system stays within the vendor's stated rate limit and queues the excess",
+                  "citation": "OWASP API10:2023 · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "10.17",
+                  "title": "ONLY DECLARED FIELDS SENT",
+                  "condition": "Requests to each vendor carry only the fields the data-processing agreement lists",
+                  "citation": "GDPR Art. 5(1)(c) · Art. 28"
+                },
+                {
+                  "id": "10.18",
+                  "title": "SANDBOX DIFFERENCES LISTED",
+                  "condition": "Known sandbox-versus-production behaviour differences per vendor are written in the report",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "10.19",
+                  "title": "VENDOR TOKEN REFRESH",
+                  "condition": "Vendor access tokens refresh before expiry with no failed call",
+                  "citation": "OAuth 2.1 · RFC 6749"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Level 5 — Components",
+          "title": "Components",
+          "groups": [
+            {
+              "group": 11,
+              "title": "Component conformance",
+              "checkpoints": [
+                {
+                  "id": "11.1",
+                  "title": "PROPS MATCH DOCUMENT",
+                  "condition": "Generated props docs equal the frozen props table",
+                  "citation": "dartdoc · react-docgen"
+                },
+                {
+                  "id": "11.2",
+                  "title": "GOLDENS GREEN",
+                  "condition": "Golden / visual tests pass; any diff reviewed",
+                  "citation": "Flutter golden tests"
+                },
+                {
+                  "id": "11.3",
+                  "title": "A11Y CHECKS GREEN",
+                  "condition": "Tap target, label and contrast checks pass per component",
+                  "citation": "Flutter accessibility testing docs · WCAG 2.2"
+                },
+                {
+                  "id": "11.4",
+                  "title": "CATALOG COMPLETE",
+                  "condition": "Every shared component present in the catalog with its states",
+                  "citation": "Widgetbook docs · Storybook docs"
+                },
+                {
+                  "id": "11.5",
+                  "title": "NO HARD-CODED TOKENS",
+                  "condition": "Lint finds no literal colors, sizes or fonts in shared components",
+                  "citation": "DTCG Design Tokens Format 2025.10"
+                },
+                {
+                  "id": "11.6",
+                  "title": "CALLBACKS FIRE AS DOCUMENTED",
+                  "condition": "Interaction tests show each event callback fires with the documented payload",
+                  "citation": "Flutter testing docs"
+                },
+                {
+                  "id": "11.7",
+                  "title": "TEXT SCALE AND RTL",
+                  "condition": "Goldens at 200% text and in one right-to-left locale pass",
+                  "citation": "WCAG 2.2 1.4.4 · W3C i18n"
+                },
+                {
+                  "id": "11.8",
+                  "title": "WIDGET TESTS GREEN",
+                  "condition": "Widget test per shared component renders from explicit props only — no app globals, no network",
+                  "citation": "Flutter testing docs · ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "11.9",
+                  "title": "COMPONENT SUITE GREEN",
+                  "condition": "Test suite for components green in CI on the current branch",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "11.10",
+                  "title": "EVERY STATE RENDERED",
+                  "condition": "Each component renders its declared loading, empty, error, disabled and normal states in goldens",
+                  "citation": "Flutter golden tests · ISO 9241-110"
+                },
+                {
+                  "id": "11.11",
+                  "title": "LIGHT AND DARK THEMES",
+                  "condition": "Goldens pass in every declared theme mode",
+                  "citation": "Material Design 3 · DTCG 2025.10"
+                },
+                {
+                  "id": "11.12",
+                  "title": "SEMANTICS LABELS",
+                  "condition": "Each interactive component exposes the declared semantics label and role",
+                  "citation": "WCAG 2.2 4.1.2 · Flutter accessibility docs"
+                },
+                {
+                  "id": "11.13",
+                  "title": "TOKEN VERSION",
+                  "condition": "Components build against the design-token version named in the Front End Lock",
+                  "citation": "DTCG 2025.10 · IEEE 828"
+                },
+                {
+                  "id": "11.14",
+                  "title": "WINDOW SIZE CLASSES",
+                  "condition": "Goldens pass at compact, medium and expanded window widths",
+                  "citation": "Material Design 3 window size classes · WCAG 2.2 1.4.10"
+                },
+                {
+                  "id": "11.15",
+                  "title": "FOCUS ORDER",
+                  "condition": "Keyboard and switch-access focus order follows the declared reading order",
+                  "citation": "WCAG 2.2 2.4.3"
+                },
+                {
+                  "id": "11.16",
+                  "title": "STATUS ANNOUNCEMENTS",
+                  "condition": "Status changes the contract declares are announced to screen readers",
+                  "citation": "WCAG 2.2 4.1.3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "label": "Level 6 — Common errors & exit",
+          "title": "Common errors & exit",
+          "groups": [
+            {
+              "group": 12,
+              "title": "Common conformance errors",
+              "checkpoints": [
+                {
+                  "id": "12.1",
+                  "title": "CODE-GENERATED SPEC USED AS TRUTH",
+                  "condition": "Tests compare code to a spec generated from the same code",
+                  "citation": "IEEE 828 · Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "12.2",
+                  "title": "STATUS CHECKED, BODY NOT",
+                  "condition": "A test asserts the status code but not the body schema",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "12.3",
+                  "title": "HAND-WRITTEN MOCKS DRIFTED",
+                  "condition": "A mock answers differently from the tagged contract",
+                  "citation": "Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "12.4",
+                  "title": "LATEST CONSUMER ONLY",
+                  "condition": "The provider verified only the newest consumer, not the deployed ones",
+                  "citation": "Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "12.5",
+                  "title": "CLIENT SIDE SKIPPED",
+                  "condition": "Only the server was verified; the app's decoding and error handling were not",
+                  "citation": "Tolerant Reader (Fowler) · RFC 9457"
+                },
+                {
+                  "id": "12.6",
+                  "title": "SCHEMA NOT COMPARED",
+                  "condition": "The deployed database was never diffed against the frozen model",
+                  "citation": "IEEE 828 · Liquibase docs"
+                },
+                {
+                  "id": "12.7",
+                  "title": "TESTS REGENERATED TO PASS",
+                  "condition": "A failing test was regenerated from the current code instead of fixing the code",
+                  "citation": "IEEE 828 · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "12.8",
+                  "title": "N/A WITHOUT REASON",
+                  "condition": "A stage group marked N/A with no written reason",
+                  "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "12.9",
+                  "title": "SWEEP LEFT MANUAL",
+                  "condition": "Authentication and tenant sweeps cover only operations someone remembered",
+                  "citation": "OWASP API1:2023 · API2:2023"
+                },
+                {
+                  "id": "12.10",
+                  "title": "DATABASE GRANTS UNCHECKED",
+                  "condition": "The application ran as database owner during verification",
+                  "citation": "ISO/IEC 27001:2022 A.8.2"
+                },
+                {
+                  "id": "12.11",
+                  "title": "UNDECLARED ANALYTICS",
+                  "condition": "The app sent events not in the tracking plan",
+                  "citation": "GDPR Art. 5(1)(c)"
+                }
+              ]
+            },
+            {
+              "group": 13,
+              "title": "Conformance gate",
+              "checkpoints": [
+                {
+                  "id": "13.1",
+                  "title": "CONFORMANCE GATE SIGNED",
+                  "condition": "Every stage group in scope is green or has a registered defect; N/A groups carry reasons; verification owner signs the conformance section of `docs/verification/<feature>-report.md`",
+                  "citation": "IEEE 1028 · IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "OpenAPI 3.1 / 3.2",
+        "AsyncAPI 3.0",
+        "CloudEvents 1.0",
+        "Arazzo 1.0",
+        "JSON Schema 2020-12",
+        "RFC 9110",
+        "9111",
+        "9457",
+        "7396",
+        "6901",
+        "3339",
+        "7493 (I-JSON)",
+        "9745",
+        "8594",
+        "9325",
+        "IETF Idempotency-Key",
+        "RateLimit drafts",
+        "OWASP API Security Top 10 2023",
+        "OWASP ASVS 5.0",
+        "OWASP WSTG",
+        "OWASP File Upload CS",
+        "OWASP Webhook Security CS",
+        "Standard Webhooks",
+        "OAuth 2.1",
+        "W3C Trace Context",
+        "Consumer-driven contracts (Fowler)",
+        "bi-directional contract testing",
+        "Fowler Parallel Change",
+        "ISO/IEC/IEEE 29119-4",
+        "ISO/IEC 9075",
+        "Liquibase docs",
+        "Flutter testing docs",
+        "WCAG 2.2",
+        "DTCG 2025.10",
+        "Android app compatibility",
+        "Google AIP-158",
+        "RFC 9112",
+        "RFC 9530",
+        "OWASP CSRF Prevention CS",
+        "GraphQL spec",
+        "gRPC status codes",
+        "Android App Links",
+        "selected push service documentation",
+        "OWASP MASVS v2.1",
+        "WCAG 2.2 2.4.3",
+        "4.1.3",
+        "Material Design 3 window size classes",
+        "GDPR Art. 5(1)(c)",
+        "28"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Runtime, Defects & Evidence",
+      "page": "Workshop/05_implementation/13_contract-verification/03_runtime-evidence.html",
+      "title": "Contract Verification — Runtime, Defects & Evidence",
+      "lead": "Contract tests are the floor; runtime checks catch what tests missed. Every mismatch becomes a defect, and every result is stored as evidence linked to the build and the RTM.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "CONFORMANCE SIGN-OFF PRESENT",
+                  "condition": "The conformance section of the report is signed",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "1.2",
+                  "title": "TELEMETRY ON STAGING",
+                  "condition": "Staging exports traces, metrics and logs to the observability platform",
+                  "citation": "OpenTelemetry · Google SRE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Observability & privacy",
+          "title": "Observability & privacy",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Observability & privacy conformance",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "TRACE CONTEXT CARRIED",
+                  "condition": "traceparent accepted, propagated to every downstream call and message, and present in logs",
+                  "citation": "W3C Trace Context · OpenTelemetry"
+                },
+                {
+                  "id": "2.2",
+                  "title": "ERROR REFERENCE",
+                  "condition": "Every error response carries an instance / trace reference support can search",
+                  "citation": "RFC 9457 · OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "2.3",
+                  "title": "NO PII OR SECRETS IN LOGS",
+                  "condition": "Logs and traces checked for tokens, passwords and personal data",
+                  "citation": "OWASP Logging Cheat Sheet · GDPR Art. 32"
+                },
+                {
+                  "id": "2.4",
+                  "title": "DATA ONLY WHERE DECLARED",
+                  "condition": "Personal-data fields appear only in operations and messages the contract marks for them",
+                  "citation": "GDPR Art. 5(1)(c) · OWASP API3:2023"
+                },
+                {
+                  "id": "2.5",
+                  "title": "RED METRICS PER OPERATION",
+                  "condition": "Rate, errors and duration metrics exist per operation and per consumer link",
+                  "citation": "Google SRE · OpenTelemetry"
+                },
+                {
+                  "id": "2.6",
+                  "title": "SPAN STATUS ON ERRORS",
+                  "condition": "5xx responses and failed messages set span status error with an error.type attribute",
+                  "citation": "OpenTelemetry semantic conventions"
+                },
+                {
+                  "id": "2.7",
+                  "title": "NAMES MATCH CONVENTIONS",
+                  "condition": "Telemetry attribute and metric names pass the semantic-convention check (Example: OpenTelemetry Weaver live-check)",
+                  "citation": "OpenTelemetry semantic conventions"
+                },
+                {
+                  "id": "2.8",
+                  "title": "AUDIT EVENTS EMITTED",
+                  "condition": "Each operation the contract marks auditable writes its audit event with actor, action, target and time",
+                  "citation": "OWASP Logging Vocabulary · ISO/IEC 27001:2022 A.8.15"
+                },
+                {
+                  "id": "2.9",
+                  "title": "NO TRACKING BEFORE CONSENT",
+                  "condition": "The app sends 0 analytics events before the user's consent is recorded",
+                  "citation": "GDPR Art. 6 · ePrivacy Directive Art. 5(3)"
+                },
+                {
+                  "id": "2.10",
+                  "title": "ALERT FIRES ON INJECTED FAULT",
+                  "condition": "An injected fault on staging makes the declared alert fire and reach the declared channel",
+                  "citation": "Google SRE · OpenTelemetry"
+                },
+                {
+                  "id": "2.11",
+                  "title": "NEW OPERATIONS ON DASHBOARDS",
+                  "condition": "Each new operation and message appears on its service dashboard and SLO query",
+                  "citation": "Google SRE · OpenSLO"
+                },
+                {
+                  "id": "2.12",
+                  "title": "CLIENT ERRORS LINKED",
+                  "condition": "An app crash or handled error on staging carries the trace ID of the failing call",
+                  "citation": "OpenTelemetry · W3C Trace Context"
+                },
+                {
+                  "id": "2.13",
+                  "title": "ERASURE REACHES EVERY STORE",
+                  "condition": "A deletion request removes or anonymises the person's data in every store, cache, search index and vendor the contract lists",
+                  "citation": "GDPR Art. 17"
+                },
+                {
+                  "id": "2.14",
+                  "title": "EXPORT COMPLETE",
+                  "condition": "A data export returns every personal field the contract lists, in the declared machine-readable format",
+                  "citation": "GDPR Art. 20"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Runtime on staging",
+          "title": "Runtime on staging",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Runtime conformance on staging",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "RESPONSE VALIDATION IN STAGING",
+                  "condition": "Request / response validation middleware on in staging; violations fail the run",
+                  "citation": "OpenAPI 3.1 · Schemathesis"
+                },
+                {
+                  "id": "3.2",
+                  "title": "UNDECLARED ROUTES REJECTED",
+                  "condition": "Paths and methods not in the contract return 404 / 405",
+                  "citation": "OWASP API9:2023"
+                },
+                {
+                  "id": "3.3",
+                  "title": "TRAFFIC REPLAY OR SHADOW",
+                  "condition": "For full-rigor contracts (public, personal-data or security-related), recorded or mirrored traffic replayed against the new build before release",
+                  "citation": "AWS traffic-based regression testing · Google SRE"
+                },
+                {
+                  "id": "3.4",
+                  "title": "SMOKE AFTER EVERY DEPLOY",
+                  "condition": "A contract smoke set runs after every staging deploy and blocks promotion on failure",
+                  "citation": "ISO/IEC/IEEE 29119-2 · DORA"
+                },
+                {
+                  "id": "3.5",
+                  "title": "ROLLBACK KEEPS THE CONTRACT",
+                  "condition": "The previous build redeployed on the same schema passes the smoke set",
+                  "citation": "Fowler Parallel Change · Google SRE"
+                },
+                {
+                  "id": "3.6",
+                  "title": "SOAK RUN",
+                  "condition": "Key operations run at NFR peak load for the planned soak time (Example: 1 h) with 0 contract violations and no memory growth trend",
+                  "citation": "ISO/IEC 25010:2023 · Google SRE"
+                },
+                {
+                  "id": "3.7",
+                  "title": "PROBES READY FOR RELEASE",
+                  "condition": "Synthetic probes for the contract's top journeys are defined and pass on staging",
+                  "citation": "Google SRE · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "3.8",
+                  "title": "LOAD PROFILE FROM NFR",
+                  "condition": "The load test uses the NFR mix of operations and peak rate; p95 and p99 latency and error rate are recorded per operation",
+                  "citation": "ISO/IEC 25010:2023 · Google SRE"
+                },
+                {
+                  "id": "3.9",
+                  "title": "RESOURCE LIMITS HOLD",
+                  "condition": "At peak load, CPU and memory stay within the declared container limits with 0 restarts",
+                  "citation": "ISO/IEC 25010:2023 resource utilisation · Kubernetes docs"
+                },
+                {
+                  "id": "3.10",
+                  "title": "LIMITS UNDER LOAD",
+                  "condition": "Rate limits and time-outs behave as declared while at peak load",
+                  "citation": "OWASP API4:2023"
+                },
+                {
+                  "id": "3.11",
+                  "title": "APP HEALTH ON DEVICES",
+                  "condition": "During client runs on the matrix devices: 0 crashes, 0 ANRs, cold start within the NFR target",
+                  "citation": "Android vitals · ISO/IEC 25010:2023"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Defects",
+          "title": "Defects",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Mismatch & defect handling",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "MISMATCH = DEFECT",
+                  "condition": "Every failed check is logged as a defect with the contract line it breaks",
+                  "citation": "IEEE 1044 · ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "4.2",
+                  "title": "CONTRACT WINS",
+                  "condition": "Code is fixed to match the contract, or the contract gets a new version through its stage freeze — never edited silently",
+                  "citation": "IEEE 828 change control"
+                },
+                {
+                  "id": "4.3",
+                  "title": "SEVERITY AND OWNER",
+                  "condition": "Each defect has severity, owner and target date",
+                  "citation": "IEEE 1044"
+                },
+                {
+                  "id": "4.4",
+                  "title": "RE-RUN AFTER FIX",
+                  "condition": "The full group is re-run after a fix, not just the failed line",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "4.5",
+                  "title": "FLAKY TESTS QUARANTINED",
+                  "condition": "Flaky checks quarantined with an owner and a deadline — never deleted to go green",
+                  "citation": "Google Testing Blog flaky tests"
+                },
+                {
+                  "id": "4.6",
+                  "title": "WAIVERS REGISTERED",
+                  "condition": "Any accepted gap goes in the exceptions register with reason, approver and expiry",
+                  "citation": "ISO/IEC 27001 A.5.36 · IEEE 1028"
+                },
+                {
+                  "id": "4.7",
+                  "title": "ROOT CAUSE CLASSIFIED",
+                  "condition": "Each defect tagged: code bug, contract gap, test gap, environment or vendor change",
+                  "citation": "IEEE 1044 · ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "4.8",
+                  "title": "CHECKLIST FED BACK",
+                  "condition": "A contract gap or escaped defect adds a checkpoint to the stage or verification list",
+                  "citation": "IEEE 1028 · ISO/IEC 20246"
+                },
+                {
+                  "id": "4.9",
+                  "title": "DEFECT RECORD FIELDS",
+                  "condition": "Each defect records build digest, contract tag and line, steps, expected, actual, environment and evidence link",
+                  "citation": "IEEE 1044-2009 · ISO/IEC/IEEE 29119-3 incident report"
+                },
+                {
+                  "id": "4.10",
+                  "title": "SEVERITY SCALE WRITTEN",
+                  "condition": "Severity levels are defined with release impact (Example: S1 blocks release, S2 blocks unless waived, S3 fixed in a planned release)",
+                  "citation": "IEEE 1044-2009"
+                },
+                {
+                  "id": "4.11",
+                  "title": "TRIAGE TIME",
+                  "condition": "New defects are triaged within 1 working day",
+                  "citation": "IEEE 1044-2009 · ITIL 4"
+                },
+                {
+                  "id": "4.12",
+                  "title": "REGRESSION TEST ADDED",
+                  "condition": "Each fix adds a test that fails on the old build and passes on the new one",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "4.13",
+                  "title": "RETEST BY ANOTHER PERSON",
+                  "condition": "A full-rigor defect is closed by someone other than the person who fixed it",
+                  "citation": "IEEE 1012-2024 · IEEE 1028"
+                },
+                {
+                  "id": "4.14",
+                  "title": "CONTRACT DEFECT BECOMES A CHANGE REQUEST",
+                  "condition": "A defect found in the contract itself opens a contract change request and a new version through its stage freeze",
+                  "citation": "IEEE 828 · ISO/IEC/IEEE 12207 §6.3.5"
+                },
+                {
+                  "id": "4.15",
+                  "title": "SECURITY DEFECTS TRACKED PRIVATELY",
+                  "condition": "Security defects get a CVSS 4.0 score and stay in a restricted tracker until fixed",
+                  "citation": "FIRST CVSS 4.0 · ISO/IEC 30111"
+                },
+                {
+                  "id": "4.16",
+                  "title": "DUPLICATES LINKED",
+                  "condition": "Duplicate defects are linked to one master record, not counted twice",
+                  "citation": "IEEE 1044-2009"
+                },
+                {
+                  "id": "4.17",
+                  "title": "KNOWN ISSUES LISTED",
+                  "condition": "Open accepted defects go to the release known-issues list",
+                  "citation": "ISO/IEC/IEEE 29119-3 · IEEE 1044-2009"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Level 5 — Evidence",
+          "title": "Evidence",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Evidence & traceability",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "RESULTS LINKED TO RTM",
+                  "condition": "Each feature requirement row links to its verification evidence",
+                  "citation": "ISO/IEC/IEEE 29148 · ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "5.2",
+                  "title": "REPORT STORED",
+                  "condition": "Test reports, tool versions and build ID stored for the release",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "5.3",
+                  "title": "COVERAGE STATED",
+                  "condition": "Share of operations, messages and components exercised is recorded",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "5.4",
+                  "title": "CONSUMERS INFORMED",
+                  "condition": "Consumers told of any new contract version that came out of verification",
+                  "citation": "Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "5.5",
+                  "title": "RESULT GATES DEPLOY",
+                  "condition": "Pipeline blocks deploy when verification is red or missing (can-i-deploy for pacts)",
+                  "citation": "DORA · contract broker deploy check (Example: Pact Broker can-i-deploy)"
+                },
+                {
+                  "id": "5.6",
+                  "title": "RESULTS TRENDED",
+                  "condition": "Pass rate, escaped contract defects and drift alerts trended per release",
+                  "citation": "DORA · ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "5.7",
+                  "title": "COMPLETION REPORT",
+                  "condition": "`docs/verification/<feature>-report.md` states what ran, what passed, deviations from the plan, open defects and residual risk",
+                  "citation": "ISO/IEC/IEEE 29119-3 test completion report"
+                },
+                {
+                  "id": "5.8",
+                  "title": "MACHINE-READABLE RESULTS",
+                  "condition": "Raw results are kept as JUnit XML or SARIF 2.1.0 next to the report",
+                  "citation": "SARIF 2.1.0 · ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "5.9",
+                  "title": "EVIDENCE TIED TO THE DIGEST",
+                  "condition": "Every result file names the artifact digest and contract tag it was produced against",
+                  "citation": "SLSA v1.2 · IEEE 828"
+                },
+                {
+                  "id": "5.10",
+                  "title": "SIGNED TEST ATTESTATION",
+                  "condition": "A signed attestation of the verification result is attached to the artifact digest",
+                  "citation": "in-toto attestations · SLSA v1.2 verification summary"
+                },
+                {
+                  "id": "5.11",
+                  "title": "EVIDENCE KEPT",
+                  "condition": "Evidence is stored read-only for at least the support period of the release",
+                  "citation": "ISO/IEC 27001:2022 A.5.33 · EU CRA Annex VII"
+                },
+                {
+                  "id": "5.12",
+                  "title": "COVERAGE NUMBERS",
+                  "condition": "Report shows operations covered 100%, declared messages covered 100%, shared components covered 100%, declared response codes exercised as a percentage",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "5.13",
+                  "title": "RTM STATUS",
+                  "condition": "An RTM row moves to Verified only with an evidence link for every requirement on it",
+                  "citation": "ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "5.14",
+                  "title": "RE-RUN COMMAND RECORDED",
+                  "condition": "The report holds the exact command, tool versions and seeds to repeat each run",
+                  "citation": "ISO/IEC/IEEE 29119-3 · NIST SSDF PW.6"
+                },
+                {
+                  "id": "5.15",
+                  "title": "EVIDENCE INDEX",
+                  "condition": "One index file links every result, log and attestation for the feature",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "5.16",
+                  "title": "EVIDENCE ACCESS",
+                  "condition": "Only named roles can read evidence that contains test-account data; 0 people can edit it after the gate",
+                  "citation": "ISO/IEC 27001:2022 A.5.15 · A.5.33"
+                },
+                {
+                  "id": "5.17",
+                  "title": "DEFECT METRICS",
+                  "condition": "Defects found, defects escaped to later phases and mean fix time are recorded per feature",
+                  "citation": "IEEE 1044-2009 · DORA"
+                },
+                {
+                  "id": "5.18",
+                  "title": "TEST SUITE STRENGTH",
+                  "condition": "Mutation or planted-defect results show the contract suite catches at least the threshold set in the plan (Example: ≥ 80% of planted defects)",
+                  "citation": "ISO/IEC/IEEE 29119-4 · IEEE 1012-2024"
+                },
+                {
+                  "id": "5.19",
+                  "title": "AUDIT-READY",
+                  "condition": "If the EU Cyber Resilience Act applies, the verification evidence is filed in the product's technical documentation",
+                  "citation": "EU CRA Annex VII"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "label": "Level 6 — Common errors & exit",
+          "title": "Common errors & exit",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Common runtime and evidence errors",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "CLOSED WITHOUT RETEST",
+                  "condition": "A defect closed with no re-run evidence",
+                  "citation": "IEEE 1044-2009"
+                },
+                {
+                  "id": "6.2",
+                  "title": "SCREENSHOTS AS THE ONLY EVIDENCE",
+                  "condition": "Evidence has no raw result file",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "6.3",
+                  "title": "EVIDENCE FOR ANOTHER BUILD",
+                  "condition": "Results were produced on a digest other than the one released",
+                  "citation": "SLSA v1.2 · IEEE 828"
+                },
+                {
+                  "id": "6.4",
+                  "title": "QUARANTINE WITH NO END",
+                  "condition": "A quarantined test past its deadline is still skipped",
+                  "citation": "Google Testing Blog: flaky tests"
+                },
+                {
+                  "id": "6.5",
+                  "title": "RTM TICKED WITHOUT A LINK",
+                  "condition": "A requirement shown as Verified has no evidence link",
+                  "citation": "ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "6.6",
+                  "title": "ALERTS NEVER TESTED",
+                  "condition": "Alert rules were written but never fired on staging",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "6.7",
+                  "title": "ERASURE MISSES A STORE",
+                  "condition": "A cache, search index or vendor still holds deleted personal data",
+                  "citation": "GDPR Art. 17"
+                },
+                {
+                  "id": "6.8",
+                  "title": "RETRIES HIDE FAILURES",
+                  "condition": "Test retries turned a failing check green without recording the failed attempt",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Runtime and evidence gate",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "RUNTIME AND EVIDENCE GATE SIGNED",
+                  "condition": "Observability, runtime, defect and evidence groups are ticked or N/A with reason; the report is complete and linked from the RTM",
+                  "citation": "IEEE 1028 · ISO/IEC/IEEE 29119-3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "W3C Trace Context",
+        "OpenTelemetry semantic conventions",
+        "RFC 9457",
+        "OWASP Logging CS",
+        "GDPR Art. 5",
+        "32",
+        "Google SRE",
+        "IEEE 1044-2009",
+        "ISO/IEC/IEEE 29119-3 (incident report, test completion report)",
+        "ISO/IEC/IEEE 29148",
+        "IEEE 828",
+        "IEEE 1028",
+        "ISO/IEC 20246",
+        "ISO/IEC 27001:2022 A.5.36",
+        "in-toto attestations",
+        "SLSA v1.2 verification summary",
+        "JUnit XML",
+        "SARIF 2.1.0",
+        "DORA",
+        "ISO/IEC 25010:2023 performance efficiency",
+        "Android vitals",
+        "GDPR Art. 17",
+        "20",
+        "FIRST CVSS 4.0",
+        "ISO/IEC 29147",
+        "30111",
+        "EU CRA Annex VII",
+        "DORA metrics"
+      ]
+    },
+    {
+      "order": 4,
+      "label": "Errors & Go / No-go",
+      "page": "Workshop/05_implementation/13_contract-verification/04_go-no-go.html",
+      "title": "Contract Verification — Errors & Go / No-go",
+      "lead": "Known verification failures ruled out, then one signed decision per feature: go, conditional go or no-go.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "THREE GATES SIGNED",
+                  "condition": "Scope gate, conformance gate and runtime and evidence gate are signed for this feature",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "1.2",
+                  "title": "REPORT COMPLETE",
+                  "condition": "`docs/verification/<feature>-report.md` has no empty section",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "1.3",
+                  "title": "DEFECT LIST CURRENT",
+                  "condition": "The defect list was refreshed within 1 working day before the decision",
+                  "citation": "IEEE 1044-2009"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Common verification errors",
+          "title": "Common verification errors",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Common verification errors",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "MOCKS ONLY",
+                  "condition": "Passed against mocks but never against the running build",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "2.2",
+                  "title": "STALE SPEC COPY",
+                  "condition": "Tests run against an old copy of the contract, not the frozen version",
+                  "citation": "IEEE 828"
+                },
+                {
+                  "id": "2.3",
+                  "title": "WRONG PACT VERSION",
+                  "condition": "Provider verified a pact that is not the one deployed",
+                  "citation": "selected contract-testing tool documentation (Example: Pact)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "HAPPY PATH ONLY",
+                  "condition": "No negative, error or limit tests",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "2.5",
+                  "title": "NO AUTH NEGATIVE TESTS",
+                  "condition": "Nobody tried calling as the wrong user or with no token",
+                  "citation": "OWASP API1:2023 · API2:2023"
+                },
+                {
+                  "id": "2.6",
+                  "title": "WARNINGS IGNORED",
+                  "condition": "Lint or diff warnings left unread",
+                  "citation": "Spectral · oasdiff"
+                },
+                {
+                  "id": "2.7",
+                  "title": "PRODUCTION DATA IN TESTS",
+                  "condition": "Real personal data used on staging",
+                  "citation": "GDPR Art. 25 · ISO/IEC 27001 A.8.33"
+                },
+                {
+                  "id": "2.8",
+                  "title": "SILENT CONTRACT EDIT",
+                  "condition": "Contract edited to match buggy code with no new version",
+                  "citation": "IEEE 828"
+                },
+                {
+                  "id": "2.9",
+                  "title": "WAIVER WITHOUT EXPIRY",
+                  "condition": "A gap accepted forever",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "2.10",
+                  "title": "VERIFY ONCE, NEVER AGAIN",
+                  "condition": "No runtime drift check after release",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "2.11",
+                  "title": "ONLY CHANGED OPERATIONS",
+                  "condition": "Regression of untouched operations skipped",
+                  "citation": "ISO/IEC/IEEE 29119"
+                },
+                {
+                  "id": "2.12",
+                  "title": "NO OLD-CLIENT TEST",
+                  "condition": "New build never tried with the app version users still run",
+                  "citation": "Android app compatibility"
+                },
+                {
+                  "id": "2.13",
+                  "title": "SCANNER SKIPPED",
+                  "condition": "Security scan or fuzzing never run because it was slow",
+                  "citation": "NIST SSDF PW.8"
+                },
+                {
+                  "id": "2.14",
+                  "title": "ENVIRONMENT DRIFT",
+                  "condition": "Staging differs from production config, so green proves little",
+                  "citation": "Twelve-Factor X"
+                },
+                {
+                  "id": "2.15",
+                  "title": "TESTS MIRROR THE CODE",
+                  "condition": "AI-written or hand-written tests assert what the code does today instead of what the contract says",
+                  "citation": "OWASP Secure Coding with AI CS · IEEE 828"
+                },
+                {
+                  "id": "2.16",
+                  "title": "SHARED MODEL CLASSES",
+                  "condition": "Contract tests reuse the implementation's own model classes, so a wrong field passes on both sides",
+                  "citation": "Consumer-driven contracts (Fowler) · ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "2.17",
+                  "title": "MINOR CHANGE SKIPPED",
+                  "condition": "Verification was skipped for a change labelled minor",
+                  "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "2.18",
+                  "title": "DEADLINE WAIVERS",
+                  "condition": "A waiver approved only because of the release date, with no risk statement",
+                  "citation": "ISO 31000 · IEEE 1028"
+                },
+                {
+                  "id": "2.19",
+                  "title": "APPROVING OWN WORK",
+                  "condition": "The person who built the feature is the only approver of its verification",
+                  "citation": "ISO/IEC 27001:2022 A.5.3 · IEEE 1012-2024"
+                },
+                {
+                  "id": "2.20",
+                  "title": "EVIDENCE EDITED AFTER THE RUN",
+                  "condition": "A result file changed after the gate was signed",
+                  "citation": "ISO/IEC/IEEE 29119-3 · IEEE 828"
+                },
+                {
+                  "id": "2.21",
+                  "title": "INTERMITTENT 5XX IGNORED",
+                  "condition": "An error that appeared once in a run was not logged as a defect",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "2.22",
+                  "title": "CONTRACT TESTS REPLACE END-TO-END",
+                  "condition": "Contract checks were used as the reason to skip the system and acceptance tests planned in the Testing phase",
+                  "citation": "ISO/IEC/IEEE 29119-2 · Test Pyramid (Fowler)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Decision",
+          "title": "Decision",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Decision inputs",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "DECISION RECORD FILE",
+                  "condition": "`docs/verification/<feature>-go-no-go.md` names feature, build digest, contract tag, date and attendees",
+                  "citation": "IEEE 1028 · ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "3.2",
+                  "title": "EXIT CRITERIA COMPARED",
+                  "condition": "Each exit criterion from the plan is listed with its measured value and met or not met",
+                  "citation": "ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "3.3",
+                  "title": "OPEN DEFECTS LISTED",
+                  "condition": "Every open defect is listed with severity, owner and date",
+                  "citation": "IEEE 1044-2009"
+                },
+                {
+                  "id": "3.4",
+                  "title": "WAIVERS CHECKED",
+                  "condition": "Every waiver used has an approver and an expiry date in the future",
+                  "citation": "ISO/IEC 27001:2022 A.5.36"
+                },
+                {
+                  "id": "3.5",
+                  "title": "RESIDUAL RISK STATED",
+                  "condition": "Remaining risk is written in one statement and accepted by the named approver",
+                  "citation": "ISO 31000 · IEEE 1012-2024"
+                },
+                {
+                  "id": "3.6",
+                  "title": "CONSUMERS AGREED",
+                  "condition": "For a new contract version, each affected consumer team has confirmed readiness in writing",
+                  "citation": "Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "3.7",
+                  "title": "DECISION OPTIONS",
+                  "condition": "The decision is one of: go, conditional go (each condition with owner and date), no-go (with re-verification trigger)",
+                  "citation": "Stage-Gate · IEEE 1028"
+                },
+                {
+                  "id": "3.8",
+                  "title": "CONTRACT MONITORING HANDED OVER",
+                  "condition": "Maintenance · Contract Monitoring receives the verified contract tag as its drift baseline",
+                  "citation": "IEEE 828 · Google SRE"
+                },
+                {
+                  "id": "3.9",
+                  "title": "QUORUM PRESENT",
+                  "condition": "Verification owner, contract owner and the go / no-go approver are present or have signed in writing",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "3.10",
+                  "title": "DECISION WITHIN TIME",
+                  "condition": "The decision is taken within 2 working days of the completed report",
+                  "citation": "Stage-Gate · DORA lead time"
+                },
+                {
+                  "id": "3.11",
+                  "title": "CONDITIONS TRACKED",
+                  "condition": "Each conditional-go item has an issue, owner and date; an item missed by its date reverts the feature to no-go",
+                  "citation": "Stage-Gate · IEEE 1028"
+                },
+                {
+                  "id": "3.12",
+                  "title": "NO-GO RE-ENTRY",
+                  "condition": "A no-go names what must change and which groups re-run before the next decision",
+                  "citation": "ISO/IEC/IEEE 29119-2 · IEEE 1012-2024"
+                },
+                {
+                  "id": "3.13",
+                  "title": "FLAG DEFAULT AGREED",
+                  "condition": "For flagged features, the flag state at release is recorded in the decision",
+                  "citation": "OpenFeature spec · ITIL 4 change enablement"
+                },
+                {
+                  "id": "3.14",
+                  "title": "RELEASE NOTES INPUT",
+                  "condition": "Verified contract versions and known issues are passed to the release notes",
+                  "citation": "ISO/IEC/IEEE 29119-3 · SemVer 2.0.0"
+                },
+                {
+                  "id": "3.15",
+                  "title": "TESTING PHASE HANDOFF",
+                  "condition": "The Testing phase receives the build digest, report and open defects for system and acceptance tests",
+                  "citation": "ISO/IEC/IEEE 12207 §6.4.9 · ISO/IEC/IEEE 29119-2"
+                },
+                {
+                  "id": "3.16",
+                  "title": "LESSONS RECORDED",
+                  "condition": "Escaped defects and process gaps found during verification are recorded and each one adds a checkpoint or a test",
+                  "citation": "ISO/IEC 20246 · IEEE 1028"
+                },
+                {
+                  "id": "3.17",
+                  "title": "DECISION COMMUNICATED",
+                  "condition": "The decision is sent to the release owner and every affected consumer team on the day it is taken",
+                  "citation": "ITIL 4 change enablement · Consumer-driven contracts (Fowler)"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Go / no-go gate",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "ALL IN-SCOPE GROUPS TICKED",
+                  "condition": "Every group on all 4 Contract Verification subtabs ticked or marked N/A with reason",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "4.2",
+                  "title": "NO OPEN BLOCKING DEFECT",
+                  "condition": "No open defect of blocking severity; others have owners and dates",
+                  "citation": "IEEE 1044"
+                },
+                {
+                  "id": "4.3",
+                  "title": "EVIDENCE LINKED",
+                  "condition": "Evidence stored and linked from the RTM",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "4.4",
+                  "title": "QA AND CONTRACT OWNER SIGNED",
+                  "condition": "Verification owner and contract owner sign one go / no-go record naming build and contract version; feature then counts as Verified",
+                  "citation": "IEEE 1012 · IEEE 828 baseline"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 1028",
+        "IEEE 1012-2024",
+        "IEEE 1044-2009",
+        "ISO/IEC/IEEE 29119-2",
+        "29119-3",
+        "ISO/IEC/IEEE 29148",
+        "IEEE 828",
+        "ISO 31000",
+        "ISO/IEC 27001:2022 A.5.36",
+        "GDPR Art. 25",
+        "NIST SSDF PW.8",
+        "Stage-Gate",
+        "Consumer-driven contracts (Fowler)",
+        "Android app compatibility",
+        "Google SRE",
+        "OWASP Secure Coding with AI CS",
+        "ISO/IEC/IEEE 12207 §6.4.9",
+        "ITIL 4 change enablement",
+        "DORA metrics",
+        "ISO/IEC 27001:2022 A.5.3"
+      ]
+    }
+  ]
+}
