@@ -1,0 +1,1505 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "1.0.0",
+  "phase": "design",
+  "tab": {
+    "order": 8,
+    "id": "intdesign",
+    "label": "Integration Design",
+    "folder": "Workshop/05_design/08_integration"
+  },
+  "source": "Architecture Flow · Workshop/05_design/08_integration · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
+  "checkpointCount": 194,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Overview",
+      "page": "Workshop/05_design/08_integration/01_overview.html",
+      "title": "Integration Design",
+      "lead": "Every seam to the outside world: third-party APIs, webhooks, message queues and background data collection (e.g. a scraper). Industry rule: integrations are designed for failure first — assume the other side is slow, wrong, or down, then design the timeout, the retry, and the fallback. Source of the list: the external interfaces come from Requirements · Interface ( docs/planning/interface-requirements ); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Frame & charter",
+          "title": "Frame & charter",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Frame",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "PURPOSE + SEAM SUMMARY",
+                  "condition": "One line: what talks to what across the boundary and why this design exists",
+                  "citation": "arc42 context · doc control"
+                },
+                {
+                  "id": "1.2",
+                  "title": "SCOPE IN",
+                  "condition": "External systems and integration patterns this design covers",
+                  "citation": "arc42 §3 boundary"
+                },
+                {
+                  "id": "1.3",
+                  "title": "SCOPE OUT",
+                  "condition": "Explicitly excluded integrations and why — out-of-scope never silently included",
+                  "citation": "ISO/IEC/IEEE 29148 scope"
+                },
+                {
+                  "id": "1.4",
+                  "title": "BOUNDARY — INSIDE VS OUTSIDE",
+                  "condition": "Who initiates each exchange; which system is source of truth for shared data",
+                  "citation": "arc42 business + technical context"
+                },
+                {
+                  "id": "1.5",
+                  "title": "STAKEHOLDERS PER SEAM",
+                  "condition": "For each external system: who uses its data, who pays for it, who answers when it breaks, and who signs the agreement",
+                  "citation": "ISO/IEC/IEEE 42010 stakeholders + concerns"
+                },
+                {
+                  "id": "1.6",
+                  "title": "INTEGRATION STYLE PER SEAM",
+                  "condition": "Each seam names one of the four styles — file transfer, shared database, remote procedure call, messaging — and shared databases across owners are not allowed",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf) ch. 2"
+                },
+                {
+                  "id": "1.7",
+                  "title": "DATA CLASS PER SEAM",
+                  "condition": "Each seam lists the data classes it carries (public, internal, personal, regulated); personal or regulated data marks the seam for privacy review",
+                  "citation": "ISO/IEC 27001:2022 A.5.12 · GDPR Art. 30"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Rules & ownership",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "3–5 INTEGRATION PRINCIPLES",
+                  "condition": "Design-for-failure · contract-first · idempotency-by-default · bounded retries · no silent point-to-point DB — one line each",
+                  "citation": "EIP · TOGAF practice · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "INVENTORY POINTER",
+                  "condition": "The living inventory is kept once, in the Foundations subtab, and named here by file — never copied into this page",
+                  "citation": "integration governance: know what you have"
+                },
+                {
+                  "id": "2.3",
+                  "title": "OWNERSHIP — BREAK OWNER PER SEAM",
+                  "condition": "Every external connection names who is accountable when it fails",
+                  "citation": "third-party audit · ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SYNC VS ASYNC DEFAULT",
+                  "condition": "Default choice stated and when to flip to the other",
+                  "citation": "EIP · event-driven practice · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "CRITICALITY TIERS",
+                  "condition": "Which integrations are tier-0 for the business — drives SLA and failure budget",
+                  "citation": "EU DORA Art. 28–30 critical or important functions"
+                },
+                {
+                  "id": "2.6",
+                  "title": "TIER DRIVES CONTROLS",
+                  "condition": "Each criticality tier lists the controls it requires: tier 0 = contract tests, circuit breaker, SLO, runbook, exit plan and outage drill plan; lower tiers name what they may skip and why",
+                  "citation": "NIST CSF 2.0 GV.SC · EU DORA Art. 28–30"
+                },
+                {
+                  "id": "2.7",
+                  "title": "BUILD vs BUY vs SKIP",
+                  "condition": "For each provider the decision to integrate, build in-house, or drop the feature is recorded with cost, risk and exit cost",
+                  "citation": "ISO/IEC/IEEE 42010 decision record · FinOps Framework"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Outputs & standards",
+          "title": "Outputs & standards",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Output files",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "INTEGRATION CATALOG FILE",
+                  "condition": "integrations/catalog (or YAML): one row per seam — interface ID (Requirements · Interface), provider, purpose, tier, owner, data class, style, contract file, status",
+                  "citation": "OWASP API Top 10 2023 API9 inventory · NIST CSF 2.0 GV.SC"
+                },
+                {
+                  "id": "3.2",
+                  "title": "ONE SPEC PER SEAM",
+                  "condition": "integrations/<provider> holds the seam's contract summary, failure behaviour, quotas, observability and runbook link",
+                  "citation": "arc42 §3 context · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "3.3",
+                  "title": "MACHINE-READABLE CONTRACTS",
+                  "condition": "HTTP seams in OpenAPI 3.1, event and webhook seams in AsyncAPI 3.0; vendor-published specs are saved with their version",
+                  "citation": "OpenAPI 3.1 · AsyncAPI 3.0"
+                },
+                {
+                  "id": "3.4",
+                  "title": "FIXTURES FOLDER",
+                  "condition": "integrations/fixtures/<provider>/ holds recorded, scrubbed request and response samples per version",
+                  "citation": "Pact consumer-driven contracts"
+                },
+                {
+                  "id": "3.5",
+                  "title": "DECISIONS AS ADRs",
+                  "condition": "Provider choice, sync vs async, delivery guarantee and exit plan each recorded as an ADR",
+                  "citation": "ISO/IEC/IEEE 42010 · MADR 4.0"
+                },
+                {
+                  "id": "3.6",
+                  "title": "LOCK RECORD",
+                  "condition": "integrations/lock-record lists the baseline version, sign-offs and open risks at lock",
+                  "citation": "IEEE 828 · EIA-649C"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Standards & methods",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "STANDARDS REGISTER APPLIED",
+                  "condition": "Every checkpoint in this tab names its standard; the register below lists them once with version",
+                  "citation": "ISO/IEC/IEEE 29148 traceability"
+                },
+                {
+                  "id": "4.2",
+                  "title": "SHARED VOCABULARY",
+                  "condition": "Seams are described with pattern names (message channel, idempotent receiver, dead-letter channel, claim check, anti-corruption layer) so reviewers mean the same thing",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "4.3",
+                  "title": "CONTRACT-FIRST",
+                  "condition": "The contract file exists and is reviewed before integration code is written; code is generated or validated from it",
+                  "citation": "OpenAPI 3.1 · AsyncAPI 3.0"
+                },
+                {
+                  "id": "4.4",
+                  "title": "COMMON ERROR AND EVENT SHAPES",
+                  "condition": "Outbound errors use problem details; events use the CloudEvents envelope; times are RFC 3339 UTC; money is minor units + ISO 4217",
+                  "citation": "RFC 9457 · CloudEvents 1.0 · RFC 3339 · ISO 4217"
+                },
+                {
+                  "id": "4.5",
+                  "title": "DESIGNED FOR FAILURE",
+                  "condition": "Every seam answers four questions in its spec: what if it is slow, wrong, down, or duplicated",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter) · Release It! (Nygard)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Roles, risks & gate",
+          "title": "Roles, risks & gate",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Roles & review",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "INTEGRATION OWNER",
+                  "condition": "One named owner of this design who keeps the catalog current",
+                  "citation": "ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "5.2",
+                  "title": "SECURITY REVIEWER",
+                  "condition": "Security reviews every new seam that carries credentials, personal data or inbound traffic",
+                  "citation": "OWASP ASVS 5.0 · OWASP API Top 10 2023 API10"
+                },
+                {
+                  "id": "5.3",
+                  "title": "PRIVACY REVIEWER",
+                  "condition": "DPO or privacy lead reviews seams that send personal data to a processor or across borders",
+                  "citation": "GDPR Art. 28 + Art. 44–49"
+                },
+                {
+                  "id": "5.4",
+                  "title": "VENDOR MANAGEMENT",
+                  "condition": "Procurement or vendor manager owns the agreement, renewal date and supplier assessment for each paid provider",
+                  "citation": "ISO/IEC 27036-2/-3 · ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "5.5",
+                  "title": "RACI PER SEAM",
+                  "condition": "Responsible, accountable, consulted and informed recorded per seam in the catalog",
+                  "citation": "Google SRE production readiness review"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Common integration errors",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "ERROR — CALL WITHOUT TIMEOUT",
+                  "condition": "A single outbound call without a deadline; one slow provider exhausts the thread pool",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "6.2",
+                  "title": "ERROR — RETRY STORM",
+                  "condition": "Unbounded or un-jittered retries multiply load on a provider that is already failing",
+                  "citation": "Google SRE book (cascading failures, handling overload)"
+                },
+                {
+                  "id": "6.3",
+                  "title": "ERROR — SHARED DATABASE AS INTEGRATION",
+                  "condition": "Two owners write the same tables; schema change breaks the other side silently",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf) ch. 2"
+                },
+                {
+                  "id": "6.4",
+                  "title": "ERROR — VENDOR DATA TRUSTED",
+                  "condition": "Provider responses stored or rendered without validation or escaping",
+                  "citation": "OWASP API Top 10 2023 API10"
+                },
+                {
+                  "id": "6.5",
+                  "title": "ERROR — UNSIGNED WEBHOOKS",
+                  "condition": "Inbound callbacks accepted without signature, timestamp and dedupe checks",
+                  "citation": "Standard Webhooks spec · OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "6.6",
+                  "title": "ERROR — UNLISTED SEAM",
+                  "condition": "A library or script calls the internet from a place the catalog does not list",
+                  "citation": "OWASP API Top 10 2023 API9"
+                },
+                {
+                  "id": "6.7",
+                  "title": "ERROR — NO EXIT PLAN",
+                  "condition": "Data and credentials cannot be moved or revoked when the provider is dropped",
+                  "citation": "EU DORA Art. 28–30 · EU Data Act Ch. VI (switching)"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Navigation & gate",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "READ ORDER + EVIDENCE RULE",
+                  "condition": "Flow: Overview → Foundations → Per integration → Webhooks & events → Lock. Every tick names a fixture, contract test, metric, or runbook",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "7.2",
+                  "title": "ENTRY TICKS",
+                  "condition": "Requirements and System Architecture gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "7.3",
+                  "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING OVERVIEW",
+                  "condition": "Entry: integration work open · inventory owner named. Exit: charter complete. Last ID in this subtab; any missing item = not ready for Foundations",
+                  "citation": "IEEE 1028 exit criteria"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "EIP, arc42, ISO/IEC 27001:2022, NIST CSF 2.0, DORA, GDPR, IEEE 1028."
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Foundations",
+      "page": "Workshop/05_design/08_integration/02_foundations.html",
+      "title": "Foundations",
+      "lead": "Decided once for every seam: the provider registry, reliability rules for every call, and how data is treated at the boundary. Source of the list: the external interfaces come from Requirements · Interface ( docs/planning/interface-requirements ); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Third-party registry",
+          "title": "Third-party registry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Inventory & supplier",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Overview gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "INVENTORY — EVERY EXTERNAL SYSTEM LISTED ONCE",
+                  "condition": "One row per provider: interface ID from docs/planning/interface-requirements, purpose, criticality (must-work vs nice-to-have), owner, support contact, and the business/legal agreement if any. An integration nobody listed is an integration nobody monitors",
+                  "citation": "NIST CSF 2.0 GV.SC · EU DORA Art. 28–30 Art. 28(3) register"
+                },
+                {
+                  "id": "1.3",
+                  "title": "AUTH TO THIRD PARTIES — HOW YOU PROVE IDENTITY, HOW IT ROTATES",
+                  "condition": "API key, OAuth client, or signed request — stored in the secrets manager, rotated every 90 days and immediately on suspected leak",
+                  "citation": "OAuth 2.1 client credentials · RFC 8705 mTLS"
+                },
+                {
+                  "id": "1.4",
+                  "title": "SANDBOX VS PRODUCTION ENDPOINTS",
+                  "condition": "Every provider has a test/sandbox URL; local and CI runs never touch production APIs of third parties",
+                  "citation": "Twelve-Factor App (backing services)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "DUE DILIGENCE BEFORE CREDENTIALS",
+                  "condition": "Supplier/security assessment closes before any API key or data feed is issued",
+                  "citation": "ISO 27001 A.5.19 supplier relationships · ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "1.6",
+                  "title": "TRANSITIVE DEPENDENCIES",
+                  "condition": "Providers the provider depends on are listed — second-order outage paths visible",
+                  "citation": "arc42 tip 3-13 · NIST SP 800-161r1 · arc42"
+                },
+                {
+                  "id": "1.7",
+                  "title": "SUPPLIER CONTRACT CLAUSES & PROVENANCE",
+                  "condition": "DPA, breach-notification SLA, right-to-audit in agreements; pinned SDK/sub-processor integrity tracked",
+                  "citation": "ISO 27001 A.5.20 · A.5.21 · ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "1.8",
+                  "title": "SUPPLIER ASSURANCE EVIDENCE",
+                  "condition": "Current ISO/IEC 27001 certificate or SOC 2 Type II report, pen-test summary and sub-processor list collected per tier-0 provider",
+                  "citation": "ISO/IEC 27036-2/-3 · ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "1.9",
+                  "title": "SUB-PROCESSOR CHAIN",
+                  "condition": "Fourth parties that touch your data are listed with region; new sub-processor notice is required by contract",
+                  "citation": "GDPR Art. 28 + Art. 44–49 · DORA RTS on subcontracting"
+                },
+                {
+                  "id": "1.10",
+                  "title": "DATA LOCATION + TRANSFER BASIS",
+                  "condition": "Region where each provider stores and processes data, plus the transfer mechanism (adequacy, SCCs) for any non-EEA transfer",
+                  "citation": "GDPR Art. 28 + Art. 44–49"
+                },
+                {
+                  "id": "1.11",
+                  "title": "SDK AND CLIENT LIBRARIES PINNED",
+                  "condition": "Provider SDKs pinned by version and hash, listed in the SBOM, and licence checked",
+                  "citation": "NTIA SBOM minimum elements · OWASP Top 10 2025 A03"
+                },
+                {
+                  "id": "1.12",
+                  "title": "CONCENTRATION RISK",
+                  "condition": "Single providers that back ≥ 2 critical functions are flagged with a substitute or mitigation",
+                  "citation": "EU DORA Art. 28–30 Art. 29"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Reliability rules",
+          "title": "Reliability rules",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Calls & retries",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "TIMEOUTS EVERYWHERE — NO CALL WITHOUT A DEADLINE",
+                  "condition": "Connect timeout and read timeout on every outbound call. A missing timeout is how one slow provider takes down your whole app",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "RETRIES WITH BACKOFF — BOUNDED, JITTERED, ONLY WHERE SAFE",
+                  "condition": "Exponential backoff plus random jitter; a hard cap on attempts; only idempotent calls are retried automatically",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "IDEMPOTENCY ON WRITES — RUNNING TWICE MUST NOT CORRUPT",
+                  "condition": "Every non-read call carries an idempotency key. The provider or your handler deduplicates",
+                  "citation": "IETF Idempotency-Key draft-09"
+                },
+                {
+                  "id": "2.4",
+                  "title": "CIRCUIT BREAKER / DEGRADED MODE — WHAT HAPPENS WHEN IT KEEPS FAILING",
+                  "condition": "After N failures the circuit opens: fail fast instead of hammering. Each integration states its fail-open (serve stale) or fail-closed (reject) choice",
+                  "citation": "Azure cloud design patterns circuit breaker"
+                },
+                {
+                  "id": "2.5",
+                  "title": "RETRY POLISH + ISOLATION",
+                  "condition": "Honor Retry-After · retry budget (max % of traffic in retries) · per-operation circuit breakers · bulkhead so one slow provider cannot exhaust the pool",
+                  "citation": "resilience patterns · Google SRE book (cascading failures, handling overload) · RFC 9110 §10.2.3 Retry-After"
+                },
+                {
+                  "id": "2.6",
+                  "title": "TIMEOUT BUDGET",
+                  "condition": "Outbound timeouts fit inside the caller's own deadline; the deadline is passed downstream so nothing works on a request the user has abandoned",
+                  "citation": "Google SRE book (cascading failures, handling overload) deadline propagation"
+                },
+                {
+                  "id": "2.7",
+                  "title": "RETRIES AT ONE LAYER",
+                  "condition": "Retries happen at exactly one layer of the call stack so attempts do not multiply (3 × 3 × 3 = 27)",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "2.8",
+                  "title": "CONNECTION POOLS SIZED",
+                  "condition": "Per-provider connection pool size, keep-alive and DNS refresh set; pools are separate per provider",
+                  "citation": "Azure cloud design patterns bulkhead"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Transport & limits",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "TRANSPORT ENCRYPTION & CERT VALIDATION",
+                  "condition": "TLS 1.2+ (1.3 preferred) on every outbound seam; strict certificate verification; mTLS where the provider supports it",
+                  "citation": "ISO 27001 A.8.24 · NIST SP 800-52r2 · RFC 9325 · ISO/IEC 27001:2022 A.8.24"
+                },
+                {
+                  "id": "3.2",
+                  "title": "BOUNDED PAYLOAD SIZE & BACKPRESSURE",
+                  "condition": "Max request/response/event body sizes enforced; queue lag throttles ingest so a slow consumer cannot be flooded",
+                  "citation": "EIP · OWASP API4 · Enterprise Integration Patterns (Hohpe & Woolf) · OWASP API Top 10 2023 API4"
+                },
+                {
+                  "id": "3.3",
+                  "title": "EGRESS ALLOW-LIST",
+                  "condition": "Outbound traffic leaves through a proxy or firewall that only allows listed provider hosts",
+                  "citation": "OWASP API Top 10 2023 API7 (SSRF) · ISO/IEC 27001:2022 A.8.22"
+                },
+                {
+                  "id": "3.4",
+                  "title": "FALLBACK ORDER",
+                  "condition": "Where a second provider or cached value exists, the fallback order and switch rule are written down",
+                  "citation": "Azure cloud design patterns · ISO 22301 · NIST SP 800-34"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Data at the seam",
+          "title": "Data at the seam",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Validate & translate",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "PROVIDER RESPONSES VALIDATED — SCHEMA CHECK BEFORE USE",
+                  "condition": "Response shape checked against the saved contract; unexpected fields or types quarantine the payload instead of storing it",
+                  "citation": "OWASP API Top 10 2023 API10"
+                },
+                {
+                  "id": "4.2",
+                  "title": "THIRD-PARTY DATA IS UNTRUSTED",
+                  "condition": "Anything from outside — API or collected — passes the same validation and escaping rules as user input",
+                  "citation": "OWASP API Top 10 2023 API10 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "4.3",
+                  "title": "QUOTAS — THEIR LIMITS AND YOURS",
+                  "condition": "Provider rate limits recorded with headroom math; outbound calls from your side also rate-limited so a bug cannot burn the quota",
+                  "citation": "IETF RateLimit headers draft"
+                },
+                {
+                  "id": "4.4",
+                  "title": "QUALITY AT THE SEAM",
+                  "condition": "p95 latency and availability expectation stated per tier-0 integration",
+                  "citation": "arc42 tip 3-14 quality at external interfaces"
+                },
+                {
+                  "id": "4.5",
+                  "title": "DATA MINIMIZATION & PII/SECRET REDACTION",
+                  "condition": "Least-privilege OAuth/API scopes; PII and tokens scrubbed from logs, fixtures, and DLQ payloads",
+                  "citation": "OWASP · GDPR"
+                },
+                {
+                  "id": "4.6",
+                  "title": "ANTI-CORRUPTION LAYER & WIRE SEMANTICS",
+                  "condition": "Vendor DTOs translate to internal domain models at the edge; UTF-8, ISO-8601 UTC, money in minor units documented",
+                  "citation": "EIP · DDD · arc42 · Domain-Driven Design (anti-corruption layer) · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "4.7",
+                  "title": "UNKNOWN FIELDS TOLERATED",
+                  "condition": "Consumers ignore unknown fields and do not fail on additive provider changes (tolerant reader)",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf) · Fowler tolerant reader"
+                },
+                {
+                  "id": "4.8",
+                  "title": "CHARACTER SET AND TIME RULES",
+                  "condition": "Encoding, time zone, number and date formats checked at the edge; local times converted to UTC on entry",
+                  "citation": "RFC 3339"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Support & common errors",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "RUNBOOK PER PROVIDER",
+                  "condition": "Support path and 3am contact per provider, with status page URL and escalation route",
+                  "citation": "Google SRE production readiness review"
+                },
+                {
+                  "id": "5.2",
+                  "title": "PROVIDER STATUS SUBSCRIPTION",
+                  "condition": "Provider status page and incident feed subscribed to by the on-call channel",
+                  "citation": "Google SRE production readiness review"
+                },
+                {
+                  "id": "5.3",
+                  "title": "ERROR — ONE POOL FOR ALL PROVIDERS",
+                  "condition": "A shared HTTP pool lets one slow provider starve the others",
+                  "citation": "Azure cloud design patterns bulkhead"
+                },
+                {
+                  "id": "5.4",
+                  "title": "ERROR — SECRETS IN CONFIG FILES",
+                  "condition": "Provider keys committed to config or images instead of the secrets manager",
+                  "citation": "OWASP ASVS 5.0 V13"
+                },
+                {
+                  "id": "5.5",
+                  "title": "ERROR — RETRIES ON NON-IDEMPOTENT CALLS",
+                  "condition": "Automatic retry of a payment or create call without an idempotency key",
+                  "citation": "IETF Idempotency-Key draft-09"
+                },
+                {
+                  "id": "5.6",
+                  "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING FOUNDATIONS",
+                  "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Per integration",
+                  "citation": "IEEE 1028 exit criteria"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC 27001:2022 A.5.19–A.5.23, ISO/IEC 27036, NIST SP 800-161r1, DORA Art. 28–30, AWS Builders' Library, Google SRE, Azure patterns, OWASP API Top 10 2023."
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Per integration",
+      "page": "Workshop/05_design/08_integration/03_per-integration.html",
+      "title": "Per integration",
+      "lead": "One checklist per external connection: its contract, its failure behaviour, and how it is watched. Source of the list: the external interfaces come from Requirements · Interface ( docs/planning/interface-requirements ); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Contract",
+          "title": "Contract",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Contract",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Foundations gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PROTOCOL DOCUMENTED — ENDPOINT, METHOD, AUTH, HEADERS",
+                  "condition": "The exact call this integration makes: URL, verb, required headers, payload, expected status codes — written like a mini-contract",
+                  "citation": "OpenAPI 3.1"
+                },
+                {
+                  "id": "1.3",
+                  "title": "FIXTURES SAVED — REAL REQUEST/RESPONSE SAMPLES STORED",
+                  "condition": "Saved payloads power offline tests and debugging. A provider change is detected by diffing fixtures, not by user reports",
+                  "citation": "Pact consumer-driven contracts"
+                },
+                {
+                  "id": "1.4",
+                  "title": "PROVIDER VERSION PINNED + DEPRECATION WATCH",
+                  "condition": "Which API version is used, and a subscribed watch (changelog/RSS/email) on deprecation notices with a calendar reminder to upgrade",
+                  "citation": "RFC 8594 Sunset · RFC 9745 Deprecation"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ERROR CONTRACT",
+                  "condition": "Provider error codes and statuses map to stable internal error codes plus traceId — callers never parse raw provider errors",
+                  "citation": "API contract checklist · RFC 9457"
+                },
+                {
+                  "id": "1.6",
+                  "title": "CONTRACT TESTS PLANNED FOR CI — BLOCK MERGE",
+                  "condition": "OpenAPI diff or provider verification is planned to run on every PR; a breaking contract failure is defined to fail the build",
+                  "citation": "Pact practice · contract testing"
+                },
+                {
+                  "id": "1.7",
+                  "title": "BREAKING-CHANGE POLICY",
+                  "condition": "Classify breaking / potentially breaking / non-breaking; migration window and consumer notice required for majors",
+                  "citation": "API versioning checklist · SemVer 2.0.0 · RFC 8594 Sunset · RFC 9745 Deprecation"
+                },
+                {
+                  "id": "1.8",
+                  "title": "PAGINATION / LIST SEMANTICS",
+                  "condition": "Cursor or page rules, sort order, and max page size documented for every list endpoint",
+                  "citation": "Google AIP-158 pagination"
+                },
+                {
+                  "id": "1.9",
+                  "title": "AUTH FLOW PER SEAM",
+                  "condition": "Grant type, scopes, token lifetime and token cache rule for this provider written; least scope requested",
+                  "citation": "OAuth 2.1 client credentials · RFC 8705 mTLS"
+                },
+                {
+                  "id": "1.10",
+                  "title": "DATA MAPPING TABLE",
+                  "condition": "Each provider field mapped to the internal field with type, unit and transformation; unmapped fields named",
+                  "citation": "Domain-Driven Design (anti-corruption layer)"
+                },
+                {
+                  "id": "1.11",
+                  "title": "PROVIDER LIMITS RECORDED",
+                  "condition": "Rate limit, payload size, page size and daily quota of this provider written with the expected peak usage",
+                  "citation": "IETF RateLimit headers draft · OWASP API Top 10 2023 API4"
+                },
+                {
+                  "id": "1.12",
+                  "title": "TERMS OF USE CHECKED",
+                  "condition": "Allowed use, caching rules, attribution and data reuse limits from the provider terms recorded",
+                  "citation": "EU DSM Directive 2019/790 Art. 4 · provider terms"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Failure handling",
+          "title": "Failure handling",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Failure handling",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "DOWNTIME MODE DECIDED",
+                  "condition": "If this provider is down for one hour: what does the user see? Stale data with a label, feature hidden, or hard error — chosen in design, not improvised at 2 a.m",
+                  "citation": "Azure cloud design patterns graceful degradation"
+                },
+                {
+                  "id": "2.2",
+                  "title": "DEAD-LETTER PATH FOR FAILED WORK",
+                  "condition": "Messages or jobs that keep failing land in a dead-letter queue/table with an operator view — never silently dropped",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf) dead letter channel"
+                },
+                {
+                  "id": "2.3",
+                  "title": "429 + RETRY-AFTER PER PROVIDER",
+                  "condition": "This integration honors provider Retry-After and concurrency limits — not only the global retry budget",
+                  "citation": "RFC 9110 §10.2.3 · IETF RateLimit headers draft"
+                },
+                {
+                  "id": "2.4",
+                  "title": "UNCERTAIN WRITE RECONCILE",
+                  "condition": "Timeout after send: reconcile with the same idempotency key or a ledger check — never blind retry",
+                  "citation": "IETF Idempotency-Key draft-09 · microservices.io patterns"
+                },
+                {
+                  "id": "2.5",
+                  "title": "MULTI-STEP RUNTIME SEQUENCE & DRAIN",
+                  "condition": "End-to-end call/callback/error flow documented; graceful shutdown drains in-flight integrations",
+                  "citation": "arc42 §6 runtime"
+                },
+                {
+                  "id": "2.6",
+                  "title": "ERROR CLASSES MAPPED",
+                  "condition": "Each provider error classed as retryable, not retryable, or unknown outcome, with the action for each",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter) · RFC 9457"
+                },
+                {
+                  "id": "2.7",
+                  "title": "TIMEOUT VALUES PER SEAM",
+                  "condition": "Connect, read and total timeout values for this seam written from the provider's p99 latency, not defaults",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "2.8",
+                  "title": "COMPENSATION FOR MULTI-STEP WORK",
+                  "condition": "Where one business action spans ≥ 2 calls, each step has a compensating action (saga)",
+                  "citation": "microservices.io patterns saga"
+                },
+                {
+                  "id": "2.9",
+                  "title": "RECONCILIATION JOB",
+                  "condition": "Daily comparison of internal records with the provider (payments, orders) is designed for seams where drift costs money",
+                  "citation": "microservices.io patterns · Enterprise Integration Patterns (Hohpe & Woolf)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Observability",
+          "title": "Observability",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Observability",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "OUTBOUND METRICS PER PROVIDER",
+                  "condition": "Latency, error rate, retry count and quota usage graphed per integration — one row per provider on the dashboard",
+                  "citation": "OpenTelemetry semantic conventions HTTP client metrics"
+                },
+                {
+                  "id": "3.2",
+                  "title": "CORRELATION ID ACROSS THE CALL",
+                  "condition": "Your trace context travels in the outbound headers so provider-side logs join with yours during incidents",
+                  "citation": "W3C Trace Context"
+                },
+                {
+                  "id": "3.3",
+                  "title": "WEBHOOK SIGNATURE VERIFICATION (WHEN RECEIVING)",
+                  "condition": "Inbound callbacks verified against the provider secret before any processing (details in Webhooks & events)",
+                  "citation": "Standard Webhooks spec · OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "3.4",
+                  "title": "DLQ DEPTH ALERT + SLI",
+                  "condition": "Page when DLQ depth exceeds zero; track percent of messages processed without entering the DLQ",
+                  "citation": "SRE · DLQ monitoring · Google SRE Workbook"
+                },
+                {
+                  "id": "3.5",
+                  "title": "PER-SEAM SLO",
+                  "condition": "Internal SLO (or vendor SLA) for this connection stated",
+                  "citation": "Google SRE Workbook"
+                },
+                {
+                  "id": "3.6",
+                  "title": "W3C TRACEPARENT ACROSS SYNC & ASYNC",
+                  "condition": "traceparent (and request id) propagated on HTTP calls, queue messages, and webhook deliveries — one trace across seams",
+                  "citation": "W3C · OTel"
+                },
+                {
+                  "id": "3.7",
+                  "title": "INTERNAL SLO + ERROR-BUDGET BURN-RATE ALERTS",
+                  "condition": "Strict internal SLO separate from vendor SLA; multi-window burn-rate paging before the budget is gone",
+                  "citation": "Google SRE"
+                },
+                {
+                  "id": "3.8",
+                  "title": "DLQ INFLOW RATE + CONSUMER LAG SLI",
+                  "condition": "Alert on DLQ inflow velocity and oldest-message age; async 202 poll caps; RFC 8594 Sunset headers on retiring versions",
+                  "citation": "SRE · API governance · Google SRE Workbook · RFC 8594 Sunset · RFC 9745 Deprecation"
+                },
+                {
+                  "id": "3.9",
+                  "title": "ALERTING THRESHOLD",
+                  "condition": "N consecutive failures or error-rate above X% pages someone",
+                  "citation": "Google SRE Workbook"
+                },
+                {
+                  "id": "3.10",
+                  "title": "PROVIDER REQUEST ID LOGGED",
+                  "condition": "Provider request or correlation ID recorded with each call so support tickets can quote it",
+                  "citation": "OpenTelemetry semantic conventions"
+                },
+                {
+                  "id": "3.11",
+                  "title": "COST AND QUOTA SIGNAL",
+                  "condition": "Usage against paid quota and monthly cost per provider is a planned metric with a budget alert",
+                  "citation": "FinOps Framework"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Common errors & gate",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "ERROR — DEFAULT TIMEOUTS",
+                  "condition": "Library defaults (often infinite or 60 s) left in place",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "4.2",
+                  "title": "ERROR — RAW PROVIDER ERRORS LEAKED",
+                  "condition": "Provider messages shown to users or passed to callers unchanged",
+                  "citation": "RFC 9457 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "4.3",
+                  "title": "ERROR — NO FIXTURES",
+                  "condition": "Tests call the live sandbox only; a provider change is found by users",
+                  "citation": "Pact consumer-driven contracts"
+                },
+                {
+                  "id": "4.4",
+                  "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING PER INTEGRATION",
+                  "condition": "Last ID in this subtab. Every group above ticked for every seam; any missing item = not ready for Webhooks & events",
+                  "citation": "IEEE 1028 exit criteria"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "OpenAPI 3.1, RFC 9457, RFC 8594/9745, Pact, IETF Idempotency-Key, Google SRE Workbook, OpenTelemetry, W3C Trace Context."
+      ]
+    },
+    {
+      "order": 4,
+      "label": "Webhooks & events",
+      "page": "Workshop/05_design/08_integration/04_webhooks-and-events.html",
+      "title": "Webhooks & events",
+      "lead": "The special seams: inbound webhooks, outbound events, and rules for data collected from web sources. Source of the list: the external interfaces come from Requirements · Interface ( docs/planning/interface-requirements ); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Inbound webhooks",
+          "title": "Inbound webhooks",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Inbound webhooks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Per integration gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "SIGNATURE VERIFIED FIRST",
+                  "condition": "HMAC or provider signature checked before parsing the body; unsigned or bad-signature requests are rejected with a generic 401",
+                  "citation": "Standard Webhooks spec · OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "1.3",
+                  "title": "REPLAY PROTECTION",
+                  "condition": "Timestamp window plus delivery-ID dedupe table: a captured old webhook cannot be replayed into your system",
+                  "citation": "Standard Webhooks spec (300 s tolerance)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "ACK WITHIN 5 S, PROCESS ASYNC",
+                  "condition": "Respond 2xx within 5 s, after verification; heavy work goes to the background worker. Long work inside a webhook times out",
+                  "citation": "OWASP Webhook Security Cheat Sheet · Standard Webhooks spec"
+                },
+                {
+                  "id": "1.5",
+                  "title": "CONSTANT-TIME VERIFY + CLOCK SYNC",
+                  "condition": "Signature compared in constant time; server clock synced; timestamp tolerance documented per provider",
+                  "citation": "webhook security practice · OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "1.6",
+                  "title": "WEBHOOK SECRET LIFECYCLE",
+                  "condition": "Signing secret issued once at endpoint registration, stored in vault, rotated on schedule; rotation tested without downtime",
+                  "citation": "provider docs · secrets manager · Standard Webhooks spec"
+                },
+                {
+                  "id": "1.7",
+                  "title": "ENDPOINT REGISTERED + TEST MODE FIRST",
+                  "condition": "Webhook URL registered with the provider; test/probe delivery passes before production traffic",
+                  "citation": "provider production checklist"
+                },
+                {
+                  "id": "1.8",
+                  "title": "INBOUND IS AT-LEAST-ONCE",
+                  "condition": "Same delivery-ID dedupe table as outbound events — provider retries must not double-apply",
+                  "citation": "webhook best practices · Standard Webhooks spec · Enterprise Integration Patterns (Hohpe & Woolf) idempotent receiver"
+                },
+                {
+                  "id": "1.9",
+                  "title": "HANDLER TIMEOUT EXPLICIT",
+                  "condition": "All work after the 200 is queued with its own timeout — long jobs never run inside the webhook handler",
+                  "citation": "fast-ack pattern · OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "1.10",
+                  "title": "INBOUND WEBHOOK FLOOD & PAYLOAD CAP",
+                  "condition": "Body-size limit and per-source rate limit enforced before queuing",
+                  "citation": "OWASP API4 · flood defence"
+                },
+                {
+                  "id": "1.11",
+                  "title": "RAW BODY VERIFIED",
+                  "condition": "Signature checked over the exact raw bytes received, before any JSON parsing or re-serialisation",
+                  "citation": "Standard Webhooks spec"
+                },
+                {
+                  "id": "1.12",
+                  "title": "SECRET ROLLOVER WINDOW",
+                  "condition": "Two signing secrets accepted during rotation; the old one is removed on a set date",
+                  "citation": "Standard Webhooks spec"
+                },
+                {
+                  "id": "1.13",
+                  "title": "SOURCE CHECK",
+                  "condition": "Where the provider publishes source IP ranges or mTLS, they are used as an extra check — never instead of the signature",
+                  "citation": "OWASP Webhook Security Cheat Sheet"
+                },
+                {
+                  "id": "1.14",
+                  "title": "FETCH, DON'T TRUST",
+                  "condition": "For events that move money or change access (payments, refunds, role changes), the handler re-reads the object from the provider API before acting",
+                  "citation": "OWASP Webhook Security Cheat Sheet · OWASP API Top 10 2023 API10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Outbound events",
+          "title": "Outbound events",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Outbound events",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "EVENT SCHEMA VERSIONED",
+                  "condition": "Each published event carries a name and schema version; consumers ignore unknown fields; breaking changes get a new event version",
+                  "citation": "CloudEvents 1.0 · AsyncAPI 3.0"
+                },
+                {
+                  "id": "2.2",
+                  "title": "AT-LEAST-ONCE + CONSUMER IDEMPOTENCY",
+                  "condition": "Delivery may repeat — consumers dedupe by event ID. Exactly-once is not promised by any real queue",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf) idempotent receiver"
+                },
+                {
+                  "id": "2.3",
+                  "title": "ORDERING GUARANTEES STATED",
+                  "condition": "Where order matters (money, sequence numbers) the key that preserves order is named; where it does not, the event says so",
+                  "citation": "AsyncAPI 3.0"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SCHEMA REGISTRY + COMPATIBILITY IN CI",
+                  "condition": "Events registered with BACKWARD or FULL compatibility; incompatible schema change fails CI",
+                  "citation": "EDA 2026 · schema registry"
+                },
+                {
+                  "id": "2.5",
+                  "title": "TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH",
+                  "condition": "DB write and event publish commit together (outbox) or the single durable publish path is written down — no lost events on crash",
+                  "citation": "queue reliability baseline · microservices.io patterns transactional outbox"
+                },
+                {
+                  "id": "2.6",
+                  "title": "CONSUMER DLQ MONITORED + REPLAY PATH",
+                  "condition": "Consumer dead-letter depth alerted; replay procedure built before the first poison incident",
+                  "citation": "DLQ monitoring · Enterprise Integration Patterns (Hohpe & Woolf) dead letter channel"
+                },
+                {
+                  "id": "2.7",
+                  "title": "DOMAIN VS INTEGRATION EVENTS",
+                  "condition": "Internal domain events stay in context; published integration events are versioned APIs with consumers listed",
+                  "citation": "EDA practice · Domain-Driven Design (anti-corruption layer) · AsyncAPI 3.0"
+                },
+                {
+                  "id": "2.8",
+                  "title": "OUTBOUND WEBHOOK SSRF & DELIVERY GUARD",
+                  "condition": "Callback URLs: HTTPS only, block private/metadata IP ranges, DNS rebinding check, backoff, auto-disable dead targets",
+                  "citation": "OWASP API7"
+                },
+                {
+                  "id": "2.9",
+                  "title": "OUTBOUND WEBHOOKS SIGNED",
+                  "condition": "Webhooks you send carry webhook-id, webhook-timestamp and webhook-signature headers in the Standard Webhooks format",
+                  "citation": "Standard Webhooks spec"
+                },
+                {
+                  "id": "2.10",
+                  "title": "DELIVERY RETRY SCHEDULE",
+                  "condition": "Outbound delivery retries follow a published schedule with backoff and a final failure notice to the subscriber",
+                  "citation": "Standard Webhooks spec"
+                },
+                {
+                  "id": "2.11",
+                  "title": "CLAIM CHECK FOR LARGE PAYLOADS",
+                  "condition": "Bodies over 64 KB are stored and the event carries a reference, not the payload",
+                  "citation": "Enterprise Integration Patterns (Hohpe & Woolf) claim check"
+                },
+                {
+                  "id": "2.12",
+                  "title": "NO PERSONAL DATA IN EVENTS BY DEFAULT",
+                  "condition": "Events carry IDs, not personal records; any personal field is justified and documented",
+                  "citation": "GDPR Art. 28 + Art. 44–49 · GDPR Art. 25"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Collection rules",
+          "title": "Collection rules",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Collection rules",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "COMPLIANCE & THROTTLE",
+                  "condition": "Respect robots.txt and terms of service; polite rate limit; identifiable user agent; crawl windows if the source asks",
+                  "citation": "RFC 9309 robots exclusion · provider terms"
+                },
+                {
+                  "id": "3.2",
+                  "title": "DEFENSIVE PARSING",
+                  "condition": "Parsers assume the page changed: schema-check extracted fields, tolerate missing ones, never eval content from the page",
+                  "citation": "OWASP API Top 10 2023 API10"
+                },
+                {
+                  "id": "3.3",
+                  "title": "QUARANTINE + RE-RUN",
+                  "condition": "Failed or suspicious fetches land in quarantine for inspection; the job is safe to re-run without duplicating rows",
+                  "citation": "idempotent upserts · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "3.4",
+                  "title": "COLLECTION ALLOW-LIST + RETENTION POINTER",
+                  "condition": "Sources on an allow-list with legal basis; raw-page retention period and deletion rule written in this design",
+                  "citation": "compliance · EU DSM Directive 2019/790 Art. 4 · GDPR Art. 6"
+                },
+                {
+                  "id": "3.5",
+                  "title": "TDM OPT-OUT RESPECTED",
+                  "condition": "Machine-readable text-and-data-mining opt-outs and terms are checked before collection",
+                  "citation": "EU DSM Directive 2019/790 Art. 4"
+                },
+                {
+                  "id": "3.6",
+                  "title": "PERSONAL DATA IN COLLECTED PAGES",
+                  "condition": "If pages contain personal data, lawful basis, minimisation and deletion are decided, or the data is filtered out at collection",
+                  "citation": "GDPR Art. 35 DPIA · GDPR Art. 14"
+                },
+                {
+                  "id": "3.7",
+                  "title": "COLLECTION N/A RECORDED",
+                  "condition": "If no web collection exists, this group is marked not applicable with the reason",
+                  "citation": "ISO/IEC/IEEE 29148"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Common errors & gate",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "ERROR — PARSE BEFORE VERIFY",
+                  "condition": "JSON parsed and re-serialised before the signature check, so valid signatures fail or invalid ones pass",
+                  "citation": "Standard Webhooks spec"
+                },
+                {
+                  "id": "4.2",
+                  "title": "ERROR — DUAL WRITE",
+                  "condition": "Database write and event publish done separately; a crash between them loses or invents events",
+                  "citation": "microservices.io patterns transactional outbox"
+                },
+                {
+                  "id": "4.3",
+                  "title": "ERROR — WEBHOOK TO INTERNAL URL",
+                  "condition": "Customer-supplied callback URL reaches internal services or cloud metadata",
+                  "citation": "OWASP API Top 10 2023 API7 (SSRF)"
+                },
+                {
+                  "id": "4.4",
+                  "title": "ALL SUBTAB GROUPS ACCOUNTED FOR",
+                  "condition": "Inbound, outbound and collection groups each ticked or marked not applicable with a reason",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "4.5",
+                  "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING WEBHOOKS & EVENTS",
+                  "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Integration Lock",
+                  "citation": "IEEE 1028 exit criteria"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Standard Webhooks, OWASP Webhook Security Cheat Sheet, CloudEvents 1.0, AsyncAPI 3.0, EIP, microservices.io, RFC 9309, EU DSM Directive Art. 4."
+      ]
+    },
+    {
+      "order": 5,
+      "label": "Integration Lock",
+      "page": "Workshop/05_design/08_integration/05_integration-lock.html",
+      "title": "Integration Lock",
+      "lead": "The design baseline for every seam: readiness, decision, freeze and the plan for operating it. Before the first external call ships. Source of the list: the external interfaces come from Requirements · Interface ( docs/planning/interface-requirements ); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Readiness of the design",
+          "title": "Readiness of the design",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Registry & failure",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "Webhooks & events gate passed; the inputs this subtab needs are present and versioned",
+                  "citation": "IEEE 1028 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "REGISTRY COMPLETE",
+                  "condition": "Every external connection appears in the Foundations inventory with an owner. Nothing calls the internet from an unlisted place",
+                  "citation": "OWASP API Top 10 2023 API9 · NIST CSF 2.0 GV.SC"
+                },
+                {
+                  "id": "1.3",
+                  "title": "FAILURE MODES DECIDED",
+                  "condition": "Timeouts, retry caps, idempotency and degraded modes recorded for every integration",
+                  "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "FIXTURES SAVED + CONTRACT TESTS PLANNED",
+                  "condition": "Saved payloads defined to drive offline tests; a provider change is designed to fail a test, not a user",
+                  "citation": "Pact consumer-driven contracts"
+                },
+                {
+                  "id": "1.5",
+                  "title": "DEPRECATION WATCH PLANNED",
+                  "condition": "Changelog watches and upgrade reminders are defined for every pinned provider version",
+                  "citation": "RFC 8594 Sunset · RFC 9745 Deprecation"
+                },
+                {
+                  "id": "1.6",
+                  "title": "ALL SUBTAB GATES PASSED",
+                  "condition": "Overview, Foundations, Per integration and Webhooks & events exit ticks all passed on the same version",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "1.7",
+                  "title": "OTHER LOCKS ALIGNED",
+                  "condition": "Contract, Security, Back End and Deployment locks reference the same seams, secrets and egress rules",
+                  "citation": "ISO/IEC/IEEE 42010 consistency"
+                },
+                {
+                  "id": "1.8",
+                  "title": "NO TBD LEFT",
+                  "condition": "No seam spec holds TBD, TODO or empty values; open questions are moved to the risk list",
+                  "citation": "ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "1.9",
+                  "title": "INTEGRATION DESIGN FILES",
+                  "condition": "design/integration/ holds catalog, one [provider] per seam, fixtures/[provider]/ per provider version, and the lock record",
+                  "citation": "ISO/IEC 27036 · IEEE 1016-2009"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Delivery evidence",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "CHECKLIST IN GIT + DATED SIGN-OFF",
+                  "condition": "Readiness checklist lives in the repo; every item has evidence; sign-off is dated, not a verbal yes",
+                  "citation": "production readiness practice · Google SRE production readiness review"
+                },
+                {
+                  "id": "2.2",
+                  "title": "EVIDENCE PACKET INDEX",
+                  "condition": "One index: inventory, contracts, fixtures, CI results, alerts, runbook, dashboards — each with path or link",
+                  "citation": "Google SRE production readiness review"
+                },
+                {
+                  "id": "2.3",
+                  "title": "RUNBOOK + ON-CALL + ESCALATION",
+                  "condition": "Top failure runbook, on-call rotation, and provider escalation contacts recorded",
+                  "citation": "go-live checklist · Google SRE production readiness review"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SLO + ALERTS DEFINED BEFORE TRAFFIC",
+                  "condition": "Metrics and alert rules are defined to go live before the first production call; optional burn-in window noted",
+                  "citation": "cutover practice · Google SRE Workbook"
+                },
+                {
+                  "id": "2.5",
+                  "title": "ROLLBACK / KILL-SWITCH",
+                  "condition": "Documented way to disable this integration (flag, config, or deploy) and who flips it",
+                  "citation": "PRR rollback · Google SRE production readiness review"
+                },
+                {
+                  "id": "2.6",
+                  "title": "THREAT MODEL COVERS EVERY SEAM",
+                  "condition": "Each seam appears in the threat model with its trust boundary and mitigations",
+                  "citation": "OWASP ASVS 5.0 · OWASP Threat Modeling"
+                },
+                {
+                  "id": "2.7",
+                  "title": "DPIA OR SCREENING DONE",
+                  "condition": "Seams sending personal data to processors have a DPIA or a recorded screening result",
+                  "citation": "GDPR Art. 35 DPIA"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Decision & risk",
+          "title": "Decision & risk",
+          "groups": [
+            {
+              "group": 3,
+              "title": "People & decision",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "NAMED LAUNCH APPROVER",
+                  "condition": "One approver who is not the implementer records the decision",
+                  "citation": "four-eyes · readiness review · IEEE 1028"
+                },
+                {
+                  "id": "3.2",
+                  "title": "GO / NO-GO RECORDED",
+                  "condition": "Outcome (go, no-go, defer, exception), date, and evidence revision written down",
+                  "citation": "stage-gate · PRR"
+                },
+                {
+                  "id": "3.3",
+                  "title": "RESIDUAL RISKS NAMED + ACCEPTOR",
+                  "condition": "Open risks listed with likelihood/impact and a named acceptor",
+                  "citation": "release approval · residual risk · ISO 31000"
+                },
+                {
+                  "id": "3.4",
+                  "title": "WAIVER PATH",
+                  "condition": "How non-blocking gaps are waived: who approves, expiry, tracking ticket",
+                  "citation": "readiness exception · ISO 31000"
+                },
+                {
+                  "id": "3.5",
+                  "title": "SUPPLIER SECURITY & SLA REVIEW CADENCE DEFINED",
+                  "condition": "Scheduled vendor security/SLA recertification is planned: certifications, incidents, control evidence",
+                  "citation": "ISO 27001 A.5.22 · ISO/IEC 27001:2022 A.5.19–A.5.23"
+                },
+                {
+                  "id": "3.6",
+                  "title": "PROVIDER EXIT & OFFBOARDING PLAN",
+                  "condition": "Key revocation, data export/deletion, failover exit documented before go-live",
+                  "citation": "ISO 27001 A.5.23 · ISO/IEC 27001:2022 A.5.19–A.5.23 · EU DORA Art. 28–30 Art. 28(8) · EU Data Act Ch. VI (switching)"
+                },
+                {
+                  "id": "3.7",
+                  "title": "EXIT PLAN TESTABILITY",
+                  "condition": "For tier-0 providers, the exit plan names how it will be tested and the transition period agreed in the contract",
+                  "citation": "EU DORA Art. 28–30 Art. 28(8)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Baseline & change",
+          "title": "Baseline & change",
+          "groups": [
+            {
+              "group": 4,
+              "title": "Baseline & audits",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "VERSION PIN + CHANGE PATH",
+                  "condition": "After lock, changes require impact assessment, re-approval, and a new version record",
+                  "citation": "freeze practice · IEEE 828"
+                },
+                {
+                  "id": "4.2",
+                  "title": "BASELINE TAGGED",
+                  "condition": "Catalog, seam specs, contracts, fixtures and ADRs tagged together (e.g. integration-v1.0.0)",
+                  "citation": "IEEE 828 · EIA-649C"
+                },
+                {
+                  "id": "4.3",
+                  "title": "FUNCTIONAL CONFIGURATION AUDIT",
+                  "condition": "Each seam spec checked against the requirements it serves",
+                  "citation": "EIA-649C FCA"
+                },
+                {
+                  "id": "4.4",
+                  "title": "PHYSICAL CONFIGURATION AUDIT",
+                  "condition": "Files in the baseline match the catalog list: nothing missing, nothing extra",
+                  "citation": "EIA-649C PCA"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "After lock & operations plan",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "HYPERCARE PLANNED",
+                  "condition": "Funded monitoring after go-live is planned; hypercare window and owner named — approval is not the end",
+                  "citation": "release-readiness · Google SRE production readiness review"
+                },
+                {
+                  "id": "5.2",
+                  "title": "LATE / OUT-OF-ORDER / SUPERSEDED EVENTS",
+                  "condition": "Stale event after a newer one does not overwrite state; version or timestamp rules documented",
+                  "citation": "webhook reliability audits · Standard Webhooks spec · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "5.3",
+                  "title": "OPERATOR REPLAY WITH AUDIT",
+                  "condition": "Replay path: preview selection, approve, execute, log replay_id + reason + result — operators cannot silently re-fire",
+                  "citation": "webhook ops practice · Enterprise Integration Patterns (Hohpe & Woolf)"
+                },
+                {
+                  "id": "5.4",
+                  "title": "EVENT CATALOG",
+                  "condition": "Published events listed once: name, version, owner, consumers — no topic explosion without an owner",
+                  "citation": "EDA governance · AsyncAPI 3.0"
+                },
+                {
+                  "id": "5.5",
+                  "title": "PROVIDER OUTAGE DRILL PLANNED",
+                  "condition": "A failure test or chaos drill for tier-0 providers is scheduled — or N/A with reason and next review date",
+                  "citation": "reliability practice · Principles of Chaos Engineering · ISO 22301 · NIST SP 800-34"
+                },
+                {
+                  "id": "5.6",
+                  "title": "SHADOW SAAS DISCOVERY CADENCE DEFINED",
+                  "condition": "Quarterly (or monthly) scan for forgotten integrations via SSO, expense and gateway logs is planned",
+                  "citation": "SaaS discovery · audit · OWASP API Top 10 2023 API9"
+                },
+                {
+                  "id": "5.7",
+                  "title": "EGRESS PATH DOCUMENTED",
+                  "condition": "How calls leave: proxy, VPC, IP allowlist, egress firewall — so network changes do not break seams",
+                  "citation": "arc42 technical context"
+                },
+                {
+                  "id": "5.8",
+                  "title": "WEBHOOK PAYLOAD RETENTION",
+                  "condition": "How long raw webhook bodies are kept and how they are scrubbed — debugging vs privacy",
+                  "citation": "GDPR"
+                },
+                {
+                  "id": "5.9",
+                  "title": "PROVIDER CREDENTIAL ACCESS REVIEW DEFINED",
+                  "condition": "Review every 90 days of who can use each integration secret is scheduled — revocation on role change",
+                  "citation": "ISO privileged access · ISO/IEC 27001:2022 A.5.18 · A.8.2"
+                },
+                {
+                  "id": "5.10",
+                  "title": "SELF-CONTAINED SEAM CHECK",
+                  "condition": "TLS, PII redaction, SSRF guard, anti-corruption layer and internal SLO evidence verified in this tab",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "5.11",
+                  "title": "CHANGE CLASSES",
+                  "condition": "Changes classed as minor (new field, timeout value) or major (new provider, new data class); majors re-run this gate",
+                  "citation": "IEEE 828"
+                },
+                {
+                  "id": "5.12",
+                  "title": "REOPEN CRITERIA",
+                  "condition": "New tier-0 provider, provider breaking change, new data class or a provider incident with data loss reopens this design",
+                  "citation": "IEEE 828"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Common errors & lock",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "ERROR — LOCK WITHOUT EXIT PLAN",
+                  "condition": "Design locked while tier-0 providers have no tested exit route",
+                  "citation": "EU DORA Art. 28–30"
+                },
+                {
+                  "id": "6.2",
+                  "title": "ERROR — VERBAL SIGN-OFF",
+                  "condition": "Go decision given in chat with no dated record",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "6.3",
+                  "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE INTEGRATION DESIGN IS LOCKED",
+                  "condition": "Last ID in this subtab. Every group above ticked; missing any item = Integration Design is not locked",
+                  "citation": "IEEE 1028 exit criteria"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 1028, IEEE 828, EIA-649C, ISO 31000, Stage-Gate, DORA Art. 28, ISO/IEC 27001:2022, Google SRE PRR."
+      ]
+    }
+  ]
+}

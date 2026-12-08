@@ -1,10 +1,12 @@
 """HTML to JSON converter for the Architecture Flow workshop.
 
 You edit only the HTML pages. This tool reads them and writes the same content as JSON:
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/02_folders/json/structure.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/03_requirements/json/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/04_design/json/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/05_implementation/json/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/00_tools/structure/structure.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/00_tools/checklists/requirements/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_tools/checklists/design/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_tools/checklists/implementation/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_tools/checklists/testing/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_tools/checklists/agents/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if the HTML and the JSON disagree (checkpoint count or folder tree).
 """
@@ -13,10 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # phase name -> (script, settings)
 PHASES = {
     "folders":      ("folders.py",   {}),
-    "requirements": ("checklist.py", {"PHASE": "requirements", "PHASE_DIR": "03_requirements", "SHELL_VAR": "REQ_SECONDARY"}),
-    "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "04_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
-    "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "05_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
-    "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "06_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
+    "agents":       ("checklist.py", {"PHASE": "agents",       "PHASE_DIR": "03_agents",       "SHELL_VAR": "AGENTS_SECONDARY"}),
+    "requirements": ("checklist.py", {"PHASE": "requirements", "PHASE_DIR": "04_requirements", "SHELL_VAR": "REQ_SECONDARY"}),
+    "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "05_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
+    "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "06_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
+    "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "07_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
 }
 arg = sys.argv[1] if len(sys.argv) > 1 else ""
 if arg not in list(PHASES) + ["all"]:
