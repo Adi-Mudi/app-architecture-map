@@ -1,4 +1,4 @@
-<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · System & End-to-End · Android E2E</title>
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>App Architecture Map — Testing · System &amp; End-to-End · Android E2E</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../workshop.css">
 </head>
@@ -8,9 +8,227 @@
 <section id="ts-system-end-to-end-android-e2e" class="page visible" role="tabpanel">
   <h1>System &amp; End-to-End — Android E2E</h1>
   <p class="lead">End-to-end tests of the Android app on emulators and real devices.</p>
-  <div class="section-divider"><span>Checkpoints</span></div>
-  <div class="card" style="margin-bottom:1rem;"><p style="margin:0;font-size:.86rem;color:var(--fg-muted);">Status: subtab created (v2.5.401, user-approved subtab list). Checkpoints are added in this tab&#8217;s deep dive — standards researched first, decimal IDs, each titled and cited, gate last.</p></div>
-
+  <div class="section-divider"><span>Reference</span></div>
+  <div class="card" style="margin-bottom:1rem;overflow-x:auto;"><table class="layer-table"><thead><tr><th>Android behaviour</th><th>How the test triggers it (examples)</th><th>Pass looks like</th></tr></thead><tbody><tr><td>Process death</td><td>app in background, <code>adb shell am kill [package]</code>, reopen from Recents</td><td>same screen and entered data restored</td></tr><tr><td>Configuration change</td><td>rotate, dark mode, font scale 200 %, language, display size</td><td>no crash, no lost input</td></tr><tr><td>Screens ≥ 600 dp wide</td><td>tablet and foldable emulators, fold and unfold</td><td>Android 16 ignores orientation locks there; layout still usable</td></tr><tr><td>Runtime permission</td><td>grant, deny, deny twice, only this time, revoke in Settings</td><td>each path has a defined screen</td></tr><tr><td>Doze and App Standby</td><td><code>adb shell dumpsys deviceidle force-idle</code>, standby buckets</td><td>scheduled work runs when the device wakes</td></tr><tr><td>Predictive back</td><td>gesture and 3-button navigation</td><td>back goes to the expected screen</td></tr></tbody></table></div>
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Flow</div><h4>Android E2E flow</h4><div style="line-height:2.1;"><span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Release-config build from the frozen commit</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Tier 1 devices + emulators per API level</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Device farm run</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Play pre-launch report</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Failures with logcat and video</span> <span style="color:var(--fg-muted);">→</span> <span class="pill pill-blue" style="display:inline-block;margin:.15rem 0;">Android E2E signed</span></div></div>
+  <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;">Checkpoints — levels</div>
+  <div class="card-row cols-3" style="margin-bottom:1.5rem;">
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl1').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 1</div>
+      <strong style="display:block;margin-bottom:.35rem;">Entry</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">What must exist before Android end-to-end runs</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl2').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 2</div>
+      <strong style="display:block;margin-bottom:.35rem;">Tooling</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Selected, recorded, proved, locked</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl3').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;">Level 3</div>
+      <strong style="display:block;margin-bottom:.35rem;">Build under test</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">The build the user will get</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl4').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;">Level 4</div>
+      <strong style="display:block;margin-bottom:.35rem;">Device runs</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Where the journeys run</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl5').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;">Level 5</div>
+      <strong style="display:block;margin-bottom:.35rem;">Android behaviours</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Platform events each journey survives</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl6').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;">Level 6</div>
+      <strong style="display:block;margin-bottom:.35rem;">Error handling</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Failures on devices diagnosed</div>
+    </div>
+    <div class="card" style="cursor:pointer;" onclick="document.getElementById('ts-system-end-to-end-android-e2e-lvl7').scrollIntoView({behavior:'smooth'})">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;">Level 7</div>
+      <strong style="display:block;margin-bottom:.35rem;">Common errors &amp; exit</strong>
+      <div style="font-size:.85rem;color:var(--fg-muted);">Mistakes checked, then sign-off</div>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ts-system-end-to-end-android-e2e-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Entry</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the named record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Entry ticks</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; JOURNEYS AND SCOPE SIGNED</strong><div class="sub">The Journeys &amp; scope subtab is signed and lists the Android journeys (ISO/IEC/IEEE 29119-2:2021).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; DEVICE MATRIX APPROVED</strong><div class="sub">The device and browser matrix lists Android Tier 1, 2 and 3 devices and API levels from the minimum SDK to the target SDK (Android compatibility documentation · ISO/IEC 25010:2023 compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; TARGET API MEETS PLAY RULE</strong><div class="sub">The app's target SDK meets the current Google Play target API requirement (Example: API 36 from August 2026) (Google Play target API level requirement).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ts-system-end-to-end-android-e2e-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — Tooling</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the ADR and the pipeline.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Selection</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; TOOL CRITERIA LISTED</strong><div class="sub">Criteria cover: drives Flutter screens and native Android UI (permission dialogs, notifications, system settings, WebViews), runs on a device farm, isolates each test, reports JUnit XML (Example: Flutter integration_test, Patrol, UI Automator) (ISTQB CTAL-TAE · Flutter integration testing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; TOOL SELECTION RECORDED</strong><div class="sub">The selected Android end-to-end tool and the options compared are recorded in an ADR (MADR 4.0 · ISO/IEC/IEEE 42010:2022).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; NATIVE DIALOG PROOF</strong><div class="sub">A spike proves the tool can grant and deny a runtime permission dialog and tap a system notification (selected tool's documentation · Android testing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; TOOL VERSION PINNED</strong><div class="sub">The tool version is pinned in the lock file and changed only through a pull request (OpenSSF S2C2F · NIST SSDF PW.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; TESTS ISOLATED ON DEVICE</strong><div class="sub">Each test starts with cleared app data (Example: Android Test Orchestrator with clearPackageData) (Android testing documentation (Test Orchestrator)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; TEST IDENTIFIERS ON WIDGETS</strong><div class="sub">Widgets that tests touch carry a stable semantics identifier or key that native tools can read (Flutter accessibility documentation · Android accessibility documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; ANIMATIONS OFF ON TEST DEVICES</strong><div class="sub">Window, transition and animator scales are 0 on automated test devices (Android testing documentation (Espresso set-up)).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+  <div id="ts-system-end-to-end-android-e2e-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Build under test</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the build record.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+      <div class="pill" style="background:#BF2D6E;color:#fff;">3 &middot; Build</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; RELEASE CONFIGURATION</strong><div class="sub">The tested build uses release configuration with code shrinking and obfuscation on (Example: R8); debug-only behaviour = off (Android app shrinking documentation · Flutter build and release documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; SAME COMMIT AS THE RELEASE</strong><div class="sub">The test build comes from the frozen release commit; only the test entry point differs (IEEE 828-2012 · SLSA v1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; APP BUNDLE INSTALL PATH</strong><div class="sub">The app bundle is installed through a test track or bundletool-generated APKs, matching how Play delivers it (Android App Bundle documentation · Google Play Console Help).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; MAPPING FILE KEPT</strong><div class="sub">The shrinking mapping file and native symbols of the build are kept to decode stack traces (Android app shrinking documentation · Google Play Console Help).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.5 &middot; 16 KB PAGE SIZE SUPPORTED</strong><div class="sub">The app starts and completes 1 critical journey on a 16 KB page size emulator or device (Android 16 KB page size guidance · Google Play requirement).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.6 &middot; NOT DEBUGGABLE</strong><div class="sub">The tested build has <code>android:debuggable</code> false and no debug-only menus (OWASP MASVS v2.1 MASVS-RESILIENCE · Android app signing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.7 &middot; SIGNATURE VERIFIED</strong><div class="sub">The release build's signing certificate is verified with the signing tool and matches the Play App Signing certificate record (Android app signing documentation · Google Play App Signing).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.8 &middot; BOTH 64-BIT ABIS</strong><div class="sub">The app runs on arm64-v8a devices and x86_64 emulators; native libraries exist for each ABI shipped (Google Play 64-bit requirement · Android ABI documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.9 &middot; CLEARTEXT BLOCKED</strong><div class="sub">The release build's network security configuration blocks cleartext traffic; a cleartext request in a test fails (Android network security configuration · OWASP MASVS v2.1 MASVS-NETWORK).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+  <div id="ts-system-end-to-end-android-e2e-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Device runs</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the run report.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">4 &middot; Devices</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; TIER 1 PHYSICAL DEVICES</strong><div class="sub">Every Android critical journey passes on each Tier 1 physical device for the release candidate (ISO/IEC/IEEE 29119-2:2021 · Android core app quality).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; EMULATOR PER API LEVEL</strong><div class="sub">Each critical journey passes on 1 emulator per supported major API level, minimum SDK to target SDK (Android compatibility documentation · ISO/IEC 25010:2023).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; ENTRY-LEVEL DEVICE</strong><div class="sub">Each critical journey passes on the Tier 3 device in the matrix (Example: 3 GB RAM) (Android vitals · Android core app quality).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.4 &middot; WIDE-SCREEN DEVICES</strong><div class="sub">Each critical journey passes on 1 tablet and 1 foldable emulator or device, folded and unfolded (Android adaptive app quality guidelines · Android 16 behaviour changes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.5 &middot; DEVICE FARM RUN</strong><div class="sub">The suite runs on a device farm for the release candidate (Example: Firebase Test Lab) (Android testing documentation · selected tool's documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.6 &middot; MANUFACTURER SPREAD</strong><div class="sub">Tier 1 and Tier 2 devices cover ≥ 3 manufacturers' Android builds, including 1 with strict background limits (Android compatibility documentation · dontkillmyapp.com community data).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.7 &middot; NEWEST ANDROID VERSION</strong><div class="sub">Each critical journey passes on the newest released Android version and the result on the current platform beta is recorded (Android platform release documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>4.8 &middot; SCREEN DENSITY SPREAD</strong><div class="sub">Test devices cover ≥ 3 screen density buckets (Example: mdpi, xxhdpi, xxxhdpi) (Android screen compatibility documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+      <div class="pill" style="background:#BF6C0D;color:#fff;">5 &middot; Play pre-launch report</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; PRE-LAUNCH REPORT RUN</strong><div class="sub">The release candidate is uploaded to a closed test track and the pre-launch report completes (Google Play Console Help (pre-launch report)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; TEST ACCOUNT FOR THE CRAWLER</strong><div class="sub">The crawler signs in with a dedicated test account, never a real user's or an admin account (Google Play Console Help (pre-launch report)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; CRAWLER REACHES JOURNEYS</strong><div class="sub">A Robo script or ≤ 3 deep links take the crawler into the critical journeys (Google Play Console Help (pre-launch report)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; PRE-LAUNCH REPORT CLEAN</strong><div class="sub">Crashes and ANRs in the report = 0; every warning has a decision in the defect log (Google Play Console Help · IEEE 1044-2009).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; REPORT WARNINGS REVIEWED</strong><div class="sub">Accessibility, security and performance warnings in the report each have a recorded decision (Google Play Console Help (pre-launch report) · IEEE 1044-2009).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+  <div id="ts-system-end-to-end-android-e2e-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Android behaviours</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 1 passing test or manual result per critical journey.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">6 &middot; Lifecycle and state</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; PROCESS DEATH RESTORED</strong><div class="sub">After the process is killed in the background and reopened from Recents, the journey shows the same screen and entered data (Android activity state documentation · Android core app quality).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; CONFIGURATION CHANGES</strong><div class="sub">Rotation, dark mode switch, font scale 200 %, language change and display size change cause 0 crashes and 0 lost input (Android configuration and continuity guidance · Android core app quality).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; ORIENTATION LOCK IGNORED ON WIDE SCREENS</strong><div class="sub">On displays ≥ 600 dp wide the app works in both orientations and any window size, because Android 16 ignores orientation and resizability limits for apps targeting API 36 (Android 16 behaviour changes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; MULTI-WINDOW</strong><div class="sub">Each critical journey completes in split-screen and free-form windows (Android multi-window documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; EDGE-TO-EDGE</strong><div class="sub">Content and controls are not hidden under the status bar, navigation bar, display cut-out or keyboard (Android 15 and 16 behaviour changes (edge-to-edge)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; PREDICTIVE BACK</strong><div class="sub">Back by gesture and by 3-button navigation goes to the expected screen at every step (Android 16 behaviour changes (predictive back)).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; BACKGROUND MEMORY PRESSURE</strong><div class="sub">With background processes limited to 0 in developer options, returning to the app restores the journey (Android activity state documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; APP ARCHIVED AND RESTORED</strong><div class="sub">When the app is archived by the system and restored, it starts and keeps user data (Android app archiving documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">7 &middot; Permissions</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; PERMISSION GRANTED PATH</strong><div class="sub">Each runtime permission the journey asks for is granted through the system dialog in the test, not pre-granted (Android permissions documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; PERMISSION DENIED PATH</strong><div class="sub">Deny and deny-twice (permanently denied) each show the defined explanation and the journey still ends in a defined state (Android permissions documentation · OWASP MASVS v2.1 MASVS-PRIVACY).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; ONE-TIME AND REVOKED</strong><div class="sub">Only this time grants and revocation in Settings while the app runs are both handled without a crash (Android permissions documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; NOTIFICATION PERMISSION</strong><div class="sub">On Android 13 and later, the notification permission prompt appears at the defined moment and denial keeps the journey working (Android notification permission documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; PARTIAL PHOTO ACCESS</strong><div class="sub">When media is picked, selected-photos access (Android 14 and later) and the system photo picker both work (Android photo picker documentation · Android 14 behaviour changes).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; LOCATION PRECISION</strong><div class="sub">When location is used, approximate-only access still completes the journey or shows the defined message (Android location permissions documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">8 &middot; Input, sign-in and sharing</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; HARDWARE KEYBOARD AND MOUSE</strong><div class="sub">On tablets and foldables, each critical journey completes with a hardware keyboard and a mouse (Android large screen app quality guidelines).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; BIOMETRIC SIGN-IN</strong><div class="sub">When biometric sign-in is offered, enrolled, failed and changed-enrolment cases each behave as designed (Android biometric documentation · OWASP MASVS v2.1 MASVS-AUTH).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; PASSKEYS AND SAVED PASSWORDS</strong><div class="sub">Sign-in through the system credential manager with a passkey or saved password works (Android Credential Manager documentation · W3C WebAuthn Level 3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; SHARE IN AND OUT</strong><div class="sub">Content shared into the app from another app and shared out of the app reaches the right screen or target (Android sharing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; WEBVIEW CONTENT</strong><div class="sub">Each in-app web view in a journey loads, follows links and returns to the app as designed (Android WebView documentation · OWASP MASVS v2.1 MASVS-PLATFORM).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.6 &middot; WORK PROFILE</strong><div class="sub">The app installs and completes 1 critical journey in a work profile when business users are in scope (Android Enterprise documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">9 &middot; Install, links and notifications</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.1 &middot; FRESH INSTALL</strong><div class="sub">Each critical journey passes on a fresh install with no earlier data (Android core app quality).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.2 &middot; UPGRADE FROM THE LIVE VERSION</strong><div class="sub">The live store version is installed, used, then upgraded to the release candidate; signed-in state and data are kept (Android core app quality · ISO/IEC 25010:2023 compatibility).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.3 &middot; BACKUP AND RESTORE</strong><div class="sub">After device backup and restore on a new device, the app starts; tokens and keys excluded from backup are not restored (Android Auto Backup documentation · OWASP MASVS v2.1 MASVS-STORAGE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.4 &middot; APP LINKS VERIFIED</strong><div class="sub">Each declared app link opens the right screen in the app; the site's <code>assetlinks.json</code> verifies (Android App Links documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.5 &middot; NOTIFICATION TAP</strong><div class="sub">Tapping each notification type opens the screen it names, from foreground, background and killed states (Android notifications documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>9.6 &middot; PER-APP LANGUAGE</strong><div class="sub">Changing the app language in system Settings on Android 13 and later changes the app text without a restart failure (Android per-app language documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">10 &middot; Background work and power</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.1 &middot; DOZE AND STANDBY</strong><div class="sub">Scheduled work runs after the device leaves Doze and in each App Standby bucket (Example: <code>adb shell dumpsys deviceidle force-idle</code>) (Android Doze and App Standby documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.2 &middot; WORK SURVIVES REBOOT</strong><div class="sub">Pending background work completes after a device restart (Android background work documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.3 &middot; FOREGROUND SERVICE TYPES</strong><div class="sub">Each foreground service runs with its declared type on Android 14 and later (Android foreground service types documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.4 &middot; BATTERY SAVER</strong><div class="sub">Each critical journey completes with Battery Saver on (Android power management documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>10.5 &middot; STORAGE NEARLY FULL</strong><div class="sub">With ≤ 200 MB free storage, the app shows the defined message and loses 0 saved data (Android core app quality · ISO/IEC 25010:2023 reliability).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+      <div class="pill" style="background:#2E9E6B;color:#fff;">11 &middot; Store and payments</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.1 &middot; PURCHASE WITH LICENCE TESTERS</strong><div class="sub">In-app purchase and subscription journeys pass with Play licence-tester accounts, including cancel and pending payment (Google Play Billing testing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.2 &middot; SCREEN READER SMOKE</strong><div class="sub">Each critical journey completes once with TalkBack on (Android accessibility testing documentation · WCAG 2.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.3 &middot; IN-APP UPDATE FLOW</strong><div class="sub">When in-app updates are used, the flexible or immediate update flow is tested through internal app sharing or a test double (Google Play in-app updates documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>11.4 &middot; IN-APP REVIEW PROMPT</strong><div class="sub">When the review prompt is used, it appears only at the designed moment and the journey continues after it (Google Play in-app review documentation).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 6" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+  <div id="ts-system-end-to-end-android-e2e-lvl6" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 6 — Error handling</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the run and defect records.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+      <div class="pill" style="background:#7C5CFC;color:#fff;">12 &middot; Evidence</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.1 &middot; DEVICE EVIDENCE ON FAILURE</strong><div class="sub">Each failure keeps logcat, screenshot, video, device model, API level and build version (ISO/IEC/IEEE 29119-3:2021 incident report · Android testing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.2 &middot; CRASH OR ANR IS A DEFECT</strong><div class="sub">Every crash or ANR seen in any run is logged as a defect with its decoded stack trace (IEEE 1044-2009 · Android vitals).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.3 &middot; DEVICE-SPECIFIC FAILURES TAGGED</strong><div class="sub">Failures seen on only 1 device or API level are tagged with that device and API level (IEEE 1044-2009).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.4 &middot; FARM FAILURES SEPARATED</strong><div class="sub">Device farm infrastructure failures are retried once and recorded as environment problems, not product defects (ISO/IEC/IEEE 29119-3:2021 · IEEE 1044-2009).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.5 &middot; CRASH REPORTING WORKS</strong><div class="sub">A forced test crash in the release-configuration build arrives in the crash reporting tool with a decoded stack trace (Android vitals · OWASP MASVS v2.1 MASVS-RESILIENCE).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.6 &middot; ANR TRACES AND TOMBSTONES</strong><div class="sub">ANR traces and native crash tombstones are pulled from the device for each ANR or native crash (Android ANR documentation · Android native crash documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>12.7 &middot; STRICT MODE CLEAN</strong><div class="sub">The test build with strict mode on reports 0 disk or network calls on the main thread in critical journeys (Android StrictMode documentation).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="level-box" data-level="Level 7" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+  <div id="ts-system-end-to-end-android-e2e-lvl7" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 7 — Common errors &amp; exit</span></div>
+  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 0 occurrences, then sign.</p>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">13 &middot; Common Android E2E errors</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.1 &middot; EMULATORS ONLY</strong><div class="sub">Releases with no Tier 1 physical device run = 0 (Android testing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.2 &middot; DEBUG BUILD ONLY</strong><div class="sub">Releases whose Android end-to-end runs used only a debug build = 0 (Android app shrinking documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.3 &middot; PERMISSIONS ALWAYS PRE-GRANTED</strong><div class="sub">Journeys whose permission dialogs were never shown in a test = 0 (Android permissions documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.4 &middot; PROCESS DEATH NEVER TESTED</strong><div class="sub">Critical journeys without a process-death test = 0 (Android activity state documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.5 &middot; ANIMATIONS LEFT ON</strong><div class="sub">Flaky failures caused by device animations left on = 0 (Android testing documentation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>13.6 &middot; ONE MANUFACTURER ONLY</strong><div class="sub">Releases tested on devices from 1 manufacturer only = 0 (Android compatibility documentation).</div></div></li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+      <div class="pill" style="background:#0D7FBF;color:#fff;">14 &middot; Android E2E exit</div>
+      <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>14.1 &middot; ANDROID E2E SIGNED</strong><div class="sub">Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the test manager signs with date and release version (IEEE 1028-2008 · Stage-Gate).</div></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC/IEEE 29119-2:2021 · 29119-3:2021 · ISTQB CTAL-TAE · IEEE 1044-2009 · IEEE 1028-2008 · IEEE 828-2012 · ISO/IEC 25010:2023 · Android core app quality · Android adaptive app quality guidelines · Android 15 and 16 behaviour changes · Android testing, permissions, App Links, Doze, background work, foreground service, Auto Backup and app shrinking documentation · Android 16 KB page size guidance · Android vitals · Google Play Console Help (pre-launch report, target API level) · Google Play Billing testing · Flutter integration testing documentation · OWASP MASVS v2.1 · WCAG 2.2 · MADR 4.0 · OpenSSF S2C2F · NIST SSDF · SLSA v1.2 · Stage-Gate</p>
 </section>
 
 <script>
