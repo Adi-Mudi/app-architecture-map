@@ -1,8 +1,8 @@
 """HTML checkpoint checker for the Architecture Flow workshop (report only, changes nothing).
 
-Checks every page in Workshop/01_… – 09_… against the checkpoint rules in AGENTS.md and writes a JSON report:
+Checks every page in Workshop/01_… – 10_… against the checkpoint rules in AGENTS.md and writes a JSON report:
   python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
-  python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py --phase 04_design
+  python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py --phase 05_design
 Exit code 1 when any error is found (for use in a pipeline later).
 
 Rules (id · severity · what it checks):
@@ -59,7 +59,7 @@ def sections(t):
 def check_page(path):
     rel = os.path.relpath(path, ROOT); t = open(path, encoding="utf-8").read()
     head = t[:t.find("</head>")] if "</head>" in t else ""
-    single = bool(re.match(r"Workshop/0[789]_[a-z]+/[a-z]+\.html$", rel))
+    single = bool(re.match(r"Workshop/(08_review|09_release|10_maintenance)/[a-z]+\.html$", rel))
     if "workshop.css" not in t and not single: add("PAGE-SHAPE", "error", rel, "head", "workshop.css not linked")
     if "<style" in head and not single: add("PAGE-SHAPE", "error", rel, "head", "<style> in <head>")
     if not single and re.search(r"<nav\b|class=\"site-header\"", t): add("PAGE-SHAPE", "error", rel, "body", "page carries its own nav or header")
@@ -135,7 +135,7 @@ def shell_pages():
 
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "0[1-9]_*", "**", "*.html"), recursive=True) if not only or os.path.relpath(p, WS).startswith(only + "/"))
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.html"), recursive=True) if not only or os.path.relpath(p, WS).startswith(only + "/"))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     listed = shell_pages(); files = set(counts)
@@ -143,14 +143,15 @@ def main():
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
         for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
     # HTML = JSON
-    sj = os.path.join(WS, "02_folders", "json", "structure.json")
+    sj = os.path.join(WS, "00_tools", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
-        if jn != hn: add("HTML-JSON", "error", "Workshop/02_folders/json/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
-    for jf in sorted(glob.glob(os.path.join(WS, "0[1-9]_*", "json", "[0-9]*.json"))):
-        if only and f"/{only}/" not in jf: continue
-        d = json.load(open(jf)); hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
+        if jn != hn: add("HTML-JSON", "error", "Workshop/00_tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+    for jf in sorted(glob.glob(os.path.join(WS, "00_tools", "checklists", "*", "[0-9]*.json"))):
+        d = json.load(open(jf))
+        if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
+        hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
     by_phase = collections.defaultdict(collections.Counter)

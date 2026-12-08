@@ -1,11 +1,11 @@
-"""HTML to JSON converter: builds Workshop/02_folders/json/structure.json from the 10 Folders-tab pages.
+"""HTML to JSON converter: builds Workshop/00_tools/structure/structure.json from the 11 Folders-tab pages.
 The SRC block below is a line-for-line copy of the folder syntax cards in
 Workshop/02_folders/NN_<stage>/01_<stage>.html. Change the tab and this block together.
 Run:  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders
 """
 import json, re, sys, os
 FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_folders"))
-OUT = os.path.join(FOLDERS, "json", "structure.json")
+OUT = os.path.join(os.path.dirname(FOLDERS), "00_tools", "structure", "structure.json")  # copy-ready project kit
 
 # line: path ; presence ; purpose [; key=value ...]
 # presence: R required · O optional · C:<condition> conditional
@@ -59,6 +59,14 @@ tools/ ; R ; Project developer tools; tools/structure/ holds the structure stand
 tmp/ ; O ; Local scratch only, never committed ; committed=false
 .IDE_Plans/ ; O ; Temporary plans, drafts, reports and work artifacts; ignored, never committed ; committed=false
 
+@agents
+.agents/ ; C:AI coding agents are used ; AI agent files, tool-neutral, kept apart from product code and tests/
+.agents/guards/ ; C:AI coding agents are used ; One script per guard plus one runner; git hooks, the pipeline and tool adapters call the runner
+.agents/guard-tests/ ; C:AI coding agents are used ; Per mistake ID one failing and one passing case, pinned by hash
+.agents/settings/ ; C:AI coding agents are used ; Tool-neutral permission source: allow list, deny list, write scope
+.agents/skills/ ; O ; Agent skills, a path read by some agent tools
+{agent-tool-folder}/ ; C:AI coding agents are used ; Adapter hooks and generated settings for one approved tool
+{tool-pointer-file} ; C:an approved tool does not read AGENTS.md ; Pointer file of 5 lines or fewer that loads AGENTS.md
 @requirements
 docs/README.md ; R ; Folder map: every folder in the repository, purpose, owner
 docs/planning/ ; R ; Living requirement documents, one file each, updated in place ; closed=true
@@ -281,6 +289,8 @@ PLACEHOLDERS = {
     "toolchain-version-file": {"example": ".fvmrc", "description": "SDK / runtime version pin file"},
     "hooks-config":           {"example": ".pre-commit-config.yaml", "description": "Pre-commit hooks file"},
     "editor-folder":          {"example": ".vscode", "description": "Editor settings folder"},
+    "agent-tool-folder":      {"example": ".claude", "description": "AI agent tool folder (settings, hooks)"},
+    "tool-pointer-file":      {"example": "CLAUDE.md", "description": "Tool rule-file pointer to AGENTS.md"},
     "dependency-bot-config":  {"example": ".github/dependabot.yml", "description": "Dependency update bot file"},
     "generated":              {"example": "generated", "description": "Folder for generated clients and stubs"},
     "dependency-file":        {"example": "package.json", "description": "Back-end dependency manifest"},
@@ -400,7 +410,7 @@ manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": "1.0.0",
   "title": "Repository folder structure — web + Android full-stack application",
-  "source": "Architecture Flow · Workshop/02_folders/ (10 tab pages) · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders",
+  "source": "Architecture Flow · Workshop/02_folders/ (11 tab pages) · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders",
   "rules": {
     "unlistedTopLevel": "error",
     "unlistedFolderInClosedFolder": "error",
