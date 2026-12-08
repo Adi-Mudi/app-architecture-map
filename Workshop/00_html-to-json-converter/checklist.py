@@ -1,10 +1,10 @@
-"""Design phase: Workshop/design/NN_<tab>/*.html -> Workshop/design/json/NN_<tab>.json (one file per Design tab).
+"""Design phase: Workshop/04_design/NN_<tab>/*.html -> Workshop/04_design/json/NN_<tab>.json (one file per Design tab).
 Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Content comes from the pages.
 Stops if any checkpoint in the HTML is missing from the JSON."""
 import os, re, json, html, collections
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ROOT = os.path.dirname(WS)
-OUT = os.path.join(WS, "design", "json")
+OUT = os.path.join(WS, PHASE_DIR, "json")
 VERSION = "1.0.0"
 
 def txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).replace(" .", ".").replace(" ,", ",").strip()
@@ -22,7 +22,7 @@ def split_cite(sub):
 
 # shell: tab list + subtab labels
 shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
-block = shell[shell.index("var DESIGN_SECONDARY"):]
+block = shell[shell.index("var " + SHELL_VAR):]
 block = block[:block.index("];")]
 TABS = []
 for m in re.finditer(r'\{ id: "([^"]+)", label: "([^"]+)", dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', block):
@@ -98,12 +98,19 @@ for ti, tab in enumerate(TABS, 1):
                     if re.search(r"[a-z]", c["title"]): report["titles with lower-case letters"] += 1
                     if not c["citation"]: report["checkpoints without a citation"] += 1
     slug = os.path.basename(tab["dir"])
-    doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "phase": "design",
+    doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "phase": PHASE,
            "tab": {"order": ti, "id": tab["id"], "label": tab["label"], "folder": tab["dir"]},
-           "source": "Architecture Flow · " + tab["dir"] + " · built by Workshop/html-to-json-converter/html_to_json.py design",
+           "source": "Architecture Flow · " + tab["dir"] + " · built by Workshop/00_html-to-json-converter/html_to_json.py design",
            "checkpointCount": tab_n, "subtabs": subtabs}
     out = os.path.join(OUT, slug + ".json")
     with open(out, "w", encoding="utf-8") as fh: json.dump(doc, fh, indent=2, ensure_ascii=False); fh.write("\n")
     written.append((slug, len(subtabs), tab_n)); total += tab_n
+tpl = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))
+tpl["title"] = f"{PHASE.capitalize()} checklist (one {PHASE.capitalize()} tab)"
+tpl["properties"]["phase"] = {"const": PHASE}
+tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
+tpl["properties"]["tab"]["properties"]["folder"]["pattern"] = "^Workshop/" + PHASE_DIR + "/[0-9]{2}_[a-z-]+$"
+tpl["$defs"]["subtab"]["properties"]["page"]["pattern"] = "^Workshop/" + PHASE_DIR + "/.+\\.html$"
+with open(os.path.join(OUT, "checklist.schema.json"), "w", encoding="utf-8") as fh: json.dump(tpl, fh, indent=2, ensure_ascii=False); fh.write("\n")
 for s, p, n in written: print(f"  {s:26} {p:3} subtabs {n:5} checkpoints")
 print(f"{len(written)} files · {sum(p for _, p, _ in written)} subtabs · {total} checkpoints · to fix in the HTML later: {dict(report)}")
