@@ -131,7 +131,7 @@ def shell_pages():
 
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "0[1-9]_*", "**", "*.html"), recursive=True) if not only or f"/{only}/" in p)
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "0[1-9]_*", "**", "*.html"), recursive=True) if not only or os.path.relpath(p, WS).startswith(only + "/"))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     listed = shell_pages(); files = set(counts)
