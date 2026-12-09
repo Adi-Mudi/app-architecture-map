@@ -11,57 +11,58 @@
   <div class="card card-accent-blue" style="margin-bottom:1.25rem;overflow-x:auto;"><div class="pill pill-blue">Reference</div><h4>What each model level holds — and must not hold</h4><table class="layer-table"><thead><tr><th>Item</th><th>Conceptual</th><th>Logical</th><th>Physical</th></tr></thead><tbody><tr class="level-row"><td>Boxes</td><td>Business entities with business names</td><td><strong>Entities become tables; business names kept</strong></td><td>Tables with engine names (Select naming rule)</td></tr><tr class="level-row"><td>Fields in a box</td><td>1 identity field (the DrawDB line anchor) + link fields DrawDB adds</td><td><strong>Every attribute, normalised to 3NF</strong></td><td>Every column, + technical columns by rule</td></tr><tr class="level-row"><td>Relationships</td><td>Verb name, cardinality and optionality on both ends; M:N allowed</td><td><strong>Foreign keys; M:N resolved to a junction table; ON DELETE / ON UPDATE rules</strong></td><td>FOREIGN KEY constraints in DDL; an index on each foreign key</td></tr><tr class="level-row"><td>Identity</td><td>Business identity rule as a sentence</td><td><strong>Primary key + business key as UNIQUE</strong></td><td>Key type (Example: bigint identity, UUIDv7) and constraint names</td></tr><tr class="level-row"><td>Types</td><td>None</td><td><strong>Abstract types: identifier, code, text, amount, date, instant, flag</strong></td><td>Real engine types, length, precision, scale</td></tr><tr class="level-row"><td>Required, defaults, checks</td><td>None</td><td><strong>Required or optional per attribute; check rules listed</strong></td><td>NOT NULL, DEFAULT, CHECK in DDL</td></tr><tr class="level-row"><td>States</td><td>Lifecycle states named in words</td><td><strong>Allowed values as a check rule or code table</strong></td><td>CHECK, enum or lookup table in DDL</td></tr><tr class="level-row"><td>Derived values</td><td>None</td><td><strong>None, unless a denormalisation ADR allows it</strong></td><td>Stored only with that ADR and a refresh rule</td></tr><tr class="level-row"><td>Audit and history</td><td>Time-variant links flagged</td><td><strong>Audit columns and history tables per history level</strong></td><td>Types, triggers or system versioning, retention</td></tr><tr class="level-row"><td>Indexes, partitions, storage</td><td>None</td><td><strong>None</strong></td><td>Each tied to a named query or volume rule</td></tr><tr class="level-row"><td>DrawDB database type</td><td>Generic</td><td><strong>Generic</strong></td><td>The engine from Select 5.1</td></tr></tbody></table><p style="font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;">Basis: DAMA-DMBOK2 ch. 5 data modeling (conceptual = meaning, logical = structure independent of technology, physical = implementation) · Hoberman, Data Modeling Made Simple + Data Model Scorecard · erwin logical vs physical model objects · DrawDB docs (lines start from the key field and add the foreign-key field; Generic diagrams carry fewer types). This page column is in bold.</p></div>
   <!-- level-content:end -->
   <!-- level-format:start -->
-  <div class="card card-accent-green" style="margin-bottom:1.25rem;"><div class="pill pill-green">Format</div><h4>Format — a correct Logical DrawDB file and its dictionary row</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Generic example (shop). Every table has a key, every field a domain, every line a decided rule; no engine detail.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Schema</div><h4>Level schema — checks this file by machine</h4><p style="font-size:.84rem;margin:0;"><code>tools/drawdb/logical.schema.json</code> (JSON Schema 2020-12, built on the DrawDB export schema) + <code>tools/drawdb/check_levels.py logical</code> for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file. Kit source: <code>Workshop/00_other-repo-tools/drawdb/</code>.</p></div>
+  <div class="card card-accent-green" style="margin-bottom:1.25rem;"><div class="pill pill-green">Format</div><h4>Format — a correct Logical DrawDB file and its dictionary row</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Generic example (shop). Every table names its Conceptual box, has a key and a unique business key; every field has a domain; every line a decided rule; no engine detail. Same file: tools/drawdb/examples/logical.good.json.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual
 {
   "title": "shop · logical · v1.0.0 · 2026-12-09",
   "database": "generic",
   "tables": [
-    { "name": "customer", "indices": [], "fields": [
+    { "name": "customer", "comment": "entity: Customer", "indices": [], "fields": [     ← table comment names its Conceptual box
         { "name": "customer_id", "type": "BIGINT", "primary": true, "notNull": true, "comment": "domain: identifier" },
-        { "name": "email", "type": "TEXT", "unique": true, "notNull": true, "comment": "domain: email · business key" },
+        { "name": "email", "type": "TEXT", "unique": true, "notNull": true, "comment": "domain: text" },     ← business key UNIQUE
         { "name": "full_name", "type": "TEXT", "notNull": true, "comment": "domain: text" } ] },
-    { "name": "sales_order", "indices": [], "fields": [                       ← reserved word avoided (Select naming)
+    { "name": "sales_order", "comment": "entity: Order", "indices": [], "fields": [
         { "name": "sales_order_id", "type": "BIGINT", "primary": true, "notNull": true, "comment": "domain: identifier" },
-        { "name": "order_number", "type": "TEXT", "unique": true, "notNull": true, "comment": "domain: code · business key" },
-        { "name": "customer_id", "type": "BIGINT", "notNull": true, "comment": "domain: identifier · FK customer" },
+        { "name": "order_number", "type": "TEXT", "unique": true, "notNull": true, "comment": "domain: code" },
+        { "name": "customer_id", "type": "BIGINT", "notNull": true, "comment": "domain: identifier" },      ← FK field, has a line
         { "name": "placed_at", "type": "TIMESTAMP", "notNull": true, "comment": "domain: instant" },
         { "name": "status", "type": "TEXT", "notNull": true, "check": "status IN ('placed','shipped','closed')", "comment": "domain: code" } ] },
     { "name": "order_line", "comment": "junction: Order contains Product", "indices": [], "fields": [
-        { "name": "sales_order_id", "type": "BIGINT", "primary": true, "comment": "domain: identifier · FK" },
-        { "name": "product_id", "type": "BIGINT", "primary": true, "comment": "domain: identifier · FK" },
-        { "name": "quantity", "type": "INTEGER", "notNull": true, "check": "quantity &gt; 0", "comment": "domain: count" },
-        { "name": "unit_price_minor", "type": "BIGINT", "notNull": true, "comment": "domain: amount (minor units)" } ] }
+        { "name": "sales_order_id", "type": "BIGINT", "primary": true, "notNull": true, "comment": "domain: identifier" },
+        { "name": "product_id", "type": "BIGINT", "primary": true, "notNull": true, "comment": "domain: identifier" },
+        { "name": "quantity", "type": "INT", "notNull": true, "check": "quantity &gt; 0", "comment": "domain: count" },
+        { "name": "unit_price_minor", "type": "BIGINT", "notNull": true, "comment": "domain: amount" } ] }
   ],
   "relationships": [
     { "name": "places",   "cardinality": "many_to_one", "deleteConstraint": "Restrict", "updateConstraint": "No action" },
     { "name": "contains", "cardinality": "many_to_one", "deleteConstraint": "Cascade",  "updateConstraint": "No action" }
   ],
-  "notes": [ { "title": "Legend · logical v1.0.0", "content": "Generic types; domain in each comment; delete rules with reasons in the dictionary." } ]
+  "notes": [ { "title": "Legend · v1.0.0", "content": "Generic types; domain in each field comment; delete rules with reasons in the dictionary." } ]
 }
+Types: DrawDB Generic list only. Domains: identifier · code · text · amount · decimal · count · date · instant · boolean · binary · document.
 
 design/db/logical — dictionary row (one per column)
   table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element
   sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031</pre></div>
-  <div class="card" style="margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;"><div class="pill" style="background:#C0392B;color:#fff;">Bad example</div><h4>Bad example — what a Logical file must not contain</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Each ✗ mark matches one checkpoint in group 8.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">{
-  "database": "postgresql",                                                  ✗ B1 engine type on a logical diagram
+  <div class="card" style="margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;"><div class="pill" style="background:#C0392B;color:#fff;">Bad example</div><h4>Bad example — what a Logical file must not contain</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Each ✗ mark matches one checkpoint in group 8. Same file: tools/drawdb/examples/logical.bad.json.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">{
+  "database": "&lt;any engine name&gt;",                                          ✗ B1 engine type on a logical diagram
   "tables": [
-    { "name": "customer", "fields": [
+    { "name": "customer", "comment": "entity: Customer", "fields": [
         { "name": "id", "type": "SERIAL", "primary": true },                     ✗ B2 engine-only type
-        { "name": "email", "type": "VARCHAR(255)" },                            ✗ B3 size by habit  ✗ B6 business key not UNIQUE
-        { "name": "phone1" }, { "name": "phone2" }, { "name": "phone3" },       ✗ B9 repeating group
+        { "name": "email", "type": "VARCHAR", "size": 255 },                    ✗ B3 size by habit  ✗ B6 business key not UNIQUE
+        { "name": "phone1" }, { "name": "phone2" },                             ✗ B9 repeating group
         { "name": "tags", "type": "JSONB" },                                    ✗ B2 engine type  ✗ B10 several values in one field
         { "name": "cust_nm" },                                                  ✗ B13 name not built from glossary terms
-        { "name": "lifetime_total" } ],                                         ✗ B11 derived value without ADR
+        { "name": "lifetime_total" },                                           ✗ B11 derived value without ADR
+        { "name": "note_text", "comment": "" } ],                               ✗ B14 no domain in the comment
       "indices": [ { "name": "ix_customer_email" } ] },                         ✗ B4 index at Logical
-    { "name": "order", "fields": [ { "name": "customer_id" } ] },             ✗ B5 no primary key  ✗ B7 FK field with no line
-    { "name": "entity_attribute_value" },                                      ✗ B12 EAV table
+    { "name": "sales_order", "fields": [ { "name": "customer_id" } ] },       ✗ B5 no primary key  ✗ B7 FK field with no line
+    { "name": "entity_attribute_value", "comment": "entity: Setting" },       ✗ B12 EAV table  ✗ B15 Setting is not a Conceptual box
     { "name": "databasechangelog" },                                           ✗ B16 tool or system table
-    { "name": "app_settings_blob" }                                            ✗ B15 table with no Conceptual entity
+    { "name": "app_settings_blob", "comment": "" }                             ✗ B15 table with no Conceptual entity
   ],
-  "relationships": [
-    { "name": "contains", "startTable": "order", "endTable": "product" }       ✗ B8 many-to-many left unresolved
-  ]
-}                                                                              ✗ B14 columns with no domain in the comment</pre></div>
+  "relationships": [ ]                                                         ✗ B8 Order contains Product left without order_line (review)
+}</pre></div>
   <!-- level-format:end -->
 
   <div style="overflow-x:auto;margin-bottom:1.25rem;">
@@ -120,7 +121,7 @@ design/db/logical — dictionary row (one per column)
       <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; EVERY INVENTORY ELEMENT IS A COLUMN</strong><div class="sub">Every element of the data requirements inventory in scope is a column — names follow Select › Naming and the Glossary, no synonyms (ISO/IEC 11179-5 · DAMA-DMBOK2).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; NULLABILITY DECIDED</strong><div class="sub">Nullability decided per column: required (NOT NULL) vs optional — written, not assumed (Codd relational model).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; MEANINGFUL DEFAULTS ONLY</strong><div class="sub">Default values recorded only where business-meaningful (status default, currency default) — no magic defaults (DAMA-DMBOK2 data quality).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; ABSTRACT TYPES</strong><div class="sub">Abstract types noted where needed (identifier, text, amount, instant, boolean, code) — engine types wait for Physical (ISO/IEC 11179-3 value domains).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; ABSTRACT TYPES</strong><div class="sub">Every column has one abstract type (domain) from identifier, code, text, amount, decimal, count, date, instant, boolean, binary, document — engine types wait for Physical (ISO/IEC 11179-3 value domains).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; NO STORED DERIVATIONS</strong><div class="sub">No derived columns as stored facts (totals, ages) — computed at query time unless the Select denormalisation rule allows it, with reason (Codd normal forms).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; ATOMIC COLUMNS</strong><div class="sub">Atomic columns only (1NF): no comma-lists, no nested structures in one column (Codd 1NF).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; COLUMN MEANING IN DICTIONARY</strong><div class="sub">Every column has a one-line meaning in the dictionary when the name is not obvious (ISO/IEC 11179-4 &middot; BABOK v3 data dictionary).</div></div></li>
@@ -136,7 +137,7 @@ design/db/logical — dictionary row (one per column)
       <li><div class="check-icon"></div><div class="check-label"><strong>2.17 &middot; DIAGRAM DATABASE TYPE GENERIC</strong><div class="sub">The Logical DrawDB diagram uses the Generic database type; engine types, engine defaults and engine functions = 0; each column's abstract type (2.4) is written in its field comment and in the dictionary (DAMA-DMBOK2 logical model, independent of technology · DrawDB docs).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.18 &middot; COLUMN NAMES BUILT FROM GLOSSARY TERMS</strong><div class="sub">Every column name = object class + property + representation term taken from the glossary and the Select naming rule (Example: bond_maturity_date); words outside the glossary and the approved abbreviation list = 0 (ISO/IEC 11179-5:2015).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.19 &middot; NO PHYSICAL SETTINGS IN THE DIAGRAM</strong><div class="sub">Indexes, partitions, storage options, sequences and triggers in the Logical DrawDB JSON = 0; they are decided in Physical (DAMA-DMBOK2 physical model).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.20 &middot; LEVEL CONTENT CHECK PASSES</strong><div class="sub">A script reads the Logical DrawDB JSON on every pull request that changes design/db/erd/ and reports 0 for tables without a primary key, relationships without a foreign-key field and a delete rule, columns without an abstract type in the comment, engine types (2.17) and physical settings (2.19) (Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.20 &middot; LEVEL CONTENT CHECK PASSES</strong><div class="sub">tools/drawdb/check_levels.py logical runs on every pull request that changes design/db/erd/ and reports 0 for tables without a primary key, relationships without a foreign-key field and a delete rule, columns without an abstract type in the comment, engine types (2.17) and physical settings (2.19) (Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability).</div></div></li>
     </ul>
   </div>
 
@@ -241,23 +242,24 @@ design/db/logical — dictionary row (one per column)
     <div class="pill" style="background:#1F8A5B;color:#fff;">7 · Must include — the file matches the format card</div>
     <ul class="check-list" style="margin-top:.75rem;">
       <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; FILE, TITLE AND DATABASE TYPE AS IN THE FORMAT</strong><div class="sub">The diagram is saved as design/db/erd/logical.json with title database · logical · vMAJOR.MINOR.PATCH · date and the database set to Generic; deviations = 0 (Select 6.7 · Select 6.9 · DrawDB docs).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; TABLES = ENTITIES + JUNCTIONS + RECORDED EXTRAS</strong><div class="sub">Tables = Conceptual entities + 1 junction per many-to-many + subtype and history tables named in the dictionary with their rule; unexplained tables = 0 (DAMA-DMBOK2 · Logical 1.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; TABLES = ENTITIES + JUNCTIONS + RECORDED EXTRAS</strong><div class="sub">Tables = Conceptual entities + 1 junction per many-to-many + subtype, history and reference tables; each table comment starts entity:, junction:, subtype:, history: or reference: and names its Conceptual box or rule; unexplained tables = 0 (DAMA-DMBOK2 · Logical 1.1).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; PRIMARY KEY IN EVERY TABLE</strong><div class="sub">Every table has at least 1 field flagged primary; tables without = 0 (Codd · DAMA-DMBOK2 logical model).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; BUSINESS KEY UNIQUE</strong><div class="sub">Every main table carries the Conceptual identity rule as a unique field or field set; main tables without = 0 (Logical 3.8 · TDAN 10-minute data model review).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; EVERY FOREIGN-KEY FIELD HAS ONE LINE</strong><div class="sub">Each field named by the Select foreign-key rule has exactly 1 relationship line, and each line ends on a foreign-key field; mismatches = 0 (Logical 4.1).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; DELETE AND UPDATE RULE DECIDED PER LINE</strong><div class="sub">Every line's delete and update rule is chosen and its reason written in the dictionary row; lines without a reason = 0 (Logical group 4 · SQL:2011 referential actions).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; DOMAIN IN EVERY FIELD COMMENT</strong><div class="sub">Every field comment starts with domain: and an abstract type from Logical 2.4 (identifier, code, text, amount, count, date, instant, flag); fields without = 0 (DAMA-DMBOK2 · ISO/IEC 11179-3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; DOMAIN IN EVERY FIELD COMMENT</strong><div class="sub">Every field comment starts with domain: and one of identifier, code, text, amount, decimal, count, date, instant, boolean, binary, document; fields without = 0 (DAMA-DMBOK2 · ISO/IEC 11179-3).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; REQUIRED DECIDED PER FIELD</strong><div class="sub">Every column has required yes or no in the dictionary and the matching notNull value in the diagram; undecided columns = 0 (DAMA-DMBOK2 logical model).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; CHECK RULE ON EVERY STATE AND RANGE FIELD</strong><div class="sub">Every status, code and bounded number field carries its check rule (Example: quantity &gt; 0); such fields without one = 0 (Logical 4.12).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; DICTIONARY ROW FORMAT</strong><div class="sub">Each dictionary row holds table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element; empty cells = 0 (ISO/IEC 11179-3 · DAMA-DMBOK2).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>7.11 &middot; LEGEND NOTE AND SUBJECT AREAS</strong><div class="sub">1 legend note with version and the same subject areas as Conceptual; tables outside an area = 0 (Select 6.4 · Select 6.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.12 &middot; EXPORT PASSES THE LOGICAL SCHEMA</strong><div class="sub">tools/drawdb/check_levels.py logical design/db/erd/logical.json --against design/db/erd/conceptual.json --glossary &lt;glossary export&gt; exits 0: tools/drawdb/logical.schema.json findings = 0 and level findings (business key, foreign-key fields without a line, tables without a Conceptual box, boxes without a table, names outside the glossary) = 0 (JSON Schema 2020-12 · DrawDB export schema · ISO/IEC 11179-5).</div></div></li>
     </ul>
   </div>
   <div class="card" style="margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;">
     <div class="pill" style="background:#C0392B;color:#fff;">8 · Must not include — no item from the bad example</div>
     <ul class="check-list" style="margin-top:.75rem;">
       <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; ENGINE DATABASE TYPE ABSENT (B1)</strong><div class="sub">The database value is Generic; an engine name in the file = 0 (DAMA-DMBOK2 logical model, independent of technology).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; ENGINE-ONLY TYPES ABSENT (B2)</strong><div class="sub">Types that exist in one engine only (Example: SERIAL, JSONB, TIMESTAMPTZ, MONEY) = 0 (DAMA-DMBOK2 logical model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.2 &middot; ENGINE-ONLY TYPES ABSENT (B2)</strong><div class="sub">Types outside DrawDB's Generic type list (engine-only types of any engine: serial and identity pseudo-types, binary JSON, national-character, money and sized-integer variants) = 0 (DAMA-DMBOK2 logical model · DrawDB export schema).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>8.3 &middot; HABIT SIZES ABSENT (B3)</strong><div class="sub">Sizes not taken from a domain rule (Example: VARCHAR(255), CHAR(10)) = 0 (Select 4 · community database design guidance).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>8.4 &middot; INDEXES ABSENT (B4)</strong><div class="sub">Index entries in any table = 0; indexes are Physical (Logical 5.7 · DAMA-DMBOK2).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>8.5 &middot; TABLES WITHOUT PRIMARY KEY ABSENT (B5)</strong><div class="sub">Tables with no primary field = 0 (Codd · DAMA-DMBOK2).</div></div></li>

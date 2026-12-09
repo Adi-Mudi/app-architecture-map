@@ -9,7 +9,7 @@
     "folder": "Workshop/05_design/05_database"
   },
   "source": "Architecture Flow · Workshop/05_design/05_database · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 998,
+  "checkpointCount": 1001,
   "subtabs": [
     {
       "order": 1,
@@ -3511,7 +3511,7 @@
                 {
                   "id": "3.16",
                   "title": "LEVEL CONTENT CHECK PASSES",
-                  "condition": "A script reads the Conceptual DrawDB JSON on every pull request that changes design/db/erd/ and reports 0 for fields beyond 3.8, field settings (3.11), engine types, enums and custom types (3.10) and non-default line rules (3.12)",
+                  "condition": "tools/drawdb/check_levels.py conceptual runs on every pull request that changes design/db/erd/ and reports 0 for fields beyond 3.8, field settings (3.11), engine types, enums and custom types (3.10) and non-default line rules (3.12)",
                   "citation": "Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability"
                 }
               ]
@@ -3792,6 +3792,12 @@
                   "title": "RELATIONSHIP LIST ROW FORMAT",
                   "condition": "Each relationship row reads Entity (min..max) verb Entity (min..max) followed by both sentences (each A may / must …; each B may / must …); rows without both readings = 0",
                   "citation": "Barker ER notation"
+                },
+                {
+                  "id": "6.10",
+                  "title": "EXPORT PASSES THE CONCEPTUAL SCHEMA",
+                  "condition": "tools/drawdb/check_levels.py conceptual design/db/erd/conceptual.json --glossary <glossary export> exits 0: tools/drawdb/conceptual.schema.json findings = 0 and level findings (fields beyond 1 identity + links, junction boxes, box names outside the glossary) = 0; the kit's self-test passes on the copied version",
+                  "citation": "JSON Schema 2020-12 · DrawDB export schema · Hoberman Data Model Scorecard"
                 }
               ]
             },
@@ -3994,13 +4000,13 @@
         ],
         "format": {
           "title": "Format — a correct Conceptual DrawDB file and its two lists",
-          "lead": "Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words.",
-          "text": "design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date\n{\n  \"title\": \"shop · conceptual · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"Customer\", \"indices\": [],\n      \"fields\": [ { \"name\": \"customer identity — one per email\",              ← 1 identity field, words only\n                    \"type\": \"\", \"primary\": false, \"unique\": false, \"notNull\": false,\n                    \"increment\": false, \"default\": \"\", \"check\": \"\", \"comment\": \"\" } ] },\n    { \"name\": \"Order\", \"indices\": [],\n      \"fields\": [ { \"name\": \"order identity — one per order number\", ... },\n                  { \"name\": \"placed by customer\", ... } ] },                 ← link field DrawDB adds for the line\n    { \"name\": \"Product\", \"indices\": [],\n      \"fields\": [ { \"name\": \"product identity — one per catalogue code\", ... } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\", \"cardinality\": \"one_to_many\",                        ← verb + cardinality\n      \"startParticipation\": \"mandatory\", \"endParticipation\": \"optional\",    ← optionality on both ends\n      \"updateConstraint\": \"No action\", \"deleteConstraint\": \"No action\" }    ← default kept: decided in Logical\n  ],\n  \"notes\": [ { \"title\": \"Legend · conceptual v1.0.0\",\n               \"content\": \"Crow's foot. Order contains Product = many-to-many; junction waits for Logical.\" } ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" } ],\n  \"enums\": [], \"types\": []\n}\n\ndesign/db/conceptual — entity definition list (one row per box)\n  Customer | This stores one person who buys. | owner: Sales | category: master | identity: one Customer per email | states: prospect → active → closed | source: REQ-012\n  Order    | This stores one purchase request. | owner: Sales | category: transaction | identity: one Order per order number | states: placed → shipped → closed | source: REQ-020\n\ndesign/db/conceptual — relationship list (one row per relationship, both readings)\n  Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer\n  Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box"
+          "lead": "Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words. Same file: tools/drawdb/examples/conceptual.good.json.",
+          "text": "design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date\n{\n  \"title\": \"shop · conceptual · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",                                                    ← or not set (DrawDB default)\n  \"tables\": [\n    { \"name\": \"Customer\", \"comment\": \"\", \"indices\": [],\n      \"fields\": [ { \"name\": \"customer identity — one per email\",          ← 1 identity field, written in words\n                    \"type\": \"\", \"default\": \"\", \"check\": \"\", \"comment\": \"\",\n                    \"primary\": false, \"unique\": false, \"notNull\": false, \"increment\": false } ] },\n    { \"name\": \"Order\", \"indices\": [],\n      \"fields\": [ { \"name\": \"order identity — one per order number\", ... },\n                  { \"name\": \"placed by customer\", ... } ] },                ← link field: the many end of \"places\"\n    { \"name\": \"Product\", \"indices\": [],\n      \"fields\": [ { \"name\": \"product identity — one per catalogue code\", ... } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\", \"cardinality\": \"many_to_one\",                       ← verb + cardinality\n      \"startParticipation\": \"mandatory\", \"endParticipation\": \"optional\",   ← optionality on both ends\n      \"updateConstraint\": \"No action\", \"deleteConstraint\": \"No action\" }   ← default kept: decided in Logical\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\",\n               \"content\": \"Crow's foot. Order contains Product = many-to-many; junction waits for Logical.\" } ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" } ],\n  \"enums\": [], \"types\": []\n}\n\ndesign/db/conceptual — entity definition list (one row per box)\n  Customer | This stores one person who buys. | owner: Sales | category: master | identity: one Customer per email | states: prospect → active → closed | source: REQ-012\n  Order    | This stores one purchase request. | owner: Sales | category: transaction | identity: one Order per order number | states: placed → shipped → closed | source: REQ-020\n\ndesign/db/conceptual — relationship list (one row per relationship, both readings)\n  Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer\n  Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box"
         },
         "badExample": {
           "title": "Bad example — what a Conceptual file must not contain",
-          "lead": "Each ✗ mark matches one checkpoint in group 7. One mark = the diagram is not Conceptual yet.",
-          "text": "{\n  \"database\": \"postgresql\",                                         ✗ B1 engine type on a conceptual diagram\n  \"tables\": [\n    { \"name\": \"Customer\",\n      \"fields\": [\n        { \"name\": \"id\", \"type\": \"BIGINT\", \"primary\": true },          ✗ B2 surrogate key  ✗ B4 type  ✗ B5 key flag\n        { \"name\": \"email\", \"type\": \"VARCHAR(255)\", \"notNull\": true },  ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag\n        { \"name\": \"country\", \"default\": \"IN\" },                       ✗ B6 default\n        { \"name\": \"created_at\" },                                     ✗ B7 audit field\n        { \"name\": \"total_spent\" },                                    ✗ B8 derived value\n        { \"name\": \"status\", \"type\": \"customer_status\" },              ✗ B9 status code / enum type\n        { \"name\": \"tags\" }                                            ✗ B13 comma-list field (\"vip,b2b\")\n      ],\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },              ✗ B15 index\n    { \"name\": \"OrderProduct\" },                                       ✗ B11 junction box drawn at Conceptual\n    { \"name\": \"DashboardData\" }                                       ✗ B14 screen-shaped box\n  ],\n  \"relationships\": [\n    { \"name\": \"has\",                                                  ✗ B12 vague line name\n      \"deleteConstraint\": \"Cascade\" }                                 ✗ B10 delete rule chosen\n  ],\n  \"enums\": [ { \"name\": \"customer_status\" } ]                          ✗ B9 enum\n}",
+          "lead": "Each ✗ mark matches one checkpoint in group 7. One mark = the diagram is not Conceptual yet. Same file: tools/drawdb/examples/conceptual.bad.json.",
+          "text": "{\n  \"title\": \"shop conceptual diagram\",                                ✗ title not in the level format (6.1)\n  \"database\": \"<any engine name>\",                                   ✗ B1 engine type on a conceptual diagram\n  \"tables\": [\n    { \"name\": \"Customer\",\n      \"fields\": [\n        { \"name\": \"id\", \"type\": \"BIGINT\", \"primary\": true },          ✗ B2 surrogate key  ✗ B4 type  ✗ B5 key flag\n        { \"name\": \"email\", \"type\": \"VARCHAR\", \"size\": 255,\n          \"notNull\": true },                                          ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag\n        { \"name\": \"country of residence\", \"default\": \"IN\" },          ✗ B6 default\n        { \"name\": \"created_at\" },                                     ✗ B7 audit field\n        { \"name\": \"total_spent\" },                                    ✗ B8 derived value\n        { \"name\": \"status\" },                                         ✗ B9 status field\n        { \"name\": \"tags\" }                                            ✗ B13 list-shaped field (\"vip,b2b\")\n      ],\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },              ✗ B15 index\n    { \"name\": \"OrderProduct\", \"fields\": [ \"order link\", \"product link\" ] },   ✗ B11 junction box (only link fields)\n    { \"name\": \"DashboardData\" }                                       ✗ B14 screen-shaped box\n  ],\n  \"relationships\": [\n    { \"name\": \"has\",                                                  ✗ B12 vague line name\n      \"deleteConstraint\": \"Cascade\" }                                 ✗ B10 delete rule chosen\n  ],\n  \"enums\": [ { \"name\": \"customer_status\" } ]                          ✗ B9 enum\n}",
           "marks": [
             "B1",
             "B2",
@@ -4018,7 +4024,8 @@
             "B14",
             "B15"
           ]
-        }
+        },
+        "schema": "tools/drawdb/conceptual.schema.json (JSON Schema 2020-12, built on the DrawDB export schema) + tools/drawdb/check_levels.py conceptual for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file. Kit source: Workshop/00_other-repo-tools/drawdb/."
       }
     },
     {
@@ -4148,7 +4155,7 @@
                 {
                   "id": "2.4",
                   "title": "ABSTRACT TYPES",
-                  "condition": "Abstract types noted where needed (identifier, text, amount, instant, boolean, code) — engine types wait for Physical",
+                  "condition": "Every column has one abstract type (domain) from identifier, code, text, amount, decimal, count, date, instant, boolean, binary, document — engine types wait for Physical",
                   "citation": "ISO/IEC 11179-3 value domains"
                 },
                 {
@@ -4244,7 +4251,7 @@
                 {
                   "id": "2.20",
                   "title": "LEVEL CONTENT CHECK PASSES",
-                  "condition": "A script reads the Logical DrawDB JSON on every pull request that changes design/db/erd/ and reports 0 for tables without a primary key, relationships without a foreign-key field and a delete rule, columns without an abstract type in the comment, engine types (2.17) and physical settings (2.19)",
+                  "condition": "tools/drawdb/check_levels.py logical runs on every pull request that changes design/db/erd/ and reports 0 for tables without a primary key, relationships without a foreign-key field and a delete rule, columns without an abstract type in the comment, engine types (2.17) and physical settings (2.19)",
                   "citation": "Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability"
                 }
               ]
@@ -4704,7 +4711,7 @@
                 {
                   "id": "7.2",
                   "title": "TABLES = ENTITIES + JUNCTIONS + RECORDED EXTRAS",
-                  "condition": "Tables = Conceptual entities + 1 junction per many-to-many + subtype and history tables named in the dictionary with their rule; unexplained tables = 0",
+                  "condition": "Tables = Conceptual entities + 1 junction per many-to-many + subtype, history and reference tables; each table comment starts entity:, junction:, subtype:, history: or reference: and names its Conceptual box or rule; unexplained tables = 0",
                   "citation": "DAMA-DMBOK2 · Logical 1.1"
                 },
                 {
@@ -4734,7 +4741,7 @@
                 {
                   "id": "7.7",
                   "title": "DOMAIN IN EVERY FIELD COMMENT",
-                  "condition": "Every field comment starts with domain: and an abstract type from Logical 2.4 (identifier, code, text, amount, count, date, instant, flag); fields without = 0",
+                  "condition": "Every field comment starts with domain: and one of identifier, code, text, amount, decimal, count, date, instant, boolean, binary, document; fields without = 0",
                   "citation": "DAMA-DMBOK2 · ISO/IEC 11179-3"
                 },
                 {
@@ -4760,6 +4767,12 @@
                   "title": "LEGEND NOTE AND SUBJECT AREAS",
                   "condition": "1 legend note with version and the same subject areas as Conceptual; tables outside an area = 0",
                   "citation": "Select 6.4 · Select 6.5"
+                },
+                {
+                  "id": "7.12",
+                  "title": "EXPORT PASSES THE LOGICAL SCHEMA",
+                  "condition": "tools/drawdb/check_levels.py logical design/db/erd/logical.json --against design/db/erd/conceptual.json --glossary <glossary export> exits 0: tools/drawdb/logical.schema.json findings = 0 and level findings (business key, foreign-key fields without a line, tables without a Conceptual box, boxes without a table, names outside the glossary) = 0",
+                  "citation": "JSON Schema 2020-12 · DrawDB export schema · ISO/IEC 11179-5"
                 }
               ]
             },
@@ -4776,8 +4789,8 @@
                 {
                   "id": "8.2",
                   "title": "ENGINE-ONLY TYPES ABSENT (B2)",
-                  "condition": "Types that exist in one engine only (Example: SERIAL, JSONB, TIMESTAMPTZ, MONEY) = 0",
-                  "citation": "DAMA-DMBOK2 logical model"
+                  "condition": "Types outside DrawDB's Generic type list (engine-only types of any engine: serial and identity pseudo-types, binary JSON, national-character, money and sized-integer variants) = 0",
+                  "citation": "DAMA-DMBOK2 logical model · DrawDB export schema"
                 },
                 {
                   "id": "8.3",
@@ -4966,13 +4979,13 @@
         ],
         "format": {
           "title": "Format — a correct Logical DrawDB file and its dictionary row",
-          "lead": "Generic example (shop). Every table has a key, every field a domain, every line a decided rule; no engine detail.",
-          "text": "design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual\n{\n  \"title\": \"shop · logical · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"customer\", \"indices\": [], \"fields\": [\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: email · business key\" },\n        { \"name\": \"full_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: text\" } ] },\n    { \"name\": \"sales_order\", \"indices\": [], \"fields\": [                       ← reserved word avoided (Select naming)\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"order_number\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: code · business key\" },\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: identifier · FK customer\" },\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\", \"comment\": \"domain: code\" } ] },\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"comment\": \"domain: identifier · FK\" },\n        { \"name\": \"product_id\", \"type\": \"BIGINT\", \"primary\": true, \"comment\": \"domain: identifier · FK\" },\n        { \"name\": \"quantity\", \"type\": \"INTEGER\", \"notNull\": true, \"check\": \"quantity > 0\", \"comment\": \"domain: count\" },\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: amount (minor units)\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\",   \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" },\n    { \"name\": \"contains\", \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Cascade\",  \"updateConstraint\": \"No action\" }\n  ],\n  \"notes\": [ { \"title\": \"Legend · logical v1.0.0\", \"content\": \"Generic types; domain in each comment; delete rules with reasons in the dictionary.\" } ]\n}\n\ndesign/db/logical — dictionary row (one per column)\n  table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element\n  sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031"
+          "lead": "Generic example (shop). Every table names its Conceptual box, has a key and a unique business key; every field has a domain; every line a decided rule; no engine detail. Same file: tools/drawdb/examples/logical.good.json.",
+          "text": "design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual\n{\n  \"title\": \"shop · logical · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"indices\": [], \"fields\": [     ← table comment names its Conceptual box\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: text\" },     ← business key UNIQUE\n        { \"name\": \"full_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: text\" } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"order_number\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: identifier\" },      ← FK field, has a line\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\", \"comment\": \"domain: code\" } ] },\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"product_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"quantity\", \"type\": \"INT\", \"notNull\": true, \"check\": \"quantity > 0\", \"comment\": \"domain: count\" },\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: amount\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\",   \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" },\n    { \"name\": \"contains\", \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Cascade\",  \"updateConstraint\": \"No action\" }\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\", \"content\": \"Generic types; domain in each field comment; delete rules with reasons in the dictionary.\" } ]\n}\nTypes: DrawDB Generic list only. Domains: identifier · code · text · amount · decimal · count · date · instant · boolean · binary · document.\n\ndesign/db/logical — dictionary row (one per column)\n  table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element\n  sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031"
         },
         "badExample": {
           "title": "Bad example — what a Logical file must not contain",
-          "lead": "Each ✗ mark matches one checkpoint in group 8.",
-          "text": "{\n  \"database\": \"postgresql\",                                                  ✗ B1 engine type on a logical diagram\n  \"tables\": [\n    { \"name\": \"customer\", \"fields\": [\n        { \"name\": \"id\", \"type\": \"SERIAL\", \"primary\": true },                     ✗ B2 engine-only type\n        { \"name\": \"email\", \"type\": \"VARCHAR(255)\" },                            ✗ B3 size by habit  ✗ B6 business key not UNIQUE\n        { \"name\": \"phone1\" }, { \"name\": \"phone2\" }, { \"name\": \"phone3\" },       ✗ B9 repeating group\n        { \"name\": \"tags\", \"type\": \"JSONB\" },                                    ✗ B2 engine type  ✗ B10 several values in one field\n        { \"name\": \"cust_nm\" },                                                  ✗ B13 name not built from glossary terms\n        { \"name\": \"lifetime_total\" } ],                                         ✗ B11 derived value without ADR\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },                         ✗ B4 index at Logical\n    { \"name\": \"order\", \"fields\": [ { \"name\": \"customer_id\" } ] },             ✗ B5 no primary key  ✗ B7 FK field with no line\n    { \"name\": \"entity_attribute_value\" },                                      ✗ B12 EAV table\n    { \"name\": \"databasechangelog\" },                                           ✗ B16 tool or system table\n    { \"name\": \"app_settings_blob\" }                                            ✗ B15 table with no Conceptual entity\n  ],\n  \"relationships\": [\n    { \"name\": \"contains\", \"startTable\": \"order\", \"endTable\": \"product\" }       ✗ B8 many-to-many left unresolved\n  ]\n}                                                                              ✗ B14 columns with no domain in the comment",
+          "lead": "Each ✗ mark matches one checkpoint in group 8. Same file: tools/drawdb/examples/logical.bad.json.",
+          "text": "{\n  \"database\": \"<any engine name>\",                                          ✗ B1 engine type on a logical diagram\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [\n        { \"name\": \"id\", \"type\": \"SERIAL\", \"primary\": true },                     ✗ B2 engine-only type\n        { \"name\": \"email\", \"type\": \"VARCHAR\", \"size\": 255 },                    ✗ B3 size by habit  ✗ B6 business key not UNIQUE\n        { \"name\": \"phone1\" }, { \"name\": \"phone2\" },                             ✗ B9 repeating group\n        { \"name\": \"tags\", \"type\": \"JSONB\" },                                    ✗ B2 engine type  ✗ B10 several values in one field\n        { \"name\": \"cust_nm\" },                                                  ✗ B13 name not built from glossary terms\n        { \"name\": \"lifetime_total\" },                                           ✗ B11 derived value without ADR\n        { \"name\": \"note_text\", \"comment\": \"\" } ],                               ✗ B14 no domain in the comment\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },                         ✗ B4 index at Logical\n    { \"name\": \"sales_order\", \"fields\": [ { \"name\": \"customer_id\" } ] },       ✗ B5 no primary key  ✗ B7 FK field with no line\n    { \"name\": \"entity_attribute_value\", \"comment\": \"entity: Setting\" },       ✗ B12 EAV table  ✗ B15 Setting is not a Conceptual box\n    { \"name\": \"databasechangelog\" },                                           ✗ B16 tool or system table\n    { \"name\": \"app_settings_blob\", \"comment\": \"\" }                             ✗ B15 table with no Conceptual entity\n  ],\n  \"relationships\": [ ]                                                         ✗ B8 Order contains Product left without order_line (review)\n}",
           "marks": [
             "B1",
             "B2",
@@ -4991,7 +5004,8 @@
             "B15",
             "B16"
           ]
-        }
+        },
+        "schema": "tools/drawdb/logical.schema.json (JSON Schema 2020-12, built on the DrawDB export schema) + tools/drawdb/check_levels.py logical for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file. Kit source: Workshop/00_other-repo-tools/drawdb/."
       }
     },
     {
@@ -5031,14 +5045,14 @@
                 {
                   "id": "1.4",
                   "title": "MONEY TYPE EXACT",
-                  "condition": "Money type exact: bigint minor units (*_cents) per the Select money rules, NUMERIC(p,s) only for rates and FX — never float, double or the money type",
-                  "citation": "ISO 4217 · engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+                  "condition": "Money columns (domain amount) use an exact type from the engine's amount column in the Engine types per domain table — integer minor units per the Select money rules, exact decimal only for rates (domain decimal); binary float and engine money types = 0",
+                  "citation": "ISO 4217 · Karwin SQL Antipatterns, Rounding Errors"
                 },
                 {
                   "id": "1.5",
                   "title": "TIME TYPE WITH ZONE",
-                  "condition": "Time type with zone: TIMESTAMPTZ (or engine UTC-aware equivalent) — matches the Select UTC lock",
-                  "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+                  "condition": "Instant columns (domain instant) use a type from the engine's instant column in the Engine types per domain table; where the engine has no zone type the value is stored in UTC per the Select UTC lock; other types for instants = 0",
+                  "citation": "ISO 8601 · RFC 3339"
                 },
                 {
                   "id": "1.6",
@@ -5139,7 +5153,7 @@
                 {
                   "id": "1.22",
                   "title": "LEVEL CONTENT CHECK PASSES",
-                  "condition": "A script reads the Physical DrawDB JSON on every pull request that changes design/db/erd/ and reports 0 for Generic or empty types, columns without a nullability decision, foreign keys without a delete rule or an index, and indexes missing from the index list (5.2)",
+                  "condition": "tools/drawdb/check_levels.py physical runs on every pull request that changes design/db/erd/ and reports 0 for Generic or empty types, columns without a nullability decision, foreign keys without a delete rule or an index, and indexes missing from the index list (5.2)",
                   "citation": "Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability"
                 }
               ]
@@ -5631,6 +5645,12 @@
                   "title": "INDEX LIST ROW FORMAT",
                   "condition": "Each index row holds name | table | columns | query it serves | unique | partial condition; empty cells = 0",
                   "citation": "Physical 3.9"
+                },
+                {
+                  "id": "6.10",
+                  "title": "EXPORT PASSES THE PHYSICAL SCHEMA",
+                  "condition": "tools/drawdb/check_levels.py physical design/db/erd/physical.json --against design/db/erd/logical.json --technical <technical columns from the level map> exits 0: tools/drawdb/physical.schema.json findings = 0 (types from the engine's DrawDB list, names by rule, no reserved words) and level findings (type allowed for the domain on that engine per tools/drawdb/engine-types.json, foreign keys indexed, one key type, no cascade into history, columns = Logical + technical) = 0",
+                  "citation": "JSON Schema 2020-12 · DrawDB export schema · ISO/IEC 9075 reserved words"
                 }
               ]
             },
@@ -5832,13 +5852,13 @@
         ],
         "format": {
           "title": "Format — a correct Physical DrawDB file and its index list row",
-          "lead": "Generic example (shop). The engine name is an example: use the engine locked in Select 5.1.",
-          "text": "design/db/erd/physical.json              DrawDB export · database: the engine from Select 5.1 · copied from the locked Logical\n{\n  \"title\": \"shop · physical · v1.0.0 · 2026-12-09\",\n  \"database\": \"postgresql\",                                         ← Example: the engine locked in Select 5.1\n  \"tables\": [\n    { \"name\": \"customer\", \"fields\": [\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"increment\": true, \"notNull\": true },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"notNull\": true },\n        { \"name\": \"created_at\", \"type\": \"TIMESTAMPTZ\", \"notNull\": true, \"default\": \"now()\" } ],   ← audit column by history rule\n      \"indices\": [ { \"name\": \"uq_customer_email\", \"fields\": [\"email\"], \"unique\": true } ] },\n    { \"name\": \"sales_order\", \"fields\": [\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\" } ],\n      \"indices\": [ { \"name\": \"ix_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed\n    { \"name\": \"order_line\", \"fields\": [\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"check\": \"unit_price_minor >= 0\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"fk_sales_order_customer\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" }\n  ]\n}\n\ndesign/db/physical — index list row (one per index)\n  name | table | columns | query it serves | unique | partial condition\n  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —"
+          "lead": "Generic example (shop), engine-neutral: the kit holds the same file built for every DrawDB engine (tools/drawdb/examples/physical.good.<engine>.json).",
+          "text": "design/db/erd/physical.json              DrawDB export · database: the engine from Select 5.1 · copied from the locked Logical\n{\n  \"title\": \"shop · physical · v1.0.0 · 2026-12-09\",\n  \"database\": \"<engine from Select 5.1>\",                            ← any DrawDB engine name; never generic\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [                 ← comments kept from Logical\n        { \"name\": \"customer_id\", \"type\": \"<identifier type>\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"<text type>\", \"notNull\": true, \"comment\": \"domain: text\" } ],\n      \"indices\": [ { \"name\": \"uq_customer_email\", \"fields\": [\"email\"], \"unique\": true } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"fields\": [\n        { \"name\": \"customer_id\", \"type\": \"<identifier type>\", \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"placed_at\", \"type\": \"<instant type>\", \"notNull\": true, \"comment\": \"domain: instant\" } ],\n      \"indices\": [ { \"name\": \"ix_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"fields\": [\n        { \"name\": \"unit_price_minor\", \"type\": \"<amount type>\", \"notNull\": true, \"check\": \"unit_price_minor >= 0\", \"comment\": \"domain: amount\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"fk_sales_order_customer\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" }\n  ]\n}\n<… type> = a type from the engine's column in the \"Engine types per domain\" table below (tools/drawdb/engine-types.json).\n\ndesign/db/physical — index list row (one per index)\n  name | table | columns | query it serves | unique | partial condition\n  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —"
         },
         "badExample": {
           "title": "Bad example — what a Physical file must not contain",
-          "lead": "Each ✗ mark matches one checkpoint in group 7.",
-          "text": "{\n  \"database\": \"generic\",                                        ✗ B1 Generic left on the physical diagram\n  \"tables\": [\n    { \"name\": \"order\",                                          ✗ B13 reserved word as a name\n      \"fields\": [\n        { \"name\": \"id\", \"type\": \"\" },                           ✗ B1 empty type\n        { \"name\": \"total\", \"type\": \"FLOAT\" },                   ✗ B2 binary float for money\n        { \"name\": \"note\", \"type\": \"VARCHAR(255)\" },             ✗ B3 size by habit\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\" },           ✗ B4 instant without time zone\n        { \"name\": \"ship_date\", \"type\": \"TEXT\" },                ✗ B12 date stored as text\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\" },            ✗ B6 foreign key with no index  ✗ B9 required but nullable\n        { \"name\": \"extra\", \"type\": \"JSON\" },                    ✗ B14 JSON for filtered fields\n        { \"name\": \"promo_code\" } ],                             ✗ B11 column not in Logical\n      \"indices\": [ { \"name\": \"idx1\", \"fields\": [\"note\"] } ] },  ✗ B7 index with no named query  ✗ B8 unnamed-by-rule\n    { \"name\": \"order_history\" },\n    { \"name\": \"databasechangelog\" }                             ✗ B15 tool table drawn by hand\n  ],\n  \"relationships\": [\n    { \"name\": \"\", \"startTable\": \"order_history\",                ✗ B8 constraint without a name\n      \"deleteConstraint\": \"Cascade\" }                           ✗ B10 cascade wipes history\n  ]\n}                                                               ✗ B5 key style mixed: SERIAL here, UUID elsewhere",
+          "lead": "Each ✗ mark matches one checkpoint in group 7. Same file: tools/drawdb/examples/physical.bad.json.",
+          "text": "{\n  \"database\": \"generic\",                                        ✗ B1 Generic left on the physical diagram\n  \"tables\": [\n    { \"name\": \"order\",                                          ✗ B13 reserved word as a name\n      \"fields\": [\n        { \"name\": \"id\", \"type\": \"\" },                           ✗ B1 empty type\n        { \"name\": \"total\", \"type\": \"FLOAT\",\n          \"comment\": \"domain: amount\" },                        ✗ B2 binary float for money\n        { \"name\": \"note\", \"type\": \"VARCHAR\", \"size\": 255 },     ✗ B3 size by habit\n        { \"name\": \"placed_at\", \"type\": \"TIME\",\n          \"comment\": \"domain: instant\" },                       ✗ B4 type not allowed for an instant on this engine\n        { \"name\": \"ship_date\", \"type\": \"TEXT\",\n          \"comment\": \"domain: date\" },                          ✗ B12 date stored as text (where the engine has a date type)\n        { \"name\": \"customer_id\", \"notNull\": false },            ✗ B6 foreign key with no index  ✗ B9 required in Logical, nullable here\n        { \"name\": \"extra\", \"type\": \"JSON\",\n          \"comment\": \"domain: text\" },                          ✗ B14 JSON for a non-document field\n        { \"name\": \"promo_code\" } ],                             ✗ B11 column not in Logical\n      \"indices\": [ { \"name\": \"idx1\", \"fields\": [\"note\"] } ] },  ✗ B7 index with no named query  ✗ B8 name outside the rule\n    { \"name\": \"customer\", \"fields\": [ { \"name\": \"customer_id\", \"type\": \"CHAR\" } ] },   ✗ B5 key types mixed (CHAR here, BIGINT elsewhere)\n    { \"name\": \"order_history\", \"comment\": \"history: Order\" },\n    { \"name\": \"databasechangelog\" }                             ✗ B15 tool table drawn by hand\n  ],\n  \"relationships\": [\n    { \"name\": \"\", ... },                                        ✗ B8 constraint without a name\n    { \"name\": \"fk_order_history_order\",\n      \"deleteConstraint\": \"Cascade\" }                           ✗ B10 cascade wipes history\n  ]\n}",
           "marks": [
             "B1",
             "B2",
@@ -5856,7 +5876,350 @@
             "B14",
             "B15"
           ]
-        }
+        },
+        "schema": "tools/drawdb/physical.schema.json (JSON Schema 2020-12, built on the DrawDB export schema) + tools/drawdb/check_levels.py physical for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file. Kit source: Workshop/00_other-repo-tools/drawdb/.",
+        "engineTypes": [
+          {
+            "domain": "identifier",
+            "meaning": "surrogate or business key value",
+            "types": {
+              "mysql": [
+                "BIGINT",
+                "INTEGER",
+                "BINARY",
+                "CHAR"
+              ],
+              "postgresql": [
+                "BIGINT",
+                "INTEGER",
+                "UUID"
+              ],
+              "sqlite": [
+                "INTEGER",
+                "TEXT",
+                "BLOB"
+              ],
+              "transactsql": [
+                "BIGINT",
+                "INTEGER",
+                "UNIQUEIDENTIFIER"
+              ],
+              "oraclesql": [
+                "NUMBER",
+                "INTEGER",
+                "RAW"
+              ],
+              "mariadb": [
+                "BIGINT",
+                "INTEGER",
+                "UUID",
+                "BINARY",
+                "CHAR"
+              ]
+            }
+          },
+          {
+            "domain": "code",
+            "meaning": "short coded value from a fixed list (status, currency code)",
+            "types": {
+              "mysql": [
+                "VARCHAR",
+                "CHAR"
+              ],
+              "postgresql": [
+                "TEXT",
+                "VARCHAR",
+                "CHAR"
+              ],
+              "sqlite": [
+                "TEXT",
+                "VARCHAR"
+              ],
+              "transactsql": [
+                "NVARCHAR",
+                "VARCHAR",
+                "NCHAR",
+                "CHAR"
+              ],
+              "oraclesql": [
+                "VARCHAR2",
+                "NVARCHAR2",
+                "CHAR"
+              ],
+              "mariadb": [
+                "VARCHAR",
+                "CHAR"
+              ]
+            }
+          },
+          {
+            "domain": "text",
+            "meaning": "free text",
+            "types": {
+              "mysql": [
+                "VARCHAR",
+                "TEXT"
+              ],
+              "postgresql": [
+                "TEXT",
+                "VARCHAR"
+              ],
+              "sqlite": [
+                "TEXT",
+                "VARCHAR"
+              ],
+              "transactsql": [
+                "NVARCHAR",
+                "VARCHAR"
+              ],
+              "oraclesql": [
+                "VARCHAR2",
+                "NVARCHAR2",
+                "CLOB"
+              ],
+              "mariadb": [
+                "VARCHAR",
+                "TEXT"
+              ]
+            }
+          },
+          {
+            "domain": "amount",
+            "meaning": "money in integer minor units (ISO 4217 exponent) — exact, never binary float",
+            "types": {
+              "mysql": [
+                "BIGINT",
+                "INTEGER",
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "postgresql": [
+                "BIGINT",
+                "INTEGER",
+                "NUMERIC",
+                "DECIMAL"
+              ],
+              "sqlite": [
+                "INTEGER"
+              ],
+              "transactsql": [
+                "BIGINT",
+                "INTEGER",
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "oraclesql": [
+                "NUMBER",
+                "INTEGER"
+              ],
+              "mariadb": [
+                "BIGINT",
+                "INTEGER",
+                "DECIMAL",
+                "NUMERIC"
+              ]
+            }
+          },
+          {
+            "domain": "decimal",
+            "meaning": "exact decimal such as a rate or percentage — never binary float",
+            "types": {
+              "mysql": [
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "postgresql": [
+                "NUMERIC",
+                "DECIMAL"
+              ],
+              "sqlite": [
+                "TEXT",
+                "INTEGER"
+              ],
+              "transactsql": [
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "oraclesql": [
+                "NUMBER"
+              ],
+              "mariadb": [
+                "DECIMAL",
+                "NUMERIC"
+              ]
+            }
+          },
+          {
+            "domain": "count",
+            "meaning": "whole number",
+            "types": {
+              "mysql": [
+                "TINYINT",
+                "SMALLINT",
+                "MEDIUMINT",
+                "INTEGER",
+                "BIGINT"
+              ],
+              "postgresql": [
+                "SMALLINT",
+                "INTEGER",
+                "BIGINT"
+              ],
+              "sqlite": [
+                "INTEGER"
+              ],
+              "transactsql": [
+                "TINYINT",
+                "SMALLINT",
+                "INTEGER",
+                "BIGINT"
+              ],
+              "oraclesql": [
+                "NUMBER",
+                "INTEGER"
+              ],
+              "mariadb": [
+                "TINYINT",
+                "SMALLINT",
+                "MEDIUMINT",
+                "INTEGER",
+                "BIGINT"
+              ]
+            }
+          },
+          {
+            "domain": "date",
+            "meaning": "calendar date without time (ISO 8601 date)",
+            "types": {
+              "mysql": [
+                "DATE"
+              ],
+              "postgresql": [
+                "DATE"
+              ],
+              "sqlite": [
+                "DATE",
+                "TEXT"
+              ],
+              "transactsql": [
+                "DATE"
+              ],
+              "oraclesql": [
+                "DATE"
+              ],
+              "mariadb": [
+                "DATE"
+              ]
+            }
+          },
+          {
+            "domain": "instant",
+            "meaning": "point in time stored in UTC with zone handling (ISO 8601 / RFC 3339)",
+            "types": {
+              "mysql": [
+                "TIMESTAMP",
+                "DATETIME"
+              ],
+              "postgresql": [
+                "TIMESTAMPTZ"
+              ],
+              "sqlite": [
+                "DATETIME",
+                "TIMESTAMP",
+                "INTEGER"
+              ],
+              "transactsql": [
+                "DATETIMEOFFSET"
+              ],
+              "oraclesql": [
+                "TIMESTAMP"
+              ],
+              "mariadb": [
+                "TIMESTAMP",
+                "DATETIME"
+              ]
+            }
+          },
+          {
+            "domain": "boolean",
+            "meaning": "true / false",
+            "types": {
+              "mysql": [
+                "BOOLEAN"
+              ],
+              "postgresql": [
+                "BOOLEAN"
+              ],
+              "sqlite": [
+                "BOOLEAN",
+                "INTEGER"
+              ],
+              "transactsql": [
+                "BIT"
+              ],
+              "oraclesql": [
+                "BOOLEAN",
+                "NUMBER"
+              ],
+              "mariadb": [
+                "BOOLEAN"
+              ]
+            }
+          },
+          {
+            "domain": "binary",
+            "meaning": "bytes (files, hashes)",
+            "types": {
+              "mysql": [
+                "VARBINARY",
+                "BLOB"
+              ],
+              "postgresql": [
+                "BYTEA"
+              ],
+              "sqlite": [
+                "BLOB"
+              ],
+              "transactsql": [
+                "VARBINARY"
+              ],
+              "oraclesql": [
+                "BLOB",
+                "RAW"
+              ],
+              "mariadb": [
+                "VARBINARY",
+                "BLOB"
+              ]
+            }
+          },
+          {
+            "domain": "document",
+            "meaning": "JSON document — only where Select 4.7 (JSON use rule) allows it",
+            "types": {
+              "mysql": [
+                "JSON"
+              ],
+              "postgresql": [
+                "JSONB",
+                "JSON"
+              ],
+              "sqlite": [
+                "TEXT"
+              ],
+              "transactsql": [
+                "JSON",
+                "NVARCHAR"
+              ],
+              "oraclesql": [
+                "JSON"
+              ],
+              "mariadb": [
+                "JSON"
+              ]
+            }
+          }
+        ]
       }
     },
     {

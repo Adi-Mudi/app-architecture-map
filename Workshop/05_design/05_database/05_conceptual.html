@@ -11,27 +11,28 @@
   <div class="card card-accent-blue" style="margin-bottom:1.25rem;overflow-x:auto;"><div class="pill pill-blue">Reference</div><h4>What each model level holds — and must not hold</h4><table class="layer-table"><thead><tr><th>Item</th><th>Conceptual</th><th>Logical</th><th>Physical</th></tr></thead><tbody><tr class="level-row"><td>Boxes</td><td><strong>Business entities with business names</strong></td><td>Entities become tables; business names kept</td><td>Tables with engine names (Select naming rule)</td></tr><tr class="level-row"><td>Fields in a box</td><td><strong>1 identity field (the DrawDB line anchor) + link fields DrawDB adds</strong></td><td>Every attribute, normalised to 3NF</td><td>Every column, + technical columns by rule</td></tr><tr class="level-row"><td>Relationships</td><td><strong>Verb name, cardinality and optionality on both ends; M:N allowed</strong></td><td>Foreign keys; M:N resolved to a junction table; ON DELETE / ON UPDATE rules</td><td>FOREIGN KEY constraints in DDL; an index on each foreign key</td></tr><tr class="level-row"><td>Identity</td><td><strong>Business identity rule as a sentence</strong></td><td>Primary key + business key as UNIQUE</td><td>Key type (Example: bigint identity, UUIDv7) and constraint names</td></tr><tr class="level-row"><td>Types</td><td><strong>None</strong></td><td>Abstract types: identifier, code, text, amount, date, instant, flag</td><td>Real engine types, length, precision, scale</td></tr><tr class="level-row"><td>Required, defaults, checks</td><td><strong>None</strong></td><td>Required or optional per attribute; check rules listed</td><td>NOT NULL, DEFAULT, CHECK in DDL</td></tr><tr class="level-row"><td>States</td><td><strong>Lifecycle states named in words</strong></td><td>Allowed values as a check rule or code table</td><td>CHECK, enum or lookup table in DDL</td></tr><tr class="level-row"><td>Derived values</td><td><strong>None</strong></td><td>None, unless a denormalisation ADR allows it</td><td>Stored only with that ADR and a refresh rule</td></tr><tr class="level-row"><td>Audit and history</td><td><strong>Time-variant links flagged</strong></td><td>Audit columns and history tables per history level</td><td>Types, triggers or system versioning, retention</td></tr><tr class="level-row"><td>Indexes, partitions, storage</td><td><strong>None</strong></td><td>None</td><td>Each tied to a named query or volume rule</td></tr><tr class="level-row"><td>DrawDB database type</td><td><strong>Generic</strong></td><td>Generic</td><td>The engine from Select 5.1</td></tr></tbody></table><p style="font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;">Basis: DAMA-DMBOK2 ch. 5 data modeling (conceptual = meaning, logical = structure independent of technology, physical = implementation) · Hoberman, Data Modeling Made Simple + Data Model Scorecard · erwin logical vs physical model objects · DrawDB docs (lines start from the key field and add the foreign-key field; Generic diagrams carry fewer types). This page column is in bold.</p></div>
   <!-- level-content:end -->
   <!-- level-format:start -->
-  <div class="card card-accent-green" style="margin-bottom:1.25rem;"><div class="pill pill-green">Format</div><h4>Format — a correct Conceptual DrawDB file and its two lists</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date
+  <div class="card card-accent-blue" style="margin-bottom:1.25rem;"><div class="pill pill-blue">Schema</div><h4>Level schema — checks this file by machine</h4><p style="font-size:.84rem;margin:0;"><code>tools/drawdb/conceptual.schema.json</code> (JSON Schema 2020-12, built on the DrawDB export schema) + <code>tools/drawdb/check_levels.py conceptual</code> for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file. Kit source: <code>Workshop/00_other-repo-tools/drawdb/</code>.</p></div>
+  <div class="card card-accent-green" style="margin-bottom:1.25rem;"><div class="pill pill-green">Format</div><h4>Format — a correct Conceptual DrawDB file and its two lists</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words. Same file: tools/drawdb/examples/conceptual.good.json.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date
 {
   "title": "shop · conceptual · v1.0.0 · 2026-12-09",
-  "database": "generic",
+  "database": "generic",                                                    ← or not set (DrawDB default)
   "tables": [
-    { "name": "Customer", "indices": [],
-      "fields": [ { "name": "customer identity — one per email",              ← 1 identity field, words only
-                    "type": "", "primary": false, "unique": false, "notNull": false,
-                    "increment": false, "default": "", "check": "", "comment": "" } ] },
+    { "name": "Customer", "comment": "", "indices": [],
+      "fields": [ { "name": "customer identity — one per email",          ← 1 identity field, written in words
+                    "type": "", "default": "", "check": "", "comment": "",
+                    "primary": false, "unique": false, "notNull": false, "increment": false } ] },
     { "name": "Order", "indices": [],
       "fields": [ { "name": "order identity — one per order number", ... },
-                  { "name": "placed by customer", ... } ] },                 ← link field DrawDB adds for the line
+                  { "name": "placed by customer", ... } ] },                ← link field: the many end of "places"
     { "name": "Product", "indices": [],
       "fields": [ { "name": "product identity — one per catalogue code", ... } ] }
   ],
   "relationships": [
-    { "name": "places", "cardinality": "one_to_many",                        ← verb + cardinality
-      "startParticipation": "mandatory", "endParticipation": "optional",    ← optionality on both ends
-      "updateConstraint": "No action", "deleteConstraint": "No action" }    ← default kept: decided in Logical
+    { "name": "places", "cardinality": "many_to_one",                       ← verb + cardinality
+      "startParticipation": "mandatory", "endParticipation": "optional",   ← optionality on both ends
+      "updateConstraint": "No action", "deleteConstraint": "No action" }   ← default kept: decided in Logical
   ],
-  "notes": [ { "title": "Legend · conceptual v1.0.0",
+  "notes": [ { "title": "Legend · v1.0.0",
                "content": "Crow's foot. Order contains Product = many-to-many; junction waits for Logical." } ],
   "subjectAreas": [ { "name": "Sales" } ],
   "enums": [], "types": []
@@ -44,21 +45,23 @@ design/db/conceptual — entity definition list (one row per box)
 design/db/conceptual — relationship list (one row per relationship, both readings)
   Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer
   Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box</pre></div>
-  <div class="card" style="margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;"><div class="pill" style="background:#C0392B;color:#fff;">Bad example</div><h4>Bad example — what a Conceptual file must not contain</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Each ✗ mark matches one checkpoint in group 7. One mark = the diagram is not Conceptual yet.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">{
-  "database": "postgresql",                                         ✗ B1 engine type on a conceptual diagram
+  <div class="card" style="margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;"><div class="pill" style="background:#C0392B;color:#fff;">Bad example</div><h4>Bad example — what a Conceptual file must not contain</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Each ✗ mark matches one checkpoint in group 7. One mark = the diagram is not Conceptual yet. Same file: tools/drawdb/examples/conceptual.bad.json.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">{
+  "title": "shop conceptual diagram",                                ✗ title not in the level format (6.1)
+  "database": "&lt;any engine name&gt;",                                   ✗ B1 engine type on a conceptual diagram
   "tables": [
     { "name": "Customer",
       "fields": [
         { "name": "id", "type": "BIGINT", "primary": true },          ✗ B2 surrogate key  ✗ B4 type  ✗ B5 key flag
-        { "name": "email", "type": "VARCHAR(255)", "notNull": true },  ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag
-        { "name": "country", "default": "IN" },                       ✗ B6 default
+        { "name": "email", "type": "VARCHAR", "size": 255,
+          "notNull": true },                                          ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag
+        { "name": "country of residence", "default": "IN" },          ✗ B6 default
         { "name": "created_at" },                                     ✗ B7 audit field
         { "name": "total_spent" },                                    ✗ B8 derived value
-        { "name": "status", "type": "customer_status" },              ✗ B9 status code / enum type
-        { "name": "tags" }                                            ✗ B13 comma-list field ("vip,b2b")
+        { "name": "status" },                                         ✗ B9 status field
+        { "name": "tags" }                                            ✗ B13 list-shaped field ("vip,b2b")
       ],
       "indices": [ { "name": "ix_customer_email" } ] },              ✗ B15 index
-    { "name": "OrderProduct" },                                       ✗ B11 junction box drawn at Conceptual
+    { "name": "OrderProduct", "fields": [ "order link", "product link" ] },   ✗ B11 junction box (only link fields)
     { "name": "DashboardData" }                                       ✗ B14 screen-shaped box
   ],
   "relationships": [
@@ -166,7 +169,7 @@ design/db/conceptual — relationship list (one row per relationship, both readi
       <li><div class="check-icon"></div><div class="check-label"><strong>3.13 &middot; STATES ONLY AS WORDS</strong><div class="sub">Lifecycle states stay as words in the entity definition list (1.13); value lists, enum types and status codes drawn on the diagram = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.14 &middot; FIELD MAPPING DRAWS NOTHING</strong><div class="sub">Mapping a contract or page field to an entity in design/db/coverage/field-mapping.csv adds no field to the Conceptual diagram; mapped fields are drawn first in Logical 2.1 (ISO/IEC/IEEE 29148 traceability · DAMA-DMBOK2).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>3.15 &middot; HELD-BACK LIST KEPT</strong><div class="sub">Detail found early — attributes, derived values, keys, delete rules, types — is written in a held-back list beside the entity definition list with its target level (Logical or Physical); items dropped without a target = 0 (IEEE 828 configuration items).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.16 &middot; LEVEL CONTENT CHECK PASSES</strong><div class="sub">A script reads the Conceptual DrawDB JSON on every pull request that changes design/db/erd/ and reports 0 for fields beyond 3.8, field settings (3.11), engine types, enums and custom types (3.10) and non-default line rules (3.12) (Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>3.16 &middot; LEVEL CONTENT CHECK PASSES</strong><div class="sub">tools/drawdb/check_levels.py conceptual runs on every pull request that changes design/db/erd/ and reports 0 for fields beyond 3.8, field settings (3.11), engine types, enums and custom types (3.10) and non-default line rules (3.12) (Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability).</div></div></li>
     </ul>
   </div>
 
@@ -231,6 +234,7 @@ design/db/conceptual — relationship list (one row per relationship, both readi
       <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; LEGEND NOTE AND SUBJECT AREAS</strong><div class="sub">1 legend note with notation and version; every box sits inside 1 named subject area; boxes outside an area = 0 (Select 6.4 · Select 6.5).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; DEFINITION LIST ROW FORMAT</strong><div class="sub">Each entity row holds name | purpose starting This stores | owner | data category | identity rule | lifecycle states | source requirement ID; empty cells = 0 (DAMA-DMBOK2 · ISO/IEC/IEEE 29148).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; RELATIONSHIP LIST ROW FORMAT</strong><div class="sub">Each relationship row reads Entity (min..max) verb Entity (min..max) followed by both sentences (each A may / must …; each B may / must …); rows without both readings = 0 (Barker ER notation).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.10 &middot; EXPORT PASSES THE CONCEPTUAL SCHEMA</strong><div class="sub">tools/drawdb/check_levels.py conceptual design/db/erd/conceptual.json --glossary &lt;glossary export&gt; exits 0: tools/drawdb/conceptual.schema.json findings = 0 and level findings (fields beyond 1 identity + links, junction boxes, box names outside the glossary) = 0; the kit's self-test passes on the copied version (JSON Schema 2020-12 · DrawDB export schema · Hoberman Data Model Scorecard).</div></div></li>
     </ul>
   </div>
   <div class="card" style="margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;">
