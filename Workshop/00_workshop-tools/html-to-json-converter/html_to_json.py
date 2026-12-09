@@ -7,6 +7,7 @@ You edit only the HTML pages. This tool reads them and writes the same content a
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_other-repo-tools/checklists/implementation/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_other-repo-tools/checklists/testing/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_other-repo-tools/checklists/agents/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> Workshop/00_other-repo-tools/work-order.json (where to start: every work-order card)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if the HTML and the JSON disagree (checkpoint count or folder tree).
 """
@@ -20,6 +21,7 @@ PHASES = {
     "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "05_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
     "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "06_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
     "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "07_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
+    "workorder":    ("work_order.py", {}),
 }
 arg = sys.argv[1] if len(sys.argv) > 1 else ""
 if arg not in list(PHASES) + ["all"]:

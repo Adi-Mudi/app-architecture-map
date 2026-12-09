@@ -1,7 +1,9 @@
 """Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.html -> Workshop/00_other-repo-tools/checklists/<phase>/NN_<tab>.json (one file per tab).
 Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Content comes from the pages.
 Stops if any checkpoint in the HTML is missing from the JSON."""
-import os, re, json, html, collections
+import os, re, json, html, collections, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from work_order import parse as parse_work_order, SCHEMA_DEF as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
 OUT = os.path.join(WS, "00_other-repo-tools", "checklists", PHASE)  # copy-ready project kit
@@ -73,6 +75,8 @@ def read_page(path, label, order):
                           for r in re.findall(r"<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", body, re.S)]
     sb = re.search(r"Standards basis: (.*?)</p>", body, re.S)
     page["standardsBasis"] = [x.strip() for x in txt(sb.group(1)).split(" · ")] if sb else []
+    wo = parse_work_order(t, os.path.relpath(path, ROOT))
+    if wo: page["workOrder"] = wo
     expected = len(re.findall(r'<strong>[0-9]+\.[0-9]+ (?:&middot;|·) ', body))
     assert n == expected, f"{path}: {expected} checkpoints in HTML, {n} read"
     return page, n
@@ -111,6 +115,7 @@ tpl["title"] = f"{PHASE.capitalize()} checklist (one {PHASE.capitalize()} tab)"
 tpl["properties"]["phase"] = {"const": PHASE}
 tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
 tpl["properties"]["tab"]["properties"]["folder"]["pattern"] = "^Workshop/" + PHASE_DIR + "/[0-9]{2}_[a-z-]+$"
+tpl["$defs"]["subtab"]["properties"]["workOrder"] = WORK_ORDER_DEF
 tpl["$defs"]["subtab"]["properties"]["page"]["pattern"] = "^Workshop/" + PHASE_DIR + "/.+\\.html$"
 with open(os.path.join(OUT, "checklist.schema.json"), "w", encoding="utf-8") as fh: json.dump(tpl, fh, indent=2, ensure_ascii=False); fh.write("\n")
 for s, p, n in written: print(f"  {s:26} {p:3} subtabs {n:5} checkpoints")
