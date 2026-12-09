@@ -166,6 +166,12 @@ def main():
             pg += [os.path.join(m.group(1), e[0], f) for f, _ in e[2]] if len(e) == 3 else [os.path.join(m.group(1), e[0])]
         tabs.append((m.group(1), pg))
     lastid = lambda f: (re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ', open(os.path.join(ROOT, f), encoding="utf-8").read()) or [""])[-1]
+    def passlock(f):  # pass 1 (outline) lock: the '… LOCKED' checkpoint in a 'Pass 1 lock' group is a valid work-order gate
+        t = open(os.path.join(ROOT, f), encoding="utf-8").read()
+        for m in re.finditer(r'<div class="pill"[^>]*>([^<]*Pass 1 lock[^<]*)</div>', t):
+            for i, ti in re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ([^<]*)</strong>', t[m.end():t.find("</ul>", m.end())]):
+                if ti.strip().endswith("LOCKED"): return i
+        return None
     WO = re.compile(r'<div class="card card-accent-green work-order" data-work-order="([a-z]+)"[^>]*>(.*?)</tbody></table>', re.S)
     ROWS = re.compile(r'<tr data-step="([0-9]+)" data-ref="([^"]*)" data-gate="([^"]*)">(.*?)</tr>', re.S)
     def cards(f): return [(m.group(1), ROWS.findall(m.group(2)), m.group(2)) for m in WO.finditer(open(os.path.join(ROOT, f), encoding="utf-8").read())]
@@ -182,7 +188,7 @@ def main():
             for n, ref, gate, _ in rows:
                 if not ref: continue
                 if not os.path.exists(os.path.join(ROOT, ref)): add("WORK-ORDER", "error", f, f"step {n}", f"page {ref} does not exist"); continue
-                if gate != lastid(ref): add("WORK-ORDER", "error", f, f"step {n}", f"exit gate {gate} is not the last checkpoint {lastid(ref)} of {ref}: run Workshop/00_workshop-tools/work-order-cards/work_order_cards.py")
+                if gate != lastid(ref) and gate != passlock(ref): add("WORK-ORDER", "error", f, f"step {n}", f"exit gate {gate} is not the last checkpoint {lastid(ref)} of {ref}: run Workshop/00_workshop-tools/work-order-cards/work_order_cards.py")
             vw = re.findall(r"\b(" + VAGUE + r")\b", txt(body), re.I)
             if vw: add("WORK-ORDER", "error", f, sc, "vague word in work order: " + ", ".join(sorted(set(vw))))
             refs = {r[1] for r in rows}

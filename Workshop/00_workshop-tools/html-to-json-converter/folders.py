@@ -91,6 +91,7 @@ design/db/ ; R ; Database design ; closed=true
 design/db/erd/ ; R ; One DrawDB file per model level, built 1 to 3 ; closed=true
 design/db/erd/README.md ; R ; Level map: entity to logical table to physical table
 design/db/coverage/ ; R ; Requirements Coverage ; closed=true
+design/db/locks/ ; R ; Pass 1 (outline) lock records, one per Database subtab ; closed=true
 design/db/governance/ ; R ; Data governance and security ; closed=true
 design/db/operations/ ; R ; Operations and resilience ; closed=true
 design/db/verification/ ; R ; Verification evidence ; closed=true
