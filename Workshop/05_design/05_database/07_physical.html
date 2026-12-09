@@ -10,6 +10,55 @@
   <!-- level-content:start -->
   <div class="card card-accent-blue" style="margin-bottom:1.25rem;overflow-x:auto;"><div class="pill pill-blue">Reference</div><h4>What each model level holds — and must not hold</h4><table class="layer-table"><thead><tr><th>Item</th><th>Conceptual</th><th>Logical</th><th>Physical</th></tr></thead><tbody><tr class="level-row"><td>Boxes</td><td>Business entities with business names</td><td>Entities become tables; business names kept</td><td><strong>Tables with engine names (Select naming rule)</strong></td></tr><tr class="level-row"><td>Fields in a box</td><td>1 identity field (the DrawDB line anchor) + link fields DrawDB adds</td><td>Every attribute, normalised to 3NF</td><td><strong>Every column, + technical columns by rule</strong></td></tr><tr class="level-row"><td>Relationships</td><td>Verb name, cardinality and optionality on both ends; M:N allowed</td><td>Foreign keys; M:N resolved to a junction table; ON DELETE / ON UPDATE rules</td><td><strong>FOREIGN KEY constraints in DDL; an index on each foreign key</strong></td></tr><tr class="level-row"><td>Identity</td><td>Business identity rule as a sentence</td><td>Primary key + business key as UNIQUE</td><td><strong>Key type (Example: bigint identity, UUIDv7) and constraint names</strong></td></tr><tr class="level-row"><td>Types</td><td>None</td><td>Abstract types: identifier, code, text, amount, date, instant, flag</td><td><strong>Real engine types, length, precision, scale</strong></td></tr><tr class="level-row"><td>Required, defaults, checks</td><td>None</td><td>Required or optional per attribute; check rules listed</td><td><strong>NOT NULL, DEFAULT, CHECK in DDL</strong></td></tr><tr class="level-row"><td>States</td><td>Lifecycle states named in words</td><td>Allowed values as a check rule or code table</td><td><strong>CHECK, enum or lookup table in DDL</strong></td></tr><tr class="level-row"><td>Derived values</td><td>None</td><td>None, unless a denormalisation ADR allows it</td><td><strong>Stored only with that ADR and a refresh rule</strong></td></tr><tr class="level-row"><td>Audit and history</td><td>Time-variant links flagged</td><td>Audit columns and history tables per history level</td><td><strong>Types, triggers or system versioning, retention</strong></td></tr><tr class="level-row"><td>Indexes, partitions, storage</td><td>None</td><td>None</td><td><strong>Each tied to a named query or volume rule</strong></td></tr><tr class="level-row"><td>DrawDB database type</td><td>Generic</td><td>Generic</td><td><strong>The engine from Select 5.1</strong></td></tr></tbody></table><p style="font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;">Basis: DAMA-DMBOK2 ch. 5 data modeling (conceptual = meaning, logical = structure independent of technology, physical = implementation) · Hoberman, Data Modeling Made Simple + Data Model Scorecard · erwin logical vs physical model objects · DrawDB docs (lines start from the key field and add the foreign-key field; Generic diagrams carry fewer types). This page column is in bold.</p></div>
   <!-- level-content:end -->
+  <!-- level-format:start -->
+  <div class="card card-accent-green" style="margin-bottom:1.25rem;"><div class="pill pill-green">Format</div><h4>Format — a correct Physical DrawDB file and its index list row</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Generic example (shop). The engine name is an example: use the engine locked in Select 5.1.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">design/db/erd/physical.json              DrawDB export · database: the engine from Select 5.1 · copied from the locked Logical
+{
+  "title": "shop · physical · v1.0.0 · 2026-12-09",
+  "database": "postgresql",                                         ← Example: the engine locked in Select 5.1
+  "tables": [
+    { "name": "customer", "fields": [
+        { "name": "customer_id", "type": "BIGINT", "primary": true, "increment": true, "notNull": true },
+        { "name": "email", "type": "TEXT", "notNull": true },
+        { "name": "created_at", "type": "TIMESTAMPTZ", "notNull": true, "default": "now()" } ],   ← audit column by history rule
+      "indices": [ { "name": "uq_customer_email", "fields": ["email"], "unique": true } ] },
+    { "name": "sales_order", "fields": [
+        { "name": "customer_id", "type": "BIGINT", "notNull": true },
+        { "name": "status", "type": "TEXT", "notNull": true, "check": "status IN ('placed','shipped','closed')" } ],
+      "indices": [ { "name": "ix_sales_order_customer_id", "fields": ["customer_id"], "unique": false } ] },  ← every FK indexed
+    { "name": "order_line", "fields": [
+        { "name": "unit_price_minor", "type": "BIGINT", "notNull": true, "check": "unit_price_minor &gt;= 0" } ] }
+  ],
+  "relationships": [
+    { "name": "fk_sales_order_customer", "deleteConstraint": "Restrict", "updateConstraint": "No action" }
+  ]
+}
+
+design/db/physical — index list row (one per index)
+  name | table | columns | query it serves | unique | partial condition
+  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —</pre></div>
+  <div class="card" style="margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;"><div class="pill" style="background:#C0392B;color:#fff;">Bad example</div><h4>Bad example — what a Physical file must not contain</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Each ✗ mark matches one checkpoint in group 7.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">{
+  "database": "generic",                                        ✗ B1 Generic left on the physical diagram
+  "tables": [
+    { "name": "order",                                          ✗ B13 reserved word as a name
+      "fields": [
+        { "name": "id", "type": "" },                           ✗ B1 empty type
+        { "name": "total", "type": "FLOAT" },                   ✗ B2 binary float for money
+        { "name": "note", "type": "VARCHAR(255)" },             ✗ B3 size by habit
+        { "name": "placed_at", "type": "TIMESTAMP" },           ✗ B4 instant without time zone
+        { "name": "ship_date", "type": "TEXT" },                ✗ B12 date stored as text
+        { "name": "customer_id", "type": "BIGINT" },            ✗ B6 foreign key with no index  ✗ B9 required but nullable
+        { "name": "extra", "type": "JSON" },                    ✗ B14 JSON for filtered fields
+        { "name": "promo_code" } ],                             ✗ B11 column not in Logical
+      "indices": [ { "name": "idx1", "fields": ["note"] } ] },  ✗ B7 index with no named query  ✗ B8 unnamed-by-rule
+    { "name": "order_history" },
+    { "name": "databasechangelog" }                             ✗ B15 tool table drawn by hand
+  ],
+  "relationships": [
+    { "name": "", "startTable": "order_history",                ✗ B8 constraint without a name
+      "deleteConstraint": "Cascade" }                           ✗ B10 cascade wipes history
+  ]
+}                                                               ✗ B5 key style mixed: SERIAL here, UUID elsewhere</pre></div>
+  <!-- level-format:end -->
 
   <div style="overflow-x:auto;margin-bottom:1.25rem;">
     <svg viewBox="0 0 780 110" width="100%" style="max-width:780px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
@@ -162,7 +211,52 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>5.20 &middot; FIXES REDRAWN + UPPER LEVELS SYNCED</strong><div class="sub">Every Physical fix is made in the DrawDB diagram first; Logical and Conceptual diagrams are updated when the change reaches them; all re-exported and the round-trip (5.13&ndash;5.15) re-run (Select diagram sync rule &middot; IEEE 828).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.21 &middot; TYPES MATCH THE INVENTORY</strong><div class="sub">Each column&#8217;s physical type, length, precision, nullability and default equal its element row in <code>data-requirements-inventory.csv</code>; mismatches = 0 (ISO/IEC 11179-3 · ISO/IEC 9075).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.22 &middot; HISTORY AND AUDIT STORAGE DEFINED</strong><div class="sub">History tables or system-versioned tables, the append-only security audit log and their retention jobs are defined for every entity whose history level requires them (SQL:2011 · ISO/IEC 27001:2022 A.8.15 · GDPR Art. 5(1)(e)).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.23 &middot; GATE</strong><div class="sub">Gate: groups 1–5 ticked → open <strong>Data Governance &amp; Security</strong> (then Operations &amp; Resilience, then Migrations). Last ID in this subtab (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 5 — Format check: must include, must not include</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #1F8A5B;background:#E9F6EF;">
+    <div class="pill" style="background:#1F8A5B;color:#fff;">6 · Must include — the file matches the format card</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; FILE, TITLE AND DATABASE TYPE AS IN THE FORMAT</strong><div class="sub">The diagram is saved as design/db/erd/physical.json with title database · physical · vMAJOR.MINOR.PATCH · date and the database set to the engine from Select 5.1; deviations = 0 (Select 6.2 · Select 6.9).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; ENGINE TYPE ON EVERY COLUMN</strong><div class="sub">Every column has a real engine type with length, precision and scale where the domain sets them; empty or Generic types = 0 (Physical 1.6 · Physical 5.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; NOT NULL EQUALS LOGICAL REQUIRED</strong><div class="sub">notNull is true exactly where the Logical dictionary says required yes; mismatches = 0 (Logical 7.8 · DAMA-DMBOK2 physical model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; EVERY CONSTRAINT AND INDEX NAMED BY RULE</strong><div class="sub">Primary, foreign, unique, check and index names follow the Select pk_ / fk_ / uq_ / chk_ / ix_ rule; names outside the rule = 0 (Physical 2.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; EVERY FOREIGN KEY INDEXED</strong><div class="sub">Each foreign-key column has an index entry in its table; unindexed foreign keys = 0 (Physical 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; EVERY INDEX IN THE INDEX LIST</strong><div class="sub">Each index entry has a row in the index list naming the query it serves; indexes without a row = 0 (Physical 3.2 · Physical 5.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; DEFAULTS AND CHECKS IN ENGINE FORM</strong><div class="sub">Every default and check in the diagram is valid engine SQL and appears in the Liquibase-built schema; mismatches = 0 (Physical 2.4 · Physical 5.14).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; COLUMNS RECONCILED WITH LOGICAL</strong><div class="sub">Columns = Logical columns + technical columns named in the level map with their rule; unexplained columns = 0 (Physical 1.20).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; INDEX LIST ROW FORMAT</strong><div class="sub">Each index row holds name | table | columns | query it serves | unique | partial condition; empty cells = 0 (Physical 3.9).</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;">
+    <div class="pill" style="background:#C0392B;color:#fff;">7 · Must not include — no item from the bad example</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; GENERIC OR EMPTY TYPES ABSENT (B1)</strong><div class="sub">Database value Generic or columns with an empty type = 0 (Physical 5.16).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; BINARY FLOAT FOR MONEY ABSENT (B2)</strong><div class="sub">Money columns typed FLOAT, REAL, DOUBLE or the engine money type = 0 (Karwin SQL Antipatterns, Rounding Errors · Physical 1.4).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; HABIT SIZES ABSENT (B3)</strong><div class="sub">Lengths with no domain rule behind them (Example: VARCHAR(255), CHAR(n)) = 0 (Physical 1.3).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; INSTANTS WITHOUT ZONE ABSENT (B4)</strong><div class="sub">Points in time stored in a type without time zone handling = 0 (Physical 1.5 · ISO 8601).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; MIXED KEY STYLES ABSENT (B5)</strong><div class="sub">Key generation styles other than the one locked in Select = 0 (Physical 1.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; UNINDEXED FOREIGN KEYS ABSENT (B6)</strong><div class="sub">Foreign-key columns without an index = 0 (Physical 3.1).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; INDEXES WITHOUT A NAMED QUERY ABSENT (B7)</strong><div class="sub">Indexes not tied to a query in the index list = 0 (Physical 3.2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; UNNAMED OR AUTO-NAMED CONSTRAINTS ABSENT (B8)</strong><div class="sub">Constraints and indexes with empty or generated names (Example: idx1) = 0 (Physical 2.6).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; REQUIRED COLUMNS LEFT NULLABLE ABSENT (B9)</strong><div class="sub">Columns required in Logical but nullable here = 0 (Logical 7.8 · DAMA-DMBOK2 physical model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; CASCADE ON HISTORY AND AUDIT ABSENT (B10)</strong><div class="sub">Cascade delete into history, audit or ledger tables = 0 (Physical 5.22 · ISO/IEC 27001:2022 A.8.15).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.11 &middot; COLUMNS NOT IN LOGICAL ABSENT (B11)</strong><div class="sub">Columns with no Logical column and no technical rule = 0 (Physical 1.20).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.12 &middot; DATES AS TEXT ABSENT (B12)</strong><div class="sub">Dates or instants stored in text columns = 0 (Physical 1.18 · community SQL antipattern lists).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.13 &middot; RESERVED WORDS AS NAMES ABSENT (B13)</strong><div class="sub">Table or column names that are reserved words of the engine (Example: order, user) = 0 (Physical 1.10).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.14 &middot; JSON FOR FILTERED FIELDS ABSENT (B14)</strong><div class="sub">JSON columns holding fields that are filtered, joined or constrained = 0 (Physical 1.9 · Select 4.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.15 &middot; TOOL TABLES DRAWN BY HAND ABSENT (B15)</strong><div class="sub">Tables owned by a tool (Example: databasechangelog) in the diagram = 0 (Physical 5.6).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 6 — Gate</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;">
+    <div class="pill" style="background:#1A1D23;color:#fff;">8 · Gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; GATE</strong><div class="sub">Gate: groups 1–7 ticked → open Data Governance &amp; Security (then Operations &amp; Resilience, then Migrations). Last ID in this subtab (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
     </ul>
   </div>
 

@@ -10,6 +10,64 @@
   <!-- level-content:start -->
   <div class="card card-accent-blue" style="margin-bottom:1.25rem;overflow-x:auto;"><div class="pill pill-blue">Reference</div><h4>What each model level holds — and must not hold</h4><table class="layer-table"><thead><tr><th>Item</th><th>Conceptual</th><th>Logical</th><th>Physical</th></tr></thead><tbody><tr class="level-row"><td>Boxes</td><td><strong>Business entities with business names</strong></td><td>Entities become tables; business names kept</td><td>Tables with engine names (Select naming rule)</td></tr><tr class="level-row"><td>Fields in a box</td><td><strong>1 identity field (the DrawDB line anchor) + link fields DrawDB adds</strong></td><td>Every attribute, normalised to 3NF</td><td>Every column, + technical columns by rule</td></tr><tr class="level-row"><td>Relationships</td><td><strong>Verb name, cardinality and optionality on both ends; M:N allowed</strong></td><td>Foreign keys; M:N resolved to a junction table; ON DELETE / ON UPDATE rules</td><td>FOREIGN KEY constraints in DDL; an index on each foreign key</td></tr><tr class="level-row"><td>Identity</td><td><strong>Business identity rule as a sentence</strong></td><td>Primary key + business key as UNIQUE</td><td>Key type (Example: bigint identity, UUIDv7) and constraint names</td></tr><tr class="level-row"><td>Types</td><td><strong>None</strong></td><td>Abstract types: identifier, code, text, amount, date, instant, flag</td><td>Real engine types, length, precision, scale</td></tr><tr class="level-row"><td>Required, defaults, checks</td><td><strong>None</strong></td><td>Required or optional per attribute; check rules listed</td><td>NOT NULL, DEFAULT, CHECK in DDL</td></tr><tr class="level-row"><td>States</td><td><strong>Lifecycle states named in words</strong></td><td>Allowed values as a check rule or code table</td><td>CHECK, enum or lookup table in DDL</td></tr><tr class="level-row"><td>Derived values</td><td><strong>None</strong></td><td>None, unless a denormalisation ADR allows it</td><td>Stored only with that ADR and a refresh rule</td></tr><tr class="level-row"><td>Audit and history</td><td><strong>Time-variant links flagged</strong></td><td>Audit columns and history tables per history level</td><td>Types, triggers or system versioning, retention</td></tr><tr class="level-row"><td>Indexes, partitions, storage</td><td><strong>None</strong></td><td>None</td><td>Each tied to a named query or volume rule</td></tr><tr class="level-row"><td>DrawDB database type</td><td><strong>Generic</strong></td><td>Generic</td><td>The engine from Select 5.1</td></tr></tbody></table><p style="font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;">Basis: DAMA-DMBOK2 ch. 5 data modeling (conceptual = meaning, logical = structure independent of technology, physical = implementation) · Hoberman, Data Modeling Made Simple + Data Model Scorecard · erwin logical vs physical model objects · DrawDB docs (lines start from the key field and add the foreign-key field; Generic diagrams carry fewer types). This page column is in bold.</p></div>
   <!-- level-content:end -->
+  <!-- level-format:start -->
+  <div class="card card-accent-green" style="margin-bottom:1.25rem;"><div class="pill pill-green">Format</div><h4>Format — a correct Conceptual DrawDB file and its two lists</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date
+{
+  "title": "shop · conceptual · v1.0.0 · 2026-12-09",
+  "database": "generic",
+  "tables": [
+    { "name": "Customer", "indices": [],
+      "fields": [ { "name": "customer identity — one per email",              ← 1 identity field, words only
+                    "type": "", "primary": false, "unique": false, "notNull": false,
+                    "increment": false, "default": "", "check": "", "comment": "" } ] },
+    { "name": "Order", "indices": [],
+      "fields": [ { "name": "order identity — one per order number", ... },
+                  { "name": "placed by customer", ... } ] },                 ← link field DrawDB adds for the line
+    { "name": "Product", "indices": [],
+      "fields": [ { "name": "product identity — one per catalogue code", ... } ] }
+  ],
+  "relationships": [
+    { "name": "places", "cardinality": "one_to_many",                        ← verb + cardinality
+      "startParticipation": "mandatory", "endParticipation": "optional",    ← optionality on both ends
+      "updateConstraint": "No action", "deleteConstraint": "No action" }    ← default kept: decided in Logical
+  ],
+  "notes": [ { "title": "Legend · conceptual v1.0.0",
+               "content": "Crow's foot. Order contains Product = many-to-many; junction waits for Logical." } ],
+  "subjectAreas": [ { "name": "Sales" } ],
+  "enums": [], "types": []
+}
+
+design/db/conceptual — entity definition list (one row per box)
+  Customer | This stores one person who buys. | owner: Sales | category: master | identity: one Customer per email | states: prospect → active → closed | source: REQ-012
+  Order    | This stores one purchase request. | owner: Sales | category: transaction | identity: one Order per order number | states: placed → shipped → closed | source: REQ-020
+
+design/db/conceptual — relationship list (one row per relationship, both readings)
+  Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer
+  Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box</pre></div>
+  <div class="card" style="margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;"><div class="pill" style="background:#C0392B;color:#fff;">Bad example</div><h4>Bad example — what a Conceptual file must not contain</h4><p style="font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;">Each ✗ mark matches one checkpoint in group 7. One mark = the diagram is not Conceptual yet.</p><pre style="font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;">{
+  "database": "postgresql",                                         ✗ B1 engine type on a conceptual diagram
+  "tables": [
+    { "name": "Customer",
+      "fields": [
+        { "name": "id", "type": "BIGINT", "primary": true },          ✗ B2 surrogate key  ✗ B4 type  ✗ B5 key flag
+        { "name": "email", "type": "VARCHAR(255)", "notNull": true },  ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag
+        { "name": "country", "default": "IN" },                       ✗ B6 default
+        { "name": "created_at" },                                     ✗ B7 audit field
+        { "name": "total_spent" },                                    ✗ B8 derived value
+        { "name": "status", "type": "customer_status" },              ✗ B9 status code / enum type
+        { "name": "tags" }                                            ✗ B13 comma-list field ("vip,b2b")
+      ],
+      "indices": [ { "name": "ix_customer_email" } ] },              ✗ B15 index
+    { "name": "OrderProduct" },                                       ✗ B11 junction box drawn at Conceptual
+    { "name": "DashboardData" }                                       ✗ B14 screen-shaped box
+  ],
+  "relationships": [
+    { "name": "has",                                                  ✗ B12 vague line name
+      "deleteConstraint": "Cascade" }                                 ✗ B10 delete rule chosen
+  ],
+  "enums": [ { "name": "customer_status" } ]                          ✗ B9 enum
+}</pre></div>
+  <!-- level-format:end -->
 
   <div style="overflow-x:auto;margin-bottom:1.25rem;">
     <svg viewBox="0 0 720 110" width="100%" style="max-width:720px;display:block;font-family:'Space Grotesk',sans-serif;" xmlns="http://www.w3.org/2000/svg">
@@ -84,7 +142,7 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>2.13 &middot; CHASM TRAP CHECK</strong><div class="sub">Where an optional (zero) link sits on a path, every needed question still has a path; a direct link is added only with a written reason (Connolly &amp; Begg — connection traps).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.14 &middot; ONE-TO-MANY vs MANY-TO-MANY CONFIRMED</strong><div class="sub">Each “many” end is asked both ways with a business person (“can one X have many Y? can one Y have many X?”) — the most common ERD error (Redgate — common ER diagram mistakes).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>2.15 &middot; REDUNDANT LINKS JUSTIFIED</strong><div class="sub">A direct link that repeats a longer path is removed, or kept with a written reason (Connolly &amp; Begg).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.16 &middot; OPTIONALITY WRITTEN FOR EVERY LINE</strong><div class="sub">DrawDB lines carry cardinality only, so the minimum on both ends (0 or 1) of every relationship is written in the relationship list in design/db/conceptual and in the line name; ends without a minimum = 0 (Barker ER notation · DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>2.16 &middot; OPTIONALITY SET ON EVERY LINE</strong><div class="sub">Every DrawDB line has startParticipation and endParticipation set to mandatory or optional, and the relationship list in design/db/conceptual writes the same minimum (0 or 1) on both ends; lines without both = 0 (Barker ER notation · DAMA-DMBOK2 conceptual model).</div></div></li>
     </ul>
   </div>
 
@@ -156,7 +214,52 @@
       <li><div class="check-icon"></div><div class="check-label"><strong>5.10 &middot; STANDARD CODE ENTITIES</strong><div class="sub">Lookup entities for country, currency and language are tied to their code standard (ISO 3166 &middot; ISO 4217 &middot; ISO 639).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.11 &middot; CRUD MATRIX AND STATE MODELS CURRENT</strong><div class="sub">Every entity on the conceptual model has its column in <code>design/db/coverage/crud-matrix.csv</code> with C, R, U, D or a recorded reason, and every status entity has its state model in <code>state-models</code> (Information Engineering CRUD matrix · UML 2.5.1 state machines).</div></div></li>
       <li><div class="check-icon"></div><div class="check-label"><strong>5.12 &middot; CONCEPTUAL GAPS CLOSED</strong><div class="sub">Gaps of type missing entity, wrong cardinality or missing lifecycle in <code>gap-log</code> are closed or waived with owner and expiry before Logical opens (IEEE 828-2012 status accounting · DAMA-DMBOK2).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.13 &middot; GATE</strong><div class="sub">Gate: groups 1–5 all ticked → open <strong>Logical</strong> (tables, keys, ON DELETE, 3NF). Last ID in this subtab (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 5 — Format check: must include, must not include</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #1F8A5B;background:#E9F6EF;">
+    <div class="pill" style="background:#1F8A5B;color:#fff;">6 · Must include — the file matches the format card</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; FILE, TITLE AND DATABASE TYPE AS IN THE FORMAT</strong><div class="sub">The diagram is saved as design/db/erd/conceptual.json with title database · conceptual · vMAJOR.MINOR.PATCH · date and the database set to Generic; deviations = 0 (Select 6.7 · Select 6.9 · DrawDB docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; ONE BOX PER DEFINITION-LIST ROW</strong><div class="sub">Boxes = rows of the entity definition list; each box name is a singular business noun that is an approved glossary term; missing or extra boxes = 0 (DAMA-DMBOK2 · ISO 704:2022).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; IDENTITY FIELD WRITTEN AS A RULE</strong><div class="sub">Each box's identity field states the identity rule in words (Example: customer identity — one per email); boxes whose field is an ID name or a column name = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; LINK FIELDS EQUAL DRAWN LINES</strong><div class="sub">Fields beyond the identity field = the number of lines that end on the box's many side; any other field = 0 (DrawDB docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; EVERY LINE COMPLETE</strong><div class="sub">Every relationship has a verb name, a cardinality and both startParticipation and endParticipation set to mandatory or optional; incomplete lines = 0 (Barker ER notation · DAMA-DMBOK2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.6 &middot; MANY-TO-MANY AS LIST ROW AND NOTE</strong><div class="sub">DrawDB lines cannot be many-to-many, so each M:N is one row in the relationship list and one note on the diagram naming both entities and the verb; junction boxes = 0 (DrawDB docs · DAMA-DMBOK2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.7 &middot; LEGEND NOTE AND SUBJECT AREAS</strong><div class="sub">1 legend note with notation and version; every box sits inside 1 named subject area; boxes outside an area = 0 (Select 6.4 · Select 6.5).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.8 &middot; DEFINITION LIST ROW FORMAT</strong><div class="sub">Each entity row holds name | purpose starting This stores | owner | data category | identity rule | lifecycle states | source requirement ID; empty cells = 0 (DAMA-DMBOK2 · ISO/IEC/IEEE 29148).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>6.9 &middot; RELATIONSHIP LIST ROW FORMAT</strong><div class="sub">Each relationship row reads Entity (min..max) verb Entity (min..max) followed by both sentences (each A may / must …; each B may / must …); rows without both readings = 0 (Barker ER notation).</div></div></li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;">
+    <div class="pill" style="background:#C0392B;color:#fff;">7 · Must not include — no item from the bad example</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; ENGINE DATABASE TYPE ABSENT (B1)</strong><div class="sub">The database value is Generic; an engine name in the file = 0 (DAMA-DMBOK2 conceptual model · DrawDB docs).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; SURROGATE KEY FIELDS ABSENT (B2)</strong><div class="sub">Fields named id or ending in _id, typed by hand = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.3 &middot; DESCRIPTIVE ATTRIBUTES ABSENT (B3)</strong><div class="sub">Attribute fields such as name, email, price, amount, date = 0; they are drawn first in Logical (DAMA-DMBOK2 · community ERD guidance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.4 &middot; TYPES AND SIZES ABSENT (B4)</strong><div class="sub">Fields with a type or size value = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.5 &middot; KEY AND NULL FLAGS ABSENT (B5)</strong><div class="sub">Fields with primary, unique, notNull or increment set to true = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.6 &middot; DEFAULTS AND CHECKS ABSENT (B6)</strong><div class="sub">Fields with a default or check value = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.7 &middot; AUDIT FIELDS ABSENT (B7)</strong><div class="sub">Fields such as created_at, updated_at, deleted_at, version or sync markers = 0 (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.8 &middot; DERIVED VALUES ABSENT (B8)</strong><div class="sub">Totals, counts, averages, ages and computed statuses as fields = 0 (Conceptual 3.3 · DAMA-DMBOK2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.9 &middot; STATUS CODES AND ENUMS ABSENT (B9)</strong><div class="sub">Status fields, enum entries and custom types in the file = 0; states stay as words in the definition list (DAMA-DMBOK2 conceptual model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.10 &middot; DELETE AND UPDATE RULES ABSENT (B10)</strong><div class="sub">Lines with Cascade, Restrict, Set null or Set default = 0 (DAMA-DMBOK2 logical model).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.11 &middot; JUNCTION BOXES ABSENT (B11)</strong><div class="sub">Boxes that only link two other boxes = 0; many-to-many stays as a list row and a note (6.6) (DAMA-DMBOK2 · Logical 4.7).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.12 &middot; VAGUE LINE NAMES ABSENT (B12)</strong><div class="sub">Lines named has, have, related to, links, belongs or left blank = 0 (Barker ER notation · community ERD guidance).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.13 &middot; COMMA-LIST FIELDS ABSENT (B13)</strong><div class="sub">Fields meant to hold several values (tags, phone list) = 0; repeating facts become entities (Codd 1NF · DAMA-DMBOK2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.14 &middot; SCREEN-SHAPED BOXES ABSENT (B14)</strong><div class="sub">Boxes named after a screen, report or API response (Example: DashboardData, HomeScreen) = 0 (Conceptual 1.5 · DAMA-DMBOK2).</div></div></li>
+      <li><div class="check-icon"></div><div class="check-label"><strong>7.15 &middot; INDEXES ABSENT (B15)</strong><div class="sub">Index entries in any table = 0 (DAMA-DMBOK2 physical model).</div></div></li>
+    </ul>
+  </div>
+
+    <div class="section-divider"><span>Level 6 — Gate</span></div>
+
+  <div class="card" style="margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;">
+    <div class="pill" style="background:#1A1D23;color:#fff;">8 · Gate</div>
+    <ul class="check-list" style="margin-top:.75rem;">
+      <li><div class="check-icon"></div><div class="check-label"><strong>8.1 &middot; GATE</strong><div class="sub">Gate: groups 1–7 all ticked → open Logical (tables, keys, ON DELETE, 3NF). Last ID in this subtab (IEEE 1028-2008 exit criteria · Stage-Gate).</div></div></li>
     </ul>
   </div>
 
