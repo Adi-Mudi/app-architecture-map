@@ -1,0 +1,697 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "logical.schema.json",
+  "title": "Logical DrawDB export — level schema",
+  "description": "Logical model: tables, keys, foreign keys, delete rules, a domain in every field comment; technology-independent (Generic types only, no indexes). Built on the DrawDB export schema (src/data/schemas.js). Each rule carries x-mark = the B mark on the map's bad example and x-checkpoint = the map checkpoint.",
+  "x-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "title",
+    "tables",
+    "relationships",
+    "notes",
+    "subjectAreas"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "database": {
+      "type": "string"
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/table"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    },
+    "subjectAreas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "x",
+          "y",
+          "width",
+          "height",
+          "color"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "types": {
+      "type": "array"
+    },
+    "enums": {
+      "type": "array"
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "database": {
+          "const": "generic"
+        }
+      },
+      "x-mark": "B1",
+      "x-checkpoint": "Logical 12.1",
+      "description": "Database Generic (or not set)."
+    },
+    {
+      "properties": {
+        "title": {
+          "pattern": "^.+ · logical · v[0-9]+\\.[0-9]+\\.[0-9]+ · [0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      },
+      "x-mark": "FMT",
+      "x-checkpoint": "Logical 11.1",
+      "description": "Title = database · logical · vMAJOR.MINOR.PATCH · YYYY-MM-DD (Select 2.7)."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "INT",
+                        "SMALLINT",
+                        "BIGINT",
+                        "DECIMAL",
+                        "NUMERIC",
+                        "FLOAT",
+                        "DOUBLE",
+                        "REAL",
+                        "CHAR",
+                        "VARCHAR",
+                        "TEXT",
+                        "TIME",
+                        "TIMESTAMP",
+                        "DATE",
+                        "DATETIME",
+                        "BOOLEAN",
+                        "BINARY",
+                        "VARBINARY",
+                        "BLOB",
+                        "CLOB",
+                        "JSON",
+                        "UUID",
+                        "ENUM",
+                        "SET"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B2",
+      "x-checkpoint": "Logical 12.2",
+      "description": "Types from DrawDB's Generic list only (engine-only types such as SERIAL, JSONB, NVARCHAR, VARCHAR2, TINYINT, MONEY fail)."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "size": {
+                      "not": {
+                        "enum": [
+                          "255",
+                          255
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B3",
+      "x-checkpoint": "Logical 12.3",
+      "description": "No size 255 by habit."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "indices": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B4",
+      "x-checkpoint": "Logical 12.4",
+      "description": "Indexes 0."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "contains": {
+                  "properties": {
+                    "primary": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "primary"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B5",
+      "x-checkpoint": "Logical 12.5",
+      "description": "Every table has a primary field."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "pattern": "^(?!.*[a-z]_?[0-9]+$).+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B9",
+      "x-checkpoint": "Logical 12.9",
+      "description": "No numbered field sets (phone1, phone_2)."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "allOf": [
+                    {
+                      "properties": {
+                        "name": {
+                          "pattern": "^(?!.*(?i:_list|_csv|_ids|tags|list)$).+$"
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "JSON"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "comment": {
+                            "pattern": "^domain: document\\b"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B10",
+      "x-checkpoint": "Logical 12.10",
+      "description": "No list fields; JSON only on domain: document."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "pattern": "^(?!(?i:total|sum|count|avg|average|lifetime|computed|calc)[_ ])(?!.*[_ ](?i:total|sum|count|avg|average)$).+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B11",
+      "x-checkpoint": "Logical 12.11",
+      "description": "No derived-value names (a stored total needs its ADR and a domain comment naming it)."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "name": {
+                "pattern": "^(?!.*(?i:eav|entity_attribute_value|attribute_value|key_value)).+$"
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B12",
+      "x-checkpoint": "Logical 12.12",
+      "description": "No entity-attribute-value tables."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "comment": {
+                      "pattern": "^domain: (identifier|code|text|amount|decimal|count|date|instant|boolean|binary|document)\\b"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B14",
+      "x-checkpoint": "Logical 12.14",
+      "description": "Every field comment starts with domain: and one of the domains."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "comment": {
+                "pattern": "^(entity|junction|subtype|history|reference|singleton): .+"
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B15",
+      "x-checkpoint": "Logical 12.15 · 11.2",
+      "description": "Every table comment names its source: entity: / junction: / subtype: / history: / reference:."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "name": {
+                "pattern": "^(?!(?i:databasechangelog|databasechangeloglock|flyway_schema_history|schema_migrations|schema_version|__efmigrationshistory|knex_migrations|alembic_version|django_migrations|ar_internal_metadata)$).+$"
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "B16",
+      "x-checkpoint": "Logical 12.16",
+      "description": "No tool or system tables."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "name": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "fields": {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "FMT",
+      "x-checkpoint": "Logical 6.17",
+      "description": "Table and column names in snake_case."
+    },
+    {
+      "properties": {
+        "relationships": {
+          "items": {
+            "properties": {
+              "name": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "FMT",
+      "x-checkpoint": "Logical 11.6",
+      "description": "Every line has a name."
+    },
+    {
+      "properties": {
+        "tables": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "required": [
+                    "notNull"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "FMT",
+      "x-checkpoint": "Logical 11.8",
+      "description": "notNull set on every field."
+    },
+    {
+      "properties": {
+        "notes": {
+          "contains": {
+            "properties": {
+              "title": {
+                "pattern": "^Legend"
+              }
+            }
+          }
+        }
+      },
+      "x-mark": "FMT",
+      "x-checkpoint": "",
+      "description": "At least 1 note whose title starts with Legend (Select 2.5)."
+    },
+    {
+      "properties": {
+        "subjectAreas": {
+          "minItems": 1
+        }
+      },
+      "x-mark": "FMT",
+      "x-checkpoint": "",
+      "description": "At least 1 subject area (Select 2.4)."
+    }
+  ],
+  "$defs": {
+    "field": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "default",
+        "check",
+        "primary",
+        "unique",
+        "increment",
+        "comment"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "default": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "check": {
+          "type": "string"
+        },
+        "primary": {
+          "type": "boolean"
+        },
+        "unique": {
+          "type": "boolean"
+        },
+        "notNull": {
+          "type": "boolean"
+        },
+        "increment": {
+          "type": "boolean"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "size": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "index": {
+      "type": "object",
+      "required": [
+        "name",
+        "unique",
+        "fields"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "unique": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "x",
+        "y",
+        "fields",
+        "comment",
+        "indices",
+        "color"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "comment": {
+          "type": "string"
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/index"
+          }
+        },
+        "uniqueConstraints": {
+          "type": "array"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": [
+        "startTableId",
+        "startFieldId",
+        "endTableId",
+        "endFieldId",
+        "name",
+        "cardinality",
+        "updateConstraint",
+        "deleteConstraint",
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "startTableId": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "startFieldId": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "endTableId": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "endFieldId": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "cardinality": {
+          "enum": [
+            "one_to_one",
+            "one_to_many",
+            "many_to_one"
+          ]
+        },
+        "updateConstraint": {
+          "enum": [
+            "No action",
+            "Restrict",
+            "Cascade",
+            "Set null",
+            "Set default"
+          ]
+        },
+        "deleteConstraint": {
+          "enum": [
+            "No action",
+            "Restrict",
+            "Cascade",
+            "Set null",
+            "Set default"
+          ]
+        },
+        "startParticipation": {
+          "enum": [
+            "mandatory",
+            "optional"
+          ]
+        },
+        "endParticipation": {
+          "enum": [
+            "mandatory",
+            "optional"
+          ]
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "id",
+        "x",
+        "y",
+        "title",
+        "content",
+        "color",
+        "height"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

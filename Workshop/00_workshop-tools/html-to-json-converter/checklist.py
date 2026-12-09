@@ -35,6 +35,46 @@ PILL = re.compile(r'<div class="pill"[^>]*>\s*([0-9]+) (?:&middot;|·) (.*?)</di
                   r'|<div class="section-divider dg-[a-z]+"[^>]*>\s*<span[^>]*>([0-9]+) (?:&middot;|·) (.*?)</span>', re.S)
 CP = re.compile(r'<li>(?:(?!</li>).)*?<strong>([0-9]+\.[0-9]+) (?:&middot;|·) (.*?)</strong>(.*?)</li>', re.S)
 
+def read_model_levels(body):
+    """Database model pages: level table (what each level holds) + Format / Bad example cards."""
+    out = {}
+    lc = re.search(r"<!-- level-content:start -->(.*?)<!-- level-content:end -->", body, re.S)
+    if lc:
+        head = [txt(h) for h in re.findall(r"<th>(.*?)</th>", lc.group(1), re.S)]
+        out["levelTable"] = [dict(zip([h[0].lower() + h[1:] for h in head], map(txt, re.findall(r"<td>(.*?)</td>", r, re.S))))
+                             for r in re.findall(r'<tr class="level-row">(.*?)</tr>', lc.group(1), re.S)]
+    lf = re.search(r"<!-- level-format:start -->(.*?)<!-- level-format:end -->", body, re.S)
+    if lf:
+        for kind, key in (("Format", "format"), ("Bad example", "badExample")):
+            m = re.search(r'<div class="pill[^"]*"[^>]*>' + kind + r'</div><h4>(.*?)</h4><p[^>]*>(.*?)</p><pre[^>]*>(.*?)</pre>', lf.group(1), re.S)
+            if m: out[key] = {"title": txt(m.group(1)), "lead": txt(m.group(2)), "text": html.unescape(m.group(3))}
+        sc = re.search(r'<div class="pill[^"]*"[^>]*>Schema</div><h4>.*?</h4><p[^>]*>(.*?)</p>', lf.group(1), re.S)
+        if sc: out["schema"] = txt(sc.group(1))
+        et = re.search(r'<table class="layer-table engine-types"><thead><tr>(.*?)</tr></thead><tbody>(.*?)</tbody>', lf.group(1), re.S)
+        if et:
+            engines = [txt(h) for h in re.findall(r"<th>(.*?)</th>", et.group(1), re.S)][1:]
+            out["engineTypes"] = []
+            for r in re.findall(r'<tr class="level-row">(.*?)</tr>', et.group(2), re.S):
+                c = [txt(x) for x in re.findall(r"<td>(.*?)</td>", r, re.S)]
+                dom, _, meaning = c[0].partition(" — ")
+                out["engineTypes"].append({"domain": dom, "meaning": meaning, "types": {e: v.split(" · ") for e, v in zip(engines, c[1:])}})
+        if "badExample" in out:
+            out["badExample"]["marks"] = sorted(set(re.findall(r"B[0-9]+", out["badExample"]["text"])), key=lambda x: int(x[1:]))
+    return out
+
+MODEL_LEVELS_DEF = {"type": "object", "additionalProperties": False,
+    "description": "Database model pages only: what each level holds, a correct file (format) and a wrong one (bad example, marks B1..Bn match the must-not-include checkpoints).",
+    "properties": {
+        "levelTable": {"type": "array", "items": {"type": "object", "additionalProperties": {"type": "string"}}},
+        "schema": {"type": "string"},
+        "engineTypes": {"type": "array", "items": {"type": "object", "required": ["domain", "meaning", "types"],
+            "properties": {"domain": {"type": "string"}, "meaning": {"type": "string"},
+                           "types": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}}}},
+        "format": {"$ref": "#/$defs/example"}, "badExample": {"$ref": "#/$defs/example"}}}
+EXAMPLE_DEF = {"type": "object", "required": ["title", "lead", "text"], "additionalProperties": False,
+    "properties": {"title": {"type": "string"}, "lead": {"type": "string"}, "text": {"type": "string"},
+                   "marks": {"type": "array", "items": {"type": "string", "pattern": "^B[0-9]+$"}}}}
+
 def read_page(path, label, order):
     t = open(path, encoding="utf-8").read()
     body = t[t.index("<section"):t.rindex("</section>")]
@@ -77,8 +117,18 @@ def read_page(path, label, order):
     page["standardsBasis"] = [x.strip() for x in txt(sb.group(1)).split(" · ")] if sb else []
     wo = parse_work_order(t, os.path.relpath(path, ROOT))
     if wo: page["workOrder"] = wo
+    ml = read_model_levels(body)
+    if ml: page["modelLevels"] = ml
     expected = len(re.findall(r'<strong>[0-9]+\.[0-9]+ (?:&middot;|·) ', body))
     assert n == expected, f"{path}: {expected} checkpoints in HTML, {n} read"
+    if "engineTypes" in page.get("modelLevels", {}):
+        kit = json.load(open(os.path.join(WS, "00_other-repo-tools", "drawdb", "engine-types.json"), encoding="utf-8"))
+        want = [{"domain": d["domain"], "meaning": d["meaning"], "types": {e: kit["engines"][e]["typesPerDomain"][d["domain"]] for e in kit["engines"]}} for d in kit["domains"]]
+        assert page["modelLevels"]["engineTypes"] == want, f"{path}: engine table differs from 00_other-repo-tools/drawdb/engine-types.json — re-run the page update"
+    if "badExample" in page.get("modelLevels", {}):
+        titles = " ".join(c["title"] for L in page["levels"] for G in L["groups"] for c in G["checkpoints"])
+        missing = [b for b in page["modelLevels"]["badExample"]["marks"] if f"({b})" not in titles]
+        assert not missing, f"{path}: bad-example marks with no must-not-include checkpoint: {missing}"
     return page, n
 
 os.makedirs(OUT, exist_ok=True)
@@ -116,6 +166,8 @@ tpl["properties"]["phase"] = {"const": PHASE}
 tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
 tpl["properties"]["tab"]["properties"]["folder"]["pattern"] = "^Workshop/" + PHASE_DIR + "/[0-9]{2}_[a-z-]+$"
 tpl["$defs"]["subtab"]["properties"]["workOrder"] = WORK_ORDER_DEF
+tpl["$defs"]["subtab"]["properties"]["modelLevels"] = MODEL_LEVELS_DEF
+tpl["$defs"]["example"] = EXAMPLE_DEF
 tpl["$defs"]["subtab"]["properties"]["page"]["pattern"] = "^Workshop/" + PHASE_DIR + "/.+\\.html$"
 with open(os.path.join(OUT, "checklist.schema.json"), "w", encoding="utf-8") as fh: json.dump(tpl, fh, indent=2, ensure_ascii=False); fh.write("\n")
 for s, p, n in written: print(f"  {s:26} {p:3} subtabs {n:5} checkpoints")
