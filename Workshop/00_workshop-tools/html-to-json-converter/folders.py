@@ -109,6 +109,7 @@ contracts/asyncapi.yaml ; C:the system has asynchronous events ; Events (AsyncAP
 contracts/shared/ ; O ; Common types reused by 2 or more contracts
 contracts/.spectral.yaml ; R ; Style ruleset
 contracts/execution/ ; R ; Contract Build records ; closed=true
+contracts/locks/ ; R ; Pass 1 (outline) lock records, one per contract stage ; closed=true
 contracts/adr/ ; R ; Contract decisions
 contracts/CHANGELOG.md ; R ; Contract changes
 observability/slo/ ; R ; OpenSLO documents ; closed=true
