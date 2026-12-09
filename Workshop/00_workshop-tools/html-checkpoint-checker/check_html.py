@@ -19,6 +19,9 @@ Rules (id · severity · what it checks):
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; traceability matrix stays .csv)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
+  WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
+                          work-order card: steps 1..n, every tab / subtab of its scope covered, each exit gate ID = the last
+                          checkpoint ID of its page, no vague word (ETVX entry-task-verification-exit · ISO/IEC/IEEE 24774)
 """
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
@@ -153,6 +156,45 @@ def main():
         if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
         hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
+    # WORK-ORDER
+    shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
+    primary = re.findall(r'\{ id: "[^"]+", label: "[^"]+", path: "(Workshop/[^"]+\.html)" \}', shell)
+    tabs = []
+    for m in re.finditer(r'dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', shell):
+        pg = []
+        for e in json.loads(m.group(2)):
+            pg += [os.path.join(m.group(1), e[0], f) for f, _ in e[2]] if len(e) == 3 else [os.path.join(m.group(1), e[0])]
+        tabs.append((m.group(1), pg))
+    lastid = lambda f: (re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ', open(os.path.join(ROOT, f), encoding="utf-8").read()) or [""])[-1]
+    WO = re.compile(r'<div class="card card-accent-green work-order" data-work-order="([a-z]+)"[^>]*>(.*?)</tbody></table>', re.S)
+    ROWS = re.compile(r'<tr data-step="([0-9]+)" data-ref="([^"]*)" data-gate="([^"]*)">(.*?)</tr>', re.S)
+    def cards(f): return [(m.group(1), ROWS.findall(m.group(2)), m.group(2)) for m in WO.finditer(open(os.path.join(ROOT, f), encoding="utf-8").read())]
+    expected = {}
+    for f in primary: expected.setdefault(f, set()).add("phase" if "/01_overview/01_overall-flow/" not in f else "map")
+    for d, pg in tabs:
+        if len(pg) > 1: expected.setdefault(pg[0], set()).add("tab")
+    for f, scopes in sorted(expected.items()):
+        if only and not f.startswith(f"Workshop/{only}/"): continue
+        cs = cards(f); got = {c[0] for c in cs}
+        for sc in sorted(scopes - got): add("WORK-ORDER", "error", f, "-", f"no '{sc}' work-order card (where to start, steps in order)")
+        for sc, rows, body in cs:
+            if [int(r[0]) for r in rows] != list(range(1, len(rows) + 1)): add("WORK-ORDER", "error", f, sc, "steps are not numbered 1..n")
+            for n, ref, gate, _ in rows:
+                if not ref: continue
+                if not os.path.exists(os.path.join(ROOT, ref)): add("WORK-ORDER", "error", f, f"step {n}", f"page {ref} does not exist"); continue
+                if gate != lastid(ref): add("WORK-ORDER", "error", f, f"step {n}", f"exit gate {gate} is not the last checkpoint {lastid(ref)} of {ref}: run Workshop/00_workshop-tools/work-order-cards/work_order_cards.py")
+            vw = re.findall(r"\b(" + VAGUE + r")\b", txt(body), re.I)
+            if vw: add("WORK-ORDER", "error", f, sc, "vague word in work order: " + ", ".join(sorted(set(vw))))
+            refs = {r[1] for r in rows}
+            if sc == "tab":
+                pg = next(p for d, p in tabs if p[0] == f)
+                for x in pg:
+                    if x not in refs: add("WORK-ORDER", "error", f, "tab", f"subtab {x} is not a step")
+            if sc == "phase":
+                ph = f.split("/")[1]
+                for d, pg in tabs:
+                    if d.startswith(f"Workshop/{ph}/") and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
+                        add("WORK-ORDER", "error", f, "phase", f"tab {d} is not a step")
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
     by_phase = collections.defaultdict(collections.Counter)
     for f in findings: by_phase[f["page"].split("/")[1]][f["rule"]] += 1

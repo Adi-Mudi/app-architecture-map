@@ -375,6 +375,10 @@ def read_tab(path):
                          for r in re.findall(r"<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", t)]
     sb = re.search(r"Standards basis: (.*?)</p>", t)
     tab["standardsBasis"] = [x.strip() for x in _txt(sb.group(1)).split(" · ")] if sb else []
+    import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from work_order import parse as _wo
+    wo = _wo(t, tab["page"])
+    if wo: tab["workOrder"] = wo
     return tab
 tabs = [read_tab(p) for p in sorted(_g.glob(os.path.join(PAGES, "[0-9][0-9]_*", "01_*.html")))]
 cps = [c for tb in tabs for L in tb["levels"] for G in L["groups"] for c in G["checkpoints"]]
