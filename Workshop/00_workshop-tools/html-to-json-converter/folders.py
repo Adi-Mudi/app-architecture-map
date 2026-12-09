@@ -97,6 +97,7 @@ design/db/operations/ ; R ; Operations and resilience ; closed=true
 design/db/verification/ ; R ; Verification evidence ; closed=true
 design/db/adr/ ; R ; Database decisions ; closed=true
 design/backend/ ; R ; Back End design ; closed=true
+design/backend/locks/ ; R ; Pass 1 (outline) lock records, one per two-pass Back End subtab ; closed=true
 design/security/ ; R ; Security design ; closed=true
 design/integration/ ; R ; Integration design ; closed=true
 design/integration/fixtures/{provider}/ ; C:the project has third-party integrations ; Recorded provider fixtures ; repeat=true
