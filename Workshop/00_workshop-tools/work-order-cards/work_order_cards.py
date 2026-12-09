@@ -220,6 +220,20 @@ for phase in ["agents", "requirements", "design", "implementation", "testing"]:
             rows += [("Governance & Evolution", pg["Governance & Evolution"], ONCE, None, ""), ("Contract Lock", pg["Contract Lock"], ONCE, None, "")]
             card(host, "tab", "Where to start — Contract work order: every stage's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
+        if t["label"] == "Back End":
+            pg = dict((l, p) for p, l in t["pages"])
+            two = [k for k in pg if k not in ("Overview", "Inputs", "Output & gate")]
+            hl = {k: v for k, v in zip(two, ["layer count, rules and slices", "scope, consumers, style and resource outline",
+                  "transaction, concurrency, query and cache strategy", "async inventory, tool and queues", "auth method and authorisation model",
+                  "integration inventory and ownership", "error model and logging standard", "configuration and process model"])}
+            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, "")]
+            for k, st in enumerate(two):
+                rows.append((f"{st} — pass 1: {hl[st]}", pg[st], ONCE, "Step 2 exit ticked" if k == 0 else None, "", 1))
+            for k, st in enumerate(two):
+                rows.append((f"{st} — pass 2: detailed design", pg[st], ONCE, f"Step {2 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
+            rows.append(("Output & gate", pg["Output & gate"], ONCE, None, ""))
+            card(host, "tab", "Where to start — Back End work order: every subtab's pass 1 (outline design) is locked before any pass 2 (detailed design) starts (work order differs from subtab order)",
+                 "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "Build Gate":
             ov = {"Definition of Done": (FEAT, None), "Feature evidence": (FEAT, None), "Implementation Exit Gate": (REL, "Step 2 exit ticked for every feature in the release")}
         if t["label"] == "Mistakes & Guards":
