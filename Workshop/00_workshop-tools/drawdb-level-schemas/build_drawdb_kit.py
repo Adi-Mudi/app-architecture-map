@@ -13,7 +13,7 @@ TYPES = SRC["types"]
 VER = "1.0.0"
 os.makedirs(os.path.join(OUT, "examples"), exist_ok=True)
 
-# ---------------------------------------------------------------- domains (Logical 5.4) and engine types per domain
+# ---------------------------------------------------------------- domains (Logical 6.4) and engine types per domain
 DOMAINS = ["identifier", "code", "text", "amount", "decimal", "count", "date", "instant", "boolean", "binary", "document"]
 DOMAIN_TEXT = {
     "identifier": "surrogate or business key value",
@@ -157,27 +157,27 @@ conceptual = mk("Conceptual DrawDB export — level schema", "conceptual",
 
 logical = mk("Logical DrawDB export — level schema", "logical",
   "Logical model: tables, keys, foreign keys, delete rules, a domain in every field comment; technology-independent (Generic types only, no indexes).", [
-  R("B1", "Logical 9.1", "Database Generic (or not set).", GENERIC_DB),
-  title_rule("logical", "Logical 8.1"),
-  R("B2", "Logical 9.2", "Types from DrawDB's Generic list only (engine-only types such as SERIAL, JSONB, NVARCHAR, VARCHAR2, TINYINT, MONEY fail).",
+  R("B1", "Logical 12.1", "Database Generic (or not set).", GENERIC_DB),
+  title_rule("logical", "Logical 11.1"),
+  R("B2", "Logical 12.2", "Types from DrawDB's Generic list only (engine-only types such as SERIAL, JSONB, NVARCHAR, VARCHAR2, TINYINT, MONEY fail).",
     each_field({"properties": {"type": {"enum": [t for t in TYPES["generic"] if t not in ("NUMBER", "VARCHAR2", "NCLOB")]}}})),
-  R("B3", "Logical 9.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
-  R("B4", "Logical 9.4", "Indexes 0.", each_table({"properties": {"indices": {"maxItems": 0}}})),
-  R("B5", "Logical 9.5", "Every table has a primary field.", each_table({"properties": {"fields": {"contains": {"properties": {"primary": {"const": True}}, "required": ["primary"]}}}})),
-  R("B9", "Logical 9.9", "No numbered field sets (phone1, phone_2).", each_field({"properties": {"name": {"pattern": REPEAT}}})),
-  R("B10", "Logical 9.10", "No list fields; JSON only on domain: document.",
+  R("B3", "Logical 12.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
+  R("B4", "Logical 12.4", "Indexes 0.", each_table({"properties": {"indices": {"maxItems": 0}}})),
+  R("B5", "Logical 12.5", "Every table has a primary field.", each_table({"properties": {"fields": {"contains": {"properties": {"primary": {"const": True}}, "required": ["primary"]}}}})),
+  R("B9", "Logical 12.9", "No numbered field sets (phone1, phone_2).", each_field({"properties": {"name": {"pattern": REPEAT}}})),
+  R("B10", "Logical 12.10", "No list fields; JSON only on domain: document.",
     each_field({"allOf": [{"properties": {"name": {"pattern": LISTY}}},
                           {"if": {"properties": {"type": {"const": "JSON"}}}, "then": {"properties": {"comment": {"pattern": "^domain: document\\b"}}}}]})),
-  R("B11", "Logical 9.11", "No derived-value names (a stored total needs its ADR and a domain comment naming it).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
-  R("B12", "Logical 9.12", "No entity-attribute-value tables.", each_table({"properties": {"name": {"pattern": "^(?!.*(?i:eav|entity_attribute_value|attribute_value|key_value)).+$"}}})),
-  R("B14", "Logical 9.14", "Every field comment starts with domain: and one of the domains.", each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
-  R("B15", "Logical 9.15 · 8.2", "Every table comment names its source: entity: / junction: / subtype: / history: / reference:.",
+  R("B11", "Logical 12.11", "No derived-value names (a stored total needs its ADR and a domain comment naming it).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
+  R("B12", "Logical 12.12", "No entity-attribute-value tables.", each_table({"properties": {"name": {"pattern": "^(?!.*(?i:eav|entity_attribute_value|attribute_value|key_value)).+$"}}})),
+  R("B14", "Logical 12.14", "Every field comment starts with domain: and one of the domains.", each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
+  R("B15", "Logical 12.15 · 11.2", "Every table comment names its source: entity: / junction: / subtype: / history: / reference:.",
     each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
-  R("B16", "Logical 9.16", "No tool or system tables.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
-  R("FMT", "Logical 5.17", "Table and column names in snake_case.",
+  R("B16", "Logical 12.16", "No tool or system tables.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
+  R("FMT", "Logical 6.17", "Table and column names in snake_case.",
     each_table({"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}, "fields": {"items": {"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}}}}}})),
-  R("FMT", "Logical 8.6", "Every line has a name.", each_rel({"properties": {"name": {"minLength": 1}}})),
-  R("FMT", "Logical 8.8", "notNull set on every field.", each_field({"required": ["notNull"]})),
+  R("FMT", "Logical 11.6", "Every line has a name.", each_rel({"properties": {"name": {"minLength": 1}}})),
+  R("FMT", "Logical 11.8", "notNull set on every field.", each_field({"required": ["notNull"]})),
   LEGEND, AREAS])
 
 SQL_RESERVED = sorted(set("""all alter and any as asc between both by case cast check column constraint create cross current current_date current_time
@@ -189,23 +189,23 @@ engine_if = [{"if": {"properties": {"database": {"const": e}}, "required": ["dat
               "then": each_field({"properties": {"type": {"enum": TYPES[e]}}})} for e in ENGINES]
 physical = mk("Physical DrawDB export — level schema", "physical",
   "Physical model: the engine locked in Select 8.1 (any DrawDB engine), engine types from that engine's DrawDB list, named constraints and indexes, the domain kept in every field comment.", [
-  R("B1", "Physical 8.1", "Database set to a DrawDB engine (not Generic); every field typed from that engine's DrawDB list.",
+  R("B1", "Physical 10.1", "Database set to a DrawDB engine (not Generic); every field typed from that engine's DrawDB list.",
     {"required": ["database"], "properties": {"database": {"enum": ENGINES}}, "allOf": engine_if + [each_field({"properties": {"type": {"minLength": 1}}})]}),
-  title_rule("physical", "Physical 7.1"),
-  R("B3", "Physical 8.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
-  R("B8", "Physical 8.8 · 7.4", "Index names ix_ / uq_; line names fk_ (constraint names from the Select rule).",
+  title_rule("physical", "Physical 9.1"),
+  R("B3", "Physical 10.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
+  R("B8", "Physical 10.8 · 9.4", "Index names ix_ / uq_; line names fk_ (constraint names from the Select rule).",
     {**each_table({"properties": {"indices": {"items": {"properties": {"name": {"pattern": "^(ix|uq)_[a-z0-9_]+$"}}}}}}),
      **each_rel({"properties": {"name": {"pattern": "^fk_[a-z0-9_]+$"}}})}),
-  R("B13", "Physical 8.13", "No SQL reserved word (ISO/IEC 9075) as a table or column name.",
+  R("B13", "Physical 10.13", "No SQL reserved word (ISO/IEC 9075) as a table or column name.",
     each_table({"properties": {"name": {"not": {"enum": SQL_RESERVED}}, "fields": {"items": {"properties": {"name": {"not": {"enum": SQL_RESERVED}}}}}}})),
-  R("B14", "Physical 8.14", "JSON-type columns only on domain: document.",
+  R("B14", "Physical 10.14", "JSON-type columns only on domain: document.",
     each_field({"if": {"properties": {"type": {"enum": ["JSON", "JSONB"]}}}, "then": {"properties": {"comment": {"pattern": "^domain: document\\b"}}}})),
-  R("B15", "Physical 8.15", "No tool tables drawn by hand.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
-  R("FMT", "Physical 7.2 · 7.8", "Domain kept in every field comment (copied from Logical) so types can be checked per domain.",
+  R("B15", "Physical 10.15", "No tool tables drawn by hand.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
+  R("FMT", "Physical 9.2 · 9.8", "Domain kept in every field comment (copied from Logical) so types can be checked per domain.",
     each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
-  R("FMT", "Physical 7.8", "Table comment kept from Logical (entity: / junction: / …).", each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
-  R("FMT", "Physical 7.3", "notNull set on every field.", each_field({"required": ["notNull"]})),
-  R("FMT", "Physical 7.4", "Table and column names in snake_case.",
+  R("FMT", "Physical 9.8", "Table comment kept from Logical (entity: / junction: / …).", each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
+  R("FMT", "Physical 9.3", "notNull set on every field.", each_field({"required": ["notNull"]})),
+  R("FMT", "Physical 9.4", "Table and column names in snake_case.",
     each_table({"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}, "fields": {"items": {"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}}}}}})),
   LEGEND, AREAS])
 

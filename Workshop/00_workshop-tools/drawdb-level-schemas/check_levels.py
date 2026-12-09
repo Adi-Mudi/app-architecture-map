@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Level content check for DrawDB exports (Conceptual 6.16 · Logical 5.19 · Physical 1.21).
+"""Level content check for DrawDB exports (Conceptual 6.16 · Logical 6.19 · Physical 2.21).
 
   check_levels.py conceptual design/db/erd/conceptual.json [--glossary g.json]
   check_levels.py logical    design/db/erd/logical.json  --against design/db/erd/conceptual.json [--glossary g.json]
@@ -75,22 +75,22 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
             pk = [f for f in t["fields"] if f.get("primary")]
             if level == "logical" and kind == "singleton":
                 if not any(f.get("check") for f in pk):
-                    out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 4.2)"))
+                    out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 5.2)"))
             elif level == "logical" and kind != "junction" and pk:
                 if not any(f.get("unique") and not f.get("primary") for f in t["fields"]) and not t.get("uniqueConstraints"):
-                    out.append(("B6", t["name"], "only the primary key is unique: business key not UNIQUE (Logical 9.6)"))
+                    out.append(("B6", t["name"], "only the primary key is unique: business key not UNIQUE (Logical 12.6)"))
             if level == "logical" and pass_ == "outline":
                 keyish = {x for u in (t.get("uniqueConstraints") or []) for x in u.get("fields", [])}
                 for f in t["fields"]:
                     if not (f.get("primary") or f.get("unique") or f["name"] in keyish or f["id"] in link.get(t["id"], set())):
-                        out.append(("PASS", f"{t['name']}.{f['name']}", "non-key column in the key-based pass; it belongs to pass 2 (Logical 4.1)"))
+                        out.append(("PASS", f"{t['name']}.{f['name']}", "non-key column in the key-based pass; it belongs to pass 2 (Logical 5.1)"))
             if level == "physical" and pass_ == "outline":
                 for i in t.get("indices", []):
                     if i.get("name", "").startswith("ix_"):
-                        out.append(("PASS", f"{t['name']}.{i['name']}", "tuning index in the transformation pass; it belongs to pass 2 (Physical 3.1)"))
+                        out.append(("PASS", f"{t['name']}.{i['name']}", "tuning index in the transformation pass; it belongs to pass 2 (Physical 4.1)"))
             for f in t["fields"]:
                 if f["name"].endswith("_id") and not f.get("primary") and f["id"] not in link.get(t["id"], set()):
-                    out.append(("B7", f"{t['name']}.{f['name']}", "foreign-key-named field with no relationship line (Logical 9.7)"))
+                    out.append(("B7", f"{t['name']}.{f['name']}", "foreign-key-named field with no relationship line (Logical 12.7)"))
         if glossary:
             words, _ = glossary
             mark = "B13" if level == "logical" else "GLOSSARY"
@@ -111,17 +111,17 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
             first_pk = pkf[0]["name"] if pkf else None
             for f in t["fields"]:
                 if pass_ == "full" and f["id"] in link.get(t["id"], set()) and f["name"] not in idx_first and f["name"] != first_pk:
-                    out.append(("B6", f"{t['name']}.{f['name']}", "foreign key without an index (Physical 8.6)"))
+                    out.append(("B6", f"{t['name']}.{f['name']}", "foreign key without an index (Physical 10.6)"))
                 m = re.match(r"domain: (\w+)", f.get("comment", ""))
                 if m and per and f["type"] and f["type"] not in per.get(m.group(1), []):
                     d = m.group(1)
                     mk = {"amount": "B2", "decimal": "B2", "instant": "B4", "date": "B12"}.get(d, "TYPE")
                     out.append((mk, f"{t['name']}.{f['name']}", f"{f['type']} is not a {eng} type for domain {d}; allowed: {', '.join(per.get(d, []))} (engine-types.json)"))
-        if len(keytypes) > 1: out.append(("B5", "primary keys", f"mixed key types: {', '.join(sorted(keytypes))} (Physical 8.5)"))
+        if len(keytypes) > 1: out.append(("B5", "primary keys", f"mixed key types: {', '.join(sorted(keytypes))} (Physical 10.5)"))
         for r in doc.get("relationships", []):
             child = byid.get(r["endTableId"] if r["cardinality"] == "one_to_many" else r["startTableId"], {})
             if r["deleteConstraint"] == "Cascade" and child.get("comment", "").startswith("history:"):
-                out.append(("B10", r.get("name") or r["id"], f"cascade delete into history table {child.get('name')} (Physical 8.10)"))
+                out.append(("B10", r.get("name") or r["id"], f"cascade delete into history table {child.get('name')} (Physical 10.10)"))
     if against:
         other = load(against)
         if level == "logical":
@@ -131,23 +131,23 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
                 kind, _, rest = t.get("comment", "").partition(":")
                 rest = rest.strip()
                 if kind in ("entity", "subtype", "history", "reference", "singleton"):
-                    if rest not in boxes: out.append(("B15", t["name"], f"{kind}: {rest} is not a Conceptual box (Logical 9.15)"))
+                    if rest not in boxes: out.append(("B15", t["name"], f"{kind}: {rest} is not a Conceptual box (Logical 12.15)"))
                     used.add(rest)
-            for b in sorted(boxes - used): out.append(("COVER", b, "Conceptual box with no Logical table (Logical 8.2)"))
+            for b in sorted(boxes - used): out.append(("COVER", b, "Conceptual box with no Logical table (Logical 11.2)"))
         if level == "physical":
             lt = {t["name"]: {f["name"]: f for f in t["fields"]} for t in other.get("tables", [])}
             for t in tables:
                 if t["name"] not in lt:
-                    out.append(("B11", t["name"], "table not in Logical (Physical 8.11)")); continue
+                    out.append(("B11", t["name"], "table not in Logical (Physical 10.11)")); continue
                 for f in t["fields"]:
                     lf = lt[t["name"]].get(f["name"])
                     if lf is None:
-                        if f["name"] not in technical: out.append(("B11", f"{t['name']}.{f['name']}", "column not in Logical and not a named technical column (Physical 8.11)"))
+                        if f["name"] not in technical: out.append(("B11", f"{t['name']}.{f['name']}", "column not in Logical and not a named technical column (Physical 10.11)"))
                     elif bool(lf.get("notNull")) and not f.get("notNull"):
-                        out.append(("B9", f"{t['name']}.{f['name']}", "required in Logical, nullable here (Physical 8.9)"))
+                        out.append(("B9", f"{t['name']}.{f['name']}", "required in Logical, nullable here (Physical 10.9)"))
                     elif lf.get("comment", "").split()[:2] != f.get("comment", "").split()[:2]:
-                        out.append(("FMT", f"{t['name']}.{f['name']}", "domain differs from Logical (Physical 7.8)"))
-            for name in sorted(set(lt) - {t["name"] for t in tables}): out.append(("COVER", name, "Logical table missing in Physical (Physical 7.8)"))
+                        out.append(("FMT", f"{t['name']}.{f['name']}", "domain differs from Logical (Physical 9.8)"))
+            for name in sorted(set(lt) - {t["name"] for t in tables}): out.append(("COVER", name, "Logical table missing in Physical (Physical 9.8)"))
     return out
 
 def run(level, path, against=None, glossary=None, technical=(), quiet=False, pass_="full"):
