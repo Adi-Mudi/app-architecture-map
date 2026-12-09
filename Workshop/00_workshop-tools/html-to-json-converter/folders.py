@@ -91,11 +91,13 @@ design/db/ ; R ; Database design ; closed=true
 design/db/erd/ ; R ; One DrawDB file per model level, built 1 to 3 ; closed=true
 design/db/erd/README.md ; R ; Level map: entity to logical table to physical table
 design/db/coverage/ ; R ; Requirements Coverage ; closed=true
+design/db/locks/ ; R ; Pass 1 (outline) lock records, one per Database subtab ; closed=true
 design/db/governance/ ; R ; Data governance and security ; closed=true
 design/db/operations/ ; R ; Operations and resilience ; closed=true
 design/db/verification/ ; R ; Verification evidence ; closed=true
 design/db/adr/ ; R ; Database decisions ; closed=true
 design/backend/ ; R ; Back End design ; closed=true
+design/backend/locks/ ; R ; Pass 1 (outline) lock records, one per two-pass Back End subtab ; closed=true
 design/security/ ; R ; Security design ; closed=true
 design/integration/ ; R ; Integration design ; closed=true
 design/integration/fixtures/{provider}/ ; C:the project has third-party integrations ; Recorded provider fixtures ; repeat=true
@@ -108,6 +110,7 @@ contracts/asyncapi.yaml ; C:the system has asynchronous events ; Events (AsyncAP
 contracts/shared/ ; O ; Common types reused by 2 or more contracts
 contracts/.spectral.yaml ; R ; Style ruleset
 contracts/execution/ ; R ; Contract Build records ; closed=true
+contracts/locks/ ; R ; Pass 1 (outline) lock records, one per contract stage ; closed=true
 contracts/adr/ ; R ; Contract decisions
 contracts/CHANGELOG.md ; R ; Contract changes
 observability/slo/ ; R ; OpenSLO documents ; closed=true

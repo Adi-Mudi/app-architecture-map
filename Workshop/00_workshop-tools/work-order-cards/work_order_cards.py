@@ -27,6 +27,16 @@ TABS = {k: shell_tabs(v) for k, v in [("folders", "FOLDERS_SECONDARY"), ("agents
 IDRX = re.compile(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ')
 def last_id(path):
     ids = IDRX.findall(open(path, encoding="utf-8").read()); return ids[-1] if ids else ""
+PILLRX = re.compile(r'<div class="pill"[^>]*>([^<]*)</div>')
+def pass_lock_id(path):
+    """ID of the '… LOCKED' checkpoint inside the page's 'Pass 1 lock' group (the outline baseline lock)."""
+    s = open(path, encoding="utf-8").read()
+    for m in PILLRX.finditer(s):
+        if "Pass 1 lock" in m.group(1):
+            end = s.find("</ul>", m.end())
+            for i, t in re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ([^<]*)</strong>', s[m.end():end]):
+                if t.strip().endswith("LOCKED"): return i
+    raise KeyError(("no pass 1 lock", path))
 def tab(phase, label):
     for t in TABS[phase]:
         if t["label"] == label: return t
@@ -167,6 +177,63 @@ for phase in ["agents", "requirements", "design", "implementation", "testing"]:
             ov = {"Inputs · Path A": ("Once per project, only if Path A (direct) is chosen at 1.1", "Step 1 exit ticked; Path A chosen, so step 3 is skipped"),
                   "Inputs · Path B": ("Once per project, only if Path B (with requirements) is chosen at 1.1", "Step 1 exit ticked; Path B chosen, so step 2 is skipped"),
                   "Requirements Coverage": (ONCE, "Step 2 or step 3 exit ticked")}
+        if t["label"] == "Database":
+            pg = dict((l, p) for p, l in t["pages"])
+            A1 = ("Once per project, only if Path A (direct) is chosen at 1.1", "Once per project, only if Path B (with requirements) is chosen at 1.1")
+            rows = [("Overview", pg["Overview"], ONCE, None, ""),
+                ("Inputs · Path A — pass 1: outline inputs (scope, entities, owners)", pg["Inputs · Path A"], A1[0], "Step 1 exit ticked; Path A chosen, so step 3 is skipped", "", 1),
+                ("Inputs · Path B — pass 1: outline inputs (scope, entities, owners)", pg["Inputs · Path B"], A1[1], "Step 1 exit ticked; Path B chosen, so step 2 is skipped", "", 1),
+                ("Requirements Coverage — pass 1: entity level", pg["Requirements Coverage"], ONCE, "Step 2 or step 3 pass 1 lock ticked", "", 1),
+                ("Select — pass 1: modelling conventions", pg["Select"], ONCE, None, "", 1),
+                ("Conceptual — pass 1: outline (subject areas, main entities)", pg["Conceptual"], ONCE, None, "", 1),
+                ("Governance & Security — pass 1: entity-level policy", pg["Governance & Security"], ONCE, None, "", 1),
+                ("Operations & Resilience — pass 1: targets and topology", pg["Operations & Resilience"], ONCE, None, "", 1),
+                ("Migrations — pass 1: strategy (outline baseline complete)", pg["Migrations"], ONCE, None, "", 1),
+                ("Inputs · Path A — pass 2: detail inputs", pg["Inputs · Path A"], A1[0], "Step 9 pass 1 lock ticked; Path A chosen, so step 11 is skipped", ""),
+                ("Inputs · Path B — pass 2: detail inputs", pg["Inputs · Path B"], A1[1], "Step 9 pass 1 lock ticked; Path B chosen, so step 10 is skipped", ""),
+                ("Conceptual — pass 2: full entity model", pg["Conceptual"], ONCE, "Step 10 or step 11 exit ticked", ""),
+                ("Select — pass 2: engine-bound conventions (engine chosen after the conceptual model)", pg["Select"], ONCE, None, ""),
+                ("Logical — pass 1: key-based", pg["Logical"], ONCE, None, "", 1),
+                ("Requirements Coverage — pass 2: field level", pg["Requirements Coverage"], ONCE, "Step 14 pass 1 lock ticked; runs alongside step 16", ""),
+                ("Logical — pass 2: fully attributed", pg["Logical"], ONCE, "Step 14 pass 1 lock ticked; exit only after step 15 exit ticked", ""),
+                ("Physical — pass 1: transformation", pg["Physical"], ONCE, "Step 16 exit ticked", "", 1),
+                ("Physical — pass 2: tuned", pg["Physical"], ONCE, None, ""),
+                ("Governance & Security — pass 2: column-level controls", pg["Governance & Security"], ONCE, None, ""),
+                ("Operations & Resilience — pass 2: mechanisms", pg["Operations & Resilience"], ONCE, None, ""),
+                ("Migrations — pass 2: pipeline and safe change", pg["Migrations"], ONCE, None, ""),
+                ("Verification", pg["Verification"], ONCE, None, ""),
+                ("Schema Lock", pg["Schema Lock"], ONCE, None, "")]
+            card(host, "tab", "Where to start — Database work order: every pass 1 (outline) is locked before its pass 2 (detail) starts (work order differs from subtab order)",
+                 "Design Overview exit ticked; the previous Design tab locked", rows); continue
+        if t["label"] == "Contract":
+            pg = dict((l, p) for p, l in t["pages"])
+            SEL = "Once per project, only if Stage 0 selects this stage"
+            outl = {"Stage 1 · External API": "API profile (style, audience, endpoint outline)", "Stage 2 · Internal Layers": "layer map",
+                    "Stage 3 · Inter-service": "link map", "Stage 4 · Async & Events": "event catalog",
+                    "Stage 5 · Third-party": "vendor map", "Stage 6 · Component": "component inventory"}
+            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, ""),
+                    ("Stage 0 · Selection", pg["Stage 0 · Selection"], ONCE, None, "")]
+            for k, (st, what) in enumerate(outl.items()):
+                rows.append((f"{st} — pass 1: {what}", pg[st], SEL, "Step 3 exit ticked" if k == 0 else None, "", 1))
+            for k, st in enumerate(outl):
+                rows.append((f"{st} — pass 2: detail", pg[st], SEL, "Step 9 pass 1 lock ticked (or the stage skipped at Stage 0)" if k == 0 else None, ""))
+            rows += [("Governance & Evolution", pg["Governance & Evolution"], ONCE, None, ""), ("Contract Lock", pg["Contract Lock"], ONCE, None, "")]
+            card(host, "tab", "Where to start — Contract work order: every stage's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
+                 "Design Overview exit ticked; the previous Design tab locked", rows); continue
+        if t["label"] == "Back End":
+            pg = dict((l, p) for p, l in t["pages"])
+            two = [k for k in pg if k not in ("Overview", "Inputs", "Output & gate")]
+            hl = {k: v for k, v in zip(two, ["layer count, rules and slices", "scope, consumers, style and resource outline",
+                  "transaction, concurrency, query and cache strategy", "async inventory, tool and queues", "auth method and authorisation model",
+                  "integration inventory and ownership", "error model and logging standard", "configuration and process model"])}
+            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, "")]
+            for k, st in enumerate(two):
+                rows.append((f"{st} — pass 1: {hl[st]}", pg[st], ONCE, "Step 2 exit ticked" if k == 0 else None, "", 1))
+            for k, st in enumerate(two):
+                rows.append((f"{st} — pass 2: detailed design", pg[st], ONCE, f"Step {2 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
+            rows.append(("Output & gate", pg["Output & gate"], ONCE, None, ""))
+            card(host, "tab", "Where to start — Back End work order: every subtab's pass 1 (outline design) is locked before any pass 2 (detailed design) starts (work order differs from subtab order)",
+                 "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "Build Gate":
             ov = {"Definition of Done": (FEAT, None), "Feature evidence": (FEAT, None), "Implementation Exit Gate": (REL, "Step 2 exit ticked for every feature in the release")}
         if t["label"] == "Mistakes & Guards":
@@ -196,10 +263,14 @@ BASIS = ("Basis: ETVX entry · task · verification · exit (Radice, IBM Systems
          "(Microsoft Writing Style Guide, Google developer documentation style guide, Diátaxis how-to guides).")
 def render(c):
     rows = []
-    for n, (work, gp, cad, start, sub) in enumerate(c["rows"], 1):
-        if start is None: start = c["entry"] if n == 1 else f"Step {n-1} exit ticked"
+    for n, row in enumerate(c["rows"], 1):
+        work, gp, cad, start, sub = row[:5]; lock = len(row) > 5
+        prev_lock = n > 1 and len(c["rows"][n - 2]) > 5
+        if start is None: start = c["entry"] if n == 1 else (f"Step {n-1} pass 1 lock ticked" if prev_lock else f"Step {n-1} exit ticked")
         start = start[0].upper() + start[1:]
-        if gp:
+        if gp and lock:
+            gid = pass_lock_id(gp); done = f"Pass 1 lock {gid} ticked"; ref = gp
+        elif gp:
             gid = last_id(gp)
             if not gid: done = "Chart read; the page holds no checkpoints"
             elif sub.endswith(("Gate", "Lock", "gate")): done = f"{sub} {gid} ticked"

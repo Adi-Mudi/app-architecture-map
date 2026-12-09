@@ -2,6 +2,7 @@
 
 You edit only the HTML pages. This tool reads them and writes the same content as JSON:
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/00_other-repo-tools/structure/structure.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py drawdb         -> Workshop/00_other-repo-tools/drawdb/ (level schemas, engine types, examples; runs the self-test)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/00_other-repo-tools/checklists/requirements/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_other-repo-tools/checklists/design/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_other-repo-tools/checklists/implementation/NN_<tab>.json
@@ -16,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # phase name -> (script, settings)
 PHASES = {
     "folders":      ("folders.py",   {}),
+    "drawdb":       ("../drawdb-level-schemas/build_drawdb_kit.py", {}),
     "agents":       ("checklist.py", {"PHASE": "agents",       "PHASE_DIR": "03_agents",       "SHELL_VAR": "AGENTS_SECONDARY"}),
     "requirements": ("checklist.py", {"PHASE": "requirements", "PHASE_DIR": "04_requirements", "SHELL_VAR": "REQ_SECONDARY"}),
     "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "05_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
