@@ -1,0 +1,82 @@
+"""Work-order cards ("Where to start") -> JSON.
+parse(html) is used by checklist.py and folders.py for each page's "workOrder".
+Run as a phase (html_to_json.py workorder) it writes Workshop/00_other-repo-tools/work-order.json:
+every work-order card of the map in shell order (map -> phase -> tab), the one place that says where to start.
+Card format (reference card on top of an overview or first subtab page): ETVX entry -> task -> verification -> exit."""
+import os, re, json, html
+
+def _txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+
+CARD = re.compile(r'<div class="card card-accent-green work-order" data-work-order="([a-z]+)"[^>]*>(.*?)</tbody></table>', re.S)
+ROW = re.compile(r'<tr data-step="([0-9]+)" data-ref="([^"]*)" data-gate="([^"]*)"><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', re.S)
+
+def parse(text, page=""):
+    out = []
+    for m in CARD.finditer(text):
+        body = m.group(2)
+        before = re.search(r"Before step 1: (.*?)\. A step starts", body, re.S)
+        steps = [{"step": int(r[0]), "work": _txt(r[4]), "page": r[1], "exitGate": r[2], "cadence": _txt(r[5]),
+                  "startsWhen": _txt(r[6]), "doneWhen": _txt(r[7])} for r in ROW.findall(body)]
+        out.append({"scope": m.group(1), "title": _txt(re.search(r"<h4>(.*?)</h4>", body, re.S).group(1)),
+                    "page": page, "beforeStep1": _txt(before.group(1)) if before else "",
+                    "startHere": page, "steps": steps})  # every card sits on the page where its step 1 starts
+    return out
+
+SCHEMA_DEF = {
+    "description": "Where to start: the work order of a map, phase or tab (ETVX entry -> task -> verification -> exit; ISO/IEC/IEEE 24774 process description).",
+    "type": "array",
+    "items": {"type": "object", "additionalProperties": False,
+              "required": ["scope", "title", "page", "beforeStep1", "startHere", "steps"],
+              "properties": {
+                  "scope": {"enum": ["map", "phase", "tab"]},
+                  "title": {"type": "string", "minLength": 1},
+                  "page": {"type": "string"},
+                  "beforeStep1": {"type": "string", "minLength": 1},
+                  "startHere": {"type": "string"},
+                  "steps": {"type": "array", "minItems": 1, "items": {
+                      "type": "object", "additionalProperties": False,
+                      "required": ["step", "work", "page", "exitGate", "cadence", "startsWhen", "doneWhen"],
+                      "properties": {
+                          "step": {"type": "integer", "minimum": 1},
+                          "work": {"type": "string", "minLength": 1},
+                          "page": {"description": "Page holding the step's exit gate; empty for phases not yet split into pages.", "type": "string"},
+                          "exitGate": {"description": "Checkpoint ID of the exit gate; empty when the page has no numbered gate yet.", "type": "string", "pattern": "^([0-9]+\\.[0-9]+)?$"},
+                          "cadence": {"type": "string", "minLength": 1},
+                          "startsWhen": {"type": "string", "minLength": 1},
+                          "doneWhen": {"type": "string", "minLength": 1}}}}}}}
+
+if __name__ == "__main__":
+    WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    ROOT = os.path.dirname(WS)
+    shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
+    pages = []
+    for m in re.finditer(r'path: "(Workshop/[^"]+\.html)"|dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', shell):
+        if m.group(1): pages.append(m.group(1)); continue
+        for e in json.loads(m.group(3)):
+            if len(e) == 3: pages += [os.path.join(m.group(2), e[0], f) for f, _ in e[2]]
+            else: pages.append(os.path.join(m.group(2), e[0]))
+    seen = []; cards = []
+    for p in pages:
+        if p in seen: continue
+        seen.append(p)
+        cards += parse(open(os.path.join(ROOT, p), encoding="utf-8").read(), p)
+    order = {"map": 0, "phase": 1, "tab": 2}
+    cards.sort(key=lambda c: order[c["scope"]])  # stable: shell order inside each scope
+    for c in cards:
+        for s in c["steps"]:
+            if s["page"]: assert os.path.exists(os.path.join(ROOT, s["page"])), s["page"]
+    kit = os.path.join(WS, "00_other-repo-tools")
+    doc = {"$schema": "./work-order.schema.json", "title": "Where to start — work order of the Architecture Map",
+           "source": "Architecture Flow · work-order cards on the overview and first-subtab pages · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder",
+           "startHere": cards[0]["startHere"] if cards else "", "cardCount": len(cards),
+           "stepCount": sum(len(c["steps"]) for c in cards), "cards": cards}
+    schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "work-order.schema.json",
+              "title": "Work order of the Architecture Map", "type": "object", "additionalProperties": False,
+              "required": ["$schema", "title", "source", "startHere", "cardCount", "stepCount", "cards"],
+              "properties": {"$schema": {"type": "string"}, "title": {"type": "string"}, "source": {"type": "string"},
+                             "startHere": {"type": "string"}, "cardCount": {"type": "integer"}, "stepCount": {"type": "integer"},
+                             "cards": SCHEMA_DEF}}
+    with open(os.path.join(kit, "work-order.json"), "w", encoding="utf-8") as fh: json.dump(doc, fh, indent=2, ensure_ascii=False); fh.write("\n")
+    with open(os.path.join(kit, "work-order.schema.json"), "w", encoding="utf-8") as fh: json.dump(schema, fh, indent=2, ensure_ascii=False); fh.write("\n")
+    print(f"{len(cards)} cards · {doc['stepCount']} steps · {sum(1 for c in cards if c['scope']=='map')} map · "
+          f"{sum(1 for c in cards if c['scope']=='phase')} phase · {sum(1 for c in cards if c['scope']=='tab')} tab")
