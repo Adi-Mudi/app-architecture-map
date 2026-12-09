@@ -13,7 +13,7 @@ TYPES = SRC["types"]
 VER = "1.0.0"
 os.makedirs(os.path.join(OUT, "examples"), exist_ok=True)
 
-# ---------------------------------------------------------------- domains (Logical 2.4) and engine types per domain
+# ---------------------------------------------------------------- domains (Logical 5.4) and engine types per domain
 DOMAINS = ["identifier", "code", "text", "amount", "decimal", "count", "date", "instant", "boolean", "binary", "document"]
 DOMAIN_TEXT = {
     "identifier": "surrogate or business key value",
@@ -26,7 +26,7 @@ DOMAIN_TEXT = {
     "instant": "point in time stored in UTC with zone handling (ISO 8601 / RFC 3339)",
     "boolean": "true / false",
     "binary": "bytes (files, hashes)",
-    "document": "JSON document — only where Select 4.7 (JSON use rule) allows it",
+    "document": "JSON document — only where Select 7.7 (JSON use rule) allows it",
 }
 # engine type sets per domain; every type is in that engine's DrawDB type list (checked below)
 DT = {
@@ -111,11 +111,11 @@ def each_table(s): return {"properties": {"tables": {"items": s}}}
 def each_field(s): return each_table({"properties": {"fields": {"items": s}}})
 def each_rel(s): return {"properties": {"relationships": {"items": s}}}
 def title_rule(level, cp):
-    return R("FMT", cp, f"Title = database · {level} · vMAJOR.MINOR.PATCH · YYYY-MM-DD (Select 6.7).",
+    return R("FMT", cp, f"Title = database · {level} · vMAJOR.MINOR.PATCH · YYYY-MM-DD (Select 2.7).",
              {"properties": {"title": {"pattern": f"^.+ · {level} · v[0-9]+\\.[0-9]+\\.[0-9]+ · [0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}$"}}})
-LEGEND = R("FMT", "", "At least 1 note whose title starts with Legend (Select 6.5).",
+LEGEND = R("FMT", "", "At least 1 note whose title starts with Legend (Select 2.5).",
            {"properties": {"notes": {"contains": {"properties": {"title": {"pattern": "^Legend"}}}}}})
-AREAS = R("FMT", "", "At least 1 subject area (Select 6.4).", {"properties": {"subjectAreas": {"minItems": 1}}})
+AREAS = R("FMT", "", "At least 1 subject area (Select 2.4).", {"properties": {"subjectAreas": {"minItems": 1}}})
 GENERIC_DB = {"properties": {"database": {"const": "generic"}}}
 VAGUE = "^(?!\\s*$)(?!(?i:has|have|having|related|related to|relates to|link|links|linked to|belongs|belongs to|is|of|rel|relationship)$).+$"
 SCREEN = "^(?!.*(?i:screen|page|view|dashboard|report|response|request|dto|form|widget)$)(?!.*(?i:data)$).+$"
@@ -125,59 +125,59 @@ LISTY = "^(?!.*(?i:_list|_csv|_ids|tags|list)$).+$"
 DERIVED = "^(?!(?i:total|sum|count|avg|average|lifetime|computed|calc)[_ ])(?!.*[_ ](?i:total|sum|count|avg|average)$).+$"
 AUDIT = "^(?!(?i:created_at|updated_at|deleted_at|created_by|updated_by|modified_at|version|row_version|sync_.*|last_synced.*)$).+$"
 DOMAIN_RE = "^domain: (" + "|".join(DOMAINS) + ")\\b"
-LINK_KINDS = "^(entity|junction|subtype|history|reference): .+"
+LINK_KINDS = "^(entity|junction|subtype|history|reference|singleton): .+"
 
 conceptual = mk("Conceptual DrawDB export — level schema", "conceptual",
   "Conceptual model: business entities, one identity field in words per box, verb lines with cardinality and optionality; no types, keys, settings, enums or indexes.", [
-  R("B1", "Conceptual 7.1", "Database Generic (or not set — DrawDB's default).", GENERIC_DB),
-  title_rule("conceptual", "Conceptual 6.1"),
-  R("B2", "Conceptual 7.2", "No surrogate key fields (id, *_id, *Id).", each_field({"properties": {"name": {"pattern": "^(?!(?i:id)$)(?!.*(_id|Id|ID)$).+$"}}})),
-  R("B3", "Conceptual 7.3 · 6.3", "Fields are written in words: at least 2 words, no underscore — attribute and column names fail.",
+  R("B1", "Conceptual 9.1", "Database Generic (or not set — DrawDB's default).", GENERIC_DB),
+  title_rule("conceptual", "Conceptual 8.1"),
+  R("B2", "Conceptual 9.2", "No surrogate key fields (id, *_id, *Id).", each_field({"properties": {"name": {"pattern": "^(?!(?i:id)$)(?!.*(_id|Id|ID)$).+$"}}})),
+  R("B3", "Conceptual 9.3 · 8.3", "Fields are written in words: at least 2 words, no underscore — attribute and column names fail.",
     each_field({"properties": {"name": {"pattern": "^[^_]*\\S\\s+\\S[^_]*$"}}})),
-  R("B4", "Conceptual 7.4", "Type and size empty.", each_field({"properties": {"type": {"const": ""}, "size": {"enum": ["", None]}}})),
-  R("B5", "Conceptual 7.5", "primary, unique, notNull and increment false.",
+  R("B4", "Conceptual 9.4", "Type and size empty.", each_field({"properties": {"type": {"const": ""}, "size": {"enum": ["", None]}}})),
+  R("B5", "Conceptual 9.5", "primary, unique, notNull and increment false.",
     each_field({"properties": {"primary": {"const": False}, "unique": {"const": False}, "notNull": {"const": False}, "increment": {"const": False}}})),
-  R("B6", "Conceptual 7.6", "Default and check empty.", each_field({"properties": {"default": {"const": ""}, "check": {"const": ""}}})),
-  R("B7", "Conceptual 7.7", "No audit or sync fields.", each_field({"properties": {"name": {"pattern": AUDIT}}})),
-  R("B8", "Conceptual 7.8", "No derived-value names (total, count, average …).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
-  R("B9", "Conceptual 7.9", "Enums and custom types 0; no status field.",
+  R("B6", "Conceptual 9.6", "Default and check empty.", each_field({"properties": {"default": {"const": ""}, "check": {"const": ""}}})),
+  R("B7", "Conceptual 9.7", "No audit or sync fields.", each_field({"properties": {"name": {"pattern": AUDIT}}})),
+  R("B8", "Conceptual 9.8", "No derived-value names (total, count, average …).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
+  R("B9", "Conceptual 9.9", "Enums and custom types 0; no status field.",
     {"properties": {"enums": {"maxItems": 0}, "types": {"maxItems": 0}}, **each_field({"properties": {"name": {"pattern": "^(?!(?i:status|state|.*_status|.*_state)$).+$"}}})}),
-  R("B10", "Conceptual 7.10", "Delete and update rules left at No action.",
+  R("B10", "Conceptual 9.10", "Delete and update rules left at No action.",
     each_rel({"properties": {"deleteConstraint": {"const": "No action"}, "updateConstraint": {"const": "No action"}}})),
-  R("B12", "Conceptual 7.12", "Every line has a verb name that is not vague.", each_rel({"properties": {"name": {"pattern": VAGUE}}})),
-  R("B13", "Conceptual 7.13", "No list-shaped fields (tags, *_list, *_ids).", each_field({"properties": {"name": {"pattern": LISTY}}})),
-  R("B14", "Conceptual 7.14", "No screen- or message-shaped box names.", each_table({"properties": {"name": {"pattern": SCREEN}}})),
-  R("B15", "Conceptual 7.15", "Indexes and unique constraints 0.",
+  R("B12", "Conceptual 9.12", "Every line has a verb name that is not vague.", each_rel({"properties": {"name": {"pattern": VAGUE}}})),
+  R("B13", "Conceptual 9.13", "No list-shaped fields (tags, *_list, *_ids).", each_field({"properties": {"name": {"pattern": LISTY}}})),
+  R("B14", "Conceptual 9.14", "No screen- or message-shaped box names.", each_table({"properties": {"name": {"pattern": SCREEN}}})),
+  R("B15", "Conceptual 9.15", "Indexes and unique constraints 0.",
     each_table({"properties": {"indices": {"maxItems": 0}, "uniqueConstraints": {"maxItems": 0}}})),
-  R("FMT", "Conceptual 6.5 · 2.16", "Every line sets startParticipation and endParticipation.",
+  R("FMT", "Conceptual 8.5 · 4.16", "Every line sets startParticipation and endParticipation.",
     each_rel({"required": ["startParticipation", "endParticipation"]})),
-  R("FMT", "Conceptual 6.2", "Box names are business nouns: start with a capital, no underscore.",
+  R("FMT", "Conceptual 8.2", "Box names are business nouns: start with a capital, no underscore.",
     each_table({"properties": {"name": {"pattern": "^[A-Z][A-Za-z0-9 ]*$"}}})),
   LEGEND, AREAS])
 
 logical = mk("Logical DrawDB export — level schema", "logical",
   "Logical model: tables, keys, foreign keys, delete rules, a domain in every field comment; technology-independent (Generic types only, no indexes).", [
-  R("B1", "Logical 8.1", "Database Generic (or not set).", GENERIC_DB),
-  title_rule("logical", "Logical 7.1"),
-  R("B2", "Logical 8.2", "Types from DrawDB's Generic list only (engine-only types such as SERIAL, JSONB, NVARCHAR, VARCHAR2, TINYINT, MONEY fail).",
+  R("B1", "Logical 9.1", "Database Generic (or not set).", GENERIC_DB),
+  title_rule("logical", "Logical 8.1"),
+  R("B2", "Logical 9.2", "Types from DrawDB's Generic list only (engine-only types such as SERIAL, JSONB, NVARCHAR, VARCHAR2, TINYINT, MONEY fail).",
     each_field({"properties": {"type": {"enum": [t for t in TYPES["generic"] if t not in ("NUMBER", "VARCHAR2", "NCLOB")]}}})),
-  R("B3", "Logical 8.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
-  R("B4", "Logical 8.4", "Indexes 0.", each_table({"properties": {"indices": {"maxItems": 0}}})),
-  R("B5", "Logical 8.5", "Every table has a primary field.", each_table({"properties": {"fields": {"contains": {"properties": {"primary": {"const": True}}, "required": ["primary"]}}}})),
-  R("B9", "Logical 8.9", "No numbered field sets (phone1, phone_2).", each_field({"properties": {"name": {"pattern": REPEAT}}})),
-  R("B10", "Logical 8.10", "No list fields; JSON only on domain: document.",
+  R("B3", "Logical 9.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
+  R("B4", "Logical 9.4", "Indexes 0.", each_table({"properties": {"indices": {"maxItems": 0}}})),
+  R("B5", "Logical 9.5", "Every table has a primary field.", each_table({"properties": {"fields": {"contains": {"properties": {"primary": {"const": True}}, "required": ["primary"]}}}})),
+  R("B9", "Logical 9.9", "No numbered field sets (phone1, phone_2).", each_field({"properties": {"name": {"pattern": REPEAT}}})),
+  R("B10", "Logical 9.10", "No list fields; JSON only on domain: document.",
     each_field({"allOf": [{"properties": {"name": {"pattern": LISTY}}},
                           {"if": {"properties": {"type": {"const": "JSON"}}}, "then": {"properties": {"comment": {"pattern": "^domain: document\\b"}}}}]})),
-  R("B11", "Logical 8.11", "No derived-value names (a stored total needs its ADR and a domain comment naming it).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
-  R("B12", "Logical 8.12", "No entity-attribute-value tables.", each_table({"properties": {"name": {"pattern": "^(?!.*(?i:eav|entity_attribute_value|attribute_value|key_value)).+$"}}})),
-  R("B14", "Logical 8.14", "Every field comment starts with domain: and one of the domains.", each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
-  R("B15", "Logical 8.15 · 7.2", "Every table comment names its source: entity: / junction: / subtype: / history: / reference:.",
+  R("B11", "Logical 9.11", "No derived-value names (a stored total needs its ADR and a domain comment naming it).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
+  R("B12", "Logical 9.12", "No entity-attribute-value tables.", each_table({"properties": {"name": {"pattern": "^(?!.*(?i:eav|entity_attribute_value|attribute_value|key_value)).+$"}}})),
+  R("B14", "Logical 9.14", "Every field comment starts with domain: and one of the domains.", each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
+  R("B15", "Logical 9.15 · 8.2", "Every table comment names its source: entity: / junction: / subtype: / history: / reference:.",
     each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
-  R("B16", "Logical 8.16", "No tool or system tables.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
-  R("FMT", "Logical 2.18", "Table and column names in snake_case.",
+  R("B16", "Logical 9.16", "No tool or system tables.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
+  R("FMT", "Logical 5.17", "Table and column names in snake_case.",
     each_table({"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}, "fields": {"items": {"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}}}}}})),
-  R("FMT", "Logical 7.6", "Every line has a name.", each_rel({"properties": {"name": {"minLength": 1}}})),
-  R("FMT", "Logical 7.8", "notNull set on every field.", each_field({"required": ["notNull"]})),
+  R("FMT", "Logical 8.6", "Every line has a name.", each_rel({"properties": {"name": {"minLength": 1}}})),
+  R("FMT", "Logical 8.8", "notNull set on every field.", each_field({"required": ["notNull"]})),
   LEGEND, AREAS])
 
 SQL_RESERVED = sorted(set("""all alter and any as asc between both by case cast check column constraint create cross current current_date current_time
@@ -188,24 +188,24 @@ update user using value values when where window with year""".split()))
 engine_if = [{"if": {"properties": {"database": {"const": e}}, "required": ["database"]},
               "then": each_field({"properties": {"type": {"enum": TYPES[e]}}})} for e in ENGINES]
 physical = mk("Physical DrawDB export — level schema", "physical",
-  "Physical model: the engine locked in Select 5.1 (any DrawDB engine), engine types from that engine's DrawDB list, named constraints and indexes, the domain kept in every field comment.", [
-  R("B1", "Physical 7.1", "Database set to a DrawDB engine (not Generic); every field typed from that engine's DrawDB list.",
+  "Physical model: the engine locked in Select 8.1 (any DrawDB engine), engine types from that engine's DrawDB list, named constraints and indexes, the domain kept in every field comment.", [
+  R("B1", "Physical 8.1", "Database set to a DrawDB engine (not Generic); every field typed from that engine's DrawDB list.",
     {"required": ["database"], "properties": {"database": {"enum": ENGINES}}, "allOf": engine_if + [each_field({"properties": {"type": {"minLength": 1}}})]}),
-  title_rule("physical", "Physical 6.1"),
-  R("B3", "Physical 7.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
-  R("B8", "Physical 7.8 · 6.4", "Index names ix_ / uq_; line names fk_ (constraint names from the Select rule).",
+  title_rule("physical", "Physical 7.1"),
+  R("B3", "Physical 8.3", "No size 255 by habit.", each_field({"properties": {"size": {"not": {"enum": ["255", 255]}}}})),
+  R("B8", "Physical 8.8 · 7.4", "Index names ix_ / uq_; line names fk_ (constraint names from the Select rule).",
     {**each_table({"properties": {"indices": {"items": {"properties": {"name": {"pattern": "^(ix|uq)_[a-z0-9_]+$"}}}}}}),
      **each_rel({"properties": {"name": {"pattern": "^fk_[a-z0-9_]+$"}}})}),
-  R("B13", "Physical 7.13", "No SQL reserved word (ISO/IEC 9075) as a table or column name.",
+  R("B13", "Physical 8.13", "No SQL reserved word (ISO/IEC 9075) as a table or column name.",
     each_table({"properties": {"name": {"not": {"enum": SQL_RESERVED}}, "fields": {"items": {"properties": {"name": {"not": {"enum": SQL_RESERVED}}}}}}})),
-  R("B14", "Physical 7.14", "JSON-type columns only on domain: document.",
+  R("B14", "Physical 8.14", "JSON-type columns only on domain: document.",
     each_field({"if": {"properties": {"type": {"enum": ["JSON", "JSONB"]}}}, "then": {"properties": {"comment": {"pattern": "^domain: document\\b"}}}})),
-  R("B15", "Physical 7.15", "No tool tables drawn by hand.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
-  R("FMT", "Physical 6.2 · 6.8", "Domain kept in every field comment (copied from Logical) so types can be checked per domain.",
+  R("B15", "Physical 8.15", "No tool tables drawn by hand.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
+  R("FMT", "Physical 7.2 · 7.8", "Domain kept in every field comment (copied from Logical) so types can be checked per domain.",
     each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
-  R("FMT", "Physical 6.8", "Table comment kept from Logical (entity: / junction: / …).", each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
-  R("FMT", "Physical 6.3", "notNull set on every field.", each_field({"required": ["notNull"]})),
-  R("FMT", "Physical 6.4", "Table and column names in snake_case.",
+  R("FMT", "Physical 7.8", "Table comment kept from Logical (entity: / junction: / …).", each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
+  R("FMT", "Physical 7.3", "notNull set on every field.", each_field({"required": ["notNull"]})),
+  R("FMT", "Physical 7.4", "Table and column names in snake_case.",
     each_table({"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}, "fields": {"items": {"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}}}}}})),
   LEGEND, AREAS])
 
@@ -239,7 +239,8 @@ def doc(title, tables, rels, db=None, legend="Legend", enums=None):
 cu = fld("customer identity — one per email"); ci = tbl("Customer", [cu])
 oi = fld("order identity — one per order number"); ol = fld("placed by customer"); oo = tbl("Order", [oi, ol])
 pi = fld("product identity — one per catalogue code"); pp = tbl("Product", [pi])
-C_GOOD = doc("shop · conceptual · v1.0.0 · 2026-12-09", [ci, oo, pp], [rel("places", oo, ol, ci, cu)])
+si = fld("shop settings identity — one per shop"); ss = tbl("ShopSettings", [si])
+C_GOOD = doc("shop · conceptual · v1.0.0 · 2026-12-09", [ci, oo, pp, ss], [rel("places", oo, ol, ci, cu)])
 # conceptual bad (one item per mark)
 b_id = fld("id", "BIGINT", primary=True); b_mail = fld("email", "VARCHAR", size=255, notNull=True)
 cb = tbl("Customer", [b_id, b_mail, fld("country of residence", default="IN"), fld("created_at"), fld("total_spent"), fld("status"), fld("tags")],
@@ -264,7 +265,9 @@ lp = tbl("product", [lp_id, L("catalogue_code", "TEXT", "code", unique=True, not
 ll_o = L("sales_order_id", "BIGINT", "identifier", primary=True, notNull=True); ll_p = L("product_id", "BIGINT", "identifier", primary=True, notNull=True)
 ll = tbl("order_line", [ll_o, ll_p, L("quantity", "INT", "count", notNull=True, check="quantity > 0"), L("unit_price_minor", "BIGINT", "amount", notNull=True)],
          "junction: Order contains Product")
-L_GOOD = doc("shop · logical · v1.0.0 · 2026-12-09", [lc, lo, lp, ll],
+ls = tbl("shop_settings", [L("shop_settings_id", "TEXT", "code", primary=True, notNull=True, check="shop_settings_id = 'shop'"),
+                           L("currency_code", "TEXT", "code", notNull=True)], "singleton: ShopSettings")
+L_GOOD = doc("shop · logical · v1.0.0 · 2026-12-09", [lc, lo, lp, ll, ls],
              [rel("places", lo, lo_cu, lc, lc_id, dele="Restrict"), rel("contains", ll, ll_o, lo, lo_id, dele="Cascade"),
               rel("is ordered in", ll, ll_p, lp, lp_id, dele="Restrict")])
 # logical bad
@@ -298,6 +301,16 @@ def physical_from(logical, engine):
                 t["indices"].append({"name": f"uq_{t['name']}_{f['name']}", "unique": True, "fields": [f["name"]]})
     return d
 P_GOOD = {e: physical_from(L_GOOD, e) for e in ENGINES}
+def key_based(logical):
+    d = copy.deepcopy(logical); d["title"] = d["title"].replace("v1.0.0", "v0.1.0")
+    links = {r["startFieldId"] for r in d["relationships"]}
+    for t in d["tables"]: t["fields"] = [f for f in t["fields"] if f["primary"] or f["unique"] or f["id"] in links]
+    return d
+L_OUTLINE = key_based(L_GOOD)
+def transformation(physical):
+    d = copy.deepcopy(physical); d["title"] = d["title"].replace("v1.0.0", "v0.1.0")
+    for t in d["tables"]: t["indices"] = [i for i in t["indices"] if not i["name"].startswith("ix_")]
+    return d
 # physical bad (engine-neutral marks: each bad value fails for every engine; engine set to the first in the list)
 E0 = ENGINES[0]
 pb_id = fld("id", "", primary=True, notNull=True, comment="domain: identifier")
@@ -335,10 +348,11 @@ dump("conceptual.schema.json", conceptual); dump("logical.schema.json", logical)
 dump("engine-types.json", engine_types); dump("engine-types.schema.json", ET_SCHEMA)
 dump("examples/conceptual.good.json", C_GOOD); dump("examples/conceptual.bad.json", C_BAD)
 dump("examples/logical.good.json", L_GOOD); dump("examples/logical.bad.json", L_BAD)
-for e in ENGINES: dump(f"examples/physical.good.{e}.json", P_GOOD[e])
+for e in ENGINES: dump(f"examples/physical.good.{e}.json", P_GOOD[e]); dump(f"examples/physical.outline.{e}.json", transformation(P_GOOD[e]))
+dump("examples/logical.outline.json", L_OUTLINE)
 dump("examples/physical.bad.json", P_BAD); dump("examples/physical.bad.logical.json", P_BAD_LOGICAL)
 dump("examples/glossary.json", {"terms": ["Customer", "Order", "Product", "email", "full name", "order number", "catalogue code", "product name", "status",
-                                          "placed at", "quantity", "unit price", "sales order", "order line"],
+                                          "placed at", "quantity", "unit price", "sales order", "order line", "ShopSettings", "shop settings", "currency code"],
                                 "abbreviations": {"id": "identifier", "minor": "minor currency unit"}})
 dump("examples/expected.json", {"marks": EXPECTED, "reviewOnly": REVIEW_ONLY})
 r = subprocess.run([sys.executable, os.path.join(OUT, "check_levels.py"), "--self-test"], capture_output=True, text=True)

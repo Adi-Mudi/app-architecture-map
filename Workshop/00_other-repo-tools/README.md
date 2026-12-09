@@ -35,6 +35,8 @@ python3 tools/drawdb/check_levels.py physical   design/db/erd/physical.json --ag
 python3 tools/drawdb/check_levels.py --self-test
 ```
 
+Each level is drawn in two passes in the same file: add `--pass outline` for pass 1 (Conceptual outline · Logical key-based · Physical transformation, tagged v0.N.0); pass 2 (default `--pass full`) ends at v1.0.0.
+
 The schemas run in any JSON Schema 2020-12 validator; `check_levels.py` needs Python 3 + the `jsonschema` package and adds the checks a schema cannot express. Each finding carries the B mark of the bad example on the map page.
 
 Rebuild in this repository: `python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all`
