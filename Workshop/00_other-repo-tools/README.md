@@ -5,6 +5,7 @@ Everything here is generated from the Architecture Map pages — never edit it i
 
 ```
 00_other-repo-tools/          → becomes tools/ in the project
+├── work-order.json           where to start: every work-order card (map → phase → tab), + work-order.schema.json
 ├── structure/                folder standard: structure.json + structure.schema.json
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── agents/               9 tab files
@@ -13,6 +14,8 @@ Everything here is generated from the Architecture Map pages — never edit it i
     ├── implementation/       13 tab files
     └── testing/              13 tab files
 ```
+
+Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
 
 In the project:
 
