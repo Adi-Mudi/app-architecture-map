@@ -9,7 +9,7 @@
     "folder": "Workshop/06_implementation/05_coding-review"
   },
   "source": "Architecture Flow · Workshop/06_implementation/05_coding-review · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 263,
+  "checkpointCount": 277,
   "subtabs": [
     {
       "order": 1,
@@ -415,6 +415,60 @@
                   "citation": "Android vitals (excessive wake locks) · ISO/IEC 25010:2023 resource utilisation"
                 }
               ]
+            },
+            {
+              "group": 7,
+              "title": "Bounded and checkable code (Power of Ten, adapted)",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "EVERY LOOP HAS A STATED UPPER BOUND",
+                  "condition": "Loops over input, paging, polling, retries and stream reads stop at a named maximum taken from the limits register; going past it returns a typed error and logs once. Loops meant to run forever (event loops, worker loops) have a stop signal and are listed by name (Example: maxPages = 200, maxRetries = 3)",
+                  "citation": "Holzmann Power of Ten rule 2 · CWE-835"
+                },
+                {
+                  "id": "7.2",
+                  "title": "GROWING COLLECTIONS CAPPED",
+                  "condition": "Every in-memory list, map, cache, queue or buffer filled from user input, files or the network has a maximum size from the limits register and a stated action at the cap (evict oldest, or reject with an error); uncapped growing collections = 0",
+                  "citation": "Holzmann Power of Ten rule 3, adapted · CWE-770"
+                },
+                {
+                  "id": "7.3",
+                  "title": "RECURSION ONLY WITH A STATED DEPTH LIMIT",
+                  "condition": "Recursive code carries a depth counter with a maximum from the limits register (Example: tree walk ≤ 32 levels); going past it returns an error. Parsers of untrusted nested input (JSON, XML) run with a nesting limit set",
+                  "citation": "Holzmann Power of Ten rule 1 · CWE-674"
+                },
+                {
+                  "id": "7.4",
+                  "title": "PRE-CONDITIONS CHECKED IN DOMAIN CODE",
+                  "condition": "Every public function in the domain layer and shared packages checks its inputs and state before it acts; a failed check returns a typed error to the caller and changes nothing. Checks have no side effects; a check that can never fail does not count",
+                  "citation": "Holzmann Power of Ten rule 5 · Meyer design by contract"
+                },
+                {
+                  "id": "7.5",
+                  "title": "RELEASE CHECKS NEVER WRITTEN AS ASSERT",
+                  "condition": "A check that must hold in production is an explicit if statement that returns an error; assert is used only for development-time checks, because Dart removes assert from release builds (Example: Java runs asserts only with -ea, Python removes them with -O). Production checks written as assert = 0",
+                  "citation": "Dart language docs — assert · Holzmann Power of Ten rule 5"
+                },
+                {
+                  "id": "7.6",
+                  "title": "RESULTS NEVER SILENTLY DROPPED",
+                  "condition": "Every returned result, error value or Future is used, awaited or discarded on purpose with a reason comment; functions that return a result type are marked must-use (Example: Dart @useResult, TypeScript no-floating-promises, Rust #[must_use])",
+                  "citation": "Holzmann Power of Ten rule 7 · CWE-252"
+                },
+                {
+                  "id": "7.7",
+                  "title": "BUILD VARIANTS LISTED AND ALL BUILT",
+                  "condition": "Build flavours and compile-time flags are listed in the coding standard with their count; every combination that ships is built and tested in CI; an unlisted flavour or flag blocks the merge",
+                  "citation": "Holzmann Power of Ten rule 8 · IEEE 828"
+                },
+                {
+                  "id": "7.8",
+                  "title": "NATIVE CODE FOLLOWS ALL 10 RULES",
+                  "condition": "If the app holds C or C++ code (Example: Android NDK, a dart:ffi library), that code follows all 10 Power of Ten rules word for word: simple control flow with no recursion, every loop bounded, no heap allocation after start-up, functions ≤ 60 lines, average ≥ 2 assertions per function, smallest scope, every return value checked, simple macros only, 1 pointer level and no function pointers, all warnings on with 0 warnings and ≥ 1 static analyser every day. N/A with a reason when no native code exists",
+                  "citation": "Holzmann Power of Ten · SEI CERT C"
+                }
+              ]
             }
           ]
         },
@@ -424,59 +478,71 @@
           "title": "Common errors & exit",
           "groups": [
             {
-              "group": 7,
+              "group": 8,
               "title": "Common coding errors",
               "checkpoints": [
                 {
-                  "id": "7.1",
+                  "id": "8.1",
                   "title": "STYLE BY OPINION",
                   "condition": "Style argued in reviews instead of fixed by a formatter",
                   "citation": "Google engineering practices"
                 },
                 {
-                  "id": "7.2",
+                  "id": "8.2",
                   "title": "LINT DISABLED INLINE",
                   "condition": "A warning silenced inline without a reason comment and linked issue",
                   "citation": "NIST SSDF PW.5"
                 },
                 {
-                  "id": "7.3",
+                  "id": "8.3",
                   "title": "ANY-TYPED CODE",
                   "condition": "Type checks bypassed with an untyped escape (Example: Any, dynamic, Object) without a comment giving the reason",
                   "citation": "Effective Dart · ISO/IEC 5055"
                 },
                 {
-                  "id": "7.4",
+                  "id": "8.4",
                   "title": "RULES WITHOUT EXAMPLES",
                   "condition": "A written rule that reviewers apply differently because it has no example",
                   "citation": "Google engineering practices"
                 },
                 {
-                  "id": "7.5",
+                  "id": "8.5",
                   "title": "DIFFERENT CONFIG PER MACHINE",
                   "condition": "A developer's local lint or format config differs from CI",
                   "citation": "NIST SSDF PW.6"
                 },
                 {
-                  "id": "7.6",
+                  "id": "8.6",
                   "title": "STRICT MODE OFF FOR SPEED",
                   "condition": "Strict analyzer or type-checker modes switched off to make a build pass",
                   "citation": "ISO/IEC 5055"
+                },
+                {
+                  "id": "8.7",
+                  "title": "UNBOUNDED RETRY OR PAGING LOOP",
+                  "condition": "A retry, polling or paging loop with no maximum count, found in code or review",
+                  "citation": "CWE-835 · Holzmann Power of Ten rule 2"
+                },
+                {
+                  "id": "8.8",
+                  "title": "SAFETY CHECK WRITTEN AS ASSERT",
+                  "condition": "A check the release build depends on is written as assert, so it disappears in production",
+                  "citation": "Dart language docs — assert · Holzmann Power of Ten rule 5"
                 }
               ]
             },
             {
-              "group": 8,
+              "group": 9,
               "title": "Coding standards exit",
               "checkpoints": [
                 {
-                  "id": "8.1",
+                  "id": "9.1",
                   "title": "ALL GROUPS TICKED",
-                  "condition": "Groups 1–7 ticked or marked N/A with a reason",
+                  "condition": "Groups 1–8 ticked or marked N/A with a reason",
                   "citation": "IEEE 1028"
                 },
                 {
-                  "id": "8.2",
+                  "id": "9.2",
                   "title": "EXIT TICKS",
                   "condition": "Coding standards in force; Static analysis may start",
                   "citation": "Stage-Gate"
@@ -488,6 +554,7 @@
       ],
       "references": [],
       "standardsBasis": [
+        "Holzmann “The Power of Ten” (NASA/JPL, 2006)",
         "ISO/IEC 5055 (CISQ reliability",
         "security",
         "performance efficiency",
@@ -520,10 +587,10 @@
               "step": 1,
               "work": "Coding standards",
               "page": "Workshop/06_implementation/05_coding-review/01_coding-standards.html",
-              "exitGate": "8.2",
+              "exitGate": "9.2",
               "cadence": "Once per project",
               "startsWhen": "Implementation Overview exit ticked",
-              "doneWhen": "Exit 8.2 ticked"
+              "doneWhen": "Exit 9.2 ticked"
             },
             {
               "step": 2,
@@ -780,6 +847,18 @@
                   "title": "AI REVIEW BOTS ADVISORY ONLY",
                   "condition": "Findings from AI review tools are advisory; they never count as an approval or as a required check",
                   "citation": "NIST SP 800-218A · OpenSSF AI code assistant guide"
+                },
+                {
+                  "id": "4.18",
+                  "title": "RESULT AND ASYNC LINTS ON",
+                  "condition": "The analyser reports dropped results and dropped async work, with 0 violations at merge (Example: Dart unused_result, discarded_futures, unawaited_futures; TypeScript no-floating-promises)",
+                  "citation": "Holzmann Power of Ten rule 7 · CWE-252"
+                },
+                {
+                  "id": "4.19",
+                  "title": "NATIVE CODE AT STRICTEST WARNINGS",
+                  "condition": "If C or C++ code exists, it compiles with all warnings on and warnings as errors (Example: -Wall -Wextra -Werror) and ≥ 1 static analyser checks it every day with 0 warnings (Example: clang-tidy, cppcheck); N/A with a reason when no native code exists",
+                  "citation": "Holzmann Power of Ten rule 10"
                 }
               ]
             }
@@ -1717,6 +1796,12 @@
                   "title": "ACCEPTANCE CRITERIA MET",
                   "condition": "The change meets the acceptance criteria of its Feature Spec item, listed in the pull request",
                   "citation": "ISO/IEC/IEEE 29148 · ISO/IEC 20246"
+                },
+                {
+                  "id": "3.20",
+                  "title": "BOUNDS AND RESULTS REVIEWED",
+                  "condition": "In the change, every new loop, retry, recursion and growing collection has a maximum from the limits register, every returned result is used or discarded with a reason, and production checks written as assert = 0",
+                  "citation": "Holzmann Power of Ten rules 1, 2, 3, 5, 7 · ISO/IEC 20246"
                 }
               ]
             }
@@ -2069,6 +2154,12 @@
                   "title": "TRAINING RECORDS COMPLETE",
                   "condition": "Every developer with merge rights has a secure-coding training date within 12 months",
                   "citation": "NIST SSDF PO.2 · ISO/IEC 27001:2022 A.6.3"
+                },
+                {
+                  "id": "3.10",
+                  "title": "LIMITS REGISTER MATCHES THE CODE",
+                  "condition": "Every limit constant in the code has a row in the limits register and every row is used in the code; mismatches = 0 at lock",
+                  "citation": "IEEE 828 · Holzmann Power of Ten rules 2 and 3"
                 }
               ]
             },
