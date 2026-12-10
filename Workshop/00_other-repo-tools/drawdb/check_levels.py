@@ -73,9 +73,10 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
         for t in tables:
             kind = t.get("comment", "").split(":", 1)[0]
             pk = [f for f in t["fields"] if f.get("primary")]
-            if level == "logical" and kind == "singleton":
+            single = kind == "singleton" or (kind == "system" and any(f.get("check") for f in pk) and len(pk) == 1)
+            if level == "logical" and single:
                 if not any(f.get("check") for f in pk):
-                    out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 5.2)"))
+                    out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 5.2)"))  # system: single-row tables take this path too
             elif level == "logical" and kind != "junction" and pk:
                 if not any(f.get("unique") and not f.get("primary") for f in t["fields"]) and not t.get("uniqueConstraints"):
                     out.append(("B6", t["name"], "only the primary key is unique: business key not UNIQUE (Logical 13.6)"))
@@ -98,6 +99,18 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
                 for name in [t["name"]] + [f["name"] for f in t["fields"]]:
                     bad = [w for w in name.split("_") if w and w not in words]
                     if bad: out.append((mark, f"{t['name']}.{name}" if name != t["name"] else name, f"words outside the glossary and abbreviation list: {', '.join(bad)} (ISO/IEC 11179-5)"))
+    if level == "logical":
+        areas = doc.get("subjectAreas", [])
+        def area_of(t):
+            for a in areas:
+                if a.get("x", 0) <= t.get("x", 0) < a.get("x", 0) + a.get("width", 0) and a.get("y", 0) <= t.get("y", 0) < a.get("y", 0) + a.get("height", 0):
+                    return a.get("name", "")
+            return ""
+        for t in tables:
+            is_sys = t.get("comment", "").startswith("system:")
+            in_sys = re.search(r"\bsystem\b", area_of(t), re.I) is not None
+            if is_sys and not in_sys: out.append(("B16", t["name"], "system: table outside the System subject area (Logical 2.16 · 13.16)"))
+            if in_sys and not is_sys: out.append(("B16", t["name"], "table in the System subject area without a system: comment (Logical 2.16 · 13.16)"))
     if level == "physical":
         et = load(os.path.join(HERE, "engine-types.json"))
         eng = doc.get("database")
@@ -130,6 +143,7 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
             for t in tables:
                 kind, _, rest = t.get("comment", "").partition(":")
                 rest = rest.strip()
+                # system: tables trace to a requirement or ADR, never to a Conceptual box (Logical 2.16 · 12.2)
                 if kind in ("entity", "subtype", "history", "reference", "singleton"):
                     if rest not in boxes: out.append(("B15", t["name"], f"{kind}: {rest} is not a Conceptual box (Logical 13.15)"))
                     used.add(rest)
