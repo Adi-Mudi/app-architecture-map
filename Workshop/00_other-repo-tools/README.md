@@ -10,6 +10,7 @@ Everything here is generated from the Architecture Map pages — never edit it i
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
 └── checklists/               one folder per phase, each with its own checklist.schema.json
+    ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
     ├── agents/               9 tab files
     ├── requirements/         9 tab files
     ├── design/               12 tab files
