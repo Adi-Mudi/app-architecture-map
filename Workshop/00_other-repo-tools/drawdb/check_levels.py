@@ -73,9 +73,10 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
         for t in tables:
             kind = t.get("comment", "").split(":", 1)[0]
             pk = [f for f in t["fields"] if f.get("primary")]
-            if level == "logical" and kind == "singleton":
+            single = kind == "singleton" or (kind == "system" and any(f.get("check") for f in pk) and len(pk) == 1)
+            if level == "logical" and single:
                 if not any(f.get("check") for f in pk):
-                    out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 5.2)"))
+                    out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 5.2)"))  # system: single-row tables take this path too
             elif level == "logical" and kind != "junction" and pk:
                 if not any(f.get("unique") and not f.get("primary") for f in t["fields"]) and not t.get("uniqueConstraints"):
                     out.append(("B6", t["name"], "only the primary key is unique: business key not UNIQUE (Logical 13.6)"))
@@ -107,7 +108,7 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
             return ""
         for t in tables:
             is_sys = t.get("comment", "").startswith("system:")
-            in_sys = area_of(t).lower() == "system"
+            in_sys = re.search(r"\bsystem\b", area_of(t), re.I) is not None
             if is_sys and not in_sys: out.append(("B16", t["name"], "system: table outside the System subject area (Logical 2.16 · 13.16)"))
             if in_sys and not is_sys: out.append(("B16", t["name"], "table in the System subject area without a system: comment (Logical 2.16 · 13.16)"))
     if level == "physical":

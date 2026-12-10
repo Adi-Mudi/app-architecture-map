@@ -269,10 +269,13 @@ ls = tbl("shop_settings", [L("shop_settings_id", "TEXT", "code", primary=True, n
                            L("currency_code", "TEXT", "code", notNull=True)], "singleton: ShopSettings")
 lj = tbl("job_run", [L("job_run_id", "BIGINT", "identifier", primary=True, notNull=True), L("job_name", "TEXT", "code", notNull=True),
                      L("started_at", "TIMESTAMP", "instant", notNull=True)], "system: one row per scheduled job run; writer: job scheduler", x=1100)
+lsy = tbl("sync_cursor", [L("sync_cursor_id", "TEXT", "code", primary=True, notNull=True, check="sync_cursor_id = 'app'"),
+                         L("synced_at", "TIMESTAMP", "instant", notNull=True)], "system: last successful sync point (1 row); writer: sync job", x=1100)
+lsy["y"] = 400
 lj["y"] = 100; lj["uniqueConstraints"] = [{"name": "job_run_job_name_started_at", "fields": ["job_name", "started_at"]}]
-L_GOOD = doc("shop · logical · v1.0.0 · 2026-12-09", [lc, lo, lp, ll, ls, lj],
+L_GOOD = doc("shop · logical · v1.0.0 · 2026-12-09", [lc, lo, lp, ll, ls, lj, lsy],
              [rel("places", lo, lo_cu, lc, lc_id, dele="Restrict"), rel("contains", ll, ll_o, lo, lo_id, dele="Cascade"),
-              rel("is ordered in", ll, ll_p, lp, lp_id, dele="Restrict")], areas=[{"id": 1, "name": "System", "x": 1000, "y": 0, "width": 600, "height": 600, "color": "#6b7280"}])
+              rel("is ordered in", ll, ll_p, lp, lp_id, dele="Restrict")], areas=[{"id": 1, "name": "D · System (app operation)", "x": 1000, "y": 0, "width": 600, "height": 600, "color": "#6b7280"}])
 # logical bad
 bl_id = fld("id", "SERIAL", primary=True, notNull=True)
 bc = tbl("customer", [bl_id, fld("email", "VARCHAR", size=255, notNull=True, comment="domain: text"), fld("phone1", "TEXT", notNull=False, comment="domain: text"),
@@ -357,7 +360,7 @@ dump("examples/logical.outline.json", L_OUTLINE)
 dump("examples/physical.bad.json", P_BAD); dump("examples/physical.bad.logical.json", P_BAD_LOGICAL)
 dump("examples/glossary.json", {"terms": ["Customer", "Order", "Product", "email", "full name", "order number", "catalogue code", "product name", "status",
                                           "placed at", "quantity", "unit price", "sales order", "order line", "ShopSettings", "shop settings", "currency code",
-                                          "job run", "job name", "started at"],
+                                          "job run", "job name", "started at", "sync cursor", "synced at"],
                                 "abbreviations": {"id": "identifier", "minor": "minor currency unit"}})
 dump("examples/expected.json", {"marks": EXPECTED, "reviewOnly": REVIEW_ONLY})
 r = subprocess.run([sys.executable, os.path.join(OUT, "check_levels.py"), "--self-test"], capture_output=True, text=True)
