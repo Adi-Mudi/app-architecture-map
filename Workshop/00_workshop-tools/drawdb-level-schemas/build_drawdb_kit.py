@@ -26,7 +26,7 @@ DOMAIN_TEXT = {
     "instant": "point in time stored in UTC with zone handling (ISO 8601 / RFC 3339)",
     "boolean": "true / false",
     "binary": "bytes (files, hashes)",
-    "document": "JSON document — only where Select 7.7 (JSON use rule) allows it",
+    "document": "JSON document — only where Select 8.7 (JSON use rule) allows it",
 }
 # engine type sets per domain; every type is in that engine's DrawDB type list (checked below)
 DT = {
@@ -111,11 +111,11 @@ def each_table(s): return {"properties": {"tables": {"items": s}}}
 def each_field(s): return each_table({"properties": {"fields": {"items": s}}})
 def each_rel(s): return {"properties": {"relationships": {"items": s}}}
 def title_rule(level, cp):
-    return R("FMT", cp, f"Title = database · {level} · vMAJOR.MINOR.PATCH · YYYY-MM-DD (Select 2.7).",
+    return R("FMT", cp, f"Title = database · {level} · vMAJOR.MINOR.PATCH · YYYY-MM-DD (Select 3.7).",
              {"properties": {"title": {"pattern": f"^.+ · {level} · v[0-9]+\\.[0-9]+\\.[0-9]+ · [0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}$"}}})
-LEGEND = R("FMT", "", "At least 1 note whose title starts with Legend (Select 2.5).",
+LEGEND = R("FMT", "", "At least 1 note whose title starts with Legend (Select 3.5).",
            {"properties": {"notes": {"contains": {"properties": {"title": {"pattern": "^Legend"}}}}}})
-AREAS = R("FMT", "", "At least 1 subject area (Select 2.4).", {"properties": {"subjectAreas": {"minItems": 1}}})
+AREAS = R("FMT", "", "At least 1 subject area (Select 3.4).", {"properties": {"subjectAreas": {"minItems": 1}}})
 GENERIC_DB = {"properties": {"database": {"const": "generic"}}}
 VAGUE = "^(?!\\s*$)(?!(?i:has|have|having|related|related to|relates to|link|links|linked to|belongs|belongs to|is|of|rel|relationship)$).+$"
 SCREEN = "^(?!.*(?i:screen|page|view|dashboard|report|response|request|dto|form|widget)$)(?!.*(?i:data)$).+$"
@@ -188,7 +188,7 @@ update user using value values when where window with year""".split()))
 engine_if = [{"if": {"properties": {"database": {"const": e}}, "required": ["database"]},
               "then": each_field({"properties": {"type": {"enum": TYPES[e]}}})} for e in ENGINES]
 physical = mk("Physical DrawDB export — level schema", "physical",
-  "Physical model: the engine locked in Select 8.1 (any DrawDB engine), engine types from that engine's DrawDB list, named constraints and indexes, the domain kept in every field comment.", [
+  "Physical model: the engine locked in Select 9.1 (any DrawDB engine), engine types from that engine's DrawDB list, named constraints and indexes, the domain kept in every field comment.", [
   R("B1", "Physical 10.1", "Database set to a DrawDB engine (not Generic); every field typed from that engine's DrawDB list.",
     {"required": ["database"], "properties": {"database": {"enum": ENGINES}}, "allOf": engine_if + [each_field({"properties": {"type": {"minLength": 1}}})]}),
   title_rule("physical", "Physical 9.1"),
