@@ -83,6 +83,7 @@ docs/archive/{year}/ ; O ; Retired documents without a status field; each links 
 @design
 design/architecture/ ; R ; System Architecture ; closed=true
 design/architecture/adr/ ; R ; Architecture decisions (MADR) ; closed=true
+design/architecture/locks/ ; R ; Pass 1 (outline) lock records, one per two-pass System Architecture subtab ; closed=true
 design/frontend/ ; R ; Front End design ; closed=true
 design/frontend/pages/ ; R ; Page specs ; closed=true
 design/frontend/stitch/ ; R ; Stitch exports and screen links
