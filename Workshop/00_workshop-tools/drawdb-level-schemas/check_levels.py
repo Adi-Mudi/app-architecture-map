@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Level content check for DrawDB exports (Conceptual 6.16 · Logical 6.19 · Physical 2.21).
+"""Level content check for DrawDB exports (Conceptual 7.16 · Logical 6.19 · Physical 2.21).
 
   check_levels.py conceptual design/db/erd/conceptual.json [--glossary g.json]
   check_levels.py logical    design/db/erd/logical.json  --against design/db/erd/conceptual.json [--glossary g.json]
@@ -63,12 +63,12 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
         for t in tables:
             links = link.get(t["id"], set())
             ident = [f for f in t["fields"] if f["id"] not in links]
-            if not ident and len(links) >= 2: out.append(("B11", t["name"], "box holds only link fields: a junction box — keep many-to-many as a list row and a note (Conceptual 9.11)"))
-            elif len(ident) != 1: out.append(("B3", t["name"], f"{len(ident)} fields that are not link fields; exactly 1 identity field allowed (Conceptual 6.8 · 9.3)"))
+            if not ident and len(links) >= 2: out.append(("B11", t["name"], "box holds only link fields: a junction box — keep many-to-many as a list row and a note (Conceptual 10.11)"))
+            elif len(ident) != 1: out.append(("B3", t["name"], f"{len(ident)} fields that are not link fields; exactly 1 identity field allowed (Conceptual 7.8 · 10.3)"))
         if glossary:
             _, terms = glossary
             for t in tables:
-                if norm(t["name"]) not in terms: out.append(("GLOSSARY", t["name"], "box name is not a glossary term (Conceptual 7.19)"))
+                if norm(t["name"]) not in terms: out.append(("GLOSSARY", t["name"], "box name is not a glossary term (Conceptual 8.19)"))
     if level in ("logical", "physical"):
         for t in tables:
             kind = t.get("comment", "").split(":", 1)[0]
@@ -78,7 +78,7 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
                     out.append(("B6", t["name"], "singleton table without a check rule fixing its 1 key value (Logical 5.2)"))
             elif level == "logical" and kind != "junction" and pk:
                 if not any(f.get("unique") and not f.get("primary") for f in t["fields"]) and not t.get("uniqueConstraints"):
-                    out.append(("B6", t["name"], "only the primary key is unique: business key not UNIQUE (Logical 12.6)"))
+                    out.append(("B6", t["name"], "only the primary key is unique: business key not UNIQUE (Logical 13.6)"))
             if level == "logical" and pass_ == "outline":
                 keyish = {x for u in (t.get("uniqueConstraints") or []) for x in u.get("fields", [])}
                 for f in t["fields"]:
@@ -90,7 +90,7 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
                         out.append(("PASS", f"{t['name']}.{i['name']}", "tuning index in the transformation pass; it belongs to pass 2 (Physical 4.1)"))
             for f in t["fields"]:
                 if f["name"].endswith("_id") and not f.get("primary") and f["id"] not in link.get(t["id"], set()):
-                    out.append(("B7", f"{t['name']}.{f['name']}", "foreign-key-named field with no relationship line (Logical 12.7)"))
+                    out.append(("B7", f"{t['name']}.{f['name']}", "foreign-key-named field with no relationship line (Logical 13.7)"))
         if glossary:
             words, _ = glossary
             mark = "B13" if level == "logical" else "GLOSSARY"
@@ -131,9 +131,9 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
                 kind, _, rest = t.get("comment", "").partition(":")
                 rest = rest.strip()
                 if kind in ("entity", "subtype", "history", "reference", "singleton"):
-                    if rest not in boxes: out.append(("B15", t["name"], f"{kind}: {rest} is not a Conceptual box (Logical 12.15)"))
+                    if rest not in boxes: out.append(("B15", t["name"], f"{kind}: {rest} is not a Conceptual box (Logical 13.15)"))
                     used.add(rest)
-            for b in sorted(boxes - used): out.append(("COVER", b, "Conceptual box with no Logical table (Logical 11.2)"))
+            for b in sorted(boxes - used): out.append(("COVER", b, "Conceptual box with no Logical table (Logical 12.2)"))
         if level == "physical":
             lt = {t["name"]: {f["name"]: f for f in t["fields"]} for t in other.get("tables", [])}
             for t in tables:
