@@ -1,0 +1,349 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "1.0.0",
+  "phase": "overview",
+  "tab": {
+    "order": 2,
+    "id": "apparch",
+    "label": "App Architecture",
+    "folder": "Workshop/01_overview/02_app-architecture"
+  },
+  "source": "Architecture Flow · Workshop/01_overview/02_app-architecture · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
+  "checkpointCount": 37,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "App Architecture",
+      "page": "Workshop/01_overview/02_app-architecture/01_app-architecture.html",
+      "title": "Every App Has Three Parts",
+      "lead": "Every application — web, mobile, or desktop — is built from the same three parts. They are always separate. They talk to each other through a contract. Top: how the parts fit and how one request travels. Bottom: the checkpoints that keep every project in this shape — a project that differs records the difference in an ADR.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Architecture shape",
+          "title": "Architecture shape",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Parts and boundaries",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "THREE SEPARATE PARTS",
+                  "condition": "Front end, back end and database are separate deployable or runnable parts, each shown as its own container in design/architecture/workspace.dsl",
+                  "citation": "C4 model · ISO/IEC/IEEE 42010:2022"
+                },
+                {
+                  "id": "1.2",
+                  "title": "CONTRACT BETWEEN FRONT END AND BACK END",
+                  "condition": "Every call from the app to the back end is an operation in contracts/openapi.yaml (or the AsyncAPI document for events); calls outside the contract = 0",
+                  "citation": "OpenAPI 3.1 · consumer-driven contracts"
+                },
+                {
+                  "id": "1.3",
+                  "title": "APP NEVER REACHES THE DATABASE",
+                  "condition": "The Flutter app holds 0 database credentials and opens 0 database connections; only the back end connects",
+                  "citation": "OWASP MASVS-STORAGE · OWASP ASVS 5.0 V13"
+                },
+                {
+                  "id": "1.4",
+                  "title": "THREE BACK-END LAYERS",
+                  "condition": "Each back-end feature has controller → service → repository; the import rules block every other direction",
+                  "citation": "Fowler PoEAA · architecture fitness functions"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ONE CODEBASE FOR WEB AND ANDROID",
+                  "condition": "The web app and the Android app build from the same Flutter project; platform-specific code is limited to the platform folders and plugins",
+                  "citation": "Flutter documentation"
+                },
+                {
+                  "id": "1.6",
+                  "title": "LOCAL DATA ON THE DEVICE HAS ONE OWNER",
+                  "condition": "Data kept on the device (cache, offline queue) is owned by the app’s data layer; screens never read device storage directly",
+                  "citation": "Flutter app architecture guide · Android app architecture guide"
+                },
+                {
+                  "id": "1.7",
+                  "title": "BACK-END-FOR-FRONTEND DECIDED",
+                  "condition": "An ADR records whether a back-end-for-frontend is used, with the reason; default: no",
+                  "citation": "MADR 4.0 · Sam Newman BFF pattern"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — One request, end to end",
+          "title": "One request, end to end",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Request path",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "HTTPS ONLY",
+                  "condition": "Every call between the parts uses TLS 1.2 or higher; plain HTTP endpoints = 0",
+                  "citation": "OWASP ASVS 5.0 V12 · RFC 9325"
+                },
+                {
+                  "id": "2.2",
+                  "title": "TOKEN CHECKED FIRST",
+                  "condition": "The controller (or the gateway in front of it) rejects a missing, expired or wrong-audience token before any business logic runs",
+                  "citation": "OAuth 2.1 · OWASP API2:2023"
+                },
+                {
+                  "id": "2.3",
+                  "title": "INPUT CHECKED AGAINST THE CONTRACT",
+                  "condition": "Every request body, path and query value is validated against the contract schema; invalid input returns 400 or 422 with an RFC 9457 body",
+                  "citation": "OpenAPI 3.1 · RFC 9457 · OWASP API8:2023"
+                },
+                {
+                  "id": "2.4",
+                  "title": "OBJECT ACCESS CHECKED IN THE SERVICE",
+                  "condition": "The service checks that the user may act on the specific object, not only that the user is signed in",
+                  "citation": "OWASP API1:2023"
+                },
+                {
+                  "id": "2.5",
+                  "title": "ONE TRANSACTION PER COMMAND",
+                  "condition": "A write runs inside 1 transaction owned by the service; the repository never commits on its own",
+                  "citation": "Fowler PoEAA Unit of Work · ISO/IEC 25010:2023 integrity"
+                },
+                {
+                  "id": "2.6",
+                  "title": "PARAMETERISED QUERIES ONLY",
+                  "condition": "Every query uses bound parameters; string-built SQL = 0",
+                  "citation": "OWASP ASVS 5.0 V1 · CWE-89"
+                },
+                {
+                  "id": "2.7",
+                  "title": "ONE ERROR SHAPE",
+                  "condition": "Every error response uses the RFC 9457 problem format with a stable error code from contracts/errors",
+                  "citation": "RFC 9457"
+                },
+                {
+                  "id": "2.8",
+                  "title": "TRACE ID ON EVERY HOP",
+                  "condition": "The W3C traceparent header is sent by the app and passed by every layer, worker and outbound call",
+                  "citation": "W3C Trace Context · OpenTelemetry"
+                },
+                {
+                  "id": "2.9",
+                  "title": "TIMEOUT PER HOP",
+                  "condition": "Each hop has a timeout in milliseconds; the hop timeouts add up to no more than the end-to-end budget allocated in design/nfr/",
+                  "citation": "Google SRE · AWS Builders’ Library timeouts"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Background work & external sources",
+          "title": "Background work & external sources",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Background work",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "WORKER IS A SEPARATE PROCESS",
+                  "condition": "Scheduled and queued work runs in a worker process, not inside the request handler",
+                  "citation": "Twelve-Factor App VIII · Google SRE"
+                },
+                {
+                  "id": "3.2",
+                  "title": "JOBS ARE IDEMPOTENT",
+                  "condition": "Running a job twice with the same input gives the same result; each job carries an idempotency key",
+                  "citation": "IETF Idempotency-Key draft · AWS Builders’ Library"
+                },
+                {
+                  "id": "3.3",
+                  "title": "WORK QUEUED AFTER COMMIT",
+                  "condition": "Messages and jobs created by a write are sent only after the transaction commits (transactional outbox)",
+                  "citation": "Transactional outbox (microservices.io) · Fowler PoEAA"
+                },
+                {
+                  "id": "3.4",
+                  "title": "SCHEDULES IN UTC WITH NO OVERLAP",
+                  "condition": "Every schedule is written in UTC and a run does not start while the previous run of the same job is still running",
+                  "citation": "Google SRE Workbook · ISO 8601"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "External sources",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "COLLECTED DATA READ FROM THE DATABASE",
+                  "condition": "Data the worker collects is read by the app from the database, never fetched live on a user request",
+                  "citation": "Enterprise Integration Patterns · ISO/IEC 25010:2023 availability"
+                },
+                {
+                  "id": "4.2",
+                  "title": "LIVE CALLS THROUGH THE INTEGRATION LAYER",
+                  "condition": "Calls that must happen during a request go through 1 integration module per provider with timeout, retry with jitter and fallback",
+                  "citation": "AWS Builders’ Library · Azure cloud design patterns"
+                },
+                {
+                  "id": "4.3",
+                  "title": "WEB SOURCES ONLY WHERE ALLOWED",
+                  "condition": "A website is collected only when its terms allow it; robots.txt is respected and the rate limit is written in the provider file",
+                  "citation": "RFC 9309 · EU DSM Directive Art. 4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Planning & freezing",
+          "title": "Planning & freezing",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Planning rules",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "PLANNING COVERS EVERY TAB BEFORE DETAIL",
+                  "condition": "Every planning tab has a first version before building starts. No tab holds per-feature detail beyond the \"Freeze in planning\" list above. Detail for a feature is written when its turn comes",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · Disciplined Agile Inception"
+                },
+                {
+                  "id": "5.2",
+                  "title": "FROZEN MEANS RECORDED",
+                  "condition": "A decision is frozen only when it has a numbered decision record naming what was chosen, why, and what was rejected",
+                  "citation": "MADR 4.0 · IEEE 828-2012"
+                },
+                {
+                  "id": "5.3",
+                  "title": "FROZEN DECISIONS CHANGE BY A NEW RECORD",
+                  "condition": "Changing a frozen decision needs a new record that supersedes the old one. Nobody edits a frozen decision in place",
+                  "citation": "MADR 4.0 · IEEE 828-2012 change control"
+                },
+                {
+                  "id": "5.4",
+                  "title": "ONE STATUS PER PLANNING TAB",
+                  "condition": "Each lock record states Draft or Frozen; design/design-gate lists the status of all 10 design locks and docs/planning/requirements-baseline the requirements status, so anyone can see what is ready",
+                  "citation": "IEEE 828-2012 status accounting"
+                },
+                {
+                  "id": "5.5",
+                  "title": "THE PRE-BUILD FREEZE IS WRITTEN DOWN",
+                  "condition": "Before the first feature is built, these are Frozen: stack, architecture layers, shared conventions, feature list, contract skeleton, master ER diagram, environments and security approach (Design Gate and Foundation Lock records)",
+                  "citation": "Stage-Gate · IEEE 828-2012 baseline"
+                },
+                {
+                  "id": "5.6",
+                  "title": "GAPS FOUND DURING THE BUILD GO BACK TO PLANNING ONCE",
+                  "condition": "If a build step reveals a gap in a frozen decision, the plan is updated once and recorded before the build continues; 0 silent patches in code",
+                  "citation": "IEEE 828-2012 change control"
+                },
+                {
+                  "id": "5.7",
+                  "title": "DO NOT DETAIL FEATURES THAT ARE NOT SCHEDULED",
+                  "condition": "Feature specs are written only for features scheduled in the current or next build slice; the inventory lists the rest by ID and name only",
+                  "citation": "Scrum Guide 2020 backlog refinement · Definition of Ready"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Level 5 — Common errors & exit",
+          "title": "Common errors & exit",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Common errors",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "BUSINESS LOGIC IN THE CONTROLLER",
+                  "condition": "0 business rules in controllers or widgets; rules live in the service (back end) or domain layer (app)",
+                  "citation": "Fowler PoEAA Service Layer"
+                },
+                {
+                  "id": "6.2",
+                  "title": "CHATTY SCREENS",
+                  "condition": "0 screens that need more than 3 sequential API calls to render; a screen that needs more gets 1 combined read operation in the contract",
+                  "citation": "OWASP API4:2023 · Google SRE"
+                },
+                {
+                  "id": "6.3",
+                  "title": "SHARED DATABASE BETWEEN SERVICES",
+                  "condition": "0 tables written by 2 or more services; each table has 1 owning service",
+                  "citation": "microservices.io database per service · ISO/IEC/IEEE 42010:2022"
+                },
+                {
+                  "id": "6.4",
+                  "title": "SYNCHRONOUS CHAINS WITHOUT TIMEOUTS",
+                  "condition": "0 outbound calls without a timeout",
+                  "citation": "AWS Builders’ Library timeouts"
+                },
+                {
+                  "id": "6.5",
+                  "title": "SECRETS IN THE APP",
+                  "condition": "0 API secrets or private keys in the Flutter app bundle",
+                  "citation": "OWASP MASVS-CODE · OWASP Mobile Top 10 2024 M1"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "App Architecture exit",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "SHAPE CONFIRMED OR DEVIATION RECORDED",
+                  "condition": "The architect confirms the project follows this shape, or each difference has an ADR",
+                  "citation": "ISO/IEC/IEEE 42010:2022 · MADR 4.0"
+                },
+                {
+                  "id": "7.2",
+                  "title": "APP ARCHITECTURE SIGNED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the architect and the tech lead sign with date and version",
+                  "citation": "IEEE 1028-2008 · IEEE 828-2012"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC/IEEE 42010:2022",
+        "ISO/IEC/IEEE 12207:2026",
+        "C4 model",
+        "arc42",
+        "Fowler PoEAA (Service Layer, Repository)",
+        "Flutter app architecture guide",
+        "Android app architecture guide",
+        "OpenAPI 3.1",
+        "RFC 9110",
+        "RFC 9457",
+        "W3C Trace Context",
+        "OWASP ASVS 5.0",
+        "OWASP MASVS v2.1",
+        "OWASP API Top 10 2023",
+        "OAuth 2.1",
+        "Twelve-Factor App",
+        "Google SRE",
+        "Transactional outbox (microservices.io)",
+        "RFC 9309",
+        "MADR 4.0",
+        "IEEE 828-2012",
+        "Stage-Gate",
+        "Scrum Guide 2020"
+      ]
+    }
+  ]
+}

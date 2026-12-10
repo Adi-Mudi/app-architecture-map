@@ -5,7 +5,8 @@ every work-order card of the map in shell order (map -> phase -> tab), the one p
 Card format (reference card on top of an overview or first subtab page): ETVX entry -> task -> verification -> exit."""
 import os, re, json, html
 
-def _txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+_INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
+def _txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", _INLINE.sub("", x)))).strip()
 
 CARD = re.compile(r'<div class="card card-accent-green work-order" data-work-order="([a-z]+)"[^>]*>(.*?)</tbody></table>', re.S)
 ROW = re.compile(r'<tr data-step="([0-9]+)" data-ref="([^"]*)" data-gate="([^"]*)"><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', re.S)

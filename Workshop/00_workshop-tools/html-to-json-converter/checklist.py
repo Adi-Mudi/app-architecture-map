@@ -9,7 +9,12 @@ ROOT = os.path.dirname(WS)
 OUT = os.path.join(WS, "00_other-repo-tools", "checklists", PHASE)  # copy-ready project kit
 VERSION = "1.0.0"
 
-def txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).replace(" .", ".").replace(" ,", ",").strip()
+INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
+def txt(x):
+    """HTML to plain text: inline tags vanish without a space, block tags become a space; a space before . or , is removed only at a word end."""
+    t = re.sub(r"<[^>]+>", " ", INLINE.sub("", x))
+    t = re.sub(r"\s+", " ", html.unescape(t))
+    return re.sub(r" ([.,])(?=\s|$)", r"\1", t).strip()
 def split_cite(sub):
     t = sub.rstrip()
     if t.endswith("."): t = t[:-1]
