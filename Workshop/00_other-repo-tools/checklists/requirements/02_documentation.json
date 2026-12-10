@@ -9,7 +9,7 @@
     "folder": "Workshop/04_requirements/02_documentation"
   },
   "source": "Architecture Flow · Workshop/04_requirements/02_documentation · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 363,
+  "checkpointCount": 368,
   "subtabs": [
     {
       "order": 1,
@@ -393,10 +393,10 @@
               "step": 2,
               "work": "Domain Model",
               "page": "Workshop/04_requirements/02_documentation/05_domain-model.html",
-              "exitGate": "10.3",
+              "exitGate": "14.3",
               "cadence": "Once per project",
               "startsWhen": "Step 1 exit ticked",
-              "doneWhen": "Exit 10.3 ticked"
+              "doneWhen": "Exit 14.3 ticked"
             },
             {
               "step": 3,
@@ -1450,7 +1450,7 @@
       "label": "Domain Model",
       "page": "Workshop/04_requirements/02_documentation/05_domain-model.html",
       "title": "Documentation — Domain Model",
-      "lead": "Covers mainly Database + Back End — the data shape every layer shares. One document that names every entity the app manages, how they relate, and the rules that always hold: one document, `docs/planning/domain-model`, with the entity diagram inside it as a class diagram (Example: Mermaid), and `glossary` beside it fixing one plain meaning for each domain term. It is the single reference that keeps the contract, the database and the back end consistent. It is drafted with the requirement foundations, before Design starts, so the Contract and Database designs build on it; it is updated through change control when a Feature Spec reveals a missing entity. It informs the contract but is never copied into it — internal business logic stays here, the contract exposes only what the client needs.",
+      "lead": "Covers mainly Database + Back End — the data shape every layer shares. One document that names every entity the app manages, how they relate, and the rules that always hold: one document, `docs/planning/domain-model`, with the entity diagram inside it as a class diagram (Example: Mermaid), and `glossary` beside it fixing one plain meaning for each domain term. It is the single reference that keeps the contract, the database and the back end consistent. It is drafted with the requirement foundations, before Design starts, so the Contract and Database designs build on it; it is updated through change control when a Feature Spec reveals a missing entity. It informs the contract but is never copied into it — internal business logic stays here, the contract exposes only what the client needs. Pass 1 (outline: entity list, relationships with cardinality, ownership) ends in a signed lock (6.2); pass 2 (detail) starts only after it.",
       "levels": [
         {
           "level": 1,
@@ -1509,12 +1509,12 @@
         },
         {
           "level": 2,
-          "label": "Level 2 — Entities",
-          "title": "Entities",
+          "label": "Level 2 — Pass 1 — Outline: entities, relationships and boundaries",
+          "title": "Pass 1 — Outline: entities, relationships and boundaries",
           "groups": [
             {
               "group": 3,
-              "title": "Entities",
+              "title": "Entity outline",
               "checkpoints": [
                 {
                   "id": "3.1",
@@ -1530,48 +1530,127 @@
                 },
                 {
                   "id": "3.3",
+                  "title": "NO ENTITY NAME DUPLICATES OR CONFLICTS",
+                  "condition": "Each entity has one name used across the UI, the contract, the database and the code; two things with the same name but different meanings are renamed before specs are written; the domain model resolves all naming conflicts",
+                  "citation": "DDD ubiquitous language · ISO/IEC 11179-5"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Relationship outline",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "EVERY RELATIONSHIP NAMES BOTH ENTITIES AND THE DIRECTION OF OWNERSHIP",
+                  "condition": "Each relationship states which entity owns the other; the owner controls the lifecycle of the owned entity; a relationship with unclear ownership is not used in a spec",
+                  "citation": "DDD (Evans) · UML 2.5.1 composition"
+                },
+                {
+                  "id": "4.2",
+                  "title": "EVERY RELATIONSHIP STATES ITS CARDINALITY",
+                  "condition": "One-to-one, one-to-many or many-to-many is written next to each relationship and drives the schema and the contract nesting; many-to-many relationships name the join entity",
+                  "citation": "UML 2.5.1 multiplicity · ISO/IEC 9075"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Ownership outline",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "EVERY ENTITY IS MARKED AS OWNED, EXTERNAL, OR OUT OF SCOPE",
+                  "condition": "Owned: this app creates, reads, updates and deletes it and is the system of record. External: another service owns it and this app only reads or references it. Out of scope: this app does not manage it. Every entity carries exactly one label",
+                  "citation": "DDD (Evans) bounded context · ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "5.2",
+                  "title": "EVERY EXTERNAL ENTITY NAMES THE SERVICE THAT OWNS IT",
+                  "condition": "The owning service or system is named with how the app obtains the data: API call, event subscription or scheduled sync",
+                  "citation": "DDD (Evans) context map · Enterprise Integration Patterns"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Pass 1 lock — high-level design reviewed and locked",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "PASS 1 WALKTHROUGH HELD",
+                  "condition": "Product owner, database designer and back-end lead walk the pass 1 records (entity list with identifiers and definitions, relationships with cardinality and ownership marks); every finding is recorded and open findings = 0",
+                  "citation": "IEEE 1028-2008 walkthrough"
+                },
+                {
+                  "id": "6.2",
+                  "title": "PASS 1 LOCKED",
+                  "condition": "A lock record in docs/planning/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+                  "citation": "IEEE 828-2012 baselines · EIA-649C"
+                },
+                {
+                  "id": "6.3",
+                  "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+                  "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+                  "citation": "Stage-Gate · ISO/IEC/IEEE 29148:2018 §6.2 requirements baseline · BABOK v3 §7"
+                },
+                {
+                  "id": "6.4",
+                  "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+                  "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+                  "citation": "IEEE 828-2012 change control"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Pass 2 — Entities",
+          "title": "Pass 2 — Entities",
+          "groups": [
+            {
+              "group": 7,
+              "title": "Entities",
+              "checkpoints": [
+                {
+                  "id": "7.1",
                   "title": "EVERY ENTITY HAS ITS LIFECYCLE STATES WRITTEN DOWN",
                   "condition": "The possible states and the allowed transitions between them are listed; no feature may put an entity into a state not on the list; a new state updates the domain model first",
                   "citation": "UML 2.5.1 state machines · DDD (Evans)"
                 },
                 {
-                  "id": "3.4",
-                  "title": "NO ENTITY NAME DUPLICATES OR CONFLICTS",
-                  "condition": "Each entity has one name used across the UI, the contract, the database and the code; two things with the same name but different meanings are renamed before specs are written; the domain model resolves all naming conflicts",
-                  "citation": "DDD ubiquitous language · ISO/IEC 11179-5"
-                },
-                {
-                  "id": "3.5",
+                  "id": "7.2",
                   "title": "EVERY ENTITY REFERENCED IN A FEATURE SPEC EXISTS IN THE DOMAIN MODEL FIRST",
                   "condition": "A feature spec may not introduce an entity not in the domain model; a missing entity updates and re-approves the model before the spec proceeds; no spec goes to contract review with an undeclared entity",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.6 consistent · IEEE 828"
                 },
                 {
-                  "id": "3.6",
+                  "id": "7.3",
                   "title": "IDENTIFIERS NOT GUESSABLE WHEN EXPOSED",
                   "condition": "Identifiers exposed outside the system are non-sequential (Example: UUID v7) so one record's ID does not reveal another's",
                   "citation": "OWASP API1:2023 · RFC 9562"
                 },
                 {
-                  "id": "3.7",
+                  "id": "7.4",
                   "title": "VOLUME ESTIMATE",
                   "condition": "Each entity has an estimated record count at launch and growth per year",
                   "citation": "ISO/IEC 25010:2023 capacity · DAMA-DMBOK2"
                 },
                 {
-                  "id": "3.8",
+                  "id": "7.5",
                   "title": "CONCURRENCY ATTRIBUTE",
                   "condition": "Entities edited by more than one person carry a version attribute for optimistic locking",
                   "citation": "Fowler PoEAA Optimistic Offline Lock"
                 },
                 {
-                  "id": "3.9",
+                  "id": "7.6",
                   "title": "HISTORY KEPT WHERE REQUIRED",
                   "condition": "Entities whose past values must be shown state their history rule (Example: effective-dated rows)",
                   "citation": "SQL:2011 temporal · ISO/IEC 25012"
                 },
                 {
-                  "id": "3.10",
+                  "id": "7.7",
                   "title": "REFERENCE DATA OWNER",
                   "condition": "Lookup and reference data name their owner and update process",
                   "citation": "DAMA-DMBOK2 reference data"
@@ -1581,82 +1660,82 @@
           ]
         },
         {
-          "level": 3,
-          "label": "Level 3 — Attributes",
-          "title": "Attributes",
+          "level": 4,
+          "label": "Level 4 — Pass 2 — Attributes",
+          "title": "Pass 2 — Attributes",
           "groups": [
             {
-              "group": 4,
+              "group": 8,
               "title": "Attributes",
               "checkpoints": [
                 {
-                  "id": "4.1",
+                  "id": "8.1",
                   "title": "EVERY ATTRIBUTE HAS A NAME, A TYPE, AND A REQUIRED OR OPTIONAL DECISION",
                   "condition": "No attribute is left with an implied type or unclear optionality; each is listed by name, type from the shared type list, and whether it must be present on every record or may be absent",
                   "citation": "ISO/IEC 11179-3 · ISO/IEC 25012 completeness"
                 },
                 {
-                  "id": "4.2",
+                  "id": "8.2",
                   "title": "ALL TYPES COME FROM ONE SHARED TYPE LIST",
                   "condition": "The domain model holds the one shared type list — dates in UTC (RFC 3339), money as a whole number of minor units plus an ISO 4217 currency code, IDs in the agreed format, text with a size limit; the Contract's Shared Conventions adopt this list and no type is invented elsewhere",
                   "citation": "RFC 3339 · ISO 4217 · ISO/IEC 11179-3"
                 },
                 {
-                  "id": "4.3",
+                  "id": "8.3",
                   "title": "SIZE LIMITS ARE STATED FOR TEXT AND LIST ATTRIBUTES",
                   "condition": "Every text field has a maximum character count and every list a maximum item count; these limits are the basis for validation in the contract and the back end; \"unlimited\" is stated explicitly, never assumed",
                   "citation": "ISO/IEC 25012 · OWASP ASVS 5.0 input validation"
                 },
                 {
-                  "id": "4.4",
+                  "id": "8.4",
                   "title": "PERSONAL DATA MARKED",
                   "condition": "Each attribute carries a data class (Example: public, internal, confidential, personal, special category)",
                   "citation": "GDPR Art. 4 · Art. 9 · Art. 30 · ISO/IEC 27001:2022 A.5.12"
                 },
                 {
-                  "id": "4.5",
+                  "id": "8.5",
                   "title": "ENUMERATIONS LISTED",
                   "condition": "Each enumerated attribute lists every allowed value and states whether new values may be added later",
                   "citation": "ISO/IEC 11179-3 · OpenAPI 3.1"
                 },
                 {
-                  "id": "4.6",
+                  "id": "8.6",
                   "title": "DERIVED ATTRIBUTES MARKED",
                   "condition": "Attributes calculated from others are marked derived with their formula",
                   "citation": "ISO/IEC 25012 consistency"
                 },
                 {
-                  "id": "4.7",
+                  "id": "8.7",
                   "title": "AUDIT ATTRIBUTES",
                   "condition": "Entities that need history carry created-by, created-at, updated-by and updated-at",
                   "citation": "ISO/IEC 27001:2022 A.8.15"
                 },
                 {
-                  "id": "4.8",
+                  "id": "8.8",
                   "title": "TIME MEANING PER DATE",
                   "condition": "Each date or time attribute states whether it is an instant (UTC), a local date or a local time with zone",
                   "citation": "RFC 3339 · ISO 8601"
                 },
                 {
-                  "id": "4.9",
+                  "id": "8.9",
                   "title": "ROUNDING RULES",
                   "condition": "Numeric attributes with decimals state precision and rounding rule",
                   "citation": "ISO/IEC 25012 accuracy · ISO 4217"
                 },
                 {
-                  "id": "4.10",
+                  "id": "8.10",
                   "title": "MULTI-LANGUAGE FIELDS",
                   "condition": "Attributes shown to users in more than one language are marked translatable",
                   "citation": "W3C i18n · BCP 47"
                 },
                 {
-                  "id": "4.11",
+                  "id": "8.11",
                   "title": "VALIDITY RULES",
                   "condition": "Each attribute lists its validity rule (format, range, allowed values)",
                   "citation": "ISO/IEC 25012 · OWASP ASVS 5.0"
                 },
                 {
-                  "id": "4.12",
+                  "id": "8.12",
                   "title": "DATA MINIMISATION CHECK",
                   "condition": "Each personal-data attribute names the feature that needs it; attributes with no need are removed",
                   "citation": "GDPR Art. 5(1)(c) · Art. 25"
@@ -1666,34 +1745,22 @@
           ]
         },
         {
-          "level": 4,
-          "label": "Level 4 — Relationships",
-          "title": "Relationships",
+          "level": 5,
+          "label": "Level 5 — Pass 2 — Relationships",
+          "title": "Pass 2 — Relationships",
           "groups": [
             {
-              "group": 5,
+              "group": 9,
               "title": "Relationships",
               "checkpoints": [
                 {
-                  "id": "5.1",
-                  "title": "EVERY RELATIONSHIP NAMES BOTH ENTITIES AND THE DIRECTION OF OWNERSHIP",
-                  "condition": "Each relationship states which entity owns the other; the owner controls the lifecycle of the owned entity; a relationship with unclear ownership is not used in a spec",
-                  "citation": "DDD (Evans) · UML 2.5.1 composition"
-                },
-                {
-                  "id": "5.2",
-                  "title": "EVERY RELATIONSHIP STATES ITS CARDINALITY",
-                  "condition": "One-to-one, one-to-many or many-to-many is written next to each relationship and drives the schema and the contract nesting; many-to-many relationships name the join entity",
-                  "citation": "UML 2.5.1 multiplicity · ISO/IEC 9075"
-                },
-                {
-                  "id": "5.3",
+                  "id": "9.1",
                   "title": "DELETE BEHAVIOUR IS STATED FOR EVERY RELATIONSHIP",
                   "condition": "When an owner is deleted, the owned entity is deleted with it (cascade), set to null (set null), or the deletion is blocked (restrict); the choice is carried into the migration and the contract",
                   "citation": "ISO/IEC 9075 referential actions"
                 },
                 {
-                  "id": "5.4",
+                  "id": "9.2",
                   "title": "NO RELATIONSHIP SPANS A BOUNDARY WITHOUT AN EXPLICIT INTEGRATION DECISION",
                   "condition": "Entities owned by different services or systems relate through an integration, not a foreign key; the method is stated: event, API call, or ID reference with no enforced consistency",
                   "citation": "DDD (Evans) context map · Enterprise Integration Patterns"
@@ -1703,34 +1770,34 @@
           ]
         },
         {
-          "level": 5,
-          "label": "Level 5 — Invariants",
-          "title": "Invariants",
+          "level": 6,
+          "label": "Level 6 — Pass 2 — Invariants",
+          "title": "Pass 2 — Invariants",
           "groups": [
             {
-              "group": 6,
+              "group": 10,
               "title": "Invariants",
               "checkpoints": [
                 {
-                  "id": "6.1",
+                  "id": "10.1",
                   "title": "EVERY INVARIANT IS WRITTEN AS A PLAIN SENTENCE THAT CAN BE TESTED",
                   "condition": "Each invariant is one sentence that starts with a subject and states a condition that must hold, so an automated test can check it directly; rules like \"data must be valid\" are rewritten until a test can be written",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.5 verifiable · DDD (Evans)"
                 },
                 {
-                  "id": "6.2",
+                  "id": "10.2",
                   "title": "EVERY INVARIANT IS ASSIGNED TO THE ENTITY OR RELATIONSHIP THAT OWNS IT",
                   "condition": "Each invariant is listed under the entity or relationship it protects; an invariant that involves two entities belongs to the relationship between them",
                   "citation": "DDD (Evans) aggregate · ISO/IEC/IEEE 29148"
                 },
                 {
-                  "id": "6.3",
+                  "id": "10.3",
                   "title": "INVARIANTS APPEAR IN THE CONTRACT SPEC FOR THE OPERATIONS THAT ENFORCE THEM",
                   "condition": "An operation that creates or changes an entity lists every invariant it upholds; an operation that could violate an invariant and does not mention it is incomplete",
                   "citation": "OpenAPI 3.1 · ISO/IEC/IEEE 29148 §5.2.6"
                 },
                 {
-                  "id": "6.4",
+                  "id": "10.4",
                   "title": "NO INVARIANT IS ENFORCED ONLY IN ONE LAYER",
                   "condition": "Every invariant is enforced in the back end's service layer and also expressed as a database constraint (check, unique index or foreign key) and a contract validation rule, so a direct database write or a bypassed service cannot break it",
                   "citation": "ISO/IEC 9075 constraints · OWASP ASVS 5.0"
@@ -1740,40 +1807,28 @@
           ]
         },
         {
-          "level": 6,
-          "label": "Level 6 — Boundaries",
-          "title": "Boundaries",
+          "level": 7,
+          "label": "Level 7 — Pass 2 — Boundaries",
+          "title": "Pass 2 — Boundaries",
           "groups": [
             {
-              "group": 7,
+              "group": 11,
               "title": "Boundaries",
               "checkpoints": [
                 {
-                  "id": "7.1",
-                  "title": "EVERY ENTITY IS MARKED AS OWNED, EXTERNAL, OR OUT OF SCOPE",
-                  "condition": "Owned: this app creates, reads, updates and deletes it and is the system of record. External: another service owns it and this app only reads or references it. Out of scope: this app does not manage it. Every entity carries exactly one label",
-                  "citation": "DDD (Evans) bounded context · ISO/IEC/IEEE 29148"
-                },
-                {
-                  "id": "7.2",
-                  "title": "EVERY EXTERNAL ENTITY NAMES THE SERVICE THAT OWNS IT",
-                  "condition": "The owning service or system is named with how the app obtains the data: API call, event subscription or scheduled sync",
-                  "citation": "DDD (Evans) context map · Enterprise Integration Patterns"
-                },
-                {
-                  "id": "7.3",
+                  "id": "11.1",
                   "title": "THE BOUNDARY IS REVIEWED WHENEVER A NEW FEATURE IS PROPOSED",
                   "condition": "A new feature spec first checks whether it introduces an entity or changes a boundary label; if so, the domain model is updated and approved before the spec proceeds to contract review",
                   "citation": "IEEE 828 change control"
                 },
                 {
-                  "id": "7.4",
+                  "id": "11.2",
                   "title": "NO FEATURE SPEC REFERENCES AN ENTITY WITH NO BOUNDARY DECISION",
                   "condition": "A spec mentioning an entity not yet in the model is returned for a model update; the boundary decision is made before the spec is approved",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.6"
                 },
                 {
-                  "id": "7.5",
+                  "id": "11.3",
                   "title": "TENANCY OWNER STATED",
                   "condition": "For multi-tenant products each owned entity names the tenant attribute that scopes it",
                   "citation": "OWASP API1:2023 · ISO/IEC 27001:2022 A.8.3"
@@ -1783,52 +1838,52 @@
           ]
         },
         {
-          "level": 7,
-          "label": "Level 7 — Events, lifecycle & patterns",
-          "title": "Events, lifecycle & patterns",
+          "level": 8,
+          "label": "Level 8 — Pass 2 — Events, lifecycle & patterns",
+          "title": "Pass 2 — Events, lifecycle & patterns",
           "groups": [
             {
-              "group": 8,
+              "group": 12,
               "title": "Events and patterns",
               "checkpoints": [
                 {
-                  "id": "8.1",
+                  "id": "12.1",
                   "title": "EVERY DOMAIN EVENT IS LISTED: NAME, TRIGGER, PAYLOAD, CONSUMER",
                   "condition": "Facts like \"account created\" or \"upload failed\" are written once: the moment it fires, the data it carries and who consumes it (worker, notification, analytics); events feed observability logs and feature analytics; an event nobody consumes is recorded or deleted, never left dangling",
                   "citation": "DDD domain events · CloudEvents 1.0"
                 },
                 {
-                  "id": "8.2",
+                  "id": "12.2",
                   "title": "AGGREGATES AND VALUE OBJECTS ARE MARKED ONLY WHERE COMPLEXITY DEMANDS",
                   "condition": "Default is a plain entity with attributes; an aggregate root only when 2 or more objects change in one atomic transaction; a value object only when the thing has no identity of its own (money, address); create-read-update-delete style domains stay plain until the domain earns more",
                   "citation": "DDD (Evans) · Implementing DDD (Vernon)"
                 },
                 {
-                  "id": "8.3",
+                  "id": "12.3",
                   "title": "THE MODEL POINTS AT THE MASTER ER DIAGRAM",
                   "condition": "This tab is the dictionary (what things mean); the DrawDB ER diagram is the picture (how tables connect); every entity here appears on that diagram, and the diagram is linked — two views, one truth",
                   "citation": "DrawDB · IEEE 828"
                 },
                 {
-                  "id": "8.4",
+                  "id": "12.4",
                   "title": "RETENTION PER ENTITY",
                   "condition": "Each owned entity with personal data has a retention period and an end-of-life action (delete or anonymise)",
                   "citation": "GDPR Art. 5(1)(e) · ISO/IEC 27001:2022 A.8.10"
                 },
                 {
-                  "id": "8.5",
+                  "id": "12.5",
                   "title": "DELETE STYLE PER ENTITY",
                   "condition": "Each entity states hard delete or soft delete, and what a soft-deleted record still shows",
                   "citation": "GDPR Art. 17 · DAMA-DMBOK2"
                 },
                 {
-                  "id": "8.6",
+                  "id": "12.6",
                   "title": "EVENT VERSIONING",
                   "condition": "Each domain event has a version number and a rule for adding fields",
                   "citation": "CloudEvents 1.0 · AsyncAPI 3.0"
                 },
                 {
-                  "id": "8.7",
+                  "id": "12.7",
                   "title": "MODEL CHANGE LOG",
                   "condition": "The model keeps a dated change log with the change request ID for each change",
                   "citation": "IEEE 828"
@@ -1838,70 +1893,76 @@
           ]
         },
         {
-          "level": 8,
-          "label": "Level 8 — Common errors & exit",
+          "level": 9,
+          "label": "Level 9 — Common errors & exit",
           "title": "Common errors & exit",
           "groups": [
             {
-              "group": 9,
+              "group": 13,
               "title": "Common domain model errors",
               "checkpoints": [
                 {
-                  "id": "9.1",
+                  "id": "13.1",
                   "title": "MODEL COPIED INTO THE CONTRACT",
                   "condition": "Internal fields and rules exposed in the API because the model was pasted into the contract",
                   "citation": "OWASP API3:2023 · DDD (Evans)"
                 },
                 {
-                  "id": "9.2",
+                  "id": "13.2",
                   "title": "UNTESTABLE INVARIANT",
                   "condition": "An invariant written as an aim (\"data must be valid\")",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.5"
                 },
                 {
-                  "id": "9.3",
+                  "id": "13.3",
                   "title": "PERSONAL DATA UNMARKED",
                   "condition": "Attributes holding personal data with no data class",
                   "citation": "GDPR Art. 30"
                 },
                 {
-                  "id": "9.4",
+                  "id": "13.4",
                   "title": "DIAGRAM AND TEXT DISAGREE",
                   "condition": "The ER diagram shows an entity or relationship the text lacks, or the reverse",
                   "citation": "IEEE 828"
                 },
                 {
-                  "id": "9.5",
+                  "id": "13.5",
                   "title": "LOCAL TIME STORED AS INSTANT",
                   "condition": "A local date stored as a UTC instant, shifting by time zone",
                   "citation": "RFC 3339 · ISO 8601"
                 },
                 {
-                  "id": "9.6",
+                  "id": "13.6",
                   "title": "PERSONAL DATA WITH NO PURPOSE",
                   "condition": "A personal-data attribute that no feature uses",
                   "citation": "GDPR Art. 5(1)(c)"
+                },
+                {
+                  "id": "13.7",
+                  "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+                  "condition": "A pass 2 item on this tab is dated before the pass 1 lock 6.2, or a pass 1 item changed after the lock without a change request",
+                  "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 }
               ]
             },
             {
-              "group": 10,
+              "group": 14,
               "title": "Domain Model exit",
               "checkpoints": [
                 {
-                  "id": "10.1",
+                  "id": "14.1",
                   "title": "ALL GROUPS TICKED",
-                  "condition": "Groups 1–9 ticked or marked N/A with a reason",
+                  "condition": "Groups 1–13 ticked or marked N/A with a reason",
                   "citation": "IEEE 1028"
                 },
                 {
-                  "id": "10.2",
+                  "id": "14.2",
                   "title": "MODEL BASELINED",
                   "condition": "The reviewed model is tagged with the requirements baseline",
                   "citation": "IEEE 828"
                 },
                 {
-                  "id": "10.3",
+                  "id": "14.3",
                   "title": "EXIT TICKS",
                   "condition": "Domain Model approved; Contract and Database design may use it",
                   "citation": "Stage-Gate"

@@ -220,6 +220,18 @@ for phase in ["agents", "requirements", "design", "implementation", "testing"]:
             rows += [("Governance & Evolution", pg["Governance & Evolution"], ONCE, None, ""), ("Contract Lock", pg["Contract Lock"], ONCE, None, "")]
             card(host, "tab", "Where to start — Contract work order: every stage's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
+        if t["label"] == "System Architecture":
+            pg = dict((l, p) for p, l in t["pages"])
+            two = [k for k in pg if k not in ("Overview", "Lock")]
+            ol = dict(zip(two, ["system, actors, externals and boundary", "container list, data owners and edges", "decision list and the 8 mandatory decisions", "top quality goals and top risks"]))
+            rows = [("Overview", pg["Overview"], ONCE, None, "")]
+            for k, st in enumerate(two):
+                rows.append((f"{st} — pass 1: {ol[st]}", pg[st], ONCE, "Step 1 exit ticked" if k == 0 else None, "", 1))
+            for k, st in enumerate(two):
+                rows.append((f"{st} — pass 2: detail", pg[st], ONCE, f"Step {1 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
+            rows.append(("Lock", pg["Lock"], ONCE, None, ""))
+            card(host, "tab", "Where to start — System Architecture work order: every subtab's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
+                 "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "Back End":
             pg = dict((l, p) for p, l in t["pages"])
             two = [k for k in pg if k not in ("Overview", "Inputs", "Output & gate")]
