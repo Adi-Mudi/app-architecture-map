@@ -125,7 +125,7 @@ LISTY = "^(?!.*(?i:_list|_csv|_ids|tags|list)$).+$"
 DERIVED = "^(?!(?i:total|sum|count|avg|average|lifetime|computed|calc)[_ ])(?!.*[_ ](?i:total|sum|count|avg|average)$).+$"
 AUDIT = "^(?!(?i:created_at|updated_at|deleted_at|created_by|updated_by|modified_at|version|row_version|sync_.*|last_synced.*)$).+$"
 DOMAIN_RE = "^domain: (" + "|".join(DOMAINS) + ")\\b"
-LINK_KINDS = "^(entity|junction|subtype|history|reference|singleton): .+"
+LINK_KINDS = "^((entity|junction|subtype|history|reference|singleton): .+|system: [^;]+; writer: .+)$"
 
 conceptual = mk("Conceptual DrawDB export — level schema", "conceptual",
   "Conceptual model: business entities, one identity field in words per box, verb lines with cardinality and optionality; no types, keys, settings, enums or indexes.", [
@@ -171,9 +171,9 @@ logical = mk("Logical DrawDB export — level schema", "logical",
   R("B11", "Logical 13.11", "No derived-value names (a stored total needs its ADR and a domain comment naming it).", each_field({"properties": {"name": {"pattern": DERIVED}}})),
   R("B12", "Logical 13.12", "No entity-attribute-value tables.", each_table({"properties": {"name": {"pattern": "^(?!.*(?i:eav|entity_attribute_value|attribute_value|key_value)).+$"}}})),
   R("B14", "Logical 13.14", "Every field comment starts with domain: and one of the domains.", each_field({"properties": {"comment": {"pattern": DOMAIN_RE}}})),
-  R("B15", "Logical 13.15 · 12.2", "Every table comment names its source: entity: / junction: / subtype: / history: / reference:.",
+  R("B15", "Logical 13.15 · 12.2", "Every table comment starts with one of 7 kinds: entity: / junction: / subtype: / history: / reference: / singleton: <Conceptual box or line>, or system: <purpose>; writer: <component> for an app-owned System table.",
     each_table({"properties": {"comment": {"pattern": LINK_KINDS}}})),
-  R("B16", "Logical 13.16", "No tables a tool creates (migration history and lock tables); app-owned system tables are allowed in the System subject area.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
+  R("B16", "Logical 13.16", "No tables a tool creates (migration history and lock tables); every system: table sits inside the System subject area and only system: tables sit there.", each_table({"properties": {"name": {"pattern": TOOL_TABLES}}})),
   R("FMT", "Logical 6.17", "Table and column names in snake_case.",
     each_table({"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}, "fields": {"items": {"properties": {"name": {"pattern": "^[a-z][a-z0-9_]*$"}}}}}})),
   R("FMT", "Logical 12.6", "Every line has a name.", each_rel({"properties": {"name": {"minLength": 1}}})),
@@ -228,10 +228,10 @@ def tbl(name, fields, comment="", indices=None, x=0):
 def rel(name, s, sf, e, ef, card="many_to_one", sp="mandatory", ep="optional", dele="No action", upd="No action"):
     return {"id": nid(), "name": name, "startTableId": s["id"], "startFieldId": sf["id"], "endTableId": e["id"], "endFieldId": ef["id"],
             "cardinality": card, "startParticipation": sp, "endParticipation": ep, "updateConstraint": upd, "deleteConstraint": dele}
-def doc(title, tables, rels, db=None, legend="Legend", enums=None):
+def doc(title, tables, rels, db=None, legend="Legend", enums=None, areas=None):
     d = {"title": title, "tables": tables, "relationships": rels,
          "notes": [{"id": 0, "x": 0, "y": 900, "title": f"{legend} · v1.0.0", "content": "Crow's foot; Order contains Product is many-to-many (resolved in Logical).", "color": "#fcf7ac", "height": 88}],
-         "subjectAreas": [{"id": 0, "name": "Sales", "x": 0, "y": 0, "width": 900, "height": 600, "color": "#175e7a"}], "types": [], "enums": enums or []}
+         "subjectAreas": [{"id": 0, "name": "Sales", "x": 0, "y": 0, "width": 900, "height": 600, "color": "#175e7a"}] + (areas or []), "types": [], "enums": enums or []}
     if db: d["database"] = db
     return d
 
@@ -267,9 +267,12 @@ ll = tbl("order_line", [ll_o, ll_p, L("quantity", "INT", "count", notNull=True, 
          "junction: Order contains Product")
 ls = tbl("shop_settings", [L("shop_settings_id", "TEXT", "code", primary=True, notNull=True, check="shop_settings_id = 'shop'"),
                            L("currency_code", "TEXT", "code", notNull=True)], "singleton: ShopSettings")
-L_GOOD = doc("shop · logical · v1.0.0 · 2026-12-09", [lc, lo, lp, ll, ls],
+lj = tbl("job_run", [L("job_run_id", "BIGINT", "identifier", primary=True, notNull=True), L("job_name", "TEXT", "code", notNull=True),
+                     L("started_at", "TIMESTAMP", "instant", notNull=True)], "system: one row per scheduled job run; writer: job scheduler", x=1100)
+lj["y"] = 100; lj["uniqueConstraints"] = [{"name": "job_run_job_name_started_at", "fields": ["job_name", "started_at"]}]
+L_GOOD = doc("shop · logical · v1.0.0 · 2026-12-09", [lc, lo, lp, ll, ls, lj],
              [rel("places", lo, lo_cu, lc, lc_id, dele="Restrict"), rel("contains", ll, ll_o, lo, lo_id, dele="Cascade"),
-              rel("is ordered in", ll, ll_p, lp, lp_id, dele="Restrict")])
+              rel("is ordered in", ll, ll_p, lp, lp_id, dele="Restrict")], areas=[{"id": 1, "name": "System", "x": 1000, "y": 0, "width": 600, "height": 600, "color": "#6b7280"}])
 # logical bad
 bl_id = fld("id", "SERIAL", primary=True, notNull=True)
 bc = tbl("customer", [bl_id, fld("email", "VARCHAR", size=255, notNull=True, comment="domain: text"), fld("phone1", "TEXT", notNull=False, comment="domain: text"),
@@ -281,7 +284,8 @@ bo = tbl("sales_order", [fld("customer_id", "BIGINT", notNull=True, comment="dom
 be = tbl("entity_attribute_value", [fld("eav_id", "BIGINT", primary=True, notNull=True, comment="domain: identifier")], "entity: Setting")
 bt = tbl("databasechangelog", [fld("change_id", "TEXT", primary=True, notNull=True, comment="domain: code")], "reference: tool")
 bs = tbl("app_settings_blob", [fld("app_settings_blob_id", "BIGINT", primary=True, notNull=True, comment="domain: identifier")], "")
-L_BAD = doc("shop logical diagram", [bc, bo, be, bt, bs], [], db="postgresql")
+bj = tbl("sync_state", [fld("sync_state_id", "BIGINT", primary=True, notNull=True, comment="domain: identifier")], "system: last sync point per device; writer: sync job")
+L_BAD = doc("shop logical diagram", [bc, bo, be, bt, bs, bj], [], db="postgresql")
 
 def physical_from(logical, engine):
     d = copy.deepcopy(logical); d["database"] = engine; d["title"] = d["title"].replace("logical", "physical")
@@ -352,7 +356,8 @@ for e in ENGINES: dump(f"examples/physical.good.{e}.json", P_GOOD[e]); dump(f"ex
 dump("examples/logical.outline.json", L_OUTLINE)
 dump("examples/physical.bad.json", P_BAD); dump("examples/physical.bad.logical.json", P_BAD_LOGICAL)
 dump("examples/glossary.json", {"terms": ["Customer", "Order", "Product", "email", "full name", "order number", "catalogue code", "product name", "status",
-                                          "placed at", "quantity", "unit price", "sales order", "order line", "ShopSettings", "shop settings", "currency code"],
+                                          "placed at", "quantity", "unit price", "sales order", "order line", "ShopSettings", "shop settings", "currency code",
+                                          "job run", "job name", "started at"],
                                 "abbreviations": {"id": "identifier", "minor": "minor currency unit"}})
 dump("examples/expected.json", {"marks": EXPECTED, "reviewOnly": REVIEW_ONLY})
 r = subprocess.run([sys.executable, os.path.join(OUT, "check_levels.py"), "--self-test"], capture_output=True, text=True)
