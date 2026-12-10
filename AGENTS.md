@@ -133,7 +133,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 (JSON twin in Workshop/00_other-repo-tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,800 checkpoints, built from the HTML)
 ```
 
-- `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | agents | requirements | design | implementation | testing | workorder | all` (workorder → `Workshop/00_other-repo-tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
+- `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | workorder | all` (workorder → `Workshop/00_other-repo-tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
 - `Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py` — report-only checker for the checkpoint rules (ID format + sequence, unnumbered items, UPPER-CASE titles, fact-not-command titles, citation, vague words, stack-neutral names, groups, page shape, shell match, HTML = JSON); report → `.IDE_Plans/workshop-check/YYYY-MM-DD-report.json`; exit 1 on any error. Run before every commit; target 0 errors
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
 - Branches: `dev` (integration; renamed from `development` 2026-12-06), `learning` (active study work)
