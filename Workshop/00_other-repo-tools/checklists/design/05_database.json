@@ -283,7 +283,7 @@
         {
           "source": "2",
           "whatItDoes": "Foundation entities",
-          "point": "Used by every feature: user / identity, roles and permissions, organisation or tenant, settings, files, notifications, audit log Global shell: navigation, header, sign-in Conceptual → Logical"
+          "point": "Used by every feature: user / identity, roles and permissions, organisation or tenant, business settings a user changes, files, notifications, audit log Global shell: navigation, header, sign-in Conceptual → Logical"
         },
         {
           "source": "3",
@@ -3248,7 +3248,7 @@
                 {
                   "id": "3.4",
                   "title": "SUBJECT AREAS + COLOUR MAP",
-                  "condition": "Each subject area is a DrawDB area; every table header uses its area colour; the colour map is written once",
+                  "condition": "Each subject area is a DrawDB area; Logical and Physical add 1 System area that holds only app-owned system: tables; every table header uses its area colour; the colour map is written once",
                   "citation": "Redgate / Vertabelo subject areas — community"
                 },
                 {
@@ -3931,7 +3931,7 @@
                 {
                   "id": "4.13",
                   "title": "WORK ORDER BY DATA CATEGORY",
-                  "condition": "Entities are designed in this order, each layer finished before the next: 1 reference data (code lists, lookups) · 2 foundation entities every feature uses (identity, roles, organisation or tenant, settings, files) · 3 core master entities of the domain · 4 transaction and event entities, feature by feature · 5 link (junction) entities · 6 history, audit and derived views",
+                  "condition": "Entities are designed in this order, each layer finished before the next: 1 reference data (code lists, lookups) · 2 foundation entities every feature uses (identity, roles, organisation or tenant, business settings a user changes, files) · 3 core master entities of the domain · 4 transaction and event entities, feature by feature · 5 link (junction) entities · 6 history, audit and derived views",
                   "citation": "DAMA-DMBOK2 ch. 10 reference & master data · ch. 5"
                 },
                 {
@@ -3943,7 +3943,7 @@
                 {
                   "id": "4.15",
                   "title": "FOUNDATION ENTITIES DESIGNED ONCE",
-                  "condition": "Identity, roles and permissions, organisation or tenant, settings, files and notifications are designed once for the whole app before the first feature entity; features reuse them and never copy them",
+                  "condition": "Identity, roles and permissions, organisation or tenant, business settings (values a user or administrator changes that the requirements name, Example: shop currency), files and notifications are designed once for the whole app before the first feature entity; features reuse them and never copy them",
                   "citation": "DAMA-DMBOK2 master data · DDD shared kernel"
                 },
                 {
@@ -4601,8 +4601,8 @@
                 {
                   "id": "11.3",
                   "title": "SYSTEM DATA DRAWN AS BUSINESS ENTITIES",
-                  "condition": "Settings, job runs, logs, outbox or sync records appear as Conceptual boxes instead of Logical System subject-area tables; such boxes = 0",
-                  "citation": "DAMA-DMBOK2 conceptual model · Hoberman Data Model Scorecard"
+                  "condition": "Data only the application or operators read — app configuration, sync state, job runs, technical logs, outbox or fetch records — appears as Conceptual boxes instead of Logical System subject-area tables; such boxes = 0. Business settings a user or administrator changes that the requirements name (Example: shop currency) stay Conceptual entities",
+                  "citation": "DAMA-DMBOK2 conceptual model · DAMA-DMBOK2 metadata management (operational metadata) · Hoberman Data Model Scorecard"
                 },
                 {
                   "id": "11.4",
@@ -4707,6 +4707,12 @@
             "physical": "Types, triggers or system versioning, retention"
           },
           {
+            "item": "System tables",
+            "conceptual": "None — business settings a user changes are entities; app-only data is not drawn",
+            "logical": "App-owned tables in 1 System subject area; comment system: <purpose>; writer: <component>",
+            "physical": "Same System tables with engine types; tool tables (migration history) never drawn"
+          },
+          {
             "item": "Indexes, partitions, storage",
             "conceptual": "None",
             "logical": "None",
@@ -4726,7 +4732,7 @@
         },
         "badExample": {
           "title": "Bad example — what a Conceptual file must not contain",
-          "lead": "Each ✗ mark matches one checkpoint in group 9. One mark = the diagram is not Conceptual yet. Same file: tools/drawdb/examples/conceptual.bad.json.",
+          "lead": "Each ✗ mark matches one checkpoint in group 10. One mark = the diagram is not Conceptual yet. Same file: tools/drawdb/examples/conceptual.bad.json.",
           "text": "{\n  \"title\": \"shop conceptual diagram\",                                ✗ title not in the level format (9.1)\n  \"database\": \"<any engine name>\",                                   ✗ B1 engine type on a conceptual diagram\n  \"tables\": [\n    { \"name\": \"Customer\",\n      \"fields\": [\n        { \"name\": \"id\", \"type\": \"BIGINT\", \"primary\": true },          ✗ B2 surrogate key  ✗ B4 type  ✗ B5 key flag\n        { \"name\": \"email\", \"type\": \"VARCHAR\", \"size\": 255,\n          \"notNull\": true },                                          ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag\n        { \"name\": \"country of residence\", \"default\": \"IN\" },          ✗ B6 default\n        { \"name\": \"created_at\" },                                     ✗ B7 audit field\n        { \"name\": \"total_spent\" },                                    ✗ B8 derived value\n        { \"name\": \"status\" },                                         ✗ B9 status field\n        { \"name\": \"tags\" }                                            ✗ B13 list-shaped field (\"vip,b2b\")\n      ],\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },              ✗ B15 index\n    { \"name\": \"OrderProduct\", \"fields\": [ \"order link\", \"product link\" ] },   ✗ B11 junction box (only link fields)\n    { \"name\": \"DashboardData\" }                                       ✗ B14 screen-shaped box\n  ],\n  \"relationships\": [\n    { \"name\": \"has\",                                                  ✗ B12 vague line name\n      \"deleteConstraint\": \"Cascade\" }                                 ✗ B10 delete rule chosen\n  ],\n  \"enums\": [ { \"name\": \"customer_status\" } ]                          ✗ B9 enum\n}",
           "marks": [
             "B1",
@@ -4901,8 +4907,8 @@
                 {
                   "id": "2.16",
                   "title": "APP-OWNED SYSTEM TABLES IN THEIR OWN AREA",
-                  "condition": "Tables the application itself reads or writes that are not business entities (Example: settings, job runs, fetch records, outbox) are added here in a System subject area, each with a one-line purpose and its writer; tables a tool creates stay out",
-                  "citation": "DAMA-DMBOK2 · Connolly & Begg, Database Systems, logical design Step 2.1 derive relations"
+                  "condition": "Tables the application itself reads or writes that are not business entities (Example: settings, job runs, fetch records, outbox) are added here in a System subject area, each with the comment system: <purpose>; writer: <component>, traced to the requirement or ADR that needs it and with no Conceptual box; tables a tool creates stay out",
+                  "citation": "DAMA-DMBOK2 · DAMA-DMBOK2 metadata management (operational metadata) · ISO/IEC/IEEE 29148 derived requirements · Connolly & Begg, Database Systems, logical design Step 2.1 derive relations"
                 }
               ]
             },
@@ -5075,7 +5081,7 @@
                 {
                   "id": "5.2",
                   "title": "SINGLE-ROW TABLES CARRY A FIXED KEY",
-                  "condition": "A table that holds exactly 1 row (settings, sync state) has the comment singleton: <Conceptual box> and a check rule on its primary key that allows 1 value; such tables without the check = 0",
+                  "condition": "A table that holds exactly 1 row (settings, sync state) has the comment singleton: <Conceptual box> when it holds business settings, or system: <purpose>; writer: <component> when it holds app-owned state (Example: sync state), and a check rule on its primary key that allows 1 value; such tables without the check = 0",
                   "citation": "Codd entity integrity · ISO/IEC 9075 check constraints"
                 },
                 {
@@ -5528,7 +5534,7 @@
                 {
                   "id": "11.3",
                   "title": "TRACEABILITY",
-                  "condition": "Traceability: each table ← CDM entity ← Inputs/requirement (or “derived — why”)",
+                  "condition": "Traceability: each table ← CDM entity ← Inputs/requirement (or “derived — why”); each system: table ← the requirement or ADR that needs it",
                   "citation": "ISO/IEC/IEEE 29148 §6.5 traceability"
                 },
                 {
@@ -5673,7 +5679,7 @@
                 {
                   "id": "12.2",
                   "title": "TABLES = ENTITIES + JUNCTIONS + RECORDED EXTRAS",
-                  "condition": "Tables = Conceptual entities + 1 junction per many-to-many + subtype, history and reference tables; each table comment starts entity:, junction:, subtype:, history: or reference: and names its Conceptual box or rule; unexplained tables = 0",
+                  "condition": "Tables = Conceptual entities + 1 junction per many-to-many + subtype, history, reference and singleton tables + app-owned System tables; each table comment starts entity:, subtype:, history:, reference: or singleton: and names its Conceptual box, junction: and names its Conceptual line, or system: <purpose>; writer: <component>; unexplained tables = 0",
                   "citation": "DAMA-DMBOK2 · Logical 2.1"
                 },
                 {
@@ -5727,7 +5733,7 @@
                 {
                   "id": "12.11",
                   "title": "LEGEND NOTE AND SUBJECT AREAS",
-                  "condition": "1 legend note with version and the same subject areas as Conceptual; tables outside an area = 0",
+                  "condition": "1 legend note with version and the same subject areas as Conceptual, plus 1 System area when System tables exist; tables outside an area = 0",
                   "citation": "Select 3.4 · Select 3.5 · Hoberman Data Model Scorecard"
                 },
                 {
@@ -5829,13 +5835,13 @@
                 {
                   "id": "13.15",
                   "title": "TABLES WITHOUT A CONCEPTUAL ENTITY ABSENT (B15)",
-                  "condition": "Tables with no Conceptual entity, junction or recorded rule behind them = 0; a new entity goes back to Conceptual first",
+                  "condition": "Tables with no Conceptual box or Conceptual line behind them and no system: comment = 0; a new business entity goes back to Conceptual first",
                   "citation": "Logical 11.16 · IEEE 828"
                 },
                 {
                   "id": "13.16",
                   "title": "TOOL AND SYSTEM TABLES ABSENT (B16)",
-                  "condition": "Tables a tool creates (Example: databasechangelog), log tables and technical queues outside the System subject area = 0; tool tables exist for implementation only, and app-owned system tables sit in the System subject area (2.16)",
+                  "condition": "Tables a tool creates (Example: databasechangelog), log tables and technical queues outside the System subject area = 0; tool tables exist for implementation only, and every system: table sits inside the System subject area and only system: tables sit there (2.16)",
                   "citation": "TDAN data model review · Physical 8.6"
                 }
               ]
@@ -5970,6 +5976,12 @@
             "physical": "Types, triggers or system versioning, retention"
           },
           {
+            "item": "System tables",
+            "conceptual": "None — business settings a user changes are entities; app-only data is not drawn",
+            "logical": "App-owned tables in 1 System subject area; comment system: <purpose>; writer: <component>",
+            "physical": "Same System tables with engine types; tool tables (migration history) never drawn"
+          },
+          {
             "item": "Indexes, partitions, storage",
             "conceptual": "None",
             "logical": "None",
@@ -5985,12 +5997,12 @@
         "format": {
           "title": "Format — a correct Logical DrawDB file and its dictionary row",
           "lead": "Generic example (shop). Every table names its Conceptual box, has a key and a unique business key; every field has a domain; every line a decided rule; no engine detail. Same file: tools/drawdb/examples/logical.good.json.",
-          "text": "design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual\n{\n  \"title\": \"shop · logical · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"indices\": [], \"fields\": [     ← table comment names its Conceptual box\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: text\" },     ← business key UNIQUE\n        { \"name\": \"full_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: text\" } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"order_number\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: identifier\" },      ← FK field, has a line\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\", \"comment\": \"domain: code\" } ] },\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"product_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"quantity\", \"type\": \"INT\", \"notNull\": true, \"check\": \"quantity > 0\", \"comment\": \"domain: count\" },\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: amount\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\",   \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" },\n    { \"name\": \"contains\", \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Cascade\",  \"updateConstraint\": \"No action\" }\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\", \"content\": \"Generic types; domain in each field comment; delete rules with reasons in the dictionary.\" } ]\n}\nTypes: DrawDB Generic list only. Domains: identifier · code · text · amount · decimal · count · date · instant · boolean · binary · document.\n\ndesign/db/logical — dictionary row (one per column)\n  table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element\n  sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031"
+          "text": "design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual\n{\n  \"title\": \"shop · logical · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"indices\": [], \"fields\": [     ← table comment names its Conceptual box\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: text\" },     ← business key UNIQUE\n        { \"name\": \"full_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: text\" } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"order_number\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: identifier\" },      ← FK field, has a line\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\", \"comment\": \"domain: code\" } ] },\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"product_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"quantity\", \"type\": \"INT\", \"notNull\": true, \"check\": \"quantity > 0\", \"comment\": \"domain: count\" },\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: amount\" } ] },\n    { \"name\": \"job_run\", \"comment\": \"system: one row per scheduled job run; writer: job scheduler\", \"fields\": [   ← app-owned System table, inside the System area\n        { \"name\": \"job_run_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"job_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"started_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" } ] }\n  ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" }, { \"name\": \"System\" } ],                 ← Conceptual areas + 1 System area\n  \"relationships\": [\n    { \"name\": \"places\",   \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" },\n    { \"name\": \"contains\", \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Cascade\",  \"updateConstraint\": \"No action\" }\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\", \"content\": \"Generic types; domain in each field comment; delete rules with reasons in the dictionary.\" } ]\n}\nTypes: DrawDB Generic list only. Domains: identifier · code · text · amount · decimal · count · date · instant · boolean · binary · document.\n\ndesign/db/logical — dictionary row (one per column)\n  table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element\n  sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031"
         },
         "badExample": {
           "title": "Bad example — what a Logical file must not contain",
-          "lead": "Each ✗ mark matches one checkpoint in group 9. Same file: tools/drawdb/examples/logical.bad.json.",
-          "text": "{\n  \"database\": \"<any engine name>\",                                          ✗ B1 engine type on a logical diagram\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [\n        { \"name\": \"id\", \"type\": \"SERIAL\", \"primary\": true },                     ✗ B2 engine-only type\n        { \"name\": \"email\", \"type\": \"VARCHAR\", \"size\": 255 },                    ✗ B3 size by habit  ✗ B6 business key not UNIQUE\n        { \"name\": \"phone1\" }, { \"name\": \"phone2\" },                             ✗ B9 repeating group\n        { \"name\": \"tags\", \"type\": \"JSONB\" },                                    ✗ B2 engine type  ✗ B10 several values in one field\n        { \"name\": \"cust_nm\" },                                                  ✗ B13 name not built from glossary terms\n        { \"name\": \"lifetime_total\" },                                           ✗ B11 derived value without ADR\n        { \"name\": \"note_text\", \"comment\": \"\" } ],                               ✗ B14 no domain in the comment\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },                         ✗ B4 index at Logical\n    { \"name\": \"sales_order\", \"fields\": [ { \"name\": \"customer_id\" } ] },       ✗ B5 no primary key  ✗ B7 FK field with no line\n    { \"name\": \"entity_attribute_value\", \"comment\": \"entity: Setting\" },       ✗ B12 EAV table  ✗ B15 Setting is not a Conceptual box\n    { \"name\": \"databasechangelog\" },                                           ✗ B16 tool or system table\n    { \"name\": \"app_settings_blob\", \"comment\": \"\" }                             ✗ B15 table with no Conceptual entity\n  ],\n  \"relationships\": [ ]                                                         ✗ B8 Order contains Product left without order_line (review)\n}",
+          "lead": "Each ✗ mark matches one checkpoint in group 13. Same file: tools/drawdb/examples/logical.bad.json.",
+          "text": "{\n  \"database\": \"<any engine name>\",                                          ✗ B1 engine type on a logical diagram\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [\n        { \"name\": \"id\", \"type\": \"SERIAL\", \"primary\": true },                     ✗ B2 engine-only type\n        { \"name\": \"email\", \"type\": \"VARCHAR\", \"size\": 255 },                    ✗ B3 size by habit  ✗ B6 business key not UNIQUE\n        { \"name\": \"phone1\" }, { \"name\": \"phone2\" },                             ✗ B9 repeating group\n        { \"name\": \"tags\", \"type\": \"JSONB\" },                                    ✗ B2 engine type  ✗ B10 several values in one field\n        { \"name\": \"cust_nm\" },                                                  ✗ B13 name not built from glossary terms\n        { \"name\": \"lifetime_total\" },                                           ✗ B11 derived value without ADR\n        { \"name\": \"note_text\", \"comment\": \"\" } ],                               ✗ B14 no domain in the comment\n      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },                         ✗ B4 index at Logical\n    { \"name\": \"sales_order\", \"fields\": [ { \"name\": \"customer_id\" } ] },       ✗ B5 no primary key  ✗ B7 FK field with no line\n    { \"name\": \"entity_attribute_value\", \"comment\": \"entity: Setting\" },       ✗ B12 EAV table  ✗ B15 Setting is not a Conceptual box\n    { \"name\": \"databasechangelog\" },                                           ✗ B16 tool or system table\n    { \"name\": \"app_settings_blob\", \"comment\": \"\" },                            ✗ B15 no entity: … or system: comment\n    { \"name\": \"sync_state\", \"comment\": \"system: last sync point per device; writer: sync job\" }   ✗ B16 system: table outside the System area\n  ],\n  \"relationships\": [ ]                                                         ✗ B8 Order contains Product left without order_line (review)\n}",
           "marks": [
             "B1",
             "B2",
@@ -7061,6 +7073,12 @@
             "physical": "Types, triggers or system versioning, retention"
           },
           {
+            "item": "System tables",
+            "conceptual": "None — business settings a user changes are entities; app-only data is not drawn",
+            "logical": "App-owned tables in 1 System subject area; comment system: <purpose>; writer: <component>",
+            "physical": "Same System tables with engine types; tool tables (migration history) never drawn"
+          },
+          {
             "item": "Indexes, partitions, storage",
             "conceptual": "None",
             "logical": "None",
@@ -7080,7 +7098,7 @@
         },
         "badExample": {
           "title": "Bad example — what a Physical file must not contain",
-          "lead": "Each ✗ mark matches one checkpoint in group 8. Same file: tools/drawdb/examples/physical.bad.json.",
+          "lead": "Each ✗ mark matches one checkpoint in group 10. Same file: tools/drawdb/examples/physical.bad.json.",
           "text": "{\n  \"database\": \"generic\",                                        ✗ B1 Generic left on the physical diagram\n  \"tables\": [\n    { \"name\": \"order\",                                          ✗ B13 reserved word as a name\n      \"fields\": [\n        { \"name\": \"id\", \"type\": \"\" },                           ✗ B1 empty type\n        { \"name\": \"total\", \"type\": \"FLOAT\",\n          \"comment\": \"domain: amount\" },                        ✗ B2 binary float for money\n        { \"name\": \"note\", \"type\": \"VARCHAR\", \"size\": 255 },     ✗ B3 size by habit\n        { \"name\": \"placed_at\", \"type\": \"TIME\",\n          \"comment\": \"domain: instant\" },                       ✗ B4 type not allowed for an instant on this engine\n        { \"name\": \"ship_date\", \"type\": \"TEXT\",\n          \"comment\": \"domain: date\" },                          ✗ B12 date stored as text (where the engine has a date type)\n        { \"name\": \"customer_id\", \"notNull\": false },            ✗ B6 foreign key with no index  ✗ B9 required in Logical, nullable here\n        { \"name\": \"extra\", \"type\": \"JSON\",\n          \"comment\": \"domain: text\" },                          ✗ B14 JSON for a non-document field\n        { \"name\": \"promo_code\" } ],                             ✗ B11 column not in Logical\n      \"indices\": [ { \"name\": \"idx1\", \"fields\": [\"note\"] } ] },  ✗ B7 index with no named query  ✗ B8 name outside the rule\n    { \"name\": \"customer\", \"fields\": [ { \"name\": \"customer_id\", \"type\": \"CHAR\" } ] },   ✗ B5 key types mixed (CHAR here, BIGINT elsewhere)\n    { \"name\": \"order_history\", \"comment\": \"history: Order\" },\n    { \"name\": \"databasechangelog\" }                             ✗ B15 tool table drawn by hand\n  ],\n  \"relationships\": [\n    { \"name\": \"\", ... },                                        ✗ B8 constraint without a name\n    { \"name\": \"fk_order_history_order\",\n      \"deleteConstraint\": \"Cascade\" }                           ✗ B10 cascade wipes history\n  ]\n}",
           "marks": [
             "B1",
