@@ -70,6 +70,7 @@ tmp/ ; O ; Local scratch only, never committed ; committed=false
 @requirements
 docs/README.md ; R ; Folder map: every folder in the repository, purpose, owner
 docs/planning/ ; R ; Living requirement documents, one file each, updated in place ; closed=true
+docs/planning/locks/ ; R ; Pass 1 (outline) lock records, one per two-pass Requirements tab ; closed=true
 docs/specs/ ; R ; Feature specs ; closed=true
 docs/user/ ; R ; User documentation, one article type per folder ; closed=true
 docs/user/tutorials/ ; R ; Tutorials
