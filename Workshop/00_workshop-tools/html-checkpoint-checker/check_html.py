@@ -17,7 +17,7 @@ Rules (id · severity · what it checks):
   NO-GROUP       warning  a checkpoint sits outside a level or group heading
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
-  DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; traceability matrix stays .csv)
+  DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
   KIT-VERSION    error    every kit file carries the version in version.js
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
