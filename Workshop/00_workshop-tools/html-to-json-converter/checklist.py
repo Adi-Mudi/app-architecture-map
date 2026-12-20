@@ -1,4 +1,4 @@
-"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.html -> Workshop/00_other-repo-tools/checklists/<phase>/NN_<tab>.json (one file per tab).
+"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.html -> Workshop/00_other-repo-tools/tools/checklists/<phase>/NN_<tab>.json (one file per tab).
 Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Content comes from the pages.
 Stops if any checkpoint in the HTML is missing from the JSON."""
 import os, re, json, html, collections, sys
@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from work_order import parse as parse_work_order, SCHEMA_DEF as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
-OUT = os.path.join(WS, "00_other-repo-tools", "checklists", PHASE)  # copy-ready project kit
+OUT = os.path.join(WS, "00_other-repo-tools", "tools", "checklists", PHASE)  # copy-ready project kit
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
 VERSION = map_version()  # root version.js
@@ -129,9 +129,9 @@ def read_page(path, label, order):
     expected = len(re.findall(r'<strong>[0-9]+\.[0-9]+ (?:&middot;|·) ', body))
     assert n == expected, f"{path}: {expected} checkpoints in HTML, {n} read"
     if "engineTypes" in page.get("modelLevels", {}):
-        kit = json.load(open(os.path.join(WS, "00_other-repo-tools", "drawdb", "engine-types.json"), encoding="utf-8"))
+        kit = json.load(open(os.path.join(WS, "00_other-repo-tools", "tools", "drawdb", "engine-types.json"), encoding="utf-8"))
         want = [{"domain": d["domain"], "meaning": d["meaning"], "types": {e: kit["engines"][e]["typesPerDomain"][d["domain"]] for e in kit["engines"]}} for d in kit["domains"]]
-        assert page["modelLevels"]["engineTypes"] == want, f"{path}: engine table differs from 00_other-repo-tools/drawdb/engine-types.json — re-run the page update"
+        assert page["modelLevels"]["engineTypes"] == want, f"{path}: engine table differs from 00_other-repo-tools/tools/drawdb/engine-types.json — re-run the page update"
     if "badExample" in page.get("modelLevels", {}):
         titles = " ".join(c["title"] for L in page["levels"] for G in L["groups"] for c in G["checkpoints"])
         missing = [b for b in page["modelLevels"]["badExample"]["marks"] if f"({b})" not in titles]
