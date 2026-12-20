@@ -1,6 +1,6 @@
 {
   "$schema": "./structure.schema.json",
-  "manifestVersion": "2.5.510",
+  "manifestVersion": "2.5.511",
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Map · Folders",
   "rules": {
@@ -34,33 +34,6 @@
     "*.jks",
     "*.keystore",
     ".IDE_Plans/"
-  ],
-  "layouts": [
-    {
-      "id": "simple",
-      "default": true,
-      "chosenWhen": "1 or 2 deployable parts",
-      "moves": []
-    },
-    {
-      "id": "monorepo",
-      "default": false,
-      "chosenWhen": "3 or more deployable parts",
-      "moves": [
-        {
-          "from": "frontend/",
-          "to": "apps/frontend/"
-        },
-        {
-          "from": "backend/",
-          "to": "apps/backend/"
-        },
-        {
-          "from": "shared/",
-          "to": "packages/"
-        }
-      ]
-    }
   ],
   "placeholders": {
     "variables": {
@@ -241,6 +214,10 @@
       "toolchain-version-file": {
         "example": ".fvmrc",
         "description": "SDK / runtime version pin file"
+      },
+      "workspace-file": {
+        "example": "package.json",
+        "description": "Root file that lists the apps and packages"
       },
       "hooks-config": {
         "example": ".pre-commit-config.yaml",
@@ -432,6 +409,14 @@
       "purpose": "Pre-commit hooks: format, lint, secret scan, structure check"
     },
     {
+      "path": "{workspace-file}",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "2 or more apps or packages share one dependency lock",
+      "purpose": "Lists the apps and packages of the workspace (Example: root pubspec.yaml or package.json)"
+    },
+    {
       "path": ".devcontainer/",
       "kind": "folder",
       "stage": "overview",
@@ -539,7 +524,16 @@
       "readOnlyAfter": "observability-lock"
     },
     {
-      "path": "frontend/",
+      "path": "apps/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "the first app file is written",
+      "purpose": "One folder per deployable part",
+      "closed": true
+    },
+    {
+      "path": "apps/frontend/",
       "kind": "folder",
       "stage": "overview",
       "presence": "conditional",
@@ -548,12 +542,53 @@
       "closed": true
     },
     {
-      "path": "backend/",
+      "path": "apps/backend/",
       "kind": "folder",
       "stage": "overview",
       "presence": "conditional",
       "condition": "the first back-end file is written",
       "purpose": "Server code",
+      "closed": true
+    },
+    {
+      "path": "apps/{app}/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "One more deployable part next to the front end and the back end",
+      "closed": true,
+      "repeat": true
+    },
+    {
+      "path": "apps/{app}/src/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Source of that part",
+      "closed": false,
+      "openReason": "the framework of that part names them",
+      "repeat": true
+    },
+    {
+      "path": "apps/{app}/tests/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Tests of that part",
+      "closed": true,
+      "mirrors": "apps/{app}/src/",
+      "repeat": true
+    },
+    {
+      "path": "packages/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "2 or more apps use the same code",
+      "purpose": "Code shared by 2 or more apps",
       "closed": true
     },
     {
@@ -591,60 +626,6 @@
       "condition": "manifests are kept in this repository and the first one is written",
       "purpose": "Container files and manifests",
       "closed": true
-    },
-    {
-      "path": "shared/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "2 or more deployable parts use the same code",
-      "purpose": "Shared code",
-      "closed": true
-    },
-    {
-      "path": "apps/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "the folder decision record chooses the monorepo layout",
-      "purpose": "Monorepo layout only: one folder per deployable part",
-      "closed": true,
-      "layout": "monorepo"
-    },
-    {
-      "path": "apps/{app}/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "its first file is written",
-      "purpose": "One more deployable part next to the front end and the back end",
-      "closed": true,
-      "layout": "monorepo",
-      "repeat": true
-    },
-    {
-      "path": "apps/{app}/src/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "its first file is written",
-      "purpose": "Source of that part",
-      "closed": false,
-      "openReason": "the framework of that part names them",
-      "layout": "monorepo",
-      "repeat": true
-    },
-    {
-      "path": "apps/{app}/tests/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "its first file is written",
-      "purpose": "Tests of that part",
-      "closed": true,
-      "mirrors": "apps/{app}/src/",
-      "layout": "monorepo",
-      "repeat": true
     },
     {
       "path": "research/",
@@ -1353,7 +1334,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/",
+      "path": "apps/frontend/lib/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1362,15 +1343,15 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/main.dart",
+      "path": "apps/frontend/lib/main.dart",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/lib/ exists",
+      "condition": "apps/frontend/lib/ exists",
       "purpose": "App entry point"
     },
     {
-      "path": "frontend/lib/core/",
+      "path": "apps/frontend/lib/core/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1379,7 +1360,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/theme/app_theme.dart",
+      "path": "apps/frontend/lib/core/theme/app_theme.dart",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
@@ -1388,7 +1369,7 @@
       "generated": true
     },
     {
-      "path": "frontend/lib/core/theme/",
+      "path": "apps/frontend/lib/core/theme/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1397,7 +1378,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/router/",
+      "path": "apps/frontend/lib/core/router/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1406,7 +1387,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/widgets/",
+      "path": "apps/frontend/lib/core/widgets/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1415,7 +1396,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/network/",
+      "path": "apps/frontend/lib/core/network/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1424,7 +1405,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/storage/",
+      "path": "apps/frontend/lib/core/storage/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1433,7 +1414,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/constants/",
+      "path": "apps/frontend/lib/core/constants/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1442,7 +1423,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/core/utils/",
+      "path": "apps/frontend/lib/core/utils/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1451,7 +1432,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/l10n/",
+      "path": "apps/frontend/lib/l10n/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1460,16 +1441,16 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/l10n/app_{locale}.arb",
+      "path": "apps/frontend/lib/l10n/app_{locale}.arb",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/lib/l10n/ exists",
+      "condition": "apps/frontend/lib/l10n/ exists",
       "purpose": "One per locale, read by gen-l10n",
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/",
+      "path": "apps/frontend/lib/features/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1478,7 +1459,7 @@
       "closed": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/",
+      "path": "apps/frontend/lib/features/{feature-name}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1488,7 +1469,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/data/",
+      "path": "apps/frontend/lib/features/{feature-name}/data/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1498,7 +1479,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/data/repositories/",
+      "path": "apps/frontend/lib/features/{feature-name}/data/repositories/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1508,7 +1489,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/data/services/",
+      "path": "apps/frontend/lib/features/{feature-name}/data/services/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1518,7 +1499,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/data/models/",
+      "path": "apps/frontend/lib/features/{feature-name}/data/models/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1528,7 +1509,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/domain/",
+      "path": "apps/frontend/lib/features/{feature-name}/domain/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1538,7 +1519,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/domain/entities/",
+      "path": "apps/frontend/lib/features/{feature-name}/domain/entities/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1548,7 +1529,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/domain/usecases/",
+      "path": "apps/frontend/lib/features/{feature-name}/domain/usecases/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1558,7 +1539,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/presentation/",
+      "path": "apps/frontend/lib/features/{feature-name}/presentation/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1568,7 +1549,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/presentation/pages/",
+      "path": "apps/frontend/lib/features/{feature-name}/presentation/pages/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1578,7 +1559,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/presentation/widgets/",
+      "path": "apps/frontend/lib/features/{feature-name}/presentation/widgets/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1588,7 +1569,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/lib/features/{feature-name}/presentation/state/",
+      "path": "apps/frontend/lib/features/{feature-name}/presentation/state/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1598,17 +1579,17 @@
       "repeat": true
     },
     {
-      "path": "frontend/test/",
+      "path": "apps/frontend/test/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
       "condition": "its first file is written",
       "purpose": "Unit and widget tests, mirrors lib/; goldens/ for screenshot tests",
       "closed": true,
-      "mirrors": "frontend/lib/"
+      "mirrors": "apps/frontend/lib/"
     },
     {
-      "path": "frontend/test/goldens/",
+      "path": "apps/frontend/test/goldens/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1617,7 +1598,7 @@
       "closed": true
     },
     {
-      "path": "frontend/integration_test/",
+      "path": "apps/frontend/integration_test/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1626,7 +1607,7 @@
       "closed": true
     },
     {
-      "path": "frontend/assets/",
+      "path": "apps/frontend/assets/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1635,7 +1616,7 @@
       "closed": true
     },
     {
-      "path": "frontend/assets/images/",
+      "path": "apps/frontend/assets/images/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "optional",
@@ -1643,7 +1624,7 @@
       "closed": true
     },
     {
-      "path": "frontend/assets/fonts/",
+      "path": "apps/frontend/assets/fonts/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "optional",
@@ -1651,7 +1632,7 @@
       "closed": true
     },
     {
-      "path": "frontend/android/",
+      "path": "apps/frontend/android/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1661,23 +1642,23 @@
       "openReason": "Flutter and Gradle name them"
     },
     {
-      "path": "frontend/android/gradle/verification-metadata.xml",
+      "path": "apps/frontend/android/gradle/verification-metadata.xml",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/android/ exists",
+      "condition": "apps/frontend/android/ exists",
       "purpose": "Gradle dependency verification"
     },
     {
-      "path": "frontend/android/app/src/main/res/values/strings.xml",
+      "path": "apps/frontend/android/app/src/main/res/values/strings.xml",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/android/ exists",
+      "condition": "apps/frontend/android/ exists",
       "purpose": "App name only; all other text in ARB files"
     },
     {
-      "path": "frontend/web/",
+      "path": "apps/frontend/web/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1686,7 +1667,7 @@
       "closed": true
     },
     {
-      "path": "frontend/web/icons/",
+      "path": "apps/frontend/web/icons/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1695,7 +1676,7 @@
       "closed": true
     },
     {
-      "path": "frontend/web/.well-known/",
+      "path": "apps/frontend/web/.well-known/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1704,23 +1685,23 @@
       "closed": true
     },
     {
-      "path": "frontend/web/index.html",
+      "path": "apps/frontend/web/index.html",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/web/ exists",
+      "condition": "apps/frontend/web/ exists",
       "purpose": "Web entry page"
     },
     {
-      "path": "frontend/web/manifest.json",
+      "path": "apps/frontend/web/manifest.json",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/web/ exists",
+      "condition": "apps/frontend/web/ exists",
       "purpose": "Web app manifest"
     },
     {
-      "path": "frontend/web/robots.txt",
+      "path": "apps/frontend/web/robots.txt",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
@@ -1728,7 +1709,7 @@
       "purpose": "Crawler rules"
     },
     {
-      "path": "frontend/web/sitemap.xml",
+      "path": "apps/frontend/web/sitemap.xml",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
@@ -1736,7 +1717,7 @@
       "purpose": "Sitemap"
     },
     {
-      "path": "frontend/web/.well-known/assetlinks.json",
+      "path": "apps/frontend/web/.well-known/assetlinks.json",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
@@ -1744,7 +1725,7 @@
       "purpose": "Android App Links"
     },
     {
-      "path": "frontend/store/",
+      "path": "apps/frontend/store/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1753,39 +1734,39 @@
       "closed": true
     },
     {
-      "path": "frontend/pubspec.yaml",
+      "path": "apps/frontend/pubspec.yaml",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/ exists",
+      "condition": "apps/frontend/ exists",
       "purpose": "Dependencies"
     },
     {
-      "path": "frontend/pubspec.lock",
+      "path": "apps/frontend/pubspec.lock",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/pubspec.yaml exists",
+      "condition": "apps/frontend/pubspec.yaml exists",
       "purpose": "Lock file"
     },
     {
-      "path": "frontend/analysis_options.yaml",
+      "path": "apps/frontend/analysis_options.yaml",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/ exists",
+      "condition": "apps/frontend/ exists",
       "purpose": "Lint rules"
     },
     {
-      "path": "frontend/l10n.yaml",
+      "path": "apps/frontend/l10n.yaml",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "frontend/lib/l10n/ exists",
+      "condition": "apps/frontend/lib/l10n/ exists",
       "purpose": "Localisation generator config"
     },
     {
-      "path": "backend/src/",
+      "path": "apps/backend/src/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1794,7 +1775,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/features/",
+      "path": "apps/backend/src/features/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1803,7 +1784,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/features/{feature-name}/",
+      "path": "apps/backend/src/features/{feature-name}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1813,7 +1794,7 @@
       "repeat": true
     },
     {
-      "path": "backend/src/shared/",
+      "path": "apps/backend/src/shared/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1822,7 +1803,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/config/",
+      "path": "apps/backend/src/shared/config/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1831,7 +1812,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/logging/",
+      "path": "apps/backend/src/shared/logging/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1840,7 +1821,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/health/",
+      "path": "apps/backend/src/shared/health/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1849,7 +1830,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/metrics/",
+      "path": "apps/backend/src/shared/metrics/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1858,7 +1839,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/middleware/",
+      "path": "apps/backend/src/shared/middleware/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1867,7 +1848,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/error-handlers/",
+      "path": "apps/backend/src/shared/error-handlers/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1876,7 +1857,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/shared/legacy-{system}/",
+      "path": "apps/backend/src/shared/legacy-{system}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1886,7 +1867,7 @@
       "repeat": true
     },
     {
-      "path": "backend/src/engines/",
+      "path": "apps/backend/src/engines/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1895,7 +1876,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/engines/{engine}/",
+      "path": "apps/backend/src/engines/{engine}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1905,7 +1886,7 @@
       "repeat": true
     },
     {
-      "path": "backend/src/engines/{engine}/{module}/",
+      "path": "apps/backend/src/engines/{engine}/{module}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1915,7 +1896,7 @@
       "repeat": true
     },
     {
-      "path": "backend/src/ports/",
+      "path": "apps/backend/src/ports/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1924,7 +1905,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/adapters/",
+      "path": "apps/backend/src/adapters/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1933,7 +1914,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/adapters/{external-system}/",
+      "path": "apps/backend/src/adapters/{external-system}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1943,7 +1924,7 @@
       "repeat": true
     },
     {
-      "path": "backend/src/runners/",
+      "path": "apps/backend/src/runners/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1952,7 +1933,7 @@
       "closed": true
     },
     {
-      "path": "backend/src/runners/{run-mode}/",
+      "path": "apps/backend/src/runners/{run-mode}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1962,25 +1943,25 @@
       "repeat": true
     },
     {
-      "path": "backend/src/{app-entry-point}",
+      "path": "apps/backend/src/{app-entry-point}",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "backend/src/ exists",
+      "condition": "apps/backend/src/ exists",
       "purpose": "Server entry point"
     },
     {
-      "path": "backend/tests/",
+      "path": "apps/backend/tests/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
       "condition": "its first file is written",
       "purpose": "Back-end tests, mirrors src/features/",
       "closed": true,
-      "mirrors": "backend/src/"
+      "mirrors": "apps/backend/src/"
     },
     {
-      "path": "backend/tests/fixtures/",
+      "path": "apps/backend/tests/fixtures/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -1989,19 +1970,19 @@
       "closed": true
     },
     {
-      "path": "backend/{dependency-file}",
+      "path": "apps/backend/{dependency-file}",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "backend/ exists",
+      "condition": "apps/backend/ exists",
       "purpose": "Dependency manifest"
     },
     {
-      "path": "backend/{lock-file}",
+      "path": "apps/backend/{lock-file}",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "backend/{dependency-file} exists",
+      "condition": "apps/backend/{dependency-file} exists",
       "purpose": "Lock file"
     },
     {
@@ -2144,7 +2125,7 @@
       "repeat": true
     },
     {
-      "path": "shared/{package}/",
+      "path": "packages/{package}/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -2154,7 +2135,7 @@
       "repeat": true
     },
     {
-      "path": "shared/{package}/src/",
+      "path": "packages/{package}/src/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
@@ -2165,14 +2146,14 @@
       "repeat": true
     },
     {
-      "path": "shared/{package}/tests/",
+      "path": "packages/{package}/tests/",
       "kind": "folder",
       "stage": "implementation",
       "presence": "conditional",
       "condition": "its first file is written",
       "purpose": "Tests of that package",
       "closed": true,
-      "mirrors": "shared/{package}/src/",
+      "mirrors": "packages/{package}/src/",
       "repeat": true
     },
     {
@@ -2759,7 +2740,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/store/{locale}/",
+      "path": "apps/frontend/store/{locale}/",
       "kind": "folder",
       "stage": "release",
       "presence": "conditional",
@@ -2769,7 +2750,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/store/{locale}/changelogs/",
+      "path": "apps/frontend/store/{locale}/changelogs/",
       "kind": "folder",
       "stage": "release",
       "presence": "conditional",
@@ -2779,7 +2760,7 @@
       "repeat": true
     },
     {
-      "path": "frontend/store/{locale}/images/",
+      "path": "apps/frontend/store/{locale}/images/",
       "kind": "folder",
       "stage": "release",
       "presence": "conditional",
@@ -3027,9 +3008,9 @@
       "stage": "overview",
       "subtab": "01_overview",
       "title": "Folders — Overview",
-      "lead": "One repository tree serves every stage. This page holds the root: the top-level folders, the files every repository carries, how many repositories exist, and the rules that keep areas separate. Each stage tab then holds its own part of the tree. Rule of homes: people-read records in docs/, the locked design baseline in design/, machine-read sources at the root (contracts/, observability/, db/), code in one folder per deployable part.",
+      "lead": "One repository tree serves every stage. This page holds the root: the top-level folders, the files every repository carries, why there is one repository, and the rules that keep areas separate. Each stage tab then holds its own part of the tree. Rule of homes: people-read records in docs/, the locked design baseline in design/, machine-read sources at the root (contracts/, observability/, db/), code in one folder per deployable part.",
       "syntax": [
-        "[project-root]/                       # one repository (monorepo) unless the repository-model ADR says otherwise",
+        "[project-root]/                       # one repository (monorepo), the same structure for a project of any size",
         "├── README.md                         # what it is, how to run it, link to docs/README.md",
         "├── LICENSE                           # in every repository (cannot be inherited)",
         "├── NOTICE                            # third-party licence notices (generated from the SBOM)",
@@ -3045,6 +3026,7 @@
         "├── .env.example                      # every variable, placeholder values only",
         "├── [toolchain-version-file]          # pins SDK / runtime (Example: .fvmrc · .tool-versions)",
         "├── [hooks-config]                    # pre-commit hooks: format, lint, secret scan",
+        "├── [workspace-file]                  # optional — lists apps and packages (Example: root pubspec.yaml)",
         "├── .devcontainer/devcontainer.json   # reproducible dev environment",
         "├── [editor-folder]/                  # Example: .vscode/extensions.json — recommended extensions only",
         "├── [platform-folder]/                # Example: .github/",
@@ -3057,17 +3039,18 @@
         "├── design/                           # DESIGN baseline — one folder per design area, read-only after the Design Gate",
         "├── contracts/                        # DESIGN — API, event and layer contracts (machine-read source of truth)",
         "├── observability/                    # DESIGN — telemetry plan, SLOs, alerts, dashboards, runbooks, collector config",
-        "├── frontend/                         # IMPLEMENTATION — Flutter app (Android + web)",
-        "├── backend/                          # IMPLEMENTATION — server",
+        "├── apps/                             # IMPLEMENTATION — one folder per deployable part",
+        "│   ├── frontend/                     # Flutter app (Android + web)",
+        "│   ├── backend/                      # server",
+        "│   └── [app]/                        # optional — one more deployable part, added beside the others",
         "├── db/                               # IMPLEMENTATION — Liquibase changelogs, seeds, schema snapshot",
         "├── tests/                            # TESTING — integration, end-to-end, contract, performance, security",
         "├── config/                           # IMPLEMENTATION — env examples, scripts",
         "├── deploy/                           # RELEASE — container files, manifests (or a separate config repository)",
-        "├── shared/                           # optional — code used by 2 or more deployable parts",
-        "├── apps/  packages/                 # monorepo layout only — they replace frontend/, backend/ and shared/ at the root",
-        "├── research/                        # only when studies are kept — never imported by product code",
-        "├── data/                            # only when the product or a test reads data files",
-        "├── models/                          # only when the product uses an approved model",
+        "├── packages/                         # optional — code used by 2 or more apps",
+        "├── research/                         # only when studies are kept — never imported by product code",
+        "├── data/                             # only when the product or a test reads data files",
+        "├── models/                           # only when the product uses an approved model",
         "│",
         "├── third_party/[name]/               # optional — vendored code only when no package manager can supply it",
         "│   ├── README.md                     # upstream URL, version / commit, licence, local patches, owner",
@@ -3079,7 +3062,7 @@
         "│   ├── guard-tests/                  # 1 case per recorded agent mistake — proves its guard blocks it",
         "│   ├── settings/                     # permission source: allow list, deny list, write scope",
         "│   └── skills/                       # optional — agent skills (path read by some agent tools)",
-        "├── [agent-tool-folder]/             # Example: .claude/ (settings.json, hooks/) — hooks call .agents/guards/",
+        "├── [agent-tool-folder]/              # Example: .claude/ (settings.json, hooks/) — hooks call .agents/guards/",
         "├── tools/                            # project dev tools; tools/structure/ = structure standard + checker (Folder Lock)",
         "├── tmp/                              # optional — local scratch only: ignored, never committed, safe to delete",
         "└── .IDE_Plans/                       # temporary plans, drafts, reports and work artifacts: ignored, never committed",
@@ -3131,7 +3114,7 @@
                 {
                   "id": "2.1",
                   "title": "DEPLOYABLE PARTS LISTED",
-                  "condition": "The containers in design/architecture/container-edges (or the requirements baseline before Design) give the list of deployable parts; each gets 1 code folder: at the root in the simple layout, inside apps/ in the monorepo layout",
+                  "condition": "The containers in design/architecture/container-edges (or the requirements baseline before Design) give the list of deployable parts; each gets 1 folder inside apps/",
                   "citation": "ISO/IEC/IEEE 42010:2022 · C4 model"
                 },
                 {
@@ -3228,7 +3211,7 @@
                 {
                   "id": "4.6",
                   "title": "LAYOUT SOURCES NAMED",
-                  "condition": "The record names the framework guides followed inside each code folder (Example: Flutter app architecture guide for frontend/)",
+                  "condition": "The record names the framework guides followed inside each code folder (Example: Flutter app architecture guide for apps/frontend/)",
                   "citation": "Flutter app architecture guide · selected framework documentation"
                 },
                 {
@@ -3264,8 +3247,8 @@
               "checkpoints": [
                 {
                   "id": "5.1",
-                  "title": "MODEL CHOSEN AND RECORDED",
-                  "condition": "An ADR records one repository or 2 or more, with the options compared on: deployable parts, team count, shared contract, release cadence, access control",
+                  "title": "ONE REPOSITORY FOR ALL PARTS",
+                  "condition": "Every deployable part, the contracts, the database and the records live in 1 repository (monorepo), whatever the project size; an ADR records it with deployable parts, team count, release cadence and access control",
                   "citation": "ISO/IEC/IEEE 42010:2022 · MADR 4.0"
                 },
                 {
@@ -3277,13 +3260,13 @@
                 {
                   "id": "5.3",
                   "title": "MONOREPO ROLES NAMED",
-                  "condition": "With one repository: each deployable part is one folder, at the root in the simple layout or inside apps/ in the monorepo layout; shared code lives only in shared/ (simple), packages/ (monorepo) or the contract; 0 imports between deployable parts",
+                  "condition": "Each deployable part is 1 folder inside apps/; shared code lives only in packages/ or in the contract; 0 imports between apps",
                   "citation": "Android modularization guide · architecture fitness functions"
                 },
                 {
                   "id": "5.4",
-                  "title": "MULTI-REPO CONTRACT SOURCE NAMED",
-                  "condition": "With 2 or more repositories: the contract repository (or package) is named, and every consumer pins its version",
+                  "title": "CONTRACT VERSION PINNED BY OUTSIDE CONSUMERS",
+                  "condition": "Apps inside the repository read the contract from contracts/ with 0 copies; each system outside the repository that uses the contract pins a published version",
                   "citation": "SemVer 2.0.0 · consumer-driven contracts"
                 },
                 {
@@ -3294,21 +3277,27 @@
                 },
                 {
                   "id": "5.6",
-                  "title": "ONE LAYOUT CHOSEN",
-                  "condition": "The folder decision record names 1 layout: simple for 1 or 2 deployable parts, monorepo (apps/ and packages/) for 3 or more; the layout field in tools/structure/structure.json holds the same value",
-                  "citation": "Nx folder structure guide, adapted · MADR 4.0"
+                  "title": "ONE STRUCTURE FOR EVERY PROJECT SIZE",
+                  "condition": "A project with 1 app and a project with 10 apps use the same structure: apps/ for deployable parts, packages/ for shared code; app code directly at the repository root = 0 files",
+                  "citation": "Nx and Turborepo workspace guides, adapted"
                 },
                 {
                   "id": "5.7",
-                  "title": "MONOREPO PATHS READ THE SAME WAY",
-                  "condition": "In the monorepo layout every path written frontend/, backend/ or shared/ on any tab is read as apps/frontend/, apps/backend/ or packages/; all other paths stay the same; a project holding both forms = 0",
-                  "citation": "Nx and Turborepo workspace guides · IEEE 828-2012"
+                  "title": "NEW APP ADDED BESIDE THE OTHERS",
+                  "condition": "A new deployable part is a new folder apps/[app]/ with its own src/ and tests/; existing folders moved or renamed to add it = 0",
+                  "citation": "Nx and Turborepo workspace guides · XP YAGNI"
                 },
                 {
                   "id": "5.8",
-                  "title": "LAYOUT CHANGED ONLY THROUGH RESTRUCTURE",
-                  "condition": "A project that reaches its third deployable part moves from simple to monorepo in 1 restructure run with move-only commits; before that point apps/ and packages/ do not exist",
-                  "citation": "EIA-649C change management · XP YAGNI"
+                  "title": "OLD ROOT CODE FOLDERS MOVED ONCE",
+                  "condition": "An existing project that keeps app code at the repository root moves it into apps/ and packages/ in 1 restructure run with move-only commits; app code left at the root after the run = 0 files",
+                  "citation": "EIA-649C change management · Git documentation"
+                },
+                {
+                  "id": "5.9",
+                  "title": "EACH APP BUILDS ON ITS OWN",
+                  "condition": "Each folder in apps/ builds and tests with 1 command of its own; a pull request runs the checks of every app it touches and of every app that uses a changed package or contract",
+                  "citation": "Nx affected tasks · DORA continuous integration"
                 }
               ]
             }
@@ -3447,7 +3436,7 @@
                 {
                   "id": "8.1",
                   "title": "ONE SEPARATE FOLDER PER AREA",
-                  "condition": "Front end, back end, contract, database and tests each have one separate named folder, created with its first file: at the root, or inside apps/ for deployable parts in the monorepo layout. Files mixed into another area = 0",
+                  "condition": "Front end, back end, contract, database and tests each have one separate named folder, created with its first file: deployable parts inside apps/, the others at the root. Files mixed into another area = 0",
                   "citation": "ISO/IEC/IEEE 42010:2022 · Screaming Architecture"
                 },
                 {
@@ -3755,7 +3744,7 @@
                 {
                   "id": "14.2",
                   "title": "NEW CODE REACHES LEGACY THROUGH ONE BOUNDARY",
-                  "condition": "New code calls legacy code only through 1 anti-corruption layer module per legacy system (Example: backend/src/shared/legacy-[system]/); direct imports into legacy/ from new code = 0",
+                  "condition": "New code calls legacy code only through 1 anti-corruption layer module per legacy system (Example: apps/backend/src/shared/legacy-[system]/); direct imports into legacy/ from new code = 0",
                   "citation": "DDD anti-corruption layer · architecture fitness functions"
                 },
                 {
@@ -3948,7 +3937,7 @@
         {
           "source": "Nx · Turborepo docs (Example)",
           "whatItDoes": "monorepo = apps/ for deployables, packages/ for shared code; flat layout for few projects, grouped layout for many",
-          "point": "pick flat or grouped by project count"
+          "point": "one structure for every project size: apps/ and packages/"
         },
         {
           "source": "Android modularization guide",
@@ -4027,7 +4016,7 @@
         },
         {
           "source": "[frontend]/ · [backend]/ ([middleware], [utilities], [error-handlers], [server-config])",
-          "whatItDoes": "frontend/ · backend/ (src/shared/ middleware · error-handlers · config/)[database]/ migrations/ · seeds/ · schema/ ([current-schema-snapshot], [er-diagram], [data-dictionary], [database-config])",
+          "whatItDoes": "apps/frontend/ · apps/backend/ (src/shared/ middleware · error-handlers · config/)[database]/ migrations/ · seeds/ · schema/ ([current-schema-snapshot], [er-diagram], [data-dictionary], [database-config])",
           "point": "db/changelog/ · db/seeds/ · db/schema/ · design/db/erd/ · design/db/dictionary · db/liquibase.properties"
         },
         {
@@ -4038,7 +4027,7 @@
         {
           "source": ".github/ workflows (ci, deploy-staging, deploy-production) · CODEOWNERS · templates",
           "whatItDoes": "[platform-folder]/ (Example: .github/) same files[shared]/",
-          "point": "shared/"
+          "point": "packages/"
         }
       ],
       "standardsBasis": [
@@ -5153,7 +5142,7 @@
                 {
                   "id": "10.5",
                   "title": "CONTRACT COPIES IN CODE FOLDERS",
-                  "condition": "0 hand-written copies of contract files in frontend/ or backend/; code is generated from contracts/",
+                  "condition": "0 hand-written copies of contract files in apps/frontend/ or apps/backend/; code is generated from contracts/",
                   "citation": "OpenAPI 3.1 · IEEE 828-2012"
                 },
                 {
@@ -5251,7 +5240,7 @@
       "title": "Folders — Implementation",
       "lead": "Where code is written: the Flutter app, the back end, the Liquibase changelogs, generated code, configuration and pipelines, and the implementation records the Implementation tabs name. Contract Build follows this page for its contract, DTO, repository, changeset and execution files.",
       "syntax": [
-        "frontend/                                    # Flutter (fixed) — Android + web",
+        "apps/frontend/                               # Flutter (fixed) — Android + web",
         "├── lib/",
         "│   ├── main.dart                            # app entry point (Flutter)",
         "│   ├── core/                                # shared; imports nothing from features/",
@@ -5274,7 +5263,7 @@
         "├── store/                                   # store listing text per locale (see Release)",
         "└── pubspec.yaml  pubspec.lock  analysis_options.yaml  l10n.yaml",
         "",
-        "backend/                                     # framework selected by ADR",
+        "apps/backend/                                # framework selected by ADR",
         "├── src/",
         "│   ├── features/[feature-name]/             # controller · service · repository + contract files (Contract Build)",
         "│   ├── shared/   middleware · error-handlers · config/ · logging/ · health/ · metrics/",
@@ -5380,7 +5369,7 @@
         {
           "level": 3,
           "title": "Front end code",
-          "confirm": "Each line = confirm in frontend/.",
+          "confirm": "Each line = confirm in apps/frontend/.",
           "groups": [
             {
               "group": 3,
@@ -5467,7 +5456,7 @@
                 {
                   "id": "4.6",
                   "title": "ANALYSIS CONFIG AT THE APP ROOT",
-                  "condition": "analysis_options.yaml sits at the frontend/ root and the analyzer reports 0 errors",
+                  "condition": "analysis_options.yaml sits at the apps/frontend/ root and the analyzer reports 0 errors",
                   "citation": "Flutter documentation · ISO/IEC 5055"
                 }
               ]
@@ -5477,7 +5466,7 @@
         {
           "level": 4,
           "title": "Back end code",
-          "confirm": "Each line = confirm in backend/.",
+          "confirm": "Each line = confirm in apps/backend/.",
           "groups": [
             {
               "group": 5,
@@ -5486,7 +5475,7 @@
                 {
                   "id": "5.1",
                   "title": "BACK END HAS ITS OWN NAMED AREA",
-                  "condition": "All server-side code lives in one back end folder, backend/ in the simple layout or apps/backend/ in the monorepo layout, separate from front end, contract, and database folders",
+                  "condition": "All server-side code lives in one back end folder, apps/backend/, separate from front end, contract, and database folders",
                   "citation": "ISO/IEC/IEEE 42010:2022"
                 },
                 {
@@ -5594,7 +5583,7 @@
                 {
                   "id": "6.5",
                   "title": "TESTS MIRROR THE SOURCE LAYOUT",
-                  "condition": "The test for backend/src/features/orders/service.[ext] lives at backend/tests/features/orders/service_test.[ext] (name pattern per the selected test framework). Controller tests use a mock service; service tests use a mock repository",
+                  "condition": "The test for apps/backend/src/features/orders/service.[ext] lives at apps/backend/tests/features/orders/service_test.[ext] (name pattern per the selected test framework). Controller tests use a mock service; service tests use a mock repository",
                   "citation": "ISO/IEC/IEEE 29119-3"
                 },
                 {
@@ -5915,7 +5904,7 @@
                 {
                   "id": "14.1",
                   "title": "FEATURE CODE IN SHARED FOLDERS",
-                  "condition": "0 feature-specific files in core/, shared/ or src/shared/ (checked in review against the feature list)",
+                  "condition": "0 feature-specific files in core/, packages/ or src/shared/ (checked in review against the feature list)",
                   "citation": "ISO/IEC 25010:2023 modularity"
                 },
                 {
@@ -6028,7 +6017,7 @@
       "title": "Folders — Testing",
       "lead": "Where tests and test records live: unit tests beside each code area, integration, end-to-end, contract, performance, accessibility and security tests in the root tests folder, and test documents and evidence in docs.",
       "syntax": [
-        "frontend/test/  ·  frontend/integration_test/  ·  backend/tests/  # unit + widget tests stay beside their code",
+        "apps/frontend/test/  ·  apps/frontend/integration_test/  ·  apps/backend/tests/  # unit + widget tests stay beside their code",
         "",
         "tests/",
         "├── integration/                             # one file per feature",
@@ -6149,7 +6138,7 @@
                 {
                   "id": "2.10",
                   "title": "GOLDEN FILES BESIDE WIDGET TESTS",
-                  "condition": "Screenshot (golden) files live in frontend/test/goldens/ and are regenerated only by a reviewed pull request",
+                  "condition": "Screenshot (golden) files live in apps/frontend/test/goldens/ and are regenerated only by a reviewed pull request",
                   "citation": "Flutter testing documentation"
                 }
               ]
@@ -6517,7 +6506,7 @@
         "",
         "docs/evidence/release-[version]/             # SBOM · provenance · test + scan results · checksums",
         "",
-        "frontend/store/                              # Example: fastlane metadata",
+        "apps/frontend/store/                              # Example: fastlane metadata",
         "└── [locale]/                                # store listing text per locale",
         "    ├── changelogs/                          # release notes per version code",
         "    └── images/",
@@ -6615,7 +6604,7 @@
                 {
                   "id": "4.1",
                   "title": "STORE TEXT IN VERSION CONTROL",
-                  "condition": "Store listing text and release notes per locale live in frontend/store/[locale]/, not only in the store console",
+                  "condition": "Store listing text and release notes per locale live in apps/frontend/store/[locale]/, not only in the store console",
                   "citation": "Google Play Console help · IEEE 828-2012"
                 },
                 {
@@ -7597,7 +7586,7 @@
                 {
                   "id": "4.2",
                   "title": "BOUNDARY CHECK BLOCKS MERGE",
-                  "condition": "Import-direction rules for frontend/ and backend/ run on every pull request and fail on a violation",
+                  "condition": "Import-direction rules for apps/frontend/ and apps/backend/ run on every pull request and fail on a violation",
                   "citation": "architecture fitness functions · ISO/IEC 5055"
                 },
                 {
