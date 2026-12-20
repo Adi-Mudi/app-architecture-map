@@ -91,7 +91,7 @@ Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 10_deployment/          01_overview · 02_environments-and-config-baseline · 03_build-pipeline-and-artifact-integrity · 04_change-control-and-release-governance · 05_deployment-strategy-and-rollout · 06_rollback-recovery-and-verification · 07_deployment-lock
 ├── 11_observability/       01_overview · 02_inputs · 03_standards-and-pipeline · 04_logs-and-events · 05_metrics-and-traces · 06_client-and-ux · 07_slos-and-alerting · 08_response-readiness · 09_platform-and-cost · 10_observability-lock
 ├── 12_design-gate/         01_design-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 6,025 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 6,026 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/04_requirements/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_requirements-overview
@@ -143,7 +143,7 @@ Workshop/09_release/   (one folder per secondary tab · one file per subtab; FRO
 ├── 09_store-release/         01_google-play-release · 02_app-updates-support
 ├── 10_rollout-watch/         01_staged-rollout · 02_watch-window · 03_hotfix-emergency
 └── 11_release-gate/          01_release-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/release/: one file per tab, 485 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/release/: one file per tab, 486 checkpoints, built from the HTML)
 
 Workshop/10_maintenance/   (one folder per secondary tab · one file per subtab; FROZEN 11 tabs / 20 subtabs, user-approved 2026-12-20)
 ├── 01_overview/               01_phase-map-boundary · 02_entry-records · 03_roles-cadence-standards
@@ -157,7 +157,7 @@ Workshop/10_maintenance/   (one folder per secondary tab · one file per subtab;
 ├── 09_service-review/         01_slo-reliability · 02_cost-use-health
 ├── 10_retirement/             01_retirement-plan · 02_decommission
 └── 11_maintenance-gate/       01_maintenance-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/maintenance/: one file per tab, 467 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/maintenance/: one file per tab, 468 checkpoints, built from the HTML)
 
 Workshop/06_implementation/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/           01_phase-map · 02_entry-inputs · 03_roles-standards · 04_outputs-done · 05_overview-gate
@@ -378,5 +378,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Build rules audit part 1 (2026-12-21) | ✅ v2.5.532 | 2 conflicts removed, 5 checkpoints more exact: docs/stack/tech-radar.json named, checks fail on middleware order, preview environments and cost tags; 0 removed or renumbered | v2.5.532 |
 | Database audit (2026-12-21) | ✅ v2.5.533 | 9 checkpoints added in existing groups, 7 conflicts removed: one data classification (public, internal, confidential, restricted + personal tag), on-device store checks for any library; 0 removed or renumbered | v2.5.533 |
 | Source and coding standards audit (2026-12-21) | ✅ v2.5.534 | 2 conflicts removed, 4 checkpoints more exact: lint fails on file size, parameters and nesting; one data classification also on integration seams; 0 removed or renumbered | v2.5.534 |
+| Quality targets, Deployment and Observability audit (2026-12-21) | ✅ v2.5.535 | 3 checkpoints added in existing groups, 6 conflicts removed (incl. Deployment and Observability locks waiting for each other); 0 removed or renumbered | v2.5.535 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (109 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
