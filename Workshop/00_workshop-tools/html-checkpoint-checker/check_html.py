@@ -198,7 +198,7 @@ def main():
                 if not ref: continue
                 if not os.path.exists(os.path.join(ROOT, ref)): add("WORK-ORDER", "error", f, f"step {n}", f"page {ref} does not exist"); continue
                 if gate != lastid(ref) and gate != passlock(ref): add("WORK-ORDER", "error", f, f"step {n}", f"exit gate {gate} is not the last checkpoint {lastid(ref)} of {ref}: run Workshop/00_workshop-tools/work-order-cards/work_order_cards.py")
-            vw = re.findall(r"\b(" + VAGUE + r")\b", txt(body), re.I)
+            vw = re.findall(r"\b(" + VAGUE + r")\b(?!-[A-Za-z])", txt(body), re.I)   # hyphenated compounds (high-risk) are defined terms
             if vw: add("WORK-ORDER", "error", f, sc, "vague word in work order: " + ", ".join(sorted(set(vw))))
             refs = {r[1] for r in rows}
             if sc == "tab":
