@@ -91,7 +91,7 @@ Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 10_deployment/          01_overview · 02_environments-and-config-baseline · 03_build-pipeline-and-artifact-integrity · 04_change-control-and-release-governance · 05_deployment-strategy-and-rollout · 06_rollback-recovery-and-verification · 07_deployment-lock
 ├── 11_observability/       01_overview · 02_inputs · 03_standards-and-pipeline · 04_logs-and-events · 05_metrics-and-traces · 06_client-and-ux · 07_slos-and-alerting · 08_response-readiness · 09_platform-and-cost · 10_observability-lock
 ├── 12_design-gate/         01_design-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 6,026 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 6,030 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/04_requirements/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_requirements-overview
@@ -103,7 +103,7 @@ Workshop/04_requirements/   (one folder per secondary tab · one file per subtab
 ├── 07_test-plan/           01_test-plan
 ├── 08_feature-spec/        01_overview · 02_functional · 03_requirement-rules · 04_impact-and-launch · 05_review-and-approval
 ├── 09_handoff-checklist/   01_handoff-checklist
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,526 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,527 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
@@ -379,5 +379,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Database audit (2026-12-21) | ✅ v2.5.533 | 9 checkpoints added in existing groups, 7 conflicts removed: one data classification (public, internal, confidential, restricted + personal tag), on-device store checks for any library; 0 removed or renumbered | v2.5.533 |
 | Source and coding standards audit (2026-12-21) | ✅ v2.5.534 | 2 conflicts removed, 4 checkpoints more exact: lint fails on file size, parameters and nesting; one data classification also on integration seams; 0 removed or renumbered | v2.5.534 |
 | Quality targets, Deployment and Observability audit (2026-12-21) | ✅ v2.5.535 | 3 checkpoints added in existing groups, 6 conflicts removed (incl. Deployment and Observability locks waiting for each other); 0 removed or renumbered | v2.5.535 |
+| Security second check (2026-12-21) | ✅ v2.5.536 | 5 checkpoints added in existing groups, 3 conflicts removed: Security and Integration files only under design/, one ranking rule for scan findings, SLSA v1.2; 0 removed or renumbered | v2.5.536 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (109 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
