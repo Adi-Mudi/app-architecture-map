@@ -170,7 +170,8 @@ def check_folder_paths(pages):
     d = json.load(open(os.path.join(WS, "00_other-repo-tools", "tools", "structure", "structure.json"), encoding="utf-8"))
     E = [e for e in d["entries"] if e["kind"] == "folder"]; have = [(e["path"].rstrip("/").split("/"), e["closed"]) for e in E]
     have += [((m["path"] + e["path"][len(m["mirrors"]):]).rstrip("/").split("/"), e["closed"]) for m in E if "mirrors" in m for e in E if e["path"].startswith(m["mirrors"]) and e["path"] != m["mirrors"]]   # a test folder may hold the same subfolders as its source
-    tops = sorted({h[0] for h, _ in have if not h[0].startswith("{")}, key=len, reverse=True); moves = [(m["to"], m["from"]) for l in d["layouts"] for m in l["moves"]]
+    tops = sorted({h[0] for h, _ in have if not h[0].startswith("{")} | {"frontend", "backend", "shared"}, key=len, reverse=True)
+    # frontend/, backend/ and shared/ at the root are named here on purpose: they are not in the lists, so they are refused (one monorepo structure)
     same = lambda a, b: re.fullmatch(re.sub(r"\\\{[a-z\\-]+\\\}", ".+", re.escape(a)), b) is not None
     RX = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")/(?:[\w.\[\]*\-]+/)*)")
     for p in pages:
@@ -178,13 +179,10 @@ def check_folder_paths(pages):
         for cid, body in re.findall(r'<strong>(\d+\.\d+) (?:&middot;|·) .*?<div class="sub">(.*?)</div></div></li>', s, re.S):
             t = html.unescape(re.sub(r"<[^>]+>", "", body)).replace("<", "[").replace(">", "]")
             for path in RX.findall(t):
-                full = path
-                for to, frm in moves:
-                    if path.startswith(to): path = frm + path[len(to):]
                 seg = path.rstrip("/").split("/")
                 for n in range(1, len(seg) + 1):
-                    hit = [c for h, c in have if len(h) == n and all(map(same, h, seg[:n]))]
-                    if not hit: add("FOLDER-PATH", "error", rel, cid, f"folder not in the strict lists: {full}"); break
+                    hit = [c for h, c in have if len(h) == n and all(map(same, h, seg[:n])) and (h[0] == seg[0] or seg[0].startswith("["))]   # a root name must match word for word
+                    if not hit: add("FOLDER-PATH", "error", rel, cid, f"folder not in the strict lists: {path}"); break
                     if not any(hit): break   # open folder: its inside is named by a tool
 
 def check_flowcharts(pages, only):

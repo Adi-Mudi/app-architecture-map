@@ -1,5 +1,5 @@
 """HTML to JSON converter: builds Workshop/00_other-repo-tools/tools/structure/structure.json from the 11 Folders-tab pages.
-The "Strict folder list" table on each Folders page is the source of the entries; the "Two layouts" table gives the layouts.
+The "Strict folder list" table on each Folders page is the source of the entries.
 Run:  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders
 """
 import json, re, sys, os
@@ -35,13 +35,6 @@ def read_entries():
                 k, v = x.split("=", 1); e[k] = (v == "true") if v in ("true", "false") else v
             out.append(e)
     return out
-def read_layouts():
-    t = open(os.path.join(FOLDERS, "01_overview", "01_overview.html"), encoding="utf-8").read()
-    table = re.search(r'<table class="layer-table" data-layouts>(.*?)</table>', t, re.S).group(1)
-    simple, mono = [_cell(x).split(": ", 1)[1] for x in re.findall(r"<th>(.*?)</th>", table)]
-    moves = [{"from": _cell(a), "to": _cell(b)} for a, b in re.findall(r"<tr data-move><td>(.*?)</td><td>(.*?)</td></tr>", table)]
-    assert moves
-    return [{"id": "simple", "default": True, "chosenWhen": simple, "moves": []}, {"id": "monorepo", "default": False, "chosenWhen": mono, "moves": moves}]
 
 PLACEHOLDERS = {
   "variables": {
@@ -91,6 +84,7 @@ PLACEHOLDERS = {
   "tailoring": {
     "platform-folder":        {"example": ".github", "description": "Source-platform folder"},
     "toolchain-version-file": {"example": ".fvmrc", "description": "SDK / runtime version pin file"},
+    "workspace-file":         {"example": "package.json", "description": "Root file that lists the apps and packages"},
     "hooks-config":           {"example": ".pre-commit-config.yaml", "description": "Pre-commit hooks file"},
     "editor-folder":          {"example": ".vscode", "description": "Editor settings folder"},
     "agent-tool-folder":      {"example": ".claude", "description": "AI agent tool folder (settings, hooks)"},
@@ -180,7 +174,7 @@ def _norm(x):
     x = re.sub(r"\[([a-zA-Z-]+)\]", r"{\1}", x)
     for a in ("YYYY-MM-DD", "YYYY-MM", "YYYY", "FEAT-NNN", "NNNN"): x = x.replace(a, "{x}")
     return re.sub(r"\{[a-zA-Z-]+\}", "*", x).strip("/").split("/")[-1]
-_have = {_norm(e["path"]) for e in entries} | {_norm(m["to"]) for l in read_layouts() for m in l["moves"]}
+_have = {_norm(e["path"]) for e in entries}
 _never = {_norm(x) for x in ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp", ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore", ".IDE_Plans/"]}
 drift = []
 for tb in tabs:
@@ -215,7 +209,6 @@ manifest = {
   },
   "neverCommitted": ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp",
                      ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore", ".IDE_Plans/"],
-  "layouts": read_layouts(),
   "placeholders": PLACEHOLDERS,
   "entries": entries,
   "tabs": tabs
