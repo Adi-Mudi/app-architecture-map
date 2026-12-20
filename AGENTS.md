@@ -76,7 +76,7 @@ Workshop/03_agents/   (one folder per secondary tab · one file per subtab; 9 ta
 ├── 05_prompting-context/ 01_prompting-context · 06_reviewing-ai-output/ 01_reviewing-ai-output
 ├── 07_mistakes-guards/ 01_mistake-register · 02_guards-configuration · 03_guard-tests · 04_guards-gate · 08_agents-per-phase/ 01_agents-per-phase
 ├── 09_agents-lock/ 01_ai-build-gate · 02_agents-lock
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (512 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (516 checkpoints, built from the HTML)
 
 Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_design-overview
@@ -370,5 +370,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Contract audit (2026-12-20) | ✅ v2.5.520 | 9 checkpoints added in existing groups, 3 conflicts removed; `contracts/conventions.json` = the only place for shared conventions, checked by lint on every pull request; 0 removed or renumbered | v2.5.520 |
 | Security audit (2026-12-20) | ✅ v2.5.521 | System Architecture, Security, Integration and Secure Build checked: 5 checkpoints added in existing groups, 1 conflict removed; `docs/security/access.json` = the only access list, compared with the real accounts every week; 0 removed or renumbered | v2.5.521 |
 | Testing audit (2026-12-21) | ✅ v2.5.523 | part 1 (plan, data, design, unit, integration): 3 checkpoints added in existing groups, 4 more exact; part 2 (journeys, quality, security, v2.5.524): 2 added, 1 conflict removed; part 3 (regression, acceptance, defects, gate, v2.5.525): 2 added, 3 conflicts removed, 1 severity scale and 1 release rule on every page; test share and flaky-test time limit made the same on every page (v2.5.522); 0 removed or renumbered | v2.5.523 |
+| Agents and Overview audit (2026-12-21) | ✅ v2.5.526 | 4 checkpoints added in existing groups, 2 conflicts removed, 6 more exact; an agent’s “done” counts only with command, exit code and commit ID; 0 removed or renumbered | v2.5.526 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (109 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
