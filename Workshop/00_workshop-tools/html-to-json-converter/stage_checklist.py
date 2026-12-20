@@ -46,12 +46,17 @@ for chunk in re.split(r'(?=<g data-stage=")', body)[1:]:
         assert n == len(seen) + 1 and all(a in seen for a in after), f"step {n}: wrong order or waits for a later step"
         seen.append(n)
         steps.append({"step": n, "startsAfter": after, "implement": A(tag, "data-work"), "build": A(tag, "data-build"), "checkpoints": checks(part, n)})
-    stages.append({"stage": A(chunk[:chunk.index(">") + 1], "data-stage"), "cadence": A(chunk[:chunk.index(">") + 1], "data-cadence"), "steps": steps})
+    stages.append({"stage": A(chunk[:chunk.index(">") + 1], "data-stage"), "cadence": A(chunk[:chunk.index(">") + 1], "data-cadence"), "repeat": A(chunk[:chunk.index(">") + 1], "data-repeat"), "steps": steps})
 pr = checks(every, len(seen) + 1)
+before = {s["step"]: s["startsAfter"] for g in stages for s in g["steps"]}
+need = set(); todo = [len(seen)]
+while todo:
+    n = todo.pop(); need.add(n); todo += [a for a in before[n] if a not in need]
+assert need == set(seen), f"steps no later step waits for, so they could be skipped: {sorted(set(seen) - need)}"
 doc = {"$schema": "./implementation-checklist.schema.json", "checklistVersion": map_version(),
        "title": "Implementation stage — implement one step, pass its checkpoint, then start the next step",
        "source": "Architecture Map · Implementation stage flowchart",
-       "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again.",
+       "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again. Steps 1 to 6 run once per project, steps 7 to 18 loop once per feature, step 19 runs once per release; group 20 (everyPullRequest) is checked before every merge.",
        "stepCount": len(seen), "checkpointCount": len(pr) + sum(len(s["checkpoints"]) for g in stages for s in g["steps"]),
        "everyPullRequest": pr, "stages": stages}
 base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))["$defs"]["checkpoint"]
@@ -64,7 +69,7 @@ schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "imp
                  "tailoredFrom": {"description": "Project copies only: the checklistVersion this copy was taken from.", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
                  "feature": {"description": "Project copies only: the feature ID, in the copy made for one feature.", "type": "string", "minLength": 1},
                  "title": T, "source": T, "rule": T, "stepCount": {"type": "integer", "minimum": 1}, "checkpointCount": {"type": "integer", "minimum": 1},
-                 "everyPullRequest": CP, "stages": {"type": "array", "minItems": 1, "items": obj({"stage": {"enum": ["once", "feature", "release"]}, "cadence": T,
+                 "everyPullRequest": CP, "stages": {"type": "array", "minItems": 1, "items": obj({"stage": {"enum": ["once", "feature", "release"]}, "cadence": T, "repeat": T,
                  "steps": {"type": "array", "minItems": 1, "items": step}})}}, ("tailoredFrom", "feature")),
           "$defs": {"text": {"type": "string", "minLength": 1}, "checkpoint": cp}}
 for name, data in (("implementation-checklist.json", doc), ("implementation-checklist.schema.json", schema)):
