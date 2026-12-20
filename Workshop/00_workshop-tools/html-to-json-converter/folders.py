@@ -418,11 +418,12 @@ assert not drift, drift
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
 from map_version import map_version
+from kit_ref import to_kit
 manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": map_version(),
   "title": "Repository folder structure — web + Android full-stack application",
-  "source": "Architecture Flow · Workshop/02_folders/ (11 tab pages) · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders",
+  "source": "Architecture Map · Folders",
   "rules": {
     "unlistedTopLevel": "error",
     "unlistedFolderInClosedFolder": "error",
@@ -441,7 +442,7 @@ manifest = {
   "tabs": tabs
 }
 with open(OUT, "w") as f:
-    json.dump(manifest, f, indent=2, ensure_ascii=False); f.write("\n")
+    json.dump(to_kit(manifest), f, indent=2, ensure_ascii=False); f.write("\n")
 from collections import Counter
 print(len(entries), "entries ·", len(tabs), "tabs ·", len(cps), "checkpoints · without citation:", nocite)
 print(len(entries), "entries"); print(Counter(e["stage"] for e in entries)); print(Counter(e["presence"] for e in entries))

@@ -18,6 +18,7 @@ Rules (id · severity · what it checks):
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
+  KIT-PATH       error    the copy-ready tools/ folder never names this repository, and every file + subtab + ID reference exists inside it
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
   KIT-VERSION    error    every kit file carries the version in version.js
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
@@ -137,6 +138,32 @@ def shell_pages():
             else: out.add(f"{m.group(1)}/{e[0]}")
     return out
 
+def kit_folder(jf):
+    """tools/checklists/design/05_database.json -> Workshop/05_design/05_database"""
+    phase, tab = os.path.basename(os.path.dirname(jf)), os.path.basename(jf)[:-5]
+    return os.path.relpath(glob.glob(os.path.join(WS, "[0-9][0-9]_" + phase, tab))[0], ROOT)
+
+def check_kit():
+    """KIT-PATH: the kit is copied alone into other projects, so no file may name this repository, and every file + subtab must exist in the kit."""
+    KIT = os.path.join(WS, "00_other-repo-tools", "tools"); refs = []; have = set()
+    def walk(x, f, own):
+        if isinstance(x, list):
+            for v in x: walk(v, f, own)
+        elif isinstance(x, dict):
+            if "file" in x and "subtab" in x: refs.append((f, x["file"], x["subtab"], x.get("id") or x.get("exitGate")))
+            elif "subtab" in x and "levels" in x:
+                have.add((own, x["subtab"], None)); have.update((own, x["subtab"], c["id"]) for L in x["levels"] for G in L["groups"] for c in G["checkpoints"])
+            if isinstance(x.get("startHere"), str): refs.append((f, *x["startHere"].split("#"), None))
+            for v in x.values(): walk(v, f, own)
+    for f in sorted(glob.glob(os.path.join(KIT, "**", "*"), recursive=True)):
+        if not os.path.isfile(f) or not f.endswith((".json", ".md", ".py")): continue
+        s = open(f, encoding="utf-8").read(); rel = os.path.relpath(f, ROOT)
+        for bad in ("Workshop/", "html_to_json", "layout.html"):
+            if bad in s: add("KIT-PATH", "error", rel, "-", f"names this repository: {bad} ({s.count(bad)} times)")
+        if f.endswith(".json") and not f.endswith(".schema.json"): walk(json.loads(s), rel, os.path.relpath(f, KIT))
+    for f, a, b, i in refs:
+        if (a, b, i or None) not in have: add("KIT-PATH", "error", f, "-", f"points to a place that is not in the kit: {a}#{b} {i or ''}")
+
 def check_flowcharts(pages, only):
     """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
     used = collections.Counter()
@@ -167,6 +194,7 @@ def main():
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     check_flowcharts(pages, only)
+    if not only: check_kit()
     listed = shell_pages(); files = set(counts)
     if not only:
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
@@ -179,8 +207,9 @@ def main():
         if jn != hn: add("HTML-JSON", "error", "Workshop/00_other-repo-tools/tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
     for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "tools", "checklists", "*", "[0-9]*.json"))):
         d = json.load(open(jf))
-        if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
-        hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
+        folder = kit_folder(jf)
+        if only and not folder.startswith(f"Workshop/{only}/"): continue
+        hn = sum(v for k, v in counts.items() if k.startswith(folder + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     # KIT-VERSION
     mv = re.search(r"WORKSHOP_VERSION = '([^']+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
