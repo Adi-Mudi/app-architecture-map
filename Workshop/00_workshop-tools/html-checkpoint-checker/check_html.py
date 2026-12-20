@@ -24,6 +24,7 @@ Rules (id · severity · what it checks):
                           work-order card: steps 1..n, every tab / subtab of its scope covered, each exit gate ID = the last
                           checkpoint ID of its page, no vague word (ETVX entry-task-verification-exit · ISO/IEC/IEEE 24774)
 """
+import hashlib
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.dirname(os.path.dirname(TOOL)); ROOT = os.path.dirname(WS)
@@ -147,24 +148,29 @@ def main():
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
         for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
     # HTML = JSON
-    sj = os.path.join(WS, "00_other-repo-tools", "structure", "structure.json")
+    sj = os.path.join(WS, "00_other-repo-tools", "tools", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
-        if jn != hn: add("HTML-JSON", "error", "Workshop/00_other-repo-tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
-    for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "checklists", "*", "[0-9]*.json"))):
+        if jn != hn: add("HTML-JSON", "error", "Workshop/00_other-repo-tools/tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+    for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "tools", "checklists", "*", "[0-9]*.json"))):
         d = json.load(open(jf))
         if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
         hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     # KIT-VERSION
     mv = re.search(r"WORKSHOP_VERSION = '([^']+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
-    KIT = os.path.join(WS, "00_other-repo-tools")
+    KIT = os.path.join(WS, "00_other-repo-tools", "tools")
     kit_files = [(sj, "manifestVersion")] + [(x, "checklistVersion") for x in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))]
     kit_files += [(os.path.join(KIT, "drawdb", "engine-types.json"), "version")] + [(os.path.join(KIT, "drawdb", n + ".schema.json"), "x-version") for n in ("conceptual", "logical", "physical")]
     for kf, key in kit_files if not only else []:
         kv = json.load(open(kf, encoding="utf-8")).get(key)
         if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
+    # KIT-MANIFEST
+    if not only:
+        kmp = os.path.join(KIT, "kit-manifest.json"); km = json.load(open(kmp, encoding="utf-8")) if os.path.exists(kmp) else {"kitVersion": None, "files": {}}
+        have = {os.path.relpath(x, KIT).replace(os.sep, "/"): hashlib.sha256(open(x, "rb").read()).hexdigest() for x in glob.glob(os.path.join(KIT, "**", "*"), recursive=True) if os.path.isfile(x) and "__pycache__" not in x and x != kmp}
+        if km["kitVersion"] != mv or km["files"] != have: add("KIT-MANIFEST", "error", os.path.relpath(kmp, ROOT), "-", "version or file fingerprints differ from the kit: run html_to_json.py kit")
     # WORK-ORDER
     shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
     primary = re.findall(r'\{ id: "[^"]+", label: "[^"]+", path: "(Workshop/[^"]+\.html)" \}', shell)
