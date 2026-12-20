@@ -28,7 +28,7 @@ User phrases like “open PR then merge with dev, add tag+suffix, then sync loca
 1. **Push** the work branch (`learning`) to origin.
 2. **PR:** `learning` → `dev` only (`gh pr create --base dev --head learning`).
 3. **Merge the PR** into `dev` (`gh pr merge --merge`).
-4. **Tag:** create `v{version}-{kebab-suffix}` **on the merge commit that lands on `dev`** (the new commit after the PR), not on the pre-PR branch tip. Push the tag. Match existing tag style (e.g. `v2.5.245-sysarch-audit-closeout`).
+4. **Tag (automatic since v2.5.543):** `.github/workflows/tag.yml` tags the merge commit that lands on `dev` as `v{version}-{suffix}`: version from `version.js`, suffix = the pull request title after `v{version} - `, in kebab case. It fails when the version was not bumped or `CHANGELOG.md` has no line for it. Nobody creates release tags by hand; wait for the tag, then sync.
 5. **Sync local:** `git fetch`; fast-forward `dev` to origin; **fast-forward `learning` to `dev`** (`git merge --ff-only dev`). Never merge `dev` back into `learning` unless the user explicitly asks.
 
 Hard rules:
