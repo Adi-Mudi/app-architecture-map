@@ -86,7 +86,7 @@ Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 10_deployment/          01_overview · 02_environments-and-config-baseline · 03_build-pipeline-and-artifact-integrity · 04_change-control-and-release-governance · 05_deployment-strategy-and-rollout · 06_rollback-recovery-and-verification · 07_deployment-lock
 ├── 11_observability/       01_overview · 02_inputs · 03_standards-and-pipeline · 04_logs-and-events · 05_metrics-and-traces · 06_client-and-ux · 07_slos-and-alerting · 08_response-readiness · 09_platform-and-cost · 10_observability-lock
 ├── 12_design-gate/         01_design-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 5,919 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 5,923 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/04_requirements/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_requirements-overview
@@ -168,7 +168,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,830 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,831 checkpoints, built from the HTML)
 ```
 
 - `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
