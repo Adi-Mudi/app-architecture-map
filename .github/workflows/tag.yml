@@ -1,0 +1,47 @@
+name: Tag
+
+# After a pull request is merged into dev, tag the merge commit v{version}-{suffix}.
+# version = version.js; suffix = the pull request title after "v{version} - ", in kebab case.
+# Fails when the version was not bumped (a tag for it already exists on another commit).
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-dev
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          fetch-tags: true
+      - name: Tag the merge commit
+        run: |
+          set -eu
+          V=$(sed -nE "s/^[^/]*WORKSHOP_VERSION *= *.([0-9]+\.[0-9]+\.[0-9]+).*/\1/p" version.js)
+          test -n "$V" || { echo "::error::no version in version.js"; exit 1; }
+          git fetch -q --tags origin
+          OLD=$(git tag -l "v$V-*" | head -1)
+          if [ -n "$OLD" ]; then
+            if [ "$(git rev-parse "$OLD^{commit}")" = "$GITHUB_SHA" ]; then echo "already tagged $OLD"; exit 0; fi
+            echo "::error::version $V already tagged as $OLD on another commit: bump version.js"; exit 1
+          fi
+          grep -q "^- $V " CHANGELOG.md || { echo "::error::CHANGELOG.md has no line for $V"; exit 1; }
+          TITLE=$(git log -1 --format=%b "$GITHUB_SHA" | head -1)
+          case "$TITLE" in "v$V - "*) ;; *) TITLE=$(git log -1 --format=%s "$GITHUB_SHA");; esac
+          SUFFIX=$(printf '%s' "${TITLE#v$V - }" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-60 | sed -E 's/-+$//')
+          test -n "$SUFFIX" || SUFFIX=release
+          TAG="v$V-$SUFFIX"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$GITHUB_SHA" -m "v$V - ${TITLE#v$V - }"
+          git push origin "refs/tags/$TAG"
+          echo "tagged $TAG"
