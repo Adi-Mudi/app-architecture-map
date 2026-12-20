@@ -3,7 +3,7 @@
 **New project:** copy this one `tools/` folder into the project's root. Nothing to rename.
 **Project that already has `tools/`:** delete the old folder and copy this one in. Filled results and any files of your own inside the old folder go with it, so move out what you want to keep first.
 
-Everything here is generated from the Architecture Map pages — never edit it in this repository.
+Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Never edit this folder inside a project.
 
 ```
 tools/
@@ -11,6 +11,7 @@ tools/
 ├── structure/                folder standard: structure.json + structure.schema.json
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
+├── master-files/             schemas for the project's own master files: master-index · nodes · arrows · icons .schema.json
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
     ├── agents/               9 tab files
@@ -31,6 +32,8 @@ In the project:
    `checklistVersion` is the Architecture Map version (Example: 2.5.485); kits copied before 2.5.485 all say 1.0.0, so compare their checkpoints instead.
 2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
 3. Validate every file against the schema in its folder on every pull request; a phase gate passes with 0 `open` and 0 `fail`.
+
+4. Write the project's master files to match the schemas in `master-files/`: `docs/planning/master-index.json`, `design/architecture/nodes.json`, `design/architecture/arrows.json`, `design/frontend/icons.json`. A schema checks one file at a time; unique IDs and links between files are checked by the project's own pipeline script (Implementation › Foundation › Pipeline & Environments 3.16).
 
 DrawDB diagrams (design/db/erd/), on every pull request that changes them — engine-neutral, the engine is read from the file:
 
