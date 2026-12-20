@@ -155,6 +155,10 @@ def check_flowcharts(pages, only):
             if not os.path.isfile(f): add("FLOWCHART", "error", rel, "-", f"flowchart file missing: {src}")
     if only: return
     for f in glob.glob(os.path.join(WS, "00_flowcharts", "**", "*.html"), recursive=True):
+        for src, n in re.findall(r'data-count="([^"]+)"[^>]*>[^<]*?(\d+) checks', open(f, encoding="utf-8").read()):
+            d = os.path.join(WS, src); pp = glob.glob(os.path.join(d, "*.html")) if os.path.isdir(d) else [d + ".html"]
+            real = sum(len(re.findall(r"<strong>\d+\.\d+ (?:&middot;|·) ", open(x, encoding="utf-8").read())) for x in pp)
+            if real != int(n): add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"chart says {n} checks for {src}, the page has {real}")
         if used[f] != 1: add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"flowchart file shown on {used[f]} pages, expected 1")
 
 def main():
