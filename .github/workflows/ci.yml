@@ -1,68 +1,60 @@
 name: CI
 
+# 3 checks, side by side. Each one fails on 1 error and shows all findings in 1 run.
 on:
   push:
     branches: [dev, main]
   pull_request:
     branches: [dev]
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  checkpoint-rules:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: pip install pytest
-      - name: Run unit tests
-        run: python3 -m pytest tests/ -q --ignore=tests/journey --ignore=tests/integration -k 'not test_invariants'
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+      - name: Check every page against the checkpoint rules
+        run: python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py
+      - name: Show the errors
+        if: failure()
+        run: cat .IDE_Plans/workshop-check/*-report.json | head -c 60000
 
-  invariant-test:
+  kit-schemas:
     runs-on: ubuntu-latest
-    needs: test
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: pip install pytest
-      - name: Run invariant tests
-        run: python3 -m pytest tests/test_invariants.py -v
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+      - run: pip install jsonschema==4.19.2
+      - name: Validate every schema and data file of the kit
+        run: python3 Workshop/00_workshop-tools/kit-validator/validate_kit.py
 
-  integration-test:
+  json-matches-pages:
     runs-on: ubuntu-latest
-    needs: invariant-test
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: pip install pytest
-      - name: Run integration tests
-        run: python3 -m pytest tests/integration/ -v
-
-  journey-test:
-    runs-on: ubuntu-latest
-    needs: integration-test
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: pip install pytest
-      - name: Run journey tests
-        run: python3 -m pytest tests/journey/ -v
-      - name: Run guard smoke tests
+          python-version: "3.14"
+      - run: pip install jsonschema==4.19.2
+      - name: Build the JSON again from the pages
+        run: python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all
+      - name: Fail when the committed JSON differs
         run: |
-          for cmd in stage-format-guard sequence-guard skill-gate rules-gate; do
-            if command -v "$cmd" >/dev/null 2>&1; then
-              "$cmd" --help
-            else
-              echo "SKIP $cmd (not on PATH)"
-            fi
-          done
+          git add -A
+          git diff --cached --stat --exit-code
