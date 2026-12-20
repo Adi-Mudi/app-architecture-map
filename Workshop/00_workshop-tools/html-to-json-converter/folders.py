@@ -106,9 +106,9 @@ design/integration/fixtures/{provider}/ ; C:the project has third-party integrat
 design/deployment/ ; R ; Deployment design ; closed=true
 design/deployment/adr/ ; R ; Deployment decisions
 design/nfr/ ; R ; Non-functional design ; closed=true
-contracts/openapi.yaml ; R ; Root OpenAPI 3.1 / 3.2 document; $ref to paths/, bundled to one file
+contracts/openapi.json ; R ; Root OpenAPI 3.1 / 3.2 document; $ref to paths/, bundled to one file
 contracts/paths/ ; R ; Level 1 fragments ; closed=true
-contracts/asyncapi.yaml ; C:the system has asynchronous events ; Events (AsyncAPI 3.0)
+contracts/asyncapi.json ; C:the system has asynchronous events ; Events (AsyncAPI 3.0)
 contracts/shared/ ; O ; Common types reused by 2 or more contracts
 contracts/.spectral.yaml ; R ; Style ruleset
 contracts/execution/ ; R ; Contract Build records ; closed=true

@@ -11,7 +11,7 @@ tools/
 ├── structure/                folder standard: structure.json + structure.schema.json
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
-├── master-files/             schemas for the project's own master files: master-index · nodes · arrows · icons .schema.json
+├── master-files/             schemas for the project's own master files: master-index · nodes · arrows · diagrams · icons .schema.json
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
     ├── agents/               9 tab files
@@ -33,7 +33,7 @@ In the project:
 2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
 3. Validate every file against the schema in its folder on every pull request; a phase gate passes with 0 `open` and 0 `fail`.
 
-4. Write the project's master files to match the schemas in `master-files/`: `docs/planning/master-index.json`, `design/architecture/nodes.json`, `design/architecture/arrows.json`, `design/frontend/icons.json`. A schema checks one file at a time; unique IDs and links between files are checked by the project's own pipeline script (Implementation › Foundation › Pipeline & Environments 3.16).
+4. Write the project's master files to match the schemas in `master-files/`: `docs/planning/master-index.json`, `design/architecture/nodes.json`, `design/architecture/arrows.json`, `design/architecture/diagrams.json`, `design/frontend/icons.json`. A schema checks one file at a time; unique IDs and links between files are checked by the project's own pipeline script (Implementation › Foundation › Pipeline & Environments 3.16).
 
 DrawDB diagrams (design/db/erd/), on every pull request that changes them — engine-neutral, the engine is read from the file:
 
