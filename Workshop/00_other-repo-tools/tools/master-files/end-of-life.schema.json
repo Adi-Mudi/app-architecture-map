@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "end-of-life.schema.json",
+  "title": "What the project will remove, with dates",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path of this schema"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "recordId",
+          "deprecatedOn",
+          "endDate",
+          "removalVersion",
+          "replacement",
+          "owner",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable ID of this entry",
+            "pattern": "^\\S+$"
+          },
+          "kind": {
+            "enum": [
+              "feature",
+              "api-operation",
+              "message",
+              "component",
+              "app-version"
+            ]
+          },
+          "recordId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the item in its own master file, or the app version",
+            "pattern": "^\\S+$"
+          },
+          "deprecatedOn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Date it was marked deprecated",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Last day it works",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "removalVersion": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Version in which it is gone"
+          },
+          "replacement": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Record ID of the replacement, or null"
+          },
+          "noReplacementReason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Needed when replacement is null"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Role that answers for the removal"
+          },
+          "status": {
+            "enum": [
+              "deprecated",
+              "removed"
+            ]
+          },
+          "removedOn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Date it was removed, needed when removed",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "removed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "removedOn"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "replacement": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "replacement"
+              ]
+            },
+            "then": {
+              "required": [
+                "noReplacementReason"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

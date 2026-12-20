@@ -1,4 +1,4 @@
-"""Builds Workshop/00_other-repo-tools/drawdb/: one JSON Schema per model level (conceptual, logical, physical)
+"""Builds Workshop/00_other-repo-tools/tools/drawdb/: one JSON Schema per model level (conceptual, logical, physical)
 for DrawDB exports, the engine-type table for every DrawDB engine, and good / bad test files.
 Engine-neutral: no engine is the choice; the physical schema accepts every DrawDB engine and checks types
 against that engine's own DrawDB type list. Source data: drawdb-source.json (read from the DrawDB source).
@@ -6,7 +6,7 @@ Ends by running check_levels.py --self-test: good files 0 errors, bad files rais
 import os, json, copy, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.normpath(os.path.join(HERE, "..", ".."))
-OUT = os.path.join(WS, "00_other-repo-tools", "drawdb")
+OUT = os.path.join(WS, "00_other-repo-tools", "tools", "drawdb")
 SRC = json.load(open(os.path.join(HERE, "drawdb-source.json"), encoding="utf-8"))
 ENGINES = SRC["engines"]                     # mysql · postgresql · sqlite · transactsql · oraclesql · mariadb
 TYPES = SRC["types"]

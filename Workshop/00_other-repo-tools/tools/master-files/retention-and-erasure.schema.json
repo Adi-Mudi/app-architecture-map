@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retention-and-erasure.schema.json",
+  "title": "How long each data class is kept",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataClasses"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path of this schema"
+    },
+    "dataClasses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "personalData",
+          "period",
+          "startsAt",
+          "legalBasis",
+          "endAction",
+          "job",
+          "owner"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Data class ID named by tables, logs, topics and files",
+            "pattern": "^\\S+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Readable name"
+          },
+          "personalData": {
+            "type": "boolean"
+          },
+          "period": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "days",
+                  "months",
+                  "years"
+                ]
+              }
+            },
+            "description": "How long it is kept"
+          },
+          "startsAt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Event that starts the period (Example: account closed)"
+          },
+          "legalBasis": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Law, contract or purpose that sets the period"
+          },
+          "endAction": {
+            "enum": [
+              "delete",
+              "anonymise",
+              "archive"
+            ]
+          },
+          "archivePeriod": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "days",
+                  "months",
+                  "years"
+                ]
+              }
+            },
+            "description": "How long the archive is kept, needed for archive"
+          },
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the scheduled job that does it",
+            "pattern": "^\\S+$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Role that answers for the data class"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "endAction": {
+                  "const": "archive"
+                }
+              },
+              "required": [
+                "endAction"
+              ]
+            },
+            "then": {
+              "required": [
+                "archivePeriod"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

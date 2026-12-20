@@ -1,0 +1,63 @@
+# Project tools kit
+
+**New project:** copy this one `tools/` folder into the project's root. Nothing to rename.
+**Project that already has `tools/`:** delete the old folder and copy this one in. Filled results and any files of your own inside the old folder go with it, so move out what you want to keep first.
+
+Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Never edit this folder inside a project.
+
+```
+tools/
+├── work-order.json           where to start: every work-order card (map → phase → tab), + work-order.schema.json
+├── implementation-flow-checklist.json   the implementation flow: 19 steps in order, each with its own checkpoint, + implementation-flow-checklist.schema.json
+├── structure/                folder standard: structure.json + structure.schema.json
+├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
+│                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
+├── master-files/             schemas for the project's own master files: master-index · nodes · arrows · diagrams · icons .schema.json
+└── checklists/               one folder per phase, each with its own checklist.schema.json
+    ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
+    ├── agents/               9 tab files
+    ├── requirements/         9 tab files
+    ├── design/               12 tab files
+    ├── implementation/       13 tab files
+    ├── testing/              13 tab files
+    ├── review/               7 tab files
+    ├── release/              11 tab files
+    └── maintenance/          11 tab files
+```
+
+This folder is complete on its own: the checklists hold checkpoints only, no links. Only `work-order.json` names files, all inside this folder.
+
+Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
+
+While building, follow `implementation-flow-checklist.json`: implement one step → pass its checkpoint → start the next step.
+
+- Start at step 1, checkpoint 1.1; the numbers run in file order from 1.1 to 20.8.
+- Stage `once`: steps 1–6, before the first feature. Stage `feature` is the loop: steps 7–18 for one feature, then back to step 7 with the next feature. Stage `release`: step 19, after every feature of the release has passed step 18.
+- A step starts when every step in `startsAfter` has passed. A `fail` is fixed inside the same step and checked again.
+- `everyPullRequest` (group 20) is checked before every merge.
+- Keep one filled copy for the project and one per feature (set `feature` to its ID) in that feature's evidence folder.
+- Every checkpoint is complete in this file: ID, title, pass condition, standard.
+
+In the project:
+
+1. Copy the folder in, then pin the map version: set `tailoredFrom` to the copied `checklistVersion`.
+   `checklistVersion` is the Architecture Map version (Example: 2.5.485); kits copied before 2.5.485 all say 1.0.0, so compare their checkpoints instead.
+2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
+3. Validate every file against the schema in its folder on every pull request; a phase gate passes with 0 `open` and 0 `fail`.
+
+4. Write the project's master files to match the schemas in `master-files/`: `docs/planning/master-index.json`, `design/architecture/nodes.json`, `design/architecture/arrows.json`, `design/architecture/diagrams.json`, `design/frontend/icons.json`. A schema checks one file at a time; unique IDs and links between files are checked by the project's own pipeline script (Implementation › Foundation › Pipeline & Environments 3.16).
+
+DrawDB diagrams (design/db/erd/), on every pull request that changes them — engine-neutral, the engine is read from the file:
+
+```
+python3 tools/drawdb/check_levels.py conceptual design/db/erd/conceptual.json --glossary <glossary export>
+python3 tools/drawdb/check_levels.py logical    design/db/erd/logical.json  --against design/db/erd/conceptual.json --glossary <glossary export>
+python3 tools/drawdb/check_levels.py physical   design/db/erd/physical.json --against design/db/erd/logical.json --technical <technical columns>
+python3 tools/drawdb/check_levels.py --self-test
+```
+
+Each level is drawn in two passes in the same file: add `--pass outline` for pass 1 (Conceptual outline · Logical key-based · Physical transformation, tagged v0.N.0); pass 2 (default `--pass full`) ends at v1.0.0.
+
+The schemas run in any JSON Schema 2020-12 validator; `check_levels.py` needs Python 3 + the `jsonschema` package and adds the checks a schema cannot express. Each finding carries the B mark of the bad example on the map page.
+
+All ten phases have their JSON files.

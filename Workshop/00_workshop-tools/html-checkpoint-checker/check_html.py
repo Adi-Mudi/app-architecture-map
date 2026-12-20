@@ -17,7 +17,9 @@ Rules (id · severity · what it checks):
   NO-GROUP       warning  a checkpoint sits outside a level or group heading
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
-  DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; traceability matrix stays .csv)
+  DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
+  KIT-PATH       error    the copy-ready tools/ folder never names this repository, and every file + subtab + ID reference exists inside it
+  FOLDER-PATH    error    every folder path named in a checkpoint, at every depth, is in the strict folder lists (Folders tab)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
   KIT-VERSION    error    every kit file carries the version in version.js
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
@@ -137,29 +139,102 @@ def shell_pages():
             else: out.add(f"{m.group(1)}/{e[0]}")
     return out
 
+def kit_folder(jf):
+    """tools/checklists/design/05_database.json -> Workshop/05_design/05_database"""
+    phase, tab = os.path.basename(os.path.dirname(jf)), os.path.basename(jf)[:-5]
+    return os.path.relpath(glob.glob(os.path.join(WS, "[0-9][0-9]_" + phase, tab))[0], ROOT)
+
+def check_kit():
+    """KIT-PATH: the kit is copied alone into other projects, so no file may name this repository, and every file + subtab must exist in the kit."""
+    KIT = os.path.join(WS, "00_other-repo-tools", "tools"); refs = []; have = set()
+    def walk(x, f, own):
+        if isinstance(x, list):
+            for v in x: walk(v, f, own)
+        elif isinstance(x, dict):
+            if "file" in x and "subtab" in x: refs.append((f, x["file"], x["subtab"], x.get("id") or x.get("exitGate")))
+            elif "subtab" in x and "levels" in x:
+                have.add((own, x["subtab"], None)); have.update((own, x["subtab"], c["id"]) for L in x["levels"] for G in L["groups"] for c in G["checkpoints"])
+            if isinstance(x.get("startHere"), str): refs.append((f, *x["startHere"].split("#"), None))
+            for v in x.values(): walk(v, f, own)
+    for f in sorted(glob.glob(os.path.join(KIT, "**", "*"), recursive=True)):
+        if not os.path.isfile(f) or not f.endswith((".json", ".md", ".py")): continue
+        s = open(f, encoding="utf-8").read(); rel = os.path.relpath(f, ROOT)
+        for bad in ("Workshop/", "html_to_json", "layout.html"):
+            if bad in s: add("KIT-PATH", "error", rel, "-", f"names this repository: {bad} ({s.count(bad)} times)")
+        if f.endswith(".json") and not f.endswith(".schema.json"): walk(json.loads(s), rel, os.path.relpath(f, KIT))
+    for f, a, b, i in refs:
+        if (a, b, i or None) not in have: add("KIT-PATH", "error", f, "-", f"points to a place that is not in the kit: {a}#{b} {i or ''}")
+
+def check_folder_paths(pages):
+    """FOLDER-PATH: a checkpoint may name only folders that the strict folder lists hold, at every depth."""
+    d = json.load(open(os.path.join(WS, "00_other-repo-tools", "tools", "structure", "structure.json"), encoding="utf-8"))
+    E = [e for e in d["entries"] if e["kind"] == "folder"]; have = [(e["path"].rstrip("/").split("/"), e["closed"]) for e in E]
+    have += [((m["path"] + e["path"][len(m["mirrors"]):]).rstrip("/").split("/"), e["closed"]) for m in E if "mirrors" in m for e in E if e["path"].startswith(m["mirrors"]) and e["path"] != m["mirrors"]]   # a test folder may hold the same subfolders as its source
+    tops = sorted({h[0] for h, _ in have if not h[0].startswith("{")} | {"frontend", "backend", "shared"}, key=len, reverse=True)
+    # frontend/, backend/ and shared/ at the root are named here on purpose: they are not in the lists, so they are refused (one monorepo structure)
+    same = lambda a, b: re.fullmatch(re.sub(r"\\\{[a-z\\-]+\\\}", ".+", re.escape(a)), b) is not None
+    RX = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")/(?:[\w.\[\]*\-]+/)*)")
+    for p in pages:
+        s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
+        for cid, body in re.findall(r'<strong>(\d+\.\d+) (?:&middot;|·) .*?<div class="sub">(.*?)</div></div></li>', s, re.S):
+            t = html.unescape(re.sub(r"<[^>]+>", "", body)).replace("<", "[").replace(">", "]")
+            for path in RX.findall(t):
+                seg = path.rstrip("/").split("/")
+                for n in range(1, len(seg) + 1):
+                    hit = [c for h, c in have if len(h) == n and all(map(same, h, seg[:n])) and (h[0] == seg[0] or seg[0].startswith("["))]   # a root name must match word for word
+                    if not hit: add("FOLDER-PATH", "error", rel, cid, f"folder not in the strict lists: {path}"); break
+                    if not any(hit): break   # open folder: its inside is named by a tool
+
+def check_flowcharts(pages, only):
+    """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
+    used = collections.Counter()
+    for p in pages:
+        s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
+        block = re.search(r"<!-- flowcharts:start -->(.*?)<!-- flowcharts:end -->", s, re.S)
+        rest = s.replace(block.group(0), "") if block else s
+        if any(len(x) > 900 for x in re.findall(r"<svg\b.*?</svg>", rest, re.S)) or re.search(r'<div class="pill[^"]*"[^>]*>Flow</div>', rest):
+            add("FLOWCHART", "error", rel, "-", "flowchart drawn inside the page; move it to its own file in Workshop/00_flowcharts/")
+        if not block: continue
+        before = re.sub(r"<style\b.*?</style>|<!--.*?-->", "", s[s.index("<section"):block.start()], flags=re.S)
+        if re.search(r"<(?:div|table|ul|svg|iframe)\b", re.sub(r"<(h1|p)\b.*?</\1>", "", before, flags=re.S)):
+            add("FLOWCHART", "error", rel, "-", "a flowchart is not the first thing under the page title and lead")
+        for src in re.findall(r'<iframe class="flow-frame" src="([^"]+)"', block.group(1)):
+            f = os.path.normpath(os.path.join(os.path.dirname(p), src)); used[f] += 1
+            if not os.path.isfile(f): add("FLOWCHART", "error", rel, "-", f"flowchart file missing: {src}")
+    if only: return
+    for f in glob.glob(os.path.join(WS, "00_flowcharts", "**", "*.html"), recursive=True):
+        for src, n in re.findall(r'data-count="([^"]+)"[^>]*>[^<]*?(\d+) checks', open(f, encoding="utf-8").read()):
+            d = os.path.join(WS, src); pp = glob.glob(os.path.join(d, "*.html")) if os.path.isdir(d) else [d + ".html"]
+            real = sum(len(re.findall(r"<strong>\d+\.\d+ (?:&middot;|·) ", open(x, encoding="utf-8").read())) for x in pp)
+            if real != int(n): add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"chart says {n} checks for {src}, the page has {real}")
+        if used[f] != 1: add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"flowchart file shown on {used[f]} pages, expected 1")
+
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.html"), recursive=True) if not only or os.path.relpath(p, WS).startswith(only + "/"))
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.html"), recursive=True) if not os.path.relpath(p, WS).startswith("00_") and (not only or os.path.relpath(p, WS).startswith(only + "/")))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
+    check_flowcharts(pages, only)
+    if not only: check_kit(); check_folder_paths(pages)
     listed = shell_pages(); files = set(counts)
     if not only:
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
         for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
     # HTML = JSON
-    sj = os.path.join(WS, "00_other-repo-tools", "structure", "structure.json")
+    sj = os.path.join(WS, "00_other-repo-tools", "tools", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("Workshop/02_folders/"))
-        if jn != hn: add("HTML-JSON", "error", "Workshop/00_other-repo-tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
-    for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "checklists", "*", "[0-9]*.json"))):
+        if jn != hn: add("HTML-JSON", "error", "Workshop/00_other-repo-tools/tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+    for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "tools", "checklists", "*", "[0-9]*.json"))):
         d = json.load(open(jf))
-        if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
-        hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
+        folder = kit_folder(jf)
+        if only and not folder.startswith(f"Workshop/{only}/"): continue
+        hn = sum(v for k, v in counts.items() if k.startswith(folder + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     # KIT-VERSION
     mv = re.search(r"WORKSHOP_VERSION = '([^']+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
-    KIT = os.path.join(WS, "00_other-repo-tools")
+    KIT = os.path.join(WS, "00_other-repo-tools", "tools")
     kit_files = [(sj, "manifestVersion")] + [(x, "checklistVersion") for x in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))]
     kit_files += [(os.path.join(KIT, "drawdb", "engine-types.json"), "version")] + [(os.path.join(KIT, "drawdb", n + ".schema.json"), "x-version") for n in ("conceptual", "logical", "physical")]
     for kf, key in kit_files if not only else []:
