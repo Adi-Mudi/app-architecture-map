@@ -44,7 +44,7 @@ Hard rules:
 layout.html                        ← shell: primary + secondary + iframe (only HTML outside Workshop/)
 version.js                         ← single version source (rule 2)
 Workshop/
-├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + work-order.json)
+├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + master-files/ (4 hand-kept schemas: master-index · nodes · arrows · icons, v2.5.499) + work-order.json)
 ├── 00_workshop-tools/          (used ONLY in this repository)
 │   ├── work-order-cards/          (writes the "Where to start" work-order card on every start page; v2.5.461)
 │   ├── drawdb-level-schemas/      (builds 00_other-repo-tools/tools/drawdb/: level schemas + engine types + check_levels.py + examples; v2.5.464)
@@ -71,7 +71,7 @@ Workshop/03_agents/   (one folder per secondary tab · one file per subtab; 9 ta
 ├── 05_prompting-context/ 01_prompting-context · 06_reviewing-ai-output/ 01_reviewing-ai-output
 ├── 07_mistakes-guards/ 01_mistake-register · 02_guards-configuration · 03_guard-tests · 04_guards-gate · 08_agents-per-phase/ 01_agents-per-phase
 ├── 09_agents-lock/ 01_ai-build-gate · 02_agents-lock
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (507 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (512 checkpoints, built from the HTML)
 
 Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_design-overview
@@ -114,7 +114,7 @@ Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FRO
 ├── 11_acceptance/               01_uat · 02_beta-play-web · 03_operational-acceptance · 04_compliance-acceptance · 05_acceptance-gate
 ├── 12_defects-reporting/        01_defect-lifecycle · 02_logs-for-diagnosis · 03_status-metrics · 04_completion-report-evidence · 05_defects-reporting-gate
 └── 13_testing-gate/             01_testing-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_testing-gate.json (one per tab, 3,290 checkpoints, built from the HTML; v2.5.457)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_testing-gate.json (one per tab, 3,292 checkpoints, built from the HTML; v2.5.457)
 
 Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZEN 7 tabs / 15 subtabs, user-approved 2026-12-20)
 ├── 01_overview/             01_phase-map-boundary · 02_entry-inputs · 03_roles-types-standards
@@ -168,7 +168,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,831 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,833 checkpoints, built from the HTML)
 ```
 
 - `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
@@ -354,4 +354,5 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Review (rule 1a) | ✅ built v2.5.486 + rechecks v2.5.487, v2.5.491 (user-approved) | 7 tabs, 15 subtabs, 475 checkpoints: Overview 73 · Review Management 94 · Code Review 80 · Security Review 76 · Merge Approval 50 · Configuration Audit 63 · Review Gate 39; all 7 old items kept; v2.5.487 recheck +63 (specialist views, design and code health, privacy view, fix deadlines, account protection, support period, audit response); JSON twin; flow charts, cadence matrix and work-order cards aligned | v2.5.486 |
 | Release (rule 1a) | ✅ built v2.5.488 + recheck v2.5.489 (user-approved) | 11 tabs, 22 subtabs, 484 checkpoints: Overview 57 · Change Management 39 · Environments 26 · Env Setup 25 · Deployment 42 · Deploy 56 · Rollback Plan 39 · Release Checklist 66 · Store Release 45 · Rollout & Watch 63 · Release Gate 26; all old ENV / DEP / ENVB / DEPB and gate items kept with decimal IDs; JSON twin checklists/release/; flow charts 01 and 04, cadence matrix and work-order cards aligned | v2.5.489 |
 | Maintenance (rule 1a) | ✅ built v2.5.490 + recheck v2.5.491 (user-approved) | 11 tabs, 20 subtabs, 464 checkpoints: Overview 57 · Monitor Setup 27 · Monitoring 31 · Incident Management 78 · Support & Feedback 26 · Patch Management 76 · Backup & Restore 39 · Contract Monitoring 24 · Service Review 43 · Retirement 39 · Maintenance Gate 24; all old MON / MONB / Contract Monitoring items, standing rules and records kept with decimal IDs; JSON twin checklists/maintenance/; charts 01 and 04, cadence matrix, work-order cards aligned | v2.5.490 |
+| Master files upgrade (6 batches, user-approved 2026-12-20) | ✅ v2.5.494–499 | 51 checkpoints added at the end of their groups, about 50 reworded, 0 removed or renumbered: master file index + one JSON format + schema per master file · project records .csv → .json · icons.json, duplicates · nodes.json, arrows.json · one provider per contract · pipeline, versions and agent rules; 4 schemas in tools/master-files/; plan in .IDE_Plans/ | v2.5.499 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
