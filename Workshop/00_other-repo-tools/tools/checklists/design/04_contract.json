@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.511",
+  "checklistVersion": "2.5.512",
   "phase": "design",
   "tab": {
     "order": 4,
@@ -8,7 +8,7 @@
     "label": "Contract"
   },
   "source": "Architecture Map · Design › Contract",
-  "checkpointCount": 986,
+  "checkpointCount": 995,
   "subtabs": [
     {
       "order": 1,
@@ -29,7 +29,7 @@
                 {
                   "id": "1.1",
                   "title": "EVERY BOUNDARY LISTED",
-                  "condition": "Every arrow between two parts of the app is covered by exactly 1 row in the contract inventory: contract ID, stage type, provider, consumer(s)",
+                  "condition": "Every arrow between two parts of the app is covered by exactly 1 parent contract in contracts/catalog.json, with contract ID, stage type, provider and consumer(s)",
                   "citation": "ISO/IEC/IEEE 42010"
                 },
                 {
@@ -121,6 +121,42 @@
                   "title": "NO TWO CONTRACTS DO THE SAME JOB",
                   "condition": "A script compares provider, consumer, operation and fields of every contract: 2 contracts with the same provider and operation = 0; pairs at 80 % or more text similarity without a recorded decision (merge or keep, with reason) = 0",
                   "citation": "IEEE 828-2012 · ISO/IEC 25010:2023 maintainability"
+                },
+                {
+                  "id": "1.17",
+                  "title": "PARENT AND SUB-CONTRACTS DEFINED",
+                  "condition": "A parent contract covers everything 1 provider sends for 1 purpose; each separate thing inside it (Example: one table, one event type, one kind of file) is 1 sub-contract with its own ID; each sub-contract names exactly 1 parent; sub-contracts of sub-contracts = 0; a parent that passes only 1 thing has 0 sub-contracts",
+                  "citation": "Open Data Contract Standard (ODCS) schema objects, adapted · MIL-STD-498 interface identifiers"
+                },
+                {
+                  "id": "1.18",
+                  "title": "SUB-CONTRACT TAKES ITS FACTS FROM THE PARENT",
+                  "condition": "Provider, owner, stage, audience and version are written only in the parent record; a sub-contract record that repeats 1 of them = 0; consumers named on a sub-contract and missing from its parent = 0",
+                  "citation": "IEEE 828-2012 configuration identification · CWE-1041 redundant code, adapted"
+                },
+                {
+                  "id": "1.19",
+                  "title": "ARROWS AND CODE USE THE PARENT ID",
+                  "condition": "Every arrow names the parent contract ID; a sub-contract is named only together with its parent; sub-contracts used on their own = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022 correspondences"
+                },
+                {
+                  "id": "1.20",
+                  "title": "ONE VERSION FOR THE WHOLE PARENT",
+                  "condition": "A breaking change in the parent or in any of its sub-contracts raises the parent MAJOR number, an addition the MINOR number, a correction the PATCH number; sub-contracts with a version of their own = 0",
+                  "citation": "SemVer 2.0.0"
+                },
+                {
+                  "id": "1.21",
+                  "title": "PARENT APPROVED BEFORE ITS SUB-CONTRACTS",
+                  "condition": "The parent record has its approver and date before the first field of any of its sub-contracts is written; sub-contracts dated before their parent approval = 0",
+                  "citation": "IEEE 828-2012 baselines · ADDR Align-Define-Design-Refine"
+                },
+                {
+                  "id": "1.22",
+                  "title": "SHARED THING DESCRIBED IN ONE CONTRACT",
+                  "condition": "A data shape passed by 2 or more contracts is described in 1 of them or in contracts/shared/; the others point to it by ID; copied descriptions = 0",
+                  "citation": "OpenAPI 3.1 components · Open Data Contract Standard (ODCS)"
                 }
               ]
             },
@@ -167,7 +203,7 @@
                 {
                   "id": "2.7",
                   "title": "ERROR CATALOG FILE",
-                  "condition": "errors (or catalog section) lists every problem type, reason code, status and retryable flag",
+                  "condition": "contracts/errors.json is the only error list: 1 record per problem type with reason code, status and retryable flag; error codes kept in a second hand-edited list = 0",
                   "citation": "RFC 9457 · Google AIP-193"
                 },
                 {
@@ -179,7 +215,7 @@
                 {
                   "id": "2.9",
                   "title": "CATALOG FILE",
-                  "condition": "catalog (or portal) lists every contract with owner, audience and lifecycle stage",
+                  "condition": "contracts/catalog.json is the only contract list: 1 record per parent contract and per sub-contract; each parent has ID, name, provider, consumers, stage, audience, owner, version and lifecycle status; a contract missing from it = 0",
                   "citation": "RFC 9727 · OWASP API9:2023"
                 },
                 {
@@ -203,7 +239,7 @@
                 {
                   "id": "2.13",
                   "title": "CONTRACT CATALOG LISTS EVERY CONTRACT FILE",
-                  "condition": "contracts/catalog lists every contract file and feature fragment by ID, name, version and status. Anyone can find any contract without navigating sub-folders",
+                  "condition": "contracts/catalog.json names the file of every contract and feature fragment; contract files missing from it = 0 and records whose file does not exist = 0",
                   "citation": "RFC 9727 API catalog · Contract Design governance"
                 },
                 {
@@ -223,6 +259,18 @@
                   "title": "PASS 1 LOCK RECORDS",
                   "condition": "contracts/locks/ holds 1 signed lock record per stage selected at Stage 0, each with version v0.N.0, the SHA-256 of the pass 1 records and the approver’s name, role and date",
                   "citation": "IEEE 828-2012 · EIA-649C"
+                },
+                {
+                  "id": "2.17",
+                  "title": "EVERY OTHER CONTRACT LIST IS BUILT",
+                  "condition": "Each page, table, diagram label, count and report that shows contract names, providers, consumers, versions or status is built from contracts/catalog.json; such lists typed by hand = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC 25010:2023 maintainability"
+                },
+                {
+                  "id": "2.18",
+                  "title": "CATALOG HAS A SCHEMA",
+                  "condition": "contracts/catalog.json passes tools/master-files/contracts.schema.json with 0 errors and is listed in docs/planning/master-index.json",
+                  "citation": "JSON Schema 2020-12"
                 }
               ]
             },
@@ -1376,7 +1424,7 @@
                 {
                   "id": "2.1",
                   "title": "EVERY ARROW BELONGS TO ONE CONTRACT",
-                  "condition": "Each arrow between boxes names exactly 1 contract ID and its type; arrows with no contract or with 2 or more = 0, except an arrow from a person using a screen; 1 contract may cover several arrows of the same provider",
+                  "condition": "Each arrow between boxes names exactly 1 contract ID, the ID of the parent contract, and its type; arrows with no contract or with 2 or more = 0, except an arrow from a person using a screen; 1 contract may cover several arrows of the same provider",
                   "citation": "ISO/IEC/IEEE 42010"
                 },
                 {
@@ -5129,7 +5177,7 @@
                 {
                   "id": "1.2",
                   "title": "VENDOR LIST",
-                  "condition": "Every vendor named: Google Sign-In, payment gateway, SMS, maps, email — one line each with capability",
+                  "condition": "contracts/vendors.json is the only vendor list: 1 record per vendor with ID, name, capability and contract ID (Example: sign-in, payment gateway, SMS, maps, email); vendors used and not listed = 0",
                   "citation": "ISO/IEC 27001 A.5.19–5.22"
                 },
                 {
@@ -6461,7 +6509,7 @@
                 {
                   "id": "1.6",
                   "title": "CONTRACT CATALOG",
-                  "condition": "One catalog lists every API, event channel and vendor contract with owner, audience, lifecycle stage and docs link",
+                  "condition": "contracts/catalog.json lists every API, event channel and vendor contract with owner, audience, lifecycle stage and docs link; the developer portal is built from it",
                   "citation": "RFC 9727 api-catalog · OWASP API9:2023"
                 },
                 {
@@ -7005,8 +7053,14 @@
                 {
                   "id": "3.10",
                   "title": "ARROWS AND CONTRACTS RECONCILED",
-                  "condition": "A script compares design/architecture/arrows.json with the contract inventory: arrows without a contract ID = 0, except arrows from a person; external, inter-service, async and third-party contracts without an arrow = 0",
+                  "condition": "A script compares design/architecture/arrows.json and contracts/catalog.json on every pull request: arrows without a contract ID = 0, except arrows from a person; external, inter-service, async and third-party contracts without an arrow = 0",
                   "citation": "ISO/IEC/IEEE 42010:2022 correspondences · EIA-649C"
+                },
+                {
+                  "id": "3.11",
+                  "title": "PARENTS AND SUB-CONTRACTS AUDITED",
+                  "condition": "On the baseline commit: sub-contracts without an existing parent = 0, parents with 2 or more providers = 0, catalog records without a file = 0, contract lists kept by hand outside contracts/catalog.json = 0",
+                  "citation": "EIA-649C configuration audit"
                 }
               ]
             },
