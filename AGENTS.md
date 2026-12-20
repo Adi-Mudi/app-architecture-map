@@ -86,7 +86,7 @@ Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 10_deployment/          01_overview · 02_environments-and-config-baseline · 03_build-pipeline-and-artifact-integrity · 04_change-control-and-release-governance · 05_deployment-strategy-and-rollout · 06_rollback-recovery-and-verification · 07_deployment-lock
 ├── 11_observability/       01_overview · 02_inputs · 03_standards-and-pipeline · 04_logs-and-events · 05_metrics-and-traces · 06_client-and-ux · 07_slos-and-alerting · 08_response-readiness · 09_platform-and-cost · 10_observability-lock
 ├── 12_design-gate/         01_design-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 5,893 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 5,901 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/04_requirements/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_requirements-overview
@@ -98,7 +98,7 @@ Workshop/04_requirements/   (one folder per secondary tab · one file per subtab
 ├── 07_test-plan/           01_test-plan
 ├── 08_feature-spec/        01_overview · 02_functional · 03_requirement-rules · 04_impact-and-launch · 05_review-and-approval
 ├── 09_handoff-checklist/   01_handoff-checklist
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,480 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,510 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
@@ -114,7 +114,7 @@ Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FRO
 ├── 11_acceptance/               01_uat · 02_beta-play-web · 03_operational-acceptance · 04_compliance-acceptance · 05_acceptance-gate
 ├── 12_defects-reporting/        01_defect-lifecycle · 02_logs-for-diagnosis · 03_status-metrics · 04_completion-report-evidence · 05_defects-reporting-gate
 └── 13_testing-gate/             01_testing-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_testing-gate.json (one per tab, 3,289 checkpoints, built from the HTML; v2.5.457)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_testing-gate.json (one per tab, 3,290 checkpoints, built from the HTML; v2.5.457)
 
 Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZEN 7 tabs / 15 subtabs, user-approved 2026-12-20)
 ├── 01_overview/             01_phase-map-boundary · 02_entry-inputs · 03_roles-types-standards
@@ -124,7 +124,7 @@ Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZ
 ├── 05_merge-approval/       01_approval-evidence · 02_bypasses-emergency
 ├── 06_configuration-audit/  01_functional-audit · 02_physical-audit
 └── 07_review-gate/          01_review-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 475 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 476 checkpoints, built from the HTML)
 
 Workshop/09_release/   (one folder per secondary tab · one file per subtab; FROZEN 11 tabs / 22 subtabs, user-approved 2026-12-20)
 ├── 01_overview/              01_phase-map-boundary · 02_entry-inputs · 03_roles-records-standards
@@ -168,7 +168,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,800 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,827 checkpoints, built from the HTML)
 ```
 
 - `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
