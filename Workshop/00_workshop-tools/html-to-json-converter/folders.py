@@ -415,9 +415,12 @@ for tb in tabs:
             if n and n not in _have and n not in _never: drift.append((tb["stage"], tok))
 assert not drift, drift
 
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
+from map_version import map_version
 manifest = {
   "$schema": "./structure.schema.json",
-  "manifestVersion": "1.0.0",
+  "manifestVersion": map_version(),
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Flow · Workshop/02_folders/ (11 tab pages) · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders",
   "rules": {

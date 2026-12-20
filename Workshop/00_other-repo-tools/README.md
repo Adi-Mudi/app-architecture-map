@@ -23,6 +23,7 @@ Start at `work-order.json` → `startHere`; each step names its cadence, entry a
 In the project:
 
 1. Copy the folder in once, then pin the map version: set `tailoredFrom` to the copied `checklistVersion`.
+   `checklistVersion` is the Architecture Map version (Example: 2.5.485); kits copied before 2.5.485 all say 1.0.0, so compare their checkpoints instead.
 2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
 3. Validate every file against the schema in its folder on every pull request; a phase gate passes with 0 `open` and 0 `fail`.
 4. To upgrade, compare the project copy with the new kit and carry the filled fields across; never overwrite them.

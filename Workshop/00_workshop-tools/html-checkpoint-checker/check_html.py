@@ -19,6 +19,7 @@ Rules (id · severity · what it checks):
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; traceability matrix stays .csv)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
+  KIT-VERSION    error    every kit file carries the version in version.js
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
                           work-order card: steps 1..n, every tab / subtab of its scope covered, each exit gate ID = the last
                           checkpoint ID of its page, no vague word (ETVX entry-task-verification-exit · ISO/IEC/IEEE 24774)
@@ -156,6 +157,14 @@ def main():
         if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
         hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
+    # KIT-VERSION
+    mv = re.search(r"WORKSHOP_VERSION = '([^']+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
+    KIT = os.path.join(WS, "00_other-repo-tools")
+    kit_files = [(sj, "manifestVersion")] + [(x, "checklistVersion") for x in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))]
+    kit_files += [(os.path.join(KIT, "drawdb", "engine-types.json"), "version")] + [(os.path.join(KIT, "drawdb", n + ".schema.json"), "x-version") for n in ("conceptual", "logical", "physical")]
+    for kf, key in kit_files if not only else []:
+        kv = json.load(open(kf, encoding="utf-8")).get(key)
+        if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
     # WORK-ORDER
     shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
     primary = re.findall(r'\{ id: "[^"]+", label: "[^"]+", path: "(Workshop/[^"]+\.html)" \}', shell)
