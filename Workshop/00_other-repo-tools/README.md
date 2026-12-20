@@ -15,7 +15,10 @@ Everything here is generated from the Architecture Map pages — never edit it i
     ├── requirements/         9 tab files
     ├── design/               12 tab files
     ├── implementation/       13 tab files
-    └── testing/              13 tab files
+    ├── testing/              13 tab files
+    ├── review/               7 tab files
+    ├── release/              11 tab files
+    └── maintenance/          11 tab files
 ```
 
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
@@ -23,6 +26,7 @@ Start at `work-order.json` → `startHere`; each step names its cadence, entry a
 In the project:
 
 1. Copy the folder in once, then pin the map version: set `tailoredFrom` to the copied `checklistVersion`.
+   `checklistVersion` is the Architecture Map version (Example: 2.5.485); kits copied before 2.5.485 all say 1.0.0, so compare their checkpoints instead.
 2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
 3. Validate every file against the schema in its folder on every pull request; a phase gate passes with 0 `open` and 0 `fail`.
 4. To upgrade, compare the project copy with the new kit and carry the filled fields across; never overwrite them.
@@ -41,4 +45,4 @@ Each level is drawn in two passes in the same file: add `--pass outline` for pas
 The schemas run in any JSON Schema 2020-12 validator; `check_levels.py` needs Python 3 + the `jsonschema` package and adds the checks a schema cannot express. Each finding carries the B mark of the bad example on the map page.
 
 Rebuild in this repository: `python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all`
-Review, Release and Maintenance checklists are added when those phases are audited.
+All ten phases have their JSON files.

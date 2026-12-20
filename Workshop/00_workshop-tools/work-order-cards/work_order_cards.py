@@ -23,7 +23,7 @@ def shell_tabs(var):
 
 TABS = {k: shell_tabs(v) for k, v in [("folders", "FOLDERS_SECONDARY"), ("agents", "AGENTS_SECONDARY"),
         ("requirements", "REQ_SECONDARY"), ("design", "DESIGN_SECONDARY"), ("implementation", "IMPL_SECONDARY"),
-        ("testing", "TEST_SECONDARY"), ("overview", "OVERVIEW_SECONDARY")]}
+        ("testing", "TEST_SECONDARY"), ("review", "REVIEW_SECONDARY"), ("release", "RELEASE_SECONDARY"), ("maintenance", "MAINT_SECONDARY"), ("overview", "OVERVIEW_SECONDARY")]}
 IDRX = re.compile(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ')
 def last_id(path):
     ids = IDRX.findall(open(path, encoding="utf-8").read()); return ids[-1] if ids else ""
@@ -77,9 +77,9 @@ card("Workshop/01_overview/01_overall-flow/01_full-sequence.html", "map", "Where
       T("design", "Design Gate", ONCE, "Requirements foundations baselined (Requirements steps 1–8)", work="Design"),
       T("implementation", "Build Gate", "Iteration 0 once per project; build tabs once per feature", "Design Gate exit ticked and Requirements › Documentation › Handoff exit ticked", work="Implementation"),
       T("testing", "Testing Gate", REL, "Implementation Exit Gate ticked for the release scope", work="Testing"),
-      L("Review", "Review exit gate met: second reviewer approved, findings answered, CI green, approval recorded", PR, "Pull request raised from a feature branch, linked to its issue"),
-      L("Release", "Release exit gate met: staging smoke test, checklist, rollback plan, go / no-go record, watch window", REL, "Testing Gate exit ticked and every merged pull request passed Review"),
-      L("Maintenance", "Runs until retirement; each month closes with its Contract Monitoring report", "Continuous after go-live", "Release exit gate met; the app is live")])
+      T("review", "Review Gate", REL, "Testing Gate exit ticked", work="Review"),
+      T("release", "Release Gate", REL, "Review Gate exit ticked: Go or Go with conditions", work="Release"),
+      T("maintenance", "Maintenance Gate", "Continuous after go-live; the gate returns every month", "Release Gate exit ticked; the app is live", work="Maintenance")])
 
 # ---------- phase cards ----------
 fo = [T("folders", "Overview", ONCE)] + [T("folders", x, ONCE, "Step 1 exit ticked") for x in
@@ -135,24 +135,38 @@ card(TS, "phase", "Where to start — Testing work order", "Implementation Exit 
       T("testing", "Testing Gate", REL, "Steps 1–12 exits ticked")])
 
 def legacy(sec, title, entry, rows): card(sec, "phase", title, entry, rows)
-legacy("Workshop/08_review/review.html#phase-review", "Where to start — Review work order", "Pull request raised from a feature branch, linked to its issue",
-       [L("Code Review", "Second reviewer approved; every finding fixed or answered", PR),
-        L("Security Review", "Every security finding on the pull request fixed or answered", PR),
-        L("Merge Approval", "CI green and approval recorded with approver name and date", PR)])
-legacy("Workshop/09_release/release.html#phase-release", "Where to start — Release work order", "Testing Gate exit ticked and every merged pull request passed Review",
-       [L("Environments", "ENV.8 ticked", ONCE), L("Deployment", "DEP.8 ticked", ONCE), L("Env Setup", "ENVB.7 ticked", ONCE),
-        L("Deploy", "DEPB.9 ticked", REL), L("Release Checklist", "Release checklist complete", REL),
-        L("Rollback Plan", "Rollback plan written and tested", REL),
-        L("Change Management", "Go / No-Go recorded and post-deploy watch window done", REL)])
-legacy("Workshop/10_maintenance/maintenance.html#phase-maint", "Where to start — Maintenance work order", "Release exit gate met; the app is live with monitoring on",
-       [L("Monitoring", "MON.10 ticked", "Once, at go-live"), L("Monitor Setup", "MONB.11 ticked", "Once, at go-live"),
-        L("Contract Monitoring", "4.3 ticked for the month", "Every month after go-live"),
-        L("Incident Management", "Incident record closed with its actions", "Every incident", "An incident is declared"),
-        L("Patch Management", "Patch released and recorded", "Every patch", "A fix or security patch is due"),
-        L("Backup & Restore", "Restore drill passed and recorded", "Every 3 months", "Step 2 exit ticked")])
+card("Workshop/08_review/01_overview/01_phase-map-boundary.html", "phase", "Where to start — Review work order", "Testing Gate exit ticked: Go or Go with conditions",
+     [T("review", "Overview", REL), T("review", "Review Management", REL, None),
+      T("review", "Code Review", REL, "Review plan exit ticked"), T("review", "Security Review", REL, "Review plan exit ticked; may run alongside step 3"),
+      T("review", "Merge Approval", REL, "Review plan exit ticked; may run alongside steps 3 and 4"),
+      T("review", "Configuration Audit", REL, "Steps 3, 4 and 5 exits ticked"), T("review", "Review Gate", REL, "Steps 1–6 exits ticked")])
+card("Workshop/09_release/01_overview/01_phase-map-boundary.html", "phase", "Where to start — Release work order", "Review Gate exit ticked: Go or Go with conditions",
+     [T("release", "Overview", REL),
+      T("release", "Change Management", REL, "Step 1 exit ticked; its last group closes after the watch window"),
+      T("release", "Environments", "Once per project; readiness group every release", "Step 1 exit ticked"),
+      T("release", "Env Setup", ONCE),
+      T("release", "Deployment", "Plan once per project; database release every release"),
+      T("release", "Deploy", REL, "Step 5 plan exit ticked; production run only after the go decision in step 8"),
+      T("release", "Rollback Plan", REL, "Staging run of step 6 complete"),
+      T("release", "Release Checklist", REL, "Step 7 exit ticked"),
+      T("release", "Store Release", REL, "Step 6 release build exit ticked; may run alongside steps 7 and 8"),
+      T("release", "Rollout & Watch", REL, "Go decision recorded in step 8 and production run of step 6 complete"),
+      T("release", "Release Gate", REL, "Steps 1–10 exits ticked")])
+card("Workshop/10_maintenance/01_overview/01_phase-map-boundary.html", "phase", "Where to start — Maintenance work order", "Release Gate exit ticked; the app is live with monitoring on",
+     [T("maintenance", "Overview", "Once, at go-live"),
+      T("maintenance", "Monitor Setup", "Once, at go-live; again when a live part is added"),
+      T("maintenance", "Monitoring", "Every month after go-live", "Step 2 exit ticked"),
+      T("maintenance", "Incident Management", "Every incident", "Step 1 exit ticked and an incident is declared"),
+      T("maintenance", "Support & Feedback", "Every month after go-live", "Step 1 exit ticked"),
+      T("maintenance", "Patch Management", "Every month after go-live", "Step 1 exit ticked"),
+      T("maintenance", "Backup & Restore", "Every month; restore drill every 90 days", "Step 2 exit ticked"),
+      T("maintenance", "Contract Monitoring", "Every month after go-live", "Step 2 exit ticked"),
+      T("maintenance", "Service Review", "Every month after go-live", "Exits of steps 3 to 8 ticked for the month"),
+      T("maintenance", "Retirement", "Every retirement", "A service review chose to retire a feature or the app"),
+      T("maintenance", "Maintenance Gate", "Every month after go-live", "Exits of steps 3 to 9 ticked for the month")])
 
 # ---------- tab cards: secondary overviews + first subtab of tabs without one ----------
-for phase in ["agents", "requirements", "design", "implementation", "testing"]:
+for phase in ["agents", "requirements", "design", "implementation", "testing", "review", "release", "maintenance"]:
     for t in TABS[phase]:
         if len(t["pages"]) < 2: continue
         host = t["pages"][0][0]
@@ -169,7 +183,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing"]:
                 ("User Docs", REL, "Release scope fixed, before staging")]]
             card(host, "tab", "Where to start — Documentation work order (work order differs from subtab order)",
                  "Requirements Overview exit ticked", rows); continue
-        cad = {"implementation": FEAT, "testing": REL}.get(phase, ONCE)
+        cad = {"implementation": FEAT, "testing": REL, "review": REL, "release": REL, "maintenance": "Every month after go-live"}.get(phase, ONCE)
         if phase == "implementation" and t["label"] in ("Overview", "Stack", "Foundation", "Source & Branching", "Coding Standards & Review", "Secure Build & Supply Chain"):
             cad = ONCE
         ov = {}
@@ -253,9 +267,9 @@ for phase in ["agents", "requirements", "design", "implementation", "testing"]:
         rows = subtab_rows(phase, t["label"], cad, ov)
         title = f"Where to start — {t['label']} work order"
         entry = {"design": "Design Overview exit ticked; the previous Design tab locked",
-                 "implementation": "Implementation Overview exit ticked", "testing": "Testing Overview exit ticked",
+                 "implementation": "Implementation Overview exit ticked", "testing": "Testing Overview exit ticked", "review": "Review Overview exit ticked", "release": "Release Overview exit ticked", "maintenance": "Maintenance Overview exit ticked",
                  "agents": "Agents Overview exit ticked", "requirements": "Requirements Overview exit ticked"}[phase]
-        if t["label"] == "Overview": entry = {"implementation": "Design Gate exit ticked", "testing": "Implementation Exit Gate ticked for the release scope"}[phase]
+        if t["label"] == "Overview": entry = {"implementation": "Design Gate exit ticked", "testing": "Implementation Exit Gate ticked for the release scope", "review": "Testing Gate exit ticked", "release": "Review Gate exit ticked", "maintenance": "Release Gate exit ticked"}[phase]
         if t["label"] == "Feature Spec": entry = "Design Gate exit ticked and Documentation › Traceability exit ticked"
         if phase == "implementation" and cad == FEAT and t["label"] not in ("Build Order",): entry = "Build Order exit ticked for the feature"
         if t["label"] == "Contract Verification": entry = "FE Build exit ticked for the feature"

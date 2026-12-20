@@ -19,6 +19,7 @@ Rules (id · severity · what it checks):
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; traceability matrix stays .csv)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
+  KIT-VERSION    error    every kit file carries the version in version.js
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
                           work-order card: steps 1..n, every tab / subtab of its scope covered, each exit gate ID = the last
                           checkpoint ID of its page, no vague word (ETVX entry-task-verification-exit · ISO/IEC/IEEE 24774)
@@ -116,7 +117,7 @@ def check_page(path):
                      r"many (?:Orders|end|side|Y|X)\b", r"have many", r"how many", r"many→", r"[“\"]many[”\"]", r"full or minimal",
                      r"(?:is|are) not enough", r"alone (?:is|are) not enough", r"enough to replay", r"no forced periodic", r"fails? fast", r"fast unsalted",
                      r"0 high and 0 medium", r"critical\s*/\s*high", r"HIGH\s*/\s*CRITICAL", r"\bhigh [0-9]+\b", r"high\s*/\s*medium\s*/\s*low",
-                     r"minimal(?:,| or| and) (?:container|distroless|pinned)", r"minimal(?: term list| user roles| ERD| model)", r"cleans? up", r"does not clean"]
+                     r"minimal(?:,| or| and) (?:container|distroless|pinned)", r"minimal(?: term list| user roles| ERD| model)", r"cleans? up", r"clean checkout", r"clean-up", r"does not clean"]
             cond_v = re.sub("|".join(TERMS), " ", cond_v, flags=re.I)
             if re.search(r"vague words?|judgment word|quality word|banned|unbounded", cond, re.I): cond_v = ""
             for w in sorted(set(x.lower() for x in re.findall(r"\b(?:" + VAGUE + r")\b", cond_v, re.I))):
@@ -156,6 +157,14 @@ def main():
         if only and not d["tab"]["folder"].startswith(f"Workshop/{only}/"): continue
         hn = sum(v for k, v in counts.items() if k.startswith(d["tab"]["folder"] + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
+    # KIT-VERSION
+    mv = re.search(r"WORKSHOP_VERSION = '([^']+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
+    KIT = os.path.join(WS, "00_other-repo-tools")
+    kit_files = [(sj, "manifestVersion")] + [(x, "checklistVersion") for x in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))]
+    kit_files += [(os.path.join(KIT, "drawdb", "engine-types.json"), "version")] + [(os.path.join(KIT, "drawdb", n + ".schema.json"), "x-version") for n in ("conceptual", "logical", "physical")]
+    for kf, key in kit_files if not only else []:
+        kv = json.load(open(kf, encoding="utf-8")).get(key)
+        if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
     # WORK-ORDER
     shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
     primary = re.findall(r'\{ id: "[^"]+", label: "[^"]+", path: "(Workshop/[^"]+\.html)" \}', shell)
@@ -189,7 +198,7 @@ def main():
                 if not ref: continue
                 if not os.path.exists(os.path.join(ROOT, ref)): add("WORK-ORDER", "error", f, f"step {n}", f"page {ref} does not exist"); continue
                 if gate != lastid(ref) and gate != passlock(ref): add("WORK-ORDER", "error", f, f"step {n}", f"exit gate {gate} is not the last checkpoint {lastid(ref)} of {ref}: run Workshop/00_workshop-tools/work-order-cards/work_order_cards.py")
-            vw = re.findall(r"\b(" + VAGUE + r")\b", txt(body), re.I)
+            vw = re.findall(r"\b(" + VAGUE + r")\b(?!-[A-Za-z])", txt(body), re.I)   # hyphenated compounds (high-risk) are defined terms
             if vw: add("WORK-ORDER", "error", f, sc, "vague word in work order: " + ", ".join(sorted(set(vw))))
             refs = {r[1] for r in rows}
             if sc == "tab":
