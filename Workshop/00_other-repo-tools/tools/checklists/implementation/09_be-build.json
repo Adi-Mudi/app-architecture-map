@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.518",
+  "checklistVersion": "2.5.519",
   "phase": "implementation",
   "tab": {
     "order": 9,
@@ -8,7 +8,7 @@
     "label": "BE Build"
   },
   "source": "Architecture Map · Implementation › BE Build",
-  "checkpointCount": 354,
+  "checkpointCount": 361,
   "subtabs": [
     {
       "order": 1,
@@ -503,6 +503,12 @@
                   "title": "FEATURE FLAGS THROUGH ONE CLIENT",
                   "condition": "Feature flags are read through one flag client with a safe default when the flag service is down",
                   "citation": "OpenFeature"
+                },
+                {
+                  "id": "5.7",
+                  "title": "NO FALLBACK VALUE FOR A SECRET",
+                  "condition": "The code has no default value for a secret; when one is missing, the start stops with the name of the setting, never its value",
+                  "citation": "OWASP Secrets Management CS · The Twelve-Factor App III"
                 }
               ]
             },
@@ -519,7 +525,7 @@
                 {
                   "id": "6.2",
                   "title": "NEW LIBRARY APPROVED",
-                  "condition": "A new library needs an ADR line with licence, maintenance status (release within 12 months) and known vulnerabilities = 0 critical",
+                  "condition": "A new library needs an ADR line with licence, maintenance status (release within 12 months) and known vulnerabilities rated critical or high = 0",
                   "citation": "NIST SSDF PW.4 · OpenSSF Scorecard"
                 },
                 {
@@ -676,7 +682,7 @@
                 {
                   "id": "2.2",
                   "title": "ERROR HANDLER DESIGN RECORDED",
-                  "condition": "The mapping from domain errors to RFC 9457 types and statuses is one table in the repository",
+                  "condition": "The mapping from domain errors to RFC 9457 types and statuses is one table, built from the error catalog of the contract",
                   "citation": "RFC 9457"
                 },
                 {
@@ -775,6 +781,18 @@
                   "title": "STRICT PARSING",
                   "condition": "Duplicate JSON keys, trailing data and wrong types are rejected, not coerced",
                   "citation": "RFC 8259 · OWASP ASVS 5.0"
+                },
+                {
+                  "id": "4.8",
+                  "title": "NUMBERS AND FIXED VALUES STRICT",
+                  "condition": "Not-a-number, infinity, a number outside its range, a date that does not exist (Example: 30 February) and a value that is not on the fixed list are refused with a field error; silent correction = 0",
+                  "citation": "RFC 8259 §6 · OWASP ASVS 5.0 V2"
+                },
+                {
+                  "id": "4.9",
+                  "title": "SEARCH TEXT TAKEN LITERALLY",
+                  "condition": "Pattern signs in a search text (Example: % and _) are escaped, the text has a greatest length, and the search query has a time limit",
+                  "citation": "OWASP Injection Prevention CS"
                 }
               ]
             },
@@ -931,6 +949,12 @@
                   "title": "CONSISTENT PATHS",
                   "condition": "Paths use one case and one trailing-slash rule; HEAD and OPTIONS behave per RFC 9110",
                   "citation": "RFC 9110"
+                },
+                {
+                  "id": "6.18",
+                  "title": "REAL CLIENT ADDRESS KNOWN",
+                  "condition": "The forwarded address is accepted only from the proxies named in the settings; limits and logs use that checked address; a test sends a false header and it is ignored",
+                  "citation": "RFC 7239 §8 · OWASP ASVS 5.0 V4"
                 }
               ]
             }
@@ -1214,7 +1238,7 @@
                 {
                   "id": "5.3",
                   "title": "CACHE RULES STATED",
-                  "condition": "Each cache names key, time-to-live, size limit and invalidating writes; personal data in shared caches = 0 unless encrypted",
+                  "condition": "design/backend/caches.json names for each cache the key, time-to-live, size limit and invalidating writes; personal data in shared caches = 0 unless encrypted",
                   "citation": "RFC 9111 · ISO/IEC 25010:2023"
                 },
                 {
@@ -1222,6 +1246,12 @@
                   "title": "STAMPEDE PROTECTED",
                   "condition": "Cache misses on hot keys are coalesced so 1 request refills the cache",
                   "citation": "Google SRE · AWS Builders' Library"
+                },
+                {
+                  "id": "5.5",
+                  "title": "UNLISTED CACHE FAILS THE PULL REQUEST",
+                  "condition": "A script compares the caches in the code with design/backend/caches.json; 1 unlisted cache, or 1 without lifetime or size limit, fails the pull request; N/A when the app has none",
+                  "citation": "NIST SSDF PW.7"
                 }
               ]
             },
@@ -1893,6 +1923,12 @@
                   "title": "OUTBOX RELAY WATCHED",
                   "condition": "Outbox rows older than 1 minute raise an alert",
                   "citation": "Transactional outbox · Google SRE"
+                },
+                {
+                  "id": "3.17",
+                  "title": "EXPORTS RUN AS JOBS AND EXPIRE",
+                  "condition": "An export above a written number of rows runs as a job, reads in parts, holds only rows the caller may see, and its file and link are deleted after a written number of hours; N/A when the app has none",
+                  "citation": "OWASP API1:2023 · GDPR Art. 5(1)(e)"
                 }
               ]
             },
@@ -1977,6 +2013,12 @@
                   "title": "PUSH TOKENS MANAGED",
                   "condition": "Device push tokens are refreshed, deleted on sign-out and pruned when the provider reports them invalid",
                   "citation": "Android notification guidance · GDPR Art. 5(1)(d)"
+                },
+                {
+                  "id": "4.14",
+                  "title": "BOUNCED ADDRESSES NOT USED AGAIN",
+                  "condition": "An address with a permanent bounce or a spam complaint goes on 1 blocked list that is checked before every email; N/A when the app has none",
+                  "citation": "RFC 3464 · Google email sender guidelines"
                 }
               ]
             },
@@ -2232,8 +2274,8 @@
                 {
                   "id": "4.8",
                   "title": "LOG VOLUME CONTROLLED",
-                  "condition": "Debug logs are off in production and info logs over 100 lines per second per instance are sampled at a stated rate",
-                  "citation": "OpenTelemetry · FinOps Framework"
+                  "condition": "Debug logs are off in production; info logs above the limit written in the design (Example: 100 lines per second per instance) are sampled at the stated rate, errors never",
+                  "citation": "Google SRE · OpenTelemetry"
                 },
                 {
                   "id": "4.9",
@@ -2352,8 +2394,8 @@
                 {
                   "id": "6.3",
                   "title": "IMAGE SCANNED",
-                  "condition": "The image is scanned in CI; critical findings = 0",
-                  "citation": "NIST SP 800-190 · NIST SSDF RV.1"
+                  "condition": "The image is scanned in CI; open critical or high findings = 0, except a signed waiver with an end date",
+                  "citation": "NIST SP 800-190"
                 },
                 {
                   "id": "6.4",
@@ -2633,8 +2675,8 @@
                 {
                   "id": "5.1",
                   "title": "LOAD TEST AT EXPECTED PEAK",
-                  "condition": "A load test at the NFR peak rate for 30 minutes meets the p95 and error-rate budgets",
-                  "citation": "ISO/IEC 25010:2023 · Google SRE"
+                  "condition": "A load test at the NFR peak rate for 30 minutes meets the p95 and error-rate budgets; a second run at ≥ 2× that rate records which limit is reached first",
+                  "citation": "ISO/IEC 25010 performance efficiency · Google SRE"
                 },
                 {
                   "id": "5.2",
