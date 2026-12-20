@@ -86,7 +86,7 @@ Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 10_deployment/          01_overview · 02_environments-and-config-baseline · 03_build-pipeline-and-artifact-integrity · 04_change-control-and-release-governance · 05_deployment-strategy-and-rollout · 06_rollback-recovery-and-verification · 07_deployment-lock
 ├── 11_observability/       01_overview · 02_inputs · 03_standards-and-pipeline · 04_logs-and-events · 05_metrics-and-traces · 06_client-and-ux · 07_slos-and-alerting · 08_response-readiness · 09_platform-and-cost · 10_observability-lock
 ├── 12_design-gate/         01_design-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 5,909 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 5,919 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/04_requirements/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_requirements-overview
@@ -98,7 +98,7 @@ Workshop/04_requirements/   (one folder per secondary tab · one file per subtab
 ├── 07_test-plan/           01_test-plan
 ├── 08_feature-spec/        01_overview · 02_functional · 03_requirement-rules · 04_impact-and-launch · 05_review-and-approval
 ├── 09_handoff-checklist/   01_handoff-checklist
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,510 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,511 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
