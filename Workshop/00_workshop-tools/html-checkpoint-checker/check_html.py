@@ -24,7 +24,6 @@ Rules (id · severity · what it checks):
                           work-order card: steps 1..n, every tab / subtab of its scope covered, each exit gate ID = the last
                           checkpoint ID of its page, no vague word (ETVX entry-task-verification-exit · ISO/IEC/IEEE 24774)
 """
-import hashlib
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.dirname(os.path.dirname(TOOL)); ROOT = os.path.dirname(WS)
@@ -166,11 +165,6 @@ def main():
     for kf, key in kit_files if not only else []:
         kv = json.load(open(kf, encoding="utf-8")).get(key)
         if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
-    # KIT-MANIFEST
-    if not only:
-        kmp = os.path.join(KIT, "kit-manifest.json"); km = json.load(open(kmp, encoding="utf-8")) if os.path.exists(kmp) else {"kitVersion": None, "files": {}}
-        have = {os.path.relpath(x, KIT).replace(os.sep, "/"): hashlib.sha256(open(x, "rb").read()).hexdigest() for x in glob.glob(os.path.join(KIT, "**", "*"), recursive=True) if os.path.isfile(x) and "__pycache__" not in x and x != kmp}
-        if km["kitVersion"] != mv or km["files"] != have: add("KIT-MANIFEST", "error", os.path.relpath(kmp, ROOT), "-", "version or file fingerprints differ from the kit: run html_to_json.py kit")
     # WORK-ORDER
     shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
     primary = re.findall(r'\{ id: "[^"]+", label: "[^"]+", path: "(Workshop/[^"]+\.html)" \}', shell)

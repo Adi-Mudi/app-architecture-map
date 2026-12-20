@@ -44,12 +44,11 @@ Hard rules:
 layout.html                        ← shell: primary + secondary + iframe (only HTML outside Workshop/)
 version.js                         ← single version source (rule 2)
 Workshop/
-├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a new project's root; a project that already has one runs `update_kit.py` instead of pasting — keeps filled results and edited files; structure/ + checklists/<phase>/ + drawdb/ + work-order.json + kit-manifest.json; v2.5.492)
+├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + work-order.json)
 ├── 00_workshop-tools/          (used ONLY in this repository)
 │   ├── work-order-cards/          (writes the "Where to start" work-order card on every start page; v2.5.461)
 │   ├── drawdb-level-schemas/      (builds 00_other-repo-tools/tools/drawdb/: level schemas + engine types + check_levels.py + examples; v2.5.464)
 │   ├── html-to-json-converter/    (HTML pages → JSON)
-│   ├── kit-updater/               (source of tools/update_kit.py + its tests; build_manifest.py writes kit-manifest.json; v2.5.492)
 │   └── html-checkpoint-checker/   (checks the HTML pages follow the checkpoint rules, report only)
 ├── 01_overview/        (rule 1a)     ├── 06_implementation/  (rule 1a, 13 tabs)
 ├── 02_folders/         (rule 1a)     ├── 07_testing/      (rule 1a, 13 tabs)
@@ -172,7 +171,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 (JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,800 checkpoints, built from the HTML)
 ```
 
-- `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | kit | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
+- `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
 - `Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py` — report-only checker for the checkpoint rules (ID format + sequence, unnumbered items, UPPER-CASE titles, fact-not-command titles, citation, vague words, stack-neutral names, groups, page shape, shell match, HTML = JSON); report → `.IDE_Plans/workshop-check/YYYY-MM-DD-report.json`; exit 1 on any error. Run before every commit; target 0 errors
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
 - Branches: `dev` (integration; renamed from `development` 2026-12-06), `learning` (active study work)
