@@ -3,12 +3,13 @@ Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Conten
 Stops if any checkpoint in the HTML is missing from the JSON."""
 import os, re, json, html, collections, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from work_order import parse as parse_work_order, SCHEMA_DEF as WORK_ORDER_DEF
+from work_order import parse as parse_work_order, SCHEMA_NO_LINKS as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
 OUT = os.path.join(WS, "00_other-repo-tools", "tools", "checklists", PHASE)  # copy-ready project kit
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
+from kit_ref import to_kit, SUBTAB
 VERSION = map_version()  # root version.js
 
 INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
@@ -161,22 +162,21 @@ for ti, tab in enumerate(TABS, 1):
                     if not c["citation"]: report["checkpoints without a citation"] += 1
     slug = os.path.basename(tab["dir"])
     doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "phase": PHASE,
-           "tab": {"order": ti, "id": tab["id"], "label": tab["label"], "folder": tab["dir"]},
-           "source": "Architecture Flow · " + tab["dir"] + " · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
+           "tab": {"order": ti, "id": tab["id"], "label": tab["label"]},
+           "source": f"Architecture Map · {PHASE.capitalize()} › {tab['label']}",
            "checkpointCount": tab_n, "subtabs": subtabs}
     out = os.path.join(OUT, slug + ".json")
-    with open(out, "w", encoding="utf-8") as fh: json.dump(doc, fh, indent=2, ensure_ascii=False); fh.write("\n")
+    with open(out, "w", encoding="utf-8") as fh: json.dump(to_kit(doc), fh, indent=2, ensure_ascii=False); fh.write("\n")
     written.append((slug, len(subtabs), tab_n)); total += tab_n
 tpl = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))
 tpl["title"] = f"{PHASE.capitalize()} checklist (one {PHASE.capitalize()} tab)"
 tpl["properties"]["phase"] = {"const": PHASE}
 tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
-tpl["properties"]["tab"]["properties"]["folder"]["pattern"] = "^Workshop/" + PHASE_DIR + "/[0-9]{2}_[a-z-]+$"
 tpl["$defs"]["subtab"]["properties"]["workOrder"] = WORK_ORDER_DEF
 if PHASE == "overview": tpl["$defs"]["subtab"]["properties"]["levels"]["minItems"] = 0  # Overall Flow holds chart-only pages (reference, 0 checkpoints)
 tpl["$defs"]["subtab"]["properties"]["modelLevels"] = MODEL_LEVELS_DEF
 tpl["$defs"]["example"] = EXAMPLE_DEF
-tpl["$defs"]["subtab"]["properties"]["page"]["pattern"] = "^Workshop/" + PHASE_DIR + "/.+\\.html$"
+tpl["$defs"]["subtab"]["properties"]["subtab"] = SUBTAB
 with open(os.path.join(OUT, "checklist.schema.json"), "w", encoding="utf-8") as fh: json.dump(tpl, fh, indent=2, ensure_ascii=False); fh.write("\n")
 for s, p, n in written: print(f"  {s:26} {p:3} subtabs {n:5} checkpoints")
 print(f"{len(written)} files · {sum(p for _, p, _ in written)} subtabs · {total} checkpoints · to fix in the HTML later: {dict(report)}")

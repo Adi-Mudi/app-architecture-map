@@ -25,15 +25,17 @@ tools/
     └── maintenance/          11 tab files
 ```
 
+This folder is complete on its own: the checklists hold checkpoints only, no links. Only `work-order.json` names files, all inside this folder.
+
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
 
 While building, follow `implementation-checklist.json`: implement one step → pass its checkpoint → start the next step.
 
 - Stage `once`: steps 1–6, before the first feature. Stage `feature`: steps 7–18, again for every feature. Stage `release`: step 19.
 - A step starts when every step in `startsAfter` has passed. A `fail` is fixed inside the same step and checked again.
-- `everyPullRequest` is checked before every merge.
+- `everyPullRequest` (group 20) is checked before every merge.
 - Keep one filled copy for the project and one per feature (set `feature` to its ID) in that feature's evidence folder.
-- Each checkpoint names the page and ID of the full checklist it comes from.
+- Every checkpoint is complete in this file: ID, title, pass condition, standard.
 
 In the project:
 
@@ -57,5 +59,4 @@ Each level is drawn in two passes in the same file: add `--pass outline` for pas
 
 The schemas run in any JSON Schema 2020-12 validator; `check_levels.py` needs Python 3 + the `jsonschema` package and adds the checks a schema cannot express. Each finding carries the B mark of the bad example on the map page.
 
-Rebuild in this repository: `python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all`
 All ten phases have their JSON files.

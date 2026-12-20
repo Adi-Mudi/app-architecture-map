@@ -1,11 +1,13 @@
-"""Implementation stage flowchart -> tools/implementation-checklist.json (+ schema).
-The chart (Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html) holds the steps and, per step, the page and ID
-of each checkpoint. Title, pass condition and citation are read from that page's checklist, so no checkpoint text is written twice.
-Stops when a checkpoint does not exist, its title differs from the chart, or a step waits for a later step."""
+"""Implementation stage flowchart -> tools/implementation-checklist.json (+ schema): a complete checklist, no links.
+Each checkpoint line of the chart (Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html) names its source checkpoint
+in data-check; title, pass condition and citation are read from there. data-title / data-condition replace the text where the source
+speaks about its own page (Example: "Groups 1-4 ticked"). IDs are step.item; the last group is checked on every pull request.
+Stops when a source does not exist, the chart shows another title or ID, a step waits for a later step, or a line needs another page."""
 import os, re, json, html, sys, glob
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(WS, "00_workshop-tools"))
 from map_version import map_version
+from kit_ref import place
 KIT = os.path.join(WS, "00_other-repo-tools", "tools")
 CHART = "Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
 text = open(os.path.join(WS, "..", CHART), encoding="utf-8").read()
@@ -15,19 +17,22 @@ for f in sorted(glob.glob(os.path.join(KIT, "checklists", "implementation", "[0-
     for s in d["subtabs"]:
         for lv in s["levels"]:
             for g in lv["groups"]:
-                for c in g["checkpoints"]: known[f"{s['page']}#{c['id']}"] = (f"{d['tab']['label']} › {s['label']}", c)
+                for c in g["checkpoints"]: known["checklists/implementation/" + os.path.basename(f), s["subtab"], c["id"]] = c
 norm = lambda x: re.sub(r"\s+", " ", x).replace("’", "'").upper().strip()
 
-CHECK = r'<g data-check="([^"]+)"( data-own-label)?><text[^>]*>(.*?)</text>'  # data-own-label: the chart uses a plainer label than the title
+LINE = re.compile(r'<g data-check="([^"]+)"(?: data-title="([^"]*)")?(?: data-condition="([^"]*)")?><text[^>]*>(.*?)</text>')
 
-def checks(part):
+def checks(part, group):
     out = []
-    assert part.count("data-check=") == len(re.findall(CHECK, part)), "a checkpoint line of the chart cannot be read"
-    for key, own, label in re.findall(CHECK, part):
-        assert key in known, f"chart names a checkpoint that does not exist: {key}"
-        where, c = known[key]; shown = norm(html.unescape(label)[2:])
-        assert own or norm(c["title"]).startswith(shown), f"{key}: chart says {shown!r}, the page says {c['title']!r}"
-        out.append({"page": key.split("#")[0], "where": where, "id": c["id"], "title": c["title"], "condition": c["condition"], "citation": c["citation"]})
+    assert part.count("data-check=") == len(LINE.findall(part)), "a checkpoint line of the chart cannot be read"
+    for n, (src, title, cond, label) in enumerate(LINE.findall(part), 1):
+        page, cid = src.split("#"); key = (*place(page), cid)
+        assert key in known, f"chart names a checkpoint that does not exist: {src}"
+        c = known[key]; title = html.unescape(title) or c["title"]; shown = norm(html.unescape(label)); want = f"{group}.{n} · "
+        assert shown.startswith(want) and norm(title).startswith(shown[len(want):]), f"{src}: chart shows {shown!r}, expected {want}{title}"
+        cond = html.unescape(cond) or c["condition"]
+        assert not re.search(r"subtab|\btabs?\b|Groups? \d|https?:|Workshop|may start$", title + " " + cond, re.I), f"{want}not a complete checkpoint on its own: {title} — {cond}"
+        out.append({"id": f"{group}.{n}", "title": title, "condition": cond, "citation": c["citation"]})
     assert out, "step without checkpoints"
     return out
 
@@ -40,18 +45,17 @@ for chunk in re.split(r'(?=<g data-stage=")', body)[1:]:
         tag = part[:part.index(">") + 1]; n = int(A(tag, "data-step")); after = [int(x) for x in A(tag, "data-after").split()]
         assert n == len(seen) + 1 and all(a in seen for a in after), f"step {n}: wrong order or waits for a later step"
         seen.append(n)
-        steps.append({"step": n, "startsAfter": after, "implement": A(tag, "data-work"), "build": A(tag, "data-build"), "checkpoints": checks(part)})
+        steps.append({"step": n, "startsAfter": after, "implement": A(tag, "data-work"), "build": A(tag, "data-build"), "checkpoints": checks(part, n)})
     stages.append({"stage": A(chunk[:chunk.index(">") + 1], "data-stage"), "cadence": A(chunk[:chunk.index(">") + 1], "data-cadence"), "steps": steps})
-pr = checks(every)
+pr = checks(every, len(seen) + 1)
 doc = {"$schema": "./implementation-checklist.schema.json", "checklistVersion": map_version(),
        "title": "Implementation stage — implement one step, pass its checkpoint, then start the next step",
-       "source": f"Architecture Flow · {CHART} · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py stage",
+       "source": "Architecture Map · Implementation stage flowchart",
        "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again.",
        "stepCount": len(seen), "checkpointCount": len(pr) + sum(len(s["checkpoints"]) for g in stages for s in g["steps"]),
        "everyPullRequest": pr, "stages": stages}
 base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))["$defs"]["checkpoint"]
-cp = json.loads(json.dumps(base)); cp["required"] = ["page", "where", "id", "title", "condition", "citation"]
-cp["properties"] = {"page": {"type": "string", "pattern": "^Workshop/06_implementation/.+\\.html$"}, **cp["properties"]}
+cp = json.loads(json.dumps(base)); del cp["properties"]["where"]
 obj = lambda props, opt=(): {"type": "object", "additionalProperties": False, "required": [k for k in props if k not in opt], "properties": props}
 T = {"$ref": "#/$defs/text"}; CP = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/checkpoint"}}
 step = obj({"step": {"type": "integer", "minimum": 1}, "startsAfter": {"type": "array", "uniqueItems": True, "items": {"type": "integer", "minimum": 1}}, "implement": T, "build": T, "checkpoints": CP})
