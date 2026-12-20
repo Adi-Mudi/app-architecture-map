@@ -8,6 +8,7 @@ Everything here comes from the Architecture Map: the checklists, structure and w
 ```
 tools/
 ├── work-order.json           where to start: every work-order card (map → phase → tab), + work-order.schema.json
+├── implementation-checklist.json   the implementation stage: 19 steps, each with its own checkpoint, + implementation-checklist.schema.json
 ├── structure/                folder standard: structure.json + structure.schema.json
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
@@ -25,6 +26,14 @@ tools/
 ```
 
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
+
+While building, follow `implementation-checklist.json`: implement one step → pass its checkpoint → start the next step.
+
+- Stage `once`: steps 1–6, before the first feature. Stage `feature`: steps 7–18, again for every feature. Stage `release`: step 19.
+- A step starts when every step in `startsAfter` has passed. A `fail` is fixed inside the same step and checked again.
+- `everyPullRequest` is checked before every merge.
+- Keep one filled copy for the project and one per feature (set `feature` to its ID) in that feature's evidence folder.
+- Each checkpoint names the page and ID of the full checklist it comes from.
 
 In the project:
 
