@@ -12,6 +12,7 @@
     "source",
     "rules",
     "neverCommitted",
+    "layouts",
     "placeholders",
     "entries",
     "tabs"
@@ -101,6 +102,64 @@
       },
       "uniqueItems": true,
       "minItems": 1
+    },
+    "layout": {
+      "description": "Project copies only: the one layout this project uses; simple when absent.",
+      "enum": [
+        "simple",
+        "monorepo"
+      ]
+    },
+    "layouts": {
+      "description": "The allowed folder layouts. A path under 'from' is read under 'to' in that layout; every other path stays the same.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "default",
+          "chosenWhen",
+          "moves"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "simple",
+              "monorepo"
+            ]
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "chosenWhen": {
+            "type": "string",
+            "minLength": 1
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "/$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "/$"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "placeholders": {
       "type": "object",
@@ -227,7 +286,8 @@
             "required",
             "optional",
             "conditional"
-          ]
+          ],
+          "description": "required = exists from the first commit; conditional = created when its condition becomes true, never before; optional = the project decides."
         },
         "condition": {
           "description": "When a conditional entry applies, stated as a yes/no fact.",
@@ -239,7 +299,7 @@
           "minLength": 1
         },
         "closed": {
-          "description": "true = a subfolder inside this folder that is not listed is an error; files are not checked by name.",
+          "description": "Every folder: true = a subfolder that is not listed is an error, at every depth; false = needs openReason.",
           "type": "boolean"
         },
         "repeat": {
@@ -264,6 +324,22 @@
         "pathIsPrefix": {
           "description": "true = path names a file prefix; the extension is chosen by the platform.",
           "type": "boolean"
+        },
+        "openReason": {
+          "description": "Who names the subfolders of an open folder.",
+          "type": "string",
+          "minLength": 1
+        },
+        "mirrors": {
+          "description": "This folder may also hold the same subfolders as the named folder.",
+          "type": "string",
+          "pattern": "/$"
+        },
+        "layout": {
+          "description": "The entry applies only in this layout.",
+          "enum": [
+            "monorepo"
+          ]
         }
       },
       "allOf": [
@@ -330,6 +406,60 @@
               "path": {
                 "pattern": "\\{[a-z-]+\\}"
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "closed"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "openReason"
+                  ]
+                },
+                {
+                  "required": [
+                    "mirrors"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "closed"
+            ],
+            "properties": {
+              "closed": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "openReason"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "openReason"
+              ]
             }
           }
         }

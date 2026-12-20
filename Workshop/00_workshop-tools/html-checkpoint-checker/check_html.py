@@ -19,6 +19,7 @@ Rules (id · severity · what it checks):
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
   KIT-PATH       error    the copy-ready tools/ folder never names this repository, and every file + subtab + ID reference exists inside it
+  FOLDER-PATH    error    every folder path named in a checkpoint, at every depth, is in the strict folder lists (Folders tab)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
   KIT-VERSION    error    every kit file carries the version in version.js
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
@@ -164,6 +165,28 @@ def check_kit():
     for f, a, b, i in refs:
         if (a, b, i or None) not in have: add("KIT-PATH", "error", f, "-", f"points to a place that is not in the kit: {a}#{b} {i or ''}")
 
+def check_folder_paths(pages):
+    """FOLDER-PATH: a checkpoint may name only folders that the strict folder lists hold, at every depth."""
+    d = json.load(open(os.path.join(WS, "00_other-repo-tools", "tools", "structure", "structure.json"), encoding="utf-8"))
+    E = [e for e in d["entries"] if e["kind"] == "folder"]; have = [(e["path"].rstrip("/").split("/"), e["closed"]) for e in E]
+    have += [((m["path"] + e["path"][len(m["mirrors"]):]).rstrip("/").split("/"), e["closed"]) for m in E if "mirrors" in m for e in E if e["path"].startswith(m["mirrors"]) and e["path"] != m["mirrors"]]   # a test folder may hold the same subfolders as its source
+    tops = sorted({h[0] for h, _ in have if not h[0].startswith("{")}, key=len, reverse=True); moves = [(m["to"], m["from"]) for l in d["layouts"] for m in l["moves"]]
+    same = lambda a, b: re.fullmatch(re.sub(r"\\\{[a-z\\-]+\\\}", ".+", re.escape(a)), b) is not None
+    RX = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")/(?:[\w.\[\]*\-]+/)*)")
+    for p in pages:
+        s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
+        for cid, body in re.findall(r'<strong>(\d+\.\d+) (?:&middot;|·) .*?<div class="sub">(.*?)</div></div></li>', s, re.S):
+            t = html.unescape(re.sub(r"<[^>]+>", "", body)).replace("<", "[").replace(">", "]")
+            for path in RX.findall(t):
+                full = path
+                for to, frm in moves:
+                    if path.startswith(to): path = frm + path[len(to):]
+                seg = path.rstrip("/").split("/")
+                for n in range(1, len(seg) + 1):
+                    hit = [c for h, c in have if len(h) == n and all(map(same, h, seg[:n]))]
+                    if not hit: add("FOLDER-PATH", "error", rel, cid, f"folder not in the strict lists: {full}"); break
+                    if not any(hit): break   # open folder: its inside is named by a tool
+
 def check_flowcharts(pages, only):
     """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
     used = collections.Counter()
@@ -194,7 +217,7 @@ def main():
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     check_flowcharts(pages, only)
-    if not only: check_kit()
+    if not only: check_kit(); check_folder_paths(pages)
     listed = shell_pages(); files = set(counts)
     if not only:
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
