@@ -174,6 +174,8 @@ def check_folder_paths(pages):
     # frontend/, backend/ and shared/ at the root are named here on purpose: they are not in the lists, so they are refused (one monorepo structure)
     same = lambda a, b: re.fullmatch(re.sub(r"\\\{[a-z\\-]+\\\}", ".+", re.escape(a)), b) is not None
     RX = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")/(?:[\w.\[\]*\-]+/)*)")
+    exact = {e["path"] for e in E if "{" not in e["path"] and "[" not in e["path"]}
+    RXB = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")(?:/[\w\-]+)+)(?![\w/.\-])")
     for p in pages:
         s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
         for cid, body in re.findall(r'<strong>(\d+\.\d+) (?:&middot;|·) .*?<div class="sub">(.*?)</div></div></li>', s, re.S):
@@ -184,6 +186,8 @@ def check_folder_paths(pages):
                     hit = [c for h, c in have if len(h) == n and all(map(same, h, seg[:n])) and (h[0] == seg[0] or seg[0].startswith("["))]   # a root name must match word for word
                     if not hit: add("FOLDER-PATH", "error", rel, cid, f"folder not in the strict lists: {path}"); break
                     if not any(hit): break   # open folder: its inside is named by a tool
+            for path in RXB.findall(t):   # a listed folder named without its "/" reads as a file: the record has no home
+                if path + "/" in exact: add("FOLDER-PATH", "error", rel, cid, f"folder named without its /: {path}")
 
 def check_flowcharts(pages, only):
     """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
