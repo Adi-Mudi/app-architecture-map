@@ -37,7 +37,8 @@ def checks(part, group):
     return out
 
 A = lambda tag, name: html.unescape(re.search(name + r'="([^"]*)"', tag).group(1))
-body, every = text.split('<g data-every="pull request">')
+body, every = re.split(r'(?=<g data-every="pull request")', text)
+etag = every[:every.index(">") + 1]
 stages = []; seen = []
 for chunk in re.split(r'(?=<g data-stage=")', body)[1:]:
     steps = []
@@ -46,7 +47,7 @@ for chunk in re.split(r'(?=<g data-stage=")', body)[1:]:
         assert n == len(seen) + 1 and all(a in seen for a in after), f"step {n}: wrong order or waits for a later step"
         seen.append(n)
         steps.append({"step": n, "startsAfter": after, "implement": A(tag, "data-work"), "build": A(tag, "data-build"), "checkpoints": checks(part, n)})
-    stages.append({"stage": A(chunk[:chunk.index(">") + 1], "data-stage"), "cadence": A(chunk[:chunk.index(">") + 1], "data-cadence"), "repeat": A(chunk[:chunk.index(">") + 1], "data-repeat"), "steps": steps})
+    stages.append({"part": A(chunk[:chunk.index(">") + 1], "data-title"), "stage": A(chunk[:chunk.index(">") + 1], "data-stage"), "cadence": A(chunk[:chunk.index(">") + 1], "data-cadence"), "repeat": A(chunk[:chunk.index(">") + 1], "data-repeat"), "steps": steps})
 pr = checks(every, len(seen) + 1)
 before = {s["step"]: s["startsAfter"] for g in stages for s in g["steps"]}
 need = set(); todo = [len(seen)]
@@ -58,7 +59,11 @@ doc = {"$schema": "./implementation-flow-checklist.schema.json", "checklistVersi
        "source": "Architecture Map · Implementation flow",
        "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again. Steps 1 to 6 run once per project, steps 7 to 18 loop once per feature, step 19 runs once per release; group 20 (everyPullRequest) is checked before every merge.",
        "stepCount": len(seen), "checkpointCount": len(pr) + sum(len(s["checkpoints"]) for g in stages for s in g["steps"]),
-       "everyPullRequest": pr, "stages": stages}
+       "startAt": "Part A, step 1, checkpoint 1.1",
+       "stages": stages,
+       "everyPullRequest": {"part": A(etag, "data-title"), "group": len(seen) + 1, "cadence": "Every pull request", "repeat": A(etag, "data-repeat"), "checkpoints": pr}}
+order = [c["id"] for g in stages for s in g["steps"] for c in s["checkpoints"]] + [c["id"] for c in pr]
+assert order == sorted(order, key=lambda i: [int(x) for x in i.split(".")]) and order[0] == "1.1", "IDs are not in document order"
 base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))["$defs"]["checkpoint"]
 cp = json.loads(json.dumps(base)); del cp["properties"]["where"]
 obj = lambda props, opt=(): {"type": "object", "additionalProperties": False, "required": [k for k in props if k not in opt], "properties": props}
@@ -69,8 +74,9 @@ schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "imp
                  "tailoredFrom": {"description": "Project copies only: the checklistVersion this copy was taken from.", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
                  "feature": {"description": "Project copies only: the feature ID, in the copy made for one feature.", "type": "string", "minLength": 1},
                  "title": T, "source": T, "rule": T, "stepCount": {"type": "integer", "minimum": 1}, "checkpointCount": {"type": "integer", "minimum": 1},
-                 "everyPullRequest": CP, "stages": {"type": "array", "minItems": 1, "items": obj({"stage": {"enum": ["once", "feature", "release"]}, "cadence": T, "repeat": T,
-                 "steps": {"type": "array", "minItems": 1, "items": step}})}}, ("tailoredFrom", "feature")),
+                 "startAt": T, "stages": {"type": "array", "minItems": 1, "items": obj({"part": T, "stage": {"enum": ["once", "feature", "release"]}, "cadence": T, "repeat": T,
+                 "steps": {"type": "array", "minItems": 1, "items": step}})},
+                 "everyPullRequest": obj({"part": T, "group": {"type": "integer", "minimum": 1}, "cadence": T, "repeat": T, "checkpoints": CP})}, ("tailoredFrom", "feature")),
           "$defs": {"text": {"type": "string", "minLength": 1}, "checkpoint": cp}}
 for name, data in (("implementation-flow-checklist.json", doc), ("implementation-flow-checklist.schema.json", schema)):
     with open(os.path.join(KIT, name), "w", encoding="utf-8") as fh: json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
