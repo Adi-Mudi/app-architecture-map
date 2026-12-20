@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.518",
+  "checklistVersion": "2.5.519",
   "phase": "design",
   "tab": {
     "order": 6,
@@ -8,7 +8,7 @@
     "label": "Back End"
   },
   "source": "Architecture Map · Design › Back End",
-  "checkpointCount": 1000,
+  "checkpointCount": 1013,
   "subtabs": [
     {
       "order": 1,
@@ -1417,8 +1417,8 @@
                 {
                   "id": "3.14",
                   "title": "IDEMPOTENCY KEY ACCEPTED",
-                  "condition": "Unsafe writes (POST/PUT) accept an Idempotency-Key header and pass it to the service — controller never invents its own dedupe",
-                  "citation": "IETF draft-ietf-httpapi-idempotency-key-header"
+                  "condition": "Unsafe writes (POST and PATCH) accept an Idempotency-Key header and pass it to the service — controller never invents its own dedupe",
+                  "citation": "IETF Idempotency-Key draft"
                 },
                 {
                   "id": "3.15",
@@ -2625,6 +2625,12 @@
                   "title": "NOT A DATABASE MIRROR",
                   "condition": "Resources are shaped for consumer use cases — tables and column names are not copied 1:1 into the API",
                   "citation": "Zalando RESTful API Guidelines — community · Google AIP"
+                },
+                {
+                  "id": "5.21",
+                  "title": "SORT ORDER ENDS WITH A UNIQUE FIELD",
+                  "condition": "Every list sorts by a stated field and last by a unique one (Example: ID), so no row appears twice or is skipped between 2 pages",
+                  "citation": "Google AIP-132 · Use The Index, Luke"
                 }
               ]
             }
@@ -2726,8 +2732,8 @@
                 {
                   "id": "6.15",
                   "title": "UNKNOWN-FIELD POLICY",
-                  "condition": "One rule for unknown request fields — reject with 400 or ignore — written and applied everywhere",
-                  "citation": "Zalando RESTful API Guidelines — community — robustness principle"
+                  "condition": "Requests with an unknown or read-only field are refused with 400 and the field name, in every endpoint; clients ignore unknown fields in responses",
+                  "citation": "OWASP API3:2023 · Google AIP-180"
                 },
                 {
                   "id": "6.16",
@@ -2752,6 +2758,18 @@
                   "title": "METHOD + MEDIA ERRORS",
                   "condition": "Unsupported method → 405 with Allow header; unsupported Accept → 406; unsupported Content-Type → 415",
                   "citation": "RFC 9110 §15.5.6, §15.5.7, §15.5.16"
+                },
+                {
+                  "id": "6.20",
+                  "title": "FORBIDDEN STATUS CHANGE REFUSED",
+                  "condition": "A change that the status table does not allow gets 409 with the present status and the allowed next ones; the table stands in 1 place in the service",
+                  "citation": "RFC 9110 §15.5.10 · RFC 9457"
+                },
+                {
+                  "id": "6.21",
+                  "title": "NO NEW RECORD UNDER A DELETED ONE",
+                  "condition": "A write that points to a deleted or archived record is refused with a stated status and message; records created below a deleted one = 0",
+                  "citation": "RFC 9110 §15.5.10 · ISO/IEC 25012 consistency"
                 }
               ]
             }
@@ -2829,8 +2847,8 @@
                 {
                   "id": "7.11",
                   "title": "LOAD TEST AT 2–3× PEAK",
-                  "condition": "Run on staging before release; results vs target recorded",
-                  "citation": "ISO/IEC/IEEE 29119 · ISO/IEC 25010"
+                  "condition": "A run at ≥ 2× the NFR peak on staging before release; results against the target are recorded",
+                  "citation": "Google SRE load testing"
                 },
                 {
                   "id": "7.12",
@@ -3149,14 +3167,14 @@
                 {
                   "id": "3.2",
                   "title": "SERIALIZATION RETRY",
-                  "condition": "Use cases at REPEATABLE READ / SERIALIZABLE retry on serialization failure (SQLSTATE 40001) a bounded number of times, then return an error",
-                  "citation": "selected engine docs — serialization failure handling"
+                  "condition": "Use cases at REPEATABLE READ / SERIALIZABLE retry on serialization failure (Example: SQLSTATE 40001) ≤ 3 times with back-off, then return an error",
+                  "citation": "PostgreSQL docs, transaction isolation"
                 },
                 {
                   "id": "3.3",
                   "title": "DEADLOCK ORDER",
-                  "condition": "Rows are locked in one fixed order across use cases; a deadlock (40P01) is retried once and logged",
-                  "citation": "selected engine docs — deadlocks"
+                  "condition": "Rows are locked in one fixed order across use cases; a deadlock is retried ≤ 3 times with back-off and logged, the same limit as for serialisation failures",
+                  "citation": "PostgreSQL docs, explicit locking"
                 },
                 {
                   "id": "3.4",
@@ -3471,6 +3489,12 @@
                   "title": "NEGATIVE CACHING BOUNDED",
                   "condition": "“Not found” results are cached only with a TTL ≤ 60 s so new records appear within 60 s",
                   "citation": "AWS caching best practices"
+                },
+                {
+                  "id": "7.10",
+                  "title": "ONE CACHE LIST",
+                  "condition": "design/backend/caches.json is the only cache list: 1 record per cache with name, key parts, lifetime, size limit, the writes that clear it and owner; the key holds tenant, user or role, language and data version where the value depends on them; N/A when the app has none",
+                  "citation": "AWS Builders’ Library caching · OWASP API1:2023"
                 }
               ]
             }
@@ -3795,6 +3819,12 @@
                   "title": "SIGNATURE CHANGES SAFE",
                   "condition": "When a job's arguments or name change, the old handler stays until the queue holds no old jobs",
                   "citation": "selected job queue docs — changing job arguments · job-queue community practice"
+                },
+                {
+                  "id": "4.7",
+                  "title": "WAITING MESSAGES SURVIVE A NEW VERSION",
+                  "condition": "Each message carries a version; a new release reads messages that the release before it put in the queue, and the older release reads the new ones after a rollback",
+                  "citation": "CloudEvents dataschema · Enterprise Integration Patterns"
                 }
               ]
             }
@@ -3971,6 +4001,18 @@
                   "title": "JOB HEARTBEAT ALERT",
                   "condition": "An alert fires when a job has not succeeded within its expected window (dead-man's switch)",
                   "citation": "Google SRE monitoring"
+                },
+                {
+                  "id": "8.5",
+                  "title": "LONG JOBS CONTINUE WHERE THEY STOPPED",
+                  "condition": "A job that runs longer than 5 minutes saves its progress after each batch; after a stop it repeats ≤ 1 batch; 0 rows to do is a normal end, not an error",
+                  "citation": "AWS Builders’ Library · Google SRE data processing pipelines"
+                },
+                {
+                  "id": "8.6",
+                  "title": "JOBS CHECK THE ACCOUNT AGAIN",
+                  "condition": "Right before it sends, charges or writes for a user, a job checks that the account is still active and the consent still stands; messages to deleted accounts = 0",
+                  "citation": "GDPR Art. 7(3) · Art. 17"
                 }
               ]
             },
@@ -4423,6 +4465,12 @@
                   "title": "AUDIENCE PER API",
                   "condition": "Each access token is issued for one API audience; a token for API A is rejected by API B",
                   "citation": "RFC 8707 resource indicators · RFC 9068"
+                },
+                {
+                  "id": "4.20",
+                  "title": "BLOCKED ACCOUNT LOSES ACCESS IN STATED TIME",
+                  "condition": "A deleted, blocked or suspended account is refused on every endpoint after ≤ a written number of seconds (Example: 60), open connections and running sessions included",
+                  "citation": "OWASP ASVS 5.0 V7"
                 }
               ]
             }
@@ -4502,6 +4550,18 @@
                   "title": "BULK EXPORT AUTHORIZED",
                   "condition": "Exports and bulk reads check permission per record set and are rate-limited and logged",
                   "citation": "OWASP API1:2023 · OWASP API6:2023"
+                },
+                {
+                  "id": "5.12",
+                  "title": "ADMIN CHANGES KEEP OLD AND NEW VALUE",
+                  "condition": "Each change by an administrator or support person is recorded with who, which record, reason, old value, new value and time; secrets are masked in both values",
+                  "citation": "OWASP ASVS 5.0 V16 · ISO/IEC 27001:2022 A.8.15"
+                },
+                {
+                  "id": "5.13",
+                  "title": "CHANGES TO MANY RECORDS PREVIEWED",
+                  "condition": "An admin action above a written number of records first shows how many it will change, and a second person approves it; N/A when the app has none",
+                  "citation": "NIST SP 800-53 AC-5 · ISO/IEC 27001:2022 A.5.3"
                 }
               ]
             }
@@ -4652,8 +4712,8 @@
                 {
                   "id": "7.3",
                   "title": "SECURITY SCAN",
-                  "condition": "OWASP ZAP (or equiv.) reports 0 high and 0 medium alerts on public endpoints before release",
-                  "citation": "OWASP ZAP · OWASP WSTG"
+                  "condition": "A dynamic scan (Example: OWASP ZAP) of the public endpoints has 0 open critical or high findings before release; each medium finding has an owner and a date",
+                  "citation": "OWASP WSTG · NIST SSDF PW.8"
                 },
                 {
                   "id": "7.4",
@@ -6185,7 +6245,7 @@
                 {
                   "id": "7.3",
                   "title": "SAMPLING + VOLUME CONTROL",
-                  "condition": "Sample known noise above 100 events per minute (e.g. 429s); dynamic levels for debug; monitor log volume after deploys",
+                  "condition": "1 limit in log lines per second per instance is written; known noise above it (Example: 429 responses) is sampled at a stated rate, errors never; log volume is compared after each deploy",
                   "citation": "OpenTelemetry — sampling"
                 },
                 {
@@ -6718,6 +6778,24 @@
                   "title": "STREAMED, NOT BUFFERED",
                   "condition": "Uploads and downloads over 10 MB stream; memory use does not grow with file size",
                   "citation": "ISO/IEC 25010 resource utilisation · OWASP API4:2023"
+                },
+                {
+                  "id": "6.8",
+                  "title": "FILES WITHOUT A RECORD REMOVED",
+                  "condition": "A daily job deletes stored files that no database record points to after a written number of hours (Example: 24), and reports the number; N/A when the app has none",
+                  "citation": "ISO/IEC 27001:2022 A.8.10"
+                },
+                {
+                  "id": "6.9",
+                  "title": "LIMITS AFTER UNPACKING SET",
+                  "condition": "Images have a limit in pixels; archives have a limit for unpacked bytes and number of files; the check stops while unpacking, not after it; N/A when the app has none",
+                  "citation": "OWASP File Upload CS · OWASP ASVS 5.0 V5"
+                },
+                {
+                  "id": "6.10",
+                  "title": "USER FILES NEVER RUN IN THE BROWSER",
+                  "condition": "Files from users are sent as a download or from a separate host, with the stored content type and the nosniff header; N/A when the app has none",
+                  "citation": "OWASP File Upload CS"
                 }
               ]
             }
@@ -6783,8 +6861,8 @@
                 {
                   "id": "8.1",
                   "title": "DEPENDENCY SCAN",
-                  "condition": "Known-vulnerability scan on every build; critical findings block the merge",
-                  "citation": "OWASP Top 10:2021 A06 · NIST SSDF RV.1"
+                  "condition": "Known-vulnerability scan on every build; critical or high findings block the merge, except a signed waiver with an end date",
+                  "citation": "NIST SSDF RV.1"
                 },
                 {
                   "id": "8.2",
