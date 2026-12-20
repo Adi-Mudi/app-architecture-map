@@ -16,7 +16,8 @@ Everything here is generated from the Architecture Map pages — never edit it i
     ├── design/               12 tab files
     ├── implementation/       13 tab files
     ├── testing/              13 tab files
-    └── review/               7 tab files
+    ├── review/               7 tab files
+    └── release/              11 tab files
 ```
 
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
@@ -43,4 +44,4 @@ Each level is drawn in two passes in the same file: add `--pass outline` for pas
 The schemas run in any JSON Schema 2020-12 validator; `check_levels.py` needs Python 3 + the `jsonschema` package and adds the checks a schema cannot express. Each finding carries the B mark of the bad example on the map page.
 
 Rebuild in this repository: `python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all`
-Release and Maintenance checklists are added when those phases are audited.
+The Maintenance checklist is added when that phase is audited.

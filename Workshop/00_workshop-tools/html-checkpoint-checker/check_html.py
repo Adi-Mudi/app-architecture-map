@@ -117,7 +117,7 @@ def check_page(path):
                      r"many (?:Orders|end|side|Y|X)\b", r"have many", r"how many", r"many→", r"[“\"]many[”\"]", r"full or minimal",
                      r"(?:is|are) not enough", r"alone (?:is|are) not enough", r"enough to replay", r"no forced periodic", r"fails? fast", r"fast unsalted",
                      r"0 high and 0 medium", r"critical\s*/\s*high", r"HIGH\s*/\s*CRITICAL", r"\bhigh [0-9]+\b", r"high\s*/\s*medium\s*/\s*low",
-                     r"minimal(?:,| or| and) (?:container|distroless|pinned)", r"minimal(?: term list| user roles| ERD| model)", r"cleans? up", r"does not clean"]
+                     r"minimal(?:,| or| and) (?:container|distroless|pinned)", r"minimal(?: term list| user roles| ERD| model)", r"cleans? up", r"clean checkout", r"clean-up", r"does not clean"]
             cond_v = re.sub("|".join(TERMS), " ", cond_v, flags=re.I)
             if re.search(r"vague words?|judgment word|quality word|banned|unbounded", cond, re.I): cond_v = ""
             for w in sorted(set(x.lower() for x in re.findall(r"\b(?:" + VAGUE + r")\b", cond_v, re.I))):

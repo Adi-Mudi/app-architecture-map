@@ -27,6 +27,7 @@ PHASES = {
     "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "06_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
     "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "07_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
     "review":       ("checklist.py", {"PHASE": "review",       "PHASE_DIR": "08_review",       "SHELL_VAR": "REVIEW_SECONDARY"}),
+    "release":      ("checklist.py", {"PHASE": "release",      "PHASE_DIR": "09_release",      "SHELL_VAR": "RELEASE_SECONDARY"}),
     "workorder":    ("work_order.py", {}),
 }
 arg = sys.argv[1] if len(sys.argv) > 1 else ""
