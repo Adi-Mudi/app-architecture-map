@@ -82,10 +82,11 @@ card("Workshop/01_overview/01_overall-flow/01_full-sequence.html", "map", "Where
       T("maintenance", "Maintenance Gate", "Continuous after go-live; the gate returns every month", "Release Gate exit ticked; the app is live", work="Maintenance")])
 
 # ---------- phase cards ----------
-fo = [T("folders", "Overview", ONCE)] + [T("folders", x, ONCE, "Step 1 exit ticked") for x in
-      ["Agents", "Requirements", "Design", "Implementation", "Testing", "Review", "Release", "Maintenance"]] + \
-     [T("folders", "Restructure", "Only when an existing repository moves into this structure", "Steps 1–9 exits ticked"),
-      T("folders", "Folder Lock", ONCE, "Steps 1–9 exits ticked; step 10 exit ticked when it was used")]
+fo = [T("folders", "Overview", ONCE)] + [T("folders", "Agents", ONCE, "Step 1 exit ticked")] + \
+     [T("folders", x, "Once per project, when its stage starts", "Step 1 exit ticked and the stage starts") for x in
+      ["Requirements", "Design", "Implementation", "Testing", "Review", "Release", "Maintenance"]] + \
+     [T("folders", "Restructure", "Only when an existing repository moves into this structure", "Exits ticked for step 1, step 2 and every stage that has started"),
+      T("folders", "Folder Lock", "Once per project; checked again when a stage starts", "Exits ticked for step 1, step 2 and every stage that has started; step 10 exit ticked when it was used")]
 card("Workshop/02_folders/01_overview/01_overview.html", "phase", "Where to start — Folders work order", "Overview primary tab exit ticked (map step 1)", fo)
 
 card("Workshop/03_agents/01_overview/01_agents-overview.html", "phase", "Where to start — Agents work order", "Folders › Overview exit ticked",
