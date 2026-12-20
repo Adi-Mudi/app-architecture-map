@@ -82,10 +82,11 @@ card("Workshop/01_overview/01_overall-flow/01_full-sequence.html", "map", "Where
       T("maintenance", "Maintenance Gate", "Continuous after go-live; the gate returns every month", "Release Gate exit ticked; the app is live", work="Maintenance")])
 
 # ---------- phase cards ----------
-fo = [T("folders", "Overview", ONCE)] + [T("folders", x, ONCE, "Step 1 exit ticked") for x in
-      ["Agents", "Requirements", "Design", "Implementation", "Testing", "Review", "Release", "Maintenance"]] + \
-     [T("folders", "Restructure", "Only when an existing repository moves into this structure", "Steps 1–9 exits ticked"),
-      T("folders", "Folder Lock", ONCE, "Steps 1–9 exits ticked; step 10 exit ticked when it was used")]
+fo = [T("folders", "Overview", ONCE)] + [T("folders", "Agents", ONCE, "Step 1 exit ticked")] + \
+     [T("folders", x, "Once per project, when its stage starts", "Step 1 exit ticked and the stage starts") for x in
+      ["Requirements", "Design", "Implementation", "Testing", "Review", "Release", "Maintenance"]] + \
+     [T("folders", "Restructure", "Only when an existing repository moves into this structure", "Exits ticked for step 1, step 2 and every stage that has started"),
+      T("folders", "Folder Lock", "Once per project; checked again when a stage starts", "Exits ticked for step 1, step 2 and every stage that has started; step 10 exit ticked when it was used")]
 card("Workshop/02_folders/01_overview/01_overview.html", "phase", "Where to start — Folders work order", "Overview primary tab exit ticked (map step 1)", fo)
 
 card("Workshop/03_agents/01_overview/01_agents-overview.html", "phase", "Where to start — Agents work order", "Folders › Overview exit ticked",
@@ -121,12 +122,13 @@ card(IM, "phase", "Where to start — Implementation work order", "Design Gate e
      [T("implementation", "Overview", ONCE), T("implementation", "Stack", ONCE), T("implementation", "Foundation", ONCE),
       T("implementation", "Source & Branching", "Once per project, before the first feature pull request"),
       T("implementation", "Coding Standards & Review", "Set once; applied on every pull request"),
-      T("implementation", "Build Order", FEAT, "Step 5 exit ticked and the feature's Handoff Checklist approved"),
-      T("implementation", "Contract Build", FEAT), T("implementation", "DB Build", FEAT), T("implementation", "BE Build", FEAT),
+      P("implementation", "Build Order", "Agent Tasks", FEAT, "Step 5 exit ticked and the feature's Handoff Checklist approved", work="Build Order › Agent Tasks"),
+      T("implementation", "Contract Build", FEAT), T("implementation", "DB Build", FEAT, "Contract Build › Level 4 exit ticked"), T("implementation", "BE Build", FEAT),
       T("implementation", "FE Build", FEAT),
       T("implementation", "Secure Build & Supply Chain", "Set once; runs on every build", "Step 3 exit ticked (first pipeline exists)"),
-      T("implementation", "Contract Verification", FEAT, "Step 10 exit ticked for the feature"),
-      T("implementation", "Build Gate", "Definition of Done once per feature; exit gate once per release", "Step 12 exit ticked")])
+      T("implementation", "Contract Verification", FEAT, "Step 7 and step 10 exits ticked for the feature"),
+      P("implementation", "Build Order", "Per-feature Checklist", FEAT, "Step 12 exit ticked", work="Build Order › Per-feature Checklist"),
+      T("implementation", "Build Gate", "Definition of Done once per feature; exit gate once per release", "Step 13 exit ticked")])
 
 TS = "Workshop/07_testing/01_overview/01_phase-map-boundary.html"
 card(TS, "phase", "Where to start — Testing work order", "Implementation Exit Gate ticked for the release scope",
@@ -271,7 +273,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
                  "agents": "Agents Overview exit ticked", "requirements": "Requirements Overview exit ticked"}[phase]
         if t["label"] == "Overview": entry = {"implementation": "Design Gate exit ticked", "testing": "Implementation Exit Gate ticked for the release scope", "review": "Testing Gate exit ticked", "release": "Review Gate exit ticked", "maintenance": "Release Gate exit ticked"}[phase]
         if t["label"] == "Feature Spec": entry = "Design Gate exit ticked and Documentation › Traceability exit ticked"
-        if phase == "implementation" and cad == FEAT and t["label"] not in ("Build Order",): entry = "Build Order exit ticked for the feature"
+        if phase == "implementation" and cad == FEAT and t["label"] not in ("Build Order",): entry = "Build Order › Agent Tasks exit ticked for the feature"
         if t["label"] == "Contract Verification": entry = "FE Build exit ticked for the feature"
         if t["label"] == "Build Gate": entry = "Contract Verification exit ticked for the feature"
         card(host, "tab", title, entry, rows)
@@ -321,7 +323,7 @@ def insert(host, block):
         region_start = s.index(f'id="{sec}"'); region_end = s.index("</section>", region_start)
     region = s[region_start:region_end]
     region = re.sub(r"\n?\s*<!-- work-order:start -->.*?<!-- work-order:end -->", "", region, flags=re.S)
-    m = re.search(r'<p class="lead"[^>]*>.*?</p>', region, re.S) or re.search(r"<h1[^>]*>.*?</h1>", region, re.S)
+    m = re.search(r"<!-- flowcharts:end -->", region) or re.search(r'<p class="lead"[^>]*>.*?</p>', region, re.S) or re.search(r"<h1[^>]*>.*?</h1>", region, re.S)
     region = region[:m.end()] + "\n  " + block + region[m.end():]
     s = s[:region_start] + region + s[region_end:]
     open(path, "w", encoding="utf-8").write(s)

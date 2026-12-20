@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "icons.schema.json",
+  "title": "Icons of the app",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drawingMethod",
+    "icons"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path of this schema"
+    },
+    "drawingMethod": {
+      "enum": [
+        "font",
+        "svg"
+      ],
+      "description": "The 1 drawing method of the app"
+    },
+    "icons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "meanings",
+          "multiPurpose",
+          "source",
+          "licence",
+          "labelKey",
+          "mirrorInRtl",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Icon ID used by pages and code",
+            "pattern": "^\\S+$"
+          },
+          "meanings": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One meaning"
+            }
+          },
+          "multiPurpose": {
+            "type": "boolean",
+            "description": "true when the icon has 2 or more meanings"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Drawing: file path, or glyph name in the icon font"
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1,
+            "description": "SPDX licence ID"
+          },
+          "labelKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Text key of the screen-reader label, or null when decorative"
+          },
+          "mirrorInRtl": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ]
+          },
+          "retiredOn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Date retired",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reason, needed when retired"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "retired"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "retiredOn",
+                "reason"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "meanings": {
+                  "minItems": 2
+                }
+              },
+              "required": [
+                "meanings"
+              ]
+            },
+            "then": {
+              "properties": {
+                "multiPurpose": {
+                  "const": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "multiPurpose": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

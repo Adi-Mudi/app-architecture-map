@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "implementation-flow-checklist.schema.json",
+  "title": "Implementation flow checklist",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "checklistVersion",
+    "title",
+    "source",
+    "rule",
+    "stepCount",
+    "checkpointCount",
+    "startAt",
+    "stages",
+    "everyPullRequest"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "checklistVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "tailoredFrom": {
+      "description": "Project copies only: the checklistVersion this copy was taken from.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "feature": {
+      "description": "Project copies only: the feature ID, in the copy made for one feature.",
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "source": {
+      "$ref": "#/$defs/text"
+    },
+    "rule": {
+      "$ref": "#/$defs/text"
+    },
+    "stepCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "checkpointCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "startAt": {
+      "$ref": "#/$defs/text"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "stage",
+          "cadence",
+          "repeat",
+          "steps"
+        ],
+        "properties": {
+          "part": {
+            "$ref": "#/$defs/text"
+          },
+          "stage": {
+            "enum": [
+              "once",
+              "feature",
+              "release"
+            ]
+          },
+          "cadence": {
+            "$ref": "#/$defs/text"
+          },
+          "repeat": {
+            "$ref": "#/$defs/text"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "startsAfter",
+                "implement",
+                "build",
+                "checkpoints"
+              ],
+              "properties": {
+                "step": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "startsAfter": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "implement": {
+                  "$ref": "#/$defs/text"
+                },
+                "build": {
+                  "$ref": "#/$defs/text"
+                },
+                "checkpoints": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/checkpoint"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "everyPullRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "group",
+        "cadence",
+        "repeat",
+        "checkpoints"
+      ],
+      "properties": {
+        "part": {
+          "$ref": "#/$defs/text"
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cadence": {
+          "$ref": "#/$defs/text"
+        },
+        "repeat": {
+          "$ref": "#/$defs/text"
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/checkpoint"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "condition",
+        "citation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "condition": {
+          "$ref": "#/$defs/text"
+        },
+        "citation": {
+          "description": "Empty only where the HTML page has no citation yet.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Project copies only.",
+          "enum": [
+            "open",
+            "pass",
+            "fail",
+            "n/a"
+          ]
+        },
+        "evidence": {
+          "description": "Project copies only: file, commit, link or record that proves the pass condition.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Project copies only: one-line reason for n/a or fail.",
+          "type": "string"
+        },
+        "checkedOn": {
+          "description": "Project copies only: date of the last status change.",
+          "type": "string",
+          "format": "date"
+        },
+        "checkedBy": {
+          "description": "Project copies only: who set the status.",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "pass"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "n/a",
+                  "fail"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
