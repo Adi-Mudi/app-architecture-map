@@ -321,7 +321,7 @@ def insert(host, block):
         region_start = s.index(f'id="{sec}"'); region_end = s.index("</section>", region_start)
     region = s[region_start:region_end]
     region = re.sub(r"\n?\s*<!-- work-order:start -->.*?<!-- work-order:end -->", "", region, flags=re.S)
-    m = re.search(r'<p class="lead"[^>]*>.*?</p>', region, re.S) or re.search(r"<h1[^>]*>.*?</h1>", region, re.S)
+    m = re.search(r"<!-- flowcharts:end -->", region) or re.search(r'<p class="lead"[^>]*>.*?</p>', region, re.S) or re.search(r"<h1[^>]*>.*?</h1>", region, re.S)
     region = region[:m.end()] + "\n  " + block + region[m.end():]
     s = s[:region_start] + region + s[region_end:]
     open(path, "w", encoding="utf-8").write(s)
