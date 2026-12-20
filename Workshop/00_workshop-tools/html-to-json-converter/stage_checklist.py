@@ -2,8 +2,9 @@
 Each checkpoint line of the chart (Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html) names its source checkpoint
 in data-check; title, pass condition and citation are read from there. data-title / data-condition replace the text where the source
 speaks about its own page (Example: "Groups 1-4 ticked"). IDs are step.item; the last group is checked on every pull request.
+data-seen is the fingerprint of the source text the rewording was checked against: a later change of the source stops the run.
 Stops when a source does not exist, the chart shows another title or ID, a step waits for a later step, or a line needs another page."""
-import os, re, json, html, sys, glob
+import os, re, json, html, sys, glob, hashlib
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(WS, "00_workshop-tools"))
 from map_version import map_version
@@ -20,15 +21,17 @@ for f in sorted(glob.glob(os.path.join(KIT, "checklists", "implementation", "[0-
                 for c in g["checkpoints"]: known["checklists/implementation/" + os.path.basename(f), s["subtab"], c["id"]] = c
 norm = lambda x: re.sub(r"\s+", " ", x).replace("’", "'").upper().strip()
 
-LINE = re.compile(r'<g data-check="([^"]+)"(?: data-title="([^"]*)")?(?: data-condition="([^"]*)")?><text[^>]*>(.*?)</text>')
+LINE = re.compile(r'<g data-check="([^"]+)"(?: data-title="([^"]*)")?(?: data-condition="([^"]*)")?(?: data-seen="([0-9a-f]{12})")?><text[^>]*>(.*?)</text>')
 
 def checks(part, group):
     out = []
     assert part.count("data-check=") == len(LINE.findall(part)), "a checkpoint line of the chart cannot be read"
-    for n, (src, title, cond, label) in enumerate(LINE.findall(part), 1):
+    for n, (src, title, cond, seen_text, label) in enumerate(LINE.findall(part), 1):
         page, cid = src.split("#"); key = (*place(page), cid)
         assert key in known, f"chart names a checkpoint that does not exist: {src}"
-        c = known[key]; title = html.unescape(title) or c["title"]; shown = norm(html.unescape(label)); want = f"{group}.{n} · "
+        c = known[key]; now = hashlib.sha256(f"{c['title']}|{c['condition']}".encode()).hexdigest()[:12]
+        assert not (title or cond) or seen_text == now, f"{src}: the original text changed or was never checked; compare the reworded line with '{c['title']} — {c['condition']}', then set data-seen=\"{now}\""
+        title = html.unescape(title) or c["title"]; shown = norm(html.unescape(label)); want = f"{group}.{n} · "
         assert shown.startswith(want) and norm(title).startswith(shown[len(want):]), f"{src}: chart shows {shown!r}, expected {want}{title}"
         cond = html.unescape(cond) or c["condition"]
         assert not re.search(r"subtab|\btabs?\b|Groups? \d|https?:|Workshop|may start$", title + " " + cond, re.I), f"{want}not a complete checkpoint on its own: {title} — {cond}"
