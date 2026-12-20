@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.532",
+  "checklistVersion": "2.5.533",
   "phase": "design",
   "tab": {
     "order": 5,
@@ -8,7 +8,7 @@
     "label": "Database"
   },
   "source": "Architecture Map · Design › Database",
-  "checkpointCount": 1229,
+  "checkpointCount": 1238,
   "subtabs": [
     {
       "order": 1,
@@ -2624,7 +2624,7 @@
                 {
                   "id": "8.6",
                   "title": "OWNER, PRIVACY AND RETENTION",
-                  "condition": "Each element names its data owner, privacy class (public, internal, personal, special category) and retention period",
+                  "condition": "Each element names its data owner, classification (public, internal, confidential, restricted) and personal-data tag (personal, special category, none) and retention period",
                   "citation": "DAMA-DMBOK2 data governance · GDPR Art. 5(1)(e) · Art. 30"
                 },
                 {
@@ -3288,7 +3288,7 @@
                 {
                   "id": "3.14",
                   "title": "LEVEL MAP CONNECTS THE THREE DIAGRAMS",
-                  "condition": "design/db/erd/README.md lists the conceptual, logical and physical DrawDB files with one shared version, and a map of each entity → its logical table(s) → its physical table; the same names are used in all three, so a change is traced across levels without a separate master diagram",
+                  "condition": "design/db/erd/README.md lists the conceptual, logical and physical DrawDB files with one shared version, and a map of each entity → its logical table(s) → its physical table; the same names are used in all three (a plural table name counts as the same name as its singular entity), so a change is traced across levels without a separate master diagram",
                   "citation": "IEEE 828-2012 configuration identification · DAMA-DMBOK2 model management · ISO/IEC/IEEE 42010:2022 correspondences"
                 }
               ]
@@ -3385,7 +3385,7 @@
                 {
                   "id": "6.3",
                   "title": "LOCAL TIME FOR DISPLAY ONLY",
-                  "condition": "Display-only local: front end converts UTC to user local time — DB never stores local wall time",
+                  "condition": "Display-only local: front end converts UTC to user local time — DB never stores local wall time, except future local-time events, which keep the local time with an IANA time-zone ID",
                   "citation": "ISO 8601 · W3C i18n"
                 },
                 {
@@ -5051,6 +5051,12 @@
                   "title": "CROSS-SERVICE REFERENCES",
                   "condition": "A reference to data owned by another service or database is stored as its ID with no foreign key, and the copy, sync or lookup rule and its owner are written",
                   "citation": "microservices.io — database per service · DAMA-DMBOK2"
+                },
+                {
+                  "id": "4.17",
+                  "title": "TENANT KEPT IN CHILD KEYS",
+                  "condition": "In a multi-tenant model, a child of a tenant-scoped parent references it by (tenant ID, parent ID), so a row can never point to a parent of another tenant; such links on 1 key only = 0",
+                  "citation": "OWASP Multi-Tenant Security Cheat Sheet · AWS SaaS Lens"
                 }
               ]
             },
@@ -5176,7 +5182,7 @@
                 {
                   "id": "6.10",
                   "title": "PERSONAL DATA COLUMNS TAGGED",
-                  "condition": "Entities flagged personal in Conceptual carry their tag down to each column (PII / special category / none)",
+                  "condition": "Entities flagged personal in Conceptual carry their tag down to each column (personal / special category / none), next to the classification public, internal, confidential, restricted",
                   "citation": "GDPR Art. 30 · ISO/IEC 27001:2022 A.5.12"
                 },
                 {
@@ -6315,6 +6321,30 @@
                   "title": "INTEGRITY RULE MAP COMPLETE",
                   "condition": "Every rule in the Logical integrity-constraints check and every cross-row marker maps to a named DDL object (constraint, unique index, trigger) or to a recorded service transaction, with a test ID that tries to break it; unmapped rules = 0",
                   "citation": "Connolly & Begg, Database Systems, physical design Step 3.3 design general constraints · ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "3.16",
+                  "title": "TIME RANGES CHECKED",
+                  "condition": "Every pair of start and end columns has a CHECK start ≤ end, and the record states whether the end is included",
+                  "citation": "ISO/IEC 9075 (SQL) · Snodgrass, Developing Time-Oriented Database Applications in SQL"
+                },
+                {
+                  "id": "3.17",
+                  "title": "AMOUNT SIGN CHECKED",
+                  "condition": "Each amount and quantity column has a CHECK on its sign (Example: unit price ≥ 0); a negative value is allowed only in a column typed for it (Example: refund, adjustment)",
+                  "citation": "ISO/IEC 9075 (SQL) · DAMA-DMBOK2, data quality"
+                },
+                {
+                  "id": "3.18",
+                  "title": "STATUS AND ITS TIMES AGREE",
+                  "condition": "A row with a status and status time columns (Example: approved_at) has a CHECK that each time is set only when the status says so",
+                  "citation": "ISO/IEC 9075 (SQL) · DAMA-DMBOK2, data quality"
+                },
+                {
+                  "id": "3.19",
+                  "title": "FILE ROWS HOLD STATUS AND A SERVER KEY",
+                  "condition": "A file row stores a key made by the server, never a path from the user, the original name with unsafe characters removed apart, and a status (pending, scanned, passed, blocked, deleted); only files with status passed are served",
+                  "citation": "OWASP File Upload Cheat Sheet · CWE-22"
                 }
               ]
             },
@@ -6478,6 +6508,24 @@
                   "title": "INDEX DECISION LOG",
                   "condition": "Every candidate index is listed in design/db/physical with the named query it serves, the decision added or rejected, and the p95 time in ms before and after on the test data; candidates without a decision or both timings = 0",
                   "citation": "Connolly & Begg Step 4.3 choose indexes · Use The Index, Luke"
+                },
+                {
+                  "id": "5.17",
+                  "title": "LINK TABLE INDEXED BOTH WAYS",
+                  "condition": "A many-to-many link table read from both sides has an index on (a, b) and on (b, a)",
+                  "citation": "Use The Index, Luke · selected engine’s documentation"
+                },
+                {
+                  "id": "5.18",
+                  "title": "LARGE LISTS PAGE BY KEY",
+                  "condition": "A list on a table that can pass 10 000 rows pages by key with a unique sort order (keyset), never by an OFFSET over 1 000 rows; exact counts of such lists are not shown on every page",
+                  "citation": "Use The Index, Luke, paging through results · Google AIP-158"
+                },
+                {
+                  "id": "5.19",
+                  "title": "SEARCH WITHOUT A LEADING WILDCARD",
+                  "condition": "A text search on a table that can pass 10 000 rows uses a full-text or trigram index or a search service; LIKE with a leading % on such a table = 0, and the search term has a length limit and a statement time limit",
+                  "citation": "Use The Index, Luke · OWASP API4:2023"
                 }
               ]
             },
@@ -6548,7 +6596,7 @@
                 {
                   "id": "6.11",
                   "title": "MOBILE SCHEMA MIRRORED",
-                  "condition": "If an on-device store exists (Select on-device store lock), its Room entities follow the same names, types and UTC rule, and the schema JSON is exported",
+                  "condition": "If an on-device store exists (Select on-device store lock), its tables follow the same names, types and UTC rule, and the schema JSON is exported",
                   "citation": "Android offline-first guidance"
                 },
                 {
@@ -8390,20 +8438,20 @@
               "checkpoints": [
                 {
                   "id": "8.1",
-                  "title": "ROOM SCHEMA EXPORTED",
-                  "condition": "exportSchema on; the JSON schema for every version committed in git",
+                  "title": "ON-DEVICE SCHEMA EXPORTED",
+                  "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git",
                   "citation": "Android offline-first guidance"
                 },
                 {
                   "id": "8.2",
-                  "title": "ROOM MIGRATIONS DEFINED",
-                  "condition": "Every version step has a Migration or AutoMigration; no destructive fallback in release builds",
+                  "title": "ON-DEVICE MIGRATIONS DEFINED",
+                  "condition": "Every version step of the on-device store has a migration step (Example: drift MigrationStrategy, Room Migration); no destructive fallback in release builds",
                   "citation": "Android Room migration guide"
                 },
                 {
                   "id": "8.3",
-                  "title": "ROOM MIGRATIONS TESTED",
-                  "condition": "MigrationTestHelper runs each path and checks both schema and data",
+                  "title": "ON-DEVICE MIGRATIONS TESTED",
+                  "condition": "A migration test (Example: drift schema verifier, Room MigrationTestHelper) runs each path and checks both schema and data",
                   "citation": "Android Room testing"
                 },
                 {
@@ -8427,7 +8475,7 @@
                 {
                   "id": "8.7",
                   "title": "OFF-MAIN-THREAD ACCESS",
-                  "condition": "All Room queries run off the main thread (coroutines / Flow); main-thread queries are not allowed in release builds",
+                  "condition": "All on-device queries run off the UI thread (Example: drift background isolate, Room with coroutines); main-thread queries are not allowed in release builds",
                   "citation": "Android offline-first guidance"
                 }
               ]
@@ -8878,8 +8926,8 @@
                 },
                 {
                   "id": "5.17",
-                  "title": "ANDROID MIGRATION IN PIPELINE",
-                  "condition": "When the Room version changes, MigrationTestHelper tests run in CI for each step from the last released version",
+                  "title": "ON-DEVICE MIGRATION IN PIPELINE",
+                  "condition": "When the on-device schema version changes, its migration tests run in CI for each step from the last released version",
                   "citation": "Android Room testing"
                 },
                 {
@@ -9013,6 +9061,12 @@
                   "title": "ABORT CRITERIA SET",
                   "condition": "Before a production run, thresholds for lock wait, lock-queue depth and pool saturation are written with a named person who stops the migration — lock queues behind one ALTER are a common outage",
                   "citation": "selected engine docs — explicit locking · incident reports — community"
+                },
+                {
+                  "id": "6.21",
+                  "title": "REMOVED VALUE CHECKED FIRST",
+                  "condition": "Removing a fixed value (Example: a status or a type code) runs only after a query finds 0 rows that use it, or with a migration that moves those rows to a named new value",
+                  "citation": "Fowler, parallel change · ISO/IEC 25012, consistency"
                 }
               ]
             }
@@ -9255,7 +9309,7 @@
                 {
                   "id": "2.4",
                   "title": "INDEXES USED",
-                  "condition": "Indexes exist as listed in the Physical index list; EXPLAIN on named queries uses them (not silent full scans on tables over 1 million rows)",
+                  "condition": "Indexes exist as listed in the Physical index list; EXPLAIN on named queries uses them (not silent full scans on tables over 10 000 rows, unless recorded)",
                   "citation": "Use The Index, Luke · selected engine docs — query plans"
                 },
                 {
