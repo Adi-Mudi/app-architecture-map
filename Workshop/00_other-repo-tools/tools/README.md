@@ -31,7 +31,7 @@ Start at `work-order.json` → `startHere`; each step names its cadence, entry a
 
 While building, follow `implementation-checklist.json`: implement one step → pass its checkpoint → start the next step.
 
-- Stage `once`: steps 1–6, before the first feature. Stage `feature`: steps 7–18, again for every feature. Stage `release`: step 19.
+- Stage `once`: steps 1–6, before the first feature. Stage `feature` is the loop: steps 7–18 for one feature, then back to step 7 with the next feature. Stage `release`: step 19, after every feature of the release has passed step 18.
 - A step starts when every step in `startsAfter` has passed. A `fail` is fixed inside the same step and checked again.
 - `everyPullRequest` (group 20) is checked before every merge.
 - Keep one filled copy for the project and one per feature (set `feature` to its ID) in that feature's evidence folder.
