@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.519",
+  "checklistVersion": "2.5.520",
   "phase": "design",
   "tab": {
     "order": 4,
@@ -8,7 +8,7 @@
     "label": "Contract"
   },
   "source": "Architecture Map · Design › Contract",
-  "checkpointCount": 996,
+  "checkpointCount": 1005,
   "subtabs": [
     {
       "order": 1,
@@ -410,6 +410,12 @@
                   "title": "IDEMPOTENCY & LIMIT HEADERS",
                   "condition": "Idempotency-Key header named for unsafe writes; RateLimit / RateLimit-Policy headers named for limits",
                   "citation": "IETF httpapi Idempotency-Key and RateLimit drafts"
+                },
+                {
+                  "id": "4.14",
+                  "title": "ONE CONVENTIONS FILE",
+                  "condition": "contracts/conventions.json is the only place for ID format, naming case, date and time, numbers, money, list fields, sort and filter names, header names and the rule for unknown fields; a lint run on every pull request fails on 1 contract that differs",
+                  "citation": "Zalando RESTful API Guidelines · NIST SSDF PO.3"
                 }
               ]
             },
@@ -2209,6 +2215,30 @@
                   "title": "LISTS CONSISTENT",
                   "condition": "Every list uses the same page size, page token, filter and order-by parameters",
                   "citation": "Google AIP-132 / AIP-158 / AIP-160"
+                },
+                {
+                  "id": "2.20",
+                  "title": "SEARCH PROMISE WRITTEN",
+                  "condition": "Each search states the fields searched, the kind of match (exact, start of word, whole text), the answer to an empty search text, the greatest number of results and the allowed sort fields; an unknown sort field gets 400; N/A when the app has none",
+                  "citation": "Google AIP-132 · AIP-160"
+                },
+                {
+                  "id": "2.21",
+                  "title": "FILE PROMISE WRITTEN",
+                  "condition": "An upload answers with file ID, size and content type; a download states content type, file name and the lifetime of its link in minutes; the right to the file is checked each time a link is given; for both it is stated whether a broken transfer can continue; N/A when the app has none",
+                  "citation": "RFC 9110 §14 · OWASP API1:2023"
+                },
+                {
+                  "id": "2.22",
+                  "title": "LONG WORK SHOWS STATE, PROGRESS AND OWNER",
+                  "condition": "The status answer has a fixed list of states, the progress, the start time, and at the end the result link or an error in the one error format; only a caller with the right to the work can read it; N/A when the app has none",
+                  "citation": "Google AIP-151 · OWASP API1:2023"
+                },
+                {
+                  "id": "2.23",
+                  "title": "BATCH RULE WRITTEN",
+                  "condition": "Each batch call states whether it is all or nothing or item by item, what happens to finished items when the time limit is reached, and that a repeat with the same key does not do finished items again; N/A when the app has none",
+                  "citation": "Google AIP-233 · IETF Idempotency-Key draft"
                 }
               ]
             },
@@ -2394,7 +2424,7 @@
                 {
                   "id": "5.9",
                   "title": "NAMING CONVENTION",
-                  "condition": "Field naming convention recorded: case format (camelCase / snake_case) and date-time format",
+                  "condition": "Field naming convention recorded in contracts/conventions.json: case format (camelCase / snake_case) and date-time format",
                   "citation": "Zalando · Google AIP-140"
                 },
                 {
@@ -2406,7 +2436,7 @@
                 {
                   "id": "5.11",
                   "title": "SHARED CONVENTIONS FROZEN",
-                  "condition": "Shared conventions frozen once: ID format, number format, auth header name, idempotency key name (date-time and case format are at 5.9; paging style is decided in 1.5)",
+                  "condition": "Shared conventions frozen once: ID format, number format, auth header name, idempotency key name, in contracts/conventions.json",
                   "citation": "Zalando API guidelines"
                 },
                 {
@@ -2442,7 +2472,7 @@
                 {
                   "id": "5.17",
                   "title": "REQUEST STRICTNESS",
-                  "condition": "Unknown request fields rejected or ignored by the one written rule; additionalProperties set to match",
+                  "condition": "Unknown request fields rejected with 400 and the field name, in the body and in the query; additionalProperties set to match",
                   "citation": "JSON Schema 2020-12 · Zalando robustness"
                 },
                 {
@@ -2462,6 +2492,12 @@
                   "title": "ENUM OVER BOOLEAN",
                   "condition": "States that may gain a third value use an enum, not a boolean",
                   "citation": "Google AIP-126 / AIP-140"
+                },
+                {
+                  "id": "5.21",
+                  "title": "FIELD WITHOUT LIMIT OR EXAMPLE FAILS THE PULL REQUEST",
+                  "condition": "A lint rule fails the pull request when a body field, path value or query value has no type, description or example, or has neither a limit nor the written word “unlimited”",
+                  "citation": "OpenAPI 3.1 · OWASP API4:2023"
                 }
               ]
             },
@@ -4520,7 +4556,7 @@
                 {
                   "id": "2.6",
                   "title": "OUTBOUND WEBHOOK ENTRIES",
-                  "condition": "Webhooks we send: event types, subscriber registration, signing secret per subscriber, retry schedule, auto-disable after repeated failure, Standard Webhooks headers",
+                  "condition": "Webhooks we send: event types, subscriber registration, signing secret per subscriber, retry schedule, auto-disable after a written number of failures in a row, with a message to the subscriber, Standard Webhooks headers",
                   "citation": "Standard Webhooks spec"
                 },
                 {
@@ -4540,6 +4576,12 @@
                   "title": "CONSUMER REGISTRY",
                   "condition": "Every consumer of every channel listed with owning team and contact — used for change notices",
                   "citation": "Consumer-driven contracts (Fowler)"
+                },
+                {
+                  "id": "2.10",
+                  "title": "WEBHOOK ADDRESS PROVEN BEFORE USE",
+                  "condition": "A new subscriber address must answer a test request with the expected value before it gets real events; an address inside our own network is refused; N/A when the app has none",
+                  "citation": "CloudEvents HTTP Web Hooks §4 · OWASP API7:2023"
                 }
               ]
             },
@@ -6596,6 +6638,12 @@
                   "title": "CONSUMER IMPACT CHECK",
                   "condition": "Consumers of the changed part identified (catalog, Pact broker, consumer registry) before approval",
                   "citation": "Consumer-driven contracts (Fowler) · Pact docs"
+                },
+                {
+                  "id": "2.9",
+                  "title": "CHANGE OF A SHARED SHAPE LISTS ITS USERS",
+                  "condition": "When a file in contracts/shared/ changes, a script writes into the pull request every contract that points to it and the consumers of those contracts; the merge needs the approval of their owners",
+                  "citation": "IEEE 828-2012 · OpenAPI 3.1 references"
                 }
               ]
             },
@@ -6699,6 +6747,12 @@
                   "title": "FEEDBACK PATH",
                   "condition": "Consumers have a place to raise contract issues and requests, with an owner who answers",
                   "citation": "ISO/IEC/IEEE 29148"
+                },
+                {
+                  "id": "4.5",
+                  "title": "MISSING CHANGELOG LINE FAILS THE PULL REQUEST",
+                  "condition": "A changed contract file without a new version number and a line in the contract changelog fails the pull request",
+                  "citation": "SemVer 2.0.0 · Keep a Changelog"
                 }
               ]
             },
