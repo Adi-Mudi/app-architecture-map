@@ -1,4 +1,4 @@
-"""Implementation stage flowchart -> tools/implementation-checklist.json (+ schema): a complete checklist, no links.
+"""Implementation stage flowchart -> tools/implementation-flow-checklist.json (+ schema): a complete checklist, no links.
 Each checkpoint line of the chart (Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html) names its source checkpoint
 in data-check; title, pass condition and citation are read from there. data-title / data-condition replace the text where the source
 speaks about its own page (Example: "Groups 1-4 ticked"). IDs are step.item; the last group is checked on every pull request.
@@ -53,9 +53,9 @@ need = set(); todo = [len(seen)]
 while todo:
     n = todo.pop(); need.add(n); todo += [a for a in before[n] if a not in need]
 assert need == set(seen), f"steps no later step waits for, so they could be skipped: {sorted(set(seen) - need)}"
-doc = {"$schema": "./implementation-checklist.schema.json", "checklistVersion": map_version(),
-       "title": "Implementation stage — implement one step, pass its checkpoint, then start the next step",
-       "source": "Architecture Map · Implementation stage flowchart",
+doc = {"$schema": "./implementation-flow-checklist.schema.json", "checklistVersion": map_version(),
+       "title": "Implementation flow checklist — implement one step, pass its checkpoint, then start the next step",
+       "source": "Architecture Map · Implementation flow",
        "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again. Steps 1 to 6 run once per project, steps 7 to 18 loop once per feature, step 19 runs once per release; group 20 (everyPullRequest) is checked before every merge.",
        "stepCount": len(seen), "checkpointCount": len(pr) + sum(len(s["checkpoints"]) for g in stages for s in g["steps"]),
        "everyPullRequest": pr, "stages": stages}
@@ -64,7 +64,7 @@ cp = json.loads(json.dumps(base)); del cp["properties"]["where"]
 obj = lambda props, opt=(): {"type": "object", "additionalProperties": False, "required": [k for k in props if k not in opt], "properties": props}
 T = {"$ref": "#/$defs/text"}; CP = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/checkpoint"}}
 step = obj({"step": {"type": "integer", "minimum": 1}, "startsAfter": {"type": "array", "uniqueItems": True, "items": {"type": "integer", "minimum": 1}}, "implement": T, "build": T, "checkpoints": CP})
-schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "implementation-checklist.schema.json", "title": "Implementation stage checklist",
+schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "implementation-flow-checklist.schema.json", "title": "Implementation flow checklist",
           **obj({"$schema": {"type": "string"}, "checklistVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
                  "tailoredFrom": {"description": "Project copies only: the checklistVersion this copy was taken from.", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
                  "feature": {"description": "Project copies only: the feature ID, in the copy made for one feature.", "type": "string", "minLength": 1},
@@ -72,6 +72,6 @@ schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "imp
                  "everyPullRequest": CP, "stages": {"type": "array", "minItems": 1, "items": obj({"stage": {"enum": ["once", "feature", "release"]}, "cadence": T, "repeat": T,
                  "steps": {"type": "array", "minItems": 1, "items": step}})}}, ("tailoredFrom", "feature")),
           "$defs": {"text": {"type": "string", "minLength": 1}, "checkpoint": cp}}
-for name, data in (("implementation-checklist.json", doc), ("implementation-checklist.schema.json", schema)):
+for name, data in (("implementation-flow-checklist.json", doc), ("implementation-flow-checklist.schema.json", schema)):
     with open(os.path.join(KIT, name), "w", encoding="utf-8") as fh: json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
 print(f"{doc['stepCount']} steps · {doc['checkpointCount']} checkpoints · {len(pr)} on every pull request")
