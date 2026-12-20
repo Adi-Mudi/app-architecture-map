@@ -137,11 +137,32 @@ def shell_pages():
             else: out.add(f"{m.group(1)}/{e[0]}")
     return out
 
+def check_flowcharts(pages, only):
+    """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
+    used = collections.Counter()
+    for p in pages:
+        s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
+        block = re.search(r"<!-- flowcharts:start -->(.*?)<!-- flowcharts:end -->", s, re.S)
+        rest = s.replace(block.group(0), "") if block else s
+        if any(len(x) > 900 for x in re.findall(r"<svg\b.*?</svg>", rest, re.S)) or re.search(r'<div class="pill[^"]*"[^>]*>Flow</div>', rest):
+            add("FLOWCHART", "error", rel, "-", "flowchart drawn inside the page; move it to its own file in Workshop/00_flowcharts/")
+        if not block: continue
+        before = re.sub(r"<style\b.*?</style>|<!--.*?-->", "", s[s.index("<section"):block.start()], flags=re.S)
+        if re.search(r"<(?:div|table|ul|svg|iframe)\b", re.sub(r"<(h1|p)\b.*?</\1>", "", before, flags=re.S)):
+            add("FLOWCHART", "error", rel, "-", "a flowchart is not the first thing under the page title and lead")
+        for src in re.findall(r'<iframe class="flow-frame" src="([^"]+)"', block.group(1)):
+            f = os.path.normpath(os.path.join(os.path.dirname(p), src)); used[f] += 1
+            if not os.path.isfile(f): add("FLOWCHART", "error", rel, "-", f"flowchart file missing: {src}")
+    if only: return
+    for f in glob.glob(os.path.join(WS, "00_flowcharts", "**", "*.html"), recursive=True):
+        if used[f] != 1: add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"flowchart file shown on {used[f]} pages, expected 1")
+
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.html"), recursive=True) if not only or os.path.relpath(p, WS).startswith(only + "/"))
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.html"), recursive=True) if not os.path.relpath(p, WS).startswith("00_") and (not only or os.path.relpath(p, WS).startswith(only + "/")))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
+    check_flowcharts(pages, only)
     listed = shell_pages(); files = set(counts)
     if not only:
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
