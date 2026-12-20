@@ -8,6 +8,7 @@ You edit only the HTML pages. This tool reads them and writes the same content a
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_other-repo-tools/checklists/design/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_other-repo-tools/checklists/implementation/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_other-repo-tools/checklists/testing/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py review         -> Workshop/00_other-repo-tools/checklists/review/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_other-repo-tools/checklists/agents/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> Workshop/00_other-repo-tools/work-order.json (where to start: every work-order card)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
@@ -25,6 +26,9 @@ PHASES = {
     "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "05_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
     "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "06_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
     "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "07_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
+    "review":       ("checklist.py", {"PHASE": "review",       "PHASE_DIR": "08_review",       "SHELL_VAR": "REVIEW_SECONDARY"}),
+    "release":      ("checklist.py", {"PHASE": "release",      "PHASE_DIR": "09_release",      "SHELL_VAR": "RELEASE_SECONDARY"}),
+    "maintenance":  ("checklist.py", {"PHASE": "maintenance",  "PHASE_DIR": "10_maintenance",  "SHELL_VAR": "MAINT_SECONDARY"}),
     "workorder":    ("work_order.py", {}),
 }
 arg = sys.argv[1] if len(sys.argv) > 1 else ""

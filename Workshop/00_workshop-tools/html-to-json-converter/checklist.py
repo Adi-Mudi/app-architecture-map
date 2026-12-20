@@ -7,7 +7,9 @@ from work_order import parse as parse_work_order, SCHEMA_DEF as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
 OUT = os.path.join(WS, "00_other-repo-tools", "checklists", PHASE)  # copy-ready project kit
-VERSION = "1.0.0"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from map_version import map_version
+VERSION = map_version()  # root version.js
 
 INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
 def txt(x):
@@ -171,6 +173,7 @@ tpl["properties"]["phase"] = {"const": PHASE}
 tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
 tpl["properties"]["tab"]["properties"]["folder"]["pattern"] = "^Workshop/" + PHASE_DIR + "/[0-9]{2}_[a-z-]+$"
 tpl["$defs"]["subtab"]["properties"]["workOrder"] = WORK_ORDER_DEF
+if PHASE == "overview": tpl["$defs"]["subtab"]["properties"]["levels"]["minItems"] = 0  # Overall Flow holds chart-only pages (reference, 0 checkpoints)
 tpl["$defs"]["subtab"]["properties"]["modelLevels"] = MODEL_LEVELS_DEF
 tpl["$defs"]["example"] = EXAMPLE_DEF
 tpl["$defs"]["subtab"]["properties"]["page"]["pattern"] = "^Workshop/" + PHASE_DIR + "/.+\\.html$"
