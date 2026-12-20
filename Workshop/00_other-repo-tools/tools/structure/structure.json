@@ -1,6 +1,6 @@
 {
   "$schema": "./structure.schema.json",
-  "manifestVersion": "2.5.512",
+  "manifestVersion": "2.5.513",
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Map · Folders",
   "rules": {
@@ -390,8 +390,8 @@
       "kind": "file",
       "stage": "overview",
       "presence": "conditional",
-      "condition": "the code reads its first environment variable",
-      "purpose": "Every environment variable with placeholder values only"
+      "condition": "a shared script or the migration tool reads its first environment variable",
+      "purpose": "Variables of the shared scripts and the migration tool, placeholders only; each app has its own"
     },
     {
       "path": "{toolchain-version-file}",
@@ -1758,6 +1758,14 @@
       "purpose": "Lint rules"
     },
     {
+      "path": "apps/frontend/.env.example",
+      "kind": "file",
+      "stage": "implementation",
+      "presence": "conditional",
+      "condition": "the front end reads its first environment variable",
+      "purpose": "Its variables with placeholders, built from design/backend/settings.json"
+    },
+    {
       "path": "apps/frontend/l10n.yaml",
       "kind": "file",
       "stage": "implementation",
@@ -1984,6 +1992,14 @@
       "presence": "conditional",
       "condition": "apps/backend/{dependency-file} exists",
       "purpose": "Lock file"
+    },
+    {
+      "path": "apps/backend/.env.example",
+      "kind": "file",
+      "stage": "implementation",
+      "presence": "conditional",
+      "condition": "the back end reads its first environment variable",
+      "purpose": "Its variables with placeholders, built from design/backend/settings.json"
     },
     {
       "path": "db/changelog/",
@@ -3023,7 +3039,7 @@
         "├── CODEOWNERS                        # owner per path (or inside the platform folder)",
         "├── AGENTS.md                         # rules for AI coding agents (CLAUDE.md or tool equivalent points here)",
         "├── .editorconfig  .gitattributes  .gitignore",
-        "├── .env.example                      # every variable, placeholder values only",
+        "├── .env.example                      # variables of shared scripts and the migration tool; each app has its own",
         "├── [toolchain-version-file]          # pins SDK / runtime (Example: .fvmrc · .tool-versions)",
         "├── [hooks-config]                    # pre-commit hooks: format, lint, secret scan",
         "├── [workspace-file]                  # optional — lists apps and packages (Example: root pubspec.yaml)",
@@ -3653,7 +3669,7 @@
                 {
                   "id": "10.10",
                   "title": "EVERY RECORD TYPE HAS ONE CENTRAL FILE",
-                  "condition": "The index names 1 master file for each of these types: features, requirements, glossary terms, nodes, arrows, diagrams, contracts, errors, events, vendors, components, icons, text keys, roles and permissions, settings, feature flags, scheduled jobs, metrics and alerts, test cases; a type the project does not use is listed under notUsed with the reason; types missing from both = 0",
+                  "condition": "The index names 1 master file for each of these types: features, requirements, glossary terms, nodes, arrows, diagrams, contracts, errors, events, vendors, components, icons, text keys, roles and permissions, settings, feature flags, scheduled jobs, metrics and alerts, test cases, end-of-life items, retention periods, display formats; a type the project does not use is listed under notUsed with the reason; types missing from both = 0",
                   "citation": "IEEE 828-2012 configuration identification · ISO/IEC 11179-6 registration"
                 },
                 {
@@ -3871,8 +3887,8 @@
                 },
                 {
                   "id": "16.2",
-                  "title": "SAME FILE IN TWO PLACES",
-                  "condition": "0 documents or configs exist at 2 paths (checked by file-name search)",
+                  "title": "SAME CONTENT IN TWO PLACES",
+                  "condition": "A script compares the content of all documents and config files: 2 hand-edited files with the same content = 0; the same name with other content is allowed (Example: README.md and the dependency manifest of each app); settings equal in 2 or more apps are 1 shared file that each app includes; files built from a master file, third-party code and licence texts are not counted",
                   "citation": "IEEE 828-2012 configuration identification"
                 },
                 {
@@ -4912,7 +4928,7 @@
                 {
                   "id": "4.4",
                   "title": "FRONT END DESIGN FILES",
-                  "condition": "design/frontend/ holds inputs, personas, IA, content style, components, patterns, front end architecture, accessibility, performance and evaluation plan files, one each",
+                  "condition": "design/frontend/ holds inputs, personas, IA, content style, display formats, components, patterns, front end architecture, accessibility, performance and evaluation plan files, one each",
                   "citation": "ISO 9241-210 · IEEE 1016-2009"
                 },
                 {
@@ -5285,7 +5301,7 @@
         "├── web/                                     # index.html · manifest.json · robots.txt · sitemap.xml",
         "│   └── .well-known/assetlinks.json          # Android App Links (or served by the web host)",
         "├── store/                                   # store listing text per locale (see Release)",
-        "└── pubspec.yaml  pubspec.lock  analysis_options.yaml  l10n.yaml",
+        "└── pubspec.yaml  pubspec.lock  analysis_options.yaml  l10n.yaml  .env.example",
         "",
         "apps/backend/                                # framework selected by ADR",
         "├── src/",
@@ -5601,7 +5617,7 @@
                 {
                   "id": "6.4",
                   "title": "SETTINGS COME FROM ENVIRONMENT VARIABLES ONLY",
-                  "condition": "src/shared/config/ reads every setting from environment variables once at startup and fails start-up on a missing required variable. No URL, secret or database string in source code. .env.example lists every variable",
+                  "condition": "src/shared/config/ reads every setting from environment variables once at startup and fails start-up on a missing required variable. No URL, secret or database string in source code. apps/backend/.env.example lists every variable the back end reads",
                   "citation": "Twelve-Factor App III"
                 },
                 {
@@ -5897,7 +5913,7 @@
                 {
                   "id": "13.1",
                   "title": "ONLY EXAMPLE ENV FILES",
-                  "condition": "config/env/ holds *.example files with names and placeholders; 0 real values committed",
+                  "condition": "config/env/ holds *.example files with names and placeholders, each built from design/backend/settings.json; 0 real values committed",
                   "citation": "Twelve-Factor App III · OWASP Secrets Management Cheat Sheet"
                 },
                 {
