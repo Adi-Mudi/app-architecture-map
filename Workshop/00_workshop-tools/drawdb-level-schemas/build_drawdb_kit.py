@@ -10,7 +10,9 @@ OUT = os.path.join(WS, "00_other-repo-tools", "drawdb")
 SRC = json.load(open(os.path.join(HERE, "drawdb-source.json"), encoding="utf-8"))
 ENGINES = SRC["engines"]                     # mysql · postgresql · sqlite · transactsql · oraclesql · mariadb
 TYPES = SRC["types"]
-VER = "1.0.0"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from map_version import map_version
+VER = map_version()  # root version.js
 os.makedirs(os.path.join(OUT, "examples"), exist_ok=True)
 
 # ---------------------------------------------------------------- domains (Logical 6.4) and engine types per domain
