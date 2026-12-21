@@ -119,13 +119,13 @@ card("Workshop/05_design/01_overview/01_design-overview.html", "phase", "Where t
 
 IM = "Workshop/06_implementation/01_overview/01_phase-map.html"
 card(IM, "phase", "Where to start — Implementation work order", "Design Gate exit ticked and Requirements › Documentation › Handoff exit ticked",
-     [T("implementation", "Overview", "Once per project; 6 start points before the Stack, every other point before the first feature"), T("implementation", "Stack", ONCE, "The 6 start points of the Overview Gate ticked, build plan signed last"), T("implementation", "Foundation", ONCE),
-      T("implementation", "Source & Branching", "Once per project, before the first feature pull request"),
+     [T("implementation", "Overview", "Once per project; 6 start points before the Stack, every other point before the first feature"), T("implementation", "Stack", ONCE, "The 6 start points of the Overview Gate ticked, build plan signed last"),
+      T("implementation", "Source & Branching", "Once per project, before the first code is pushed"), T("implementation", "Foundation", ONCE),
       T("implementation", "Coding Standards & Review", "Set once; applied on every pull request"),
       P("implementation", "Build Order", "Agent Tasks", FEAT, "Step 1, step 5 and step 11 exits ticked and the feature's Handoff Checklist approved", work="Build Order › Agent Tasks"),
       T("implementation", "Contract Build", FEAT), T("implementation", "DB Build", FEAT, "Contract Build › Level 4 exit ticked"), T("implementation", "BE Build", FEAT),
       T("implementation", "FE Build", FEAT, "Step 9 exit ticked, or step 7 exit ticked when the front end runs on the mock"),
-      T("implementation", "Secure Build & Supply Chain", "Set once; runs on every build", "Step 3 exit ticked (first pipeline exists)"),
+      T("implementation", "Secure Build & Supply Chain", "Set once; runs on every build", "Step 5 exit ticked"),
       T("implementation", "Contract Verification", FEAT, "Step 7 and step 10 exits ticked for the feature"),
       P("implementation", "Build Order", "Per-feature Checklist", FEAT, "Step 12 exit ticked", work="Build Order › Per-feature Checklist"),
       T("implementation", "Build Gate", "Definition of Done once per feature; exit gate once per release", "Step 13 exit ticked")])
@@ -274,8 +274,8 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
         if t["label"] == "Overview": entry = {"implementation": "Design Gate exit ticked", "testing": "Implementation Exit Gate ticked for the release scope", "review": "Testing Gate exit ticked", "release": "Review Gate exit ticked", "maintenance": "Release Gate exit ticked"}[phase]
         if t["label"] == "Feature Spec": entry = "Design Gate exit ticked and Documentation › Traceability exit ticked"
         if phase == "implementation" and cad == FEAT and t["label"] not in ("Build Order",): entry = "Build Order › Agent Tasks exit ticked for the feature"
-        if phase == "implementation": entry = {"Stack": "The 6 start points of the Overview Gate ticked, build plan signed last", "Foundation": "Stack Lock ticked", "Source & Branching": "Walking Skeleton & Foundation Lock ticked",
-            "Coding Standards & Review": "Source Lock ticked", "Secure Build & Supply Chain": "Walking Skeleton & Foundation Lock ticked (first pipeline exists)",
+        if phase == "implementation": entry = {"Stack": "The 6 start points of the Overview Gate ticked, build plan signed last", "Source & Branching": "Stack Lock ticked", "Foundation": "Source Lock ticked",
+            "Coding Standards & Review": "Walking Skeleton & Foundation Lock ticked", "Secure Build & Supply Chain": "Code Quality Gate ticked",
             "Build Order": "Overview Gate, Source Lock, Code Quality Gate, Supply Chain Lock and AI build gate ticked",
             "FE Build": "BE Build exit ticked for the feature, or Contract Build exit ticked when the front end runs on the mock"}.get(t["label"], entry)
         if t["label"] == "Contract Verification": entry = "FE Build exit ticked for the feature"
