@@ -44,6 +44,7 @@ def main():
     for f, s in pairs:
         d, schema = load(f), load(s)
         if d is None or schema is None: continue
+        if "outputRule" not in d and not f.endswith("engine-types.json"): findings.append(f"{os.path.relpath(f, ROOT)}: outputRule missing")
         for e in V(schema, format_checker=V.FORMAT_CHECKER).iter_errors(d):
             findings.append(f"{os.path.relpath(f, ROOT)} {e.json_path}: {e.message[:200]}")
     for x in sorted(set(findings)): print(x)
