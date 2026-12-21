@@ -13,8 +13,10 @@ tools/
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
 ├── master-files/             schemas for the project's own files: record (header of every document) · build-plan · feature-order ·
-│                             stack-register (also the lock record) · decision-matrix · master-index · nodes · arrows · diagrams · icons ·
+│                             stack-register (also the lock record) · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons ·
 │                             contracts · end-of-life · formats · retention-and-erasure .schema.json
+├── templates/                copy and fill: audit-result · decision · build-plan · feature-order · stack-register · decision-matrix
+│                             .template.json, each with its schema and size limits in master-files/
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
     ├── agents/               9 tab files
@@ -43,6 +45,8 @@ While building, follow `implementation-flow-checklist.json`: implement one step 
 **Output format:** every record a project writes is a `.json` file. The rule stands in every checklist (`outputRule`) and the schemas hold it as a fixed text. A record named without a file type means `.json`. Evidence that names a Markdown record is refused; Markdown is only for platform files (README, CHANGELOG, agent rule files and the like).
 
 **No extra documents:** write only the records a checkpoint names. Every other checkpoint is answered in the checklist itself: status plus one line of evidence, 300 characters at most (the schemas refuse longer text).
+
+**Audits:** copy `templates/audit-result.template.json` to `docs/reviews/[gate]/audit-result.json`. One file per step, at most 2 rounds, no other report. After round 2 only Critical and Major findings are fixed; Minor findings become issues.
 
 In the project:
 
