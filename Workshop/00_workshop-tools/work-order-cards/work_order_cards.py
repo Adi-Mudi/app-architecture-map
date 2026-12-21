@@ -122,11 +122,11 @@ card(IM, "phase", "Where to start — Implementation work order", "Design Gate e
      [T("implementation", "Overview", "Once per project; 6 start points before the Stack, every other point before the first feature"), T("implementation", "Stack", ONCE, "The 6 start points of the Overview Gate ticked, build plan signed last"),
       T("implementation", "Source & Branching", "Once per project, before the first code is pushed"), T("implementation", "Foundation", ONCE),
       T("implementation", "Coding Standards & Review", "Set once; applied on every pull request"),
-      P("implementation", "Build Order", "Agent Tasks", FEAT, "Step 1, step 5 and step 11 exits ticked and the feature's Handoff Checklist approved", work="Build Order › Agent Tasks"),
-      T("implementation", "Contract Build", FEAT), T("implementation", "DB Build", FEAT, "Contract Build › Level 4 exit ticked"), T("implementation", "BE Build", FEAT),
-      T("implementation", "FE Build", FEAT, "Step 9 exit ticked, or step 7 exit ticked when the front end runs on the mock"),
       T("implementation", "Secure Build & Supply Chain", "Set once; runs on every build", "Step 5 exit ticked"),
-      T("implementation", "Contract Verification", FEAT, "Step 7 and step 10 exits ticked for the feature"),
+      P("implementation", "Build Order", "Agent Tasks", FEAT, "Step 1, step 5 and step 6 exits ticked and the feature's Handoff Checklist approved", work="Build Order › Agent Tasks"),
+      T("implementation", "Contract Build", FEAT), T("implementation", "DB Build", FEAT, "Contract Build › Level 4 exit ticked"), T("implementation", "BE Build", FEAT),
+      T("implementation", "FE Build", FEAT, "Step 10 exit ticked, or step 8 exit ticked when the front end runs on the mock"),
+      T("implementation", "Contract Verification", FEAT, "Step 8 and step 11 exits ticked for the feature"),
       P("implementation", "Build Order", "Per-feature Checklist", FEAT, "Step 12 exit ticked", work="Build Order › Per-feature Checklist"),
       T("implementation", "Build Gate", "Definition of Done once per feature; exit gate once per release", "Step 13 exit ticked")])
 
