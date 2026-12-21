@@ -3,7 +3,7 @@
 **New project:** copy this one `tools/` folder into the project's root. Nothing to rename.
 **Project that already has `tools/`:** delete the old folder and copy this one in. Filled results and any files of your own inside the old folder go with it, so move out what you want to keep first.
 
-Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Never edit this folder inside a project.
+Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Inside a project, change only two things: `structure/structure.json` (the real folder names) and the answers in the checklists (status, evidence, reason).
 
 ```
 tools/
@@ -29,7 +29,7 @@ tools/
     └── maintenance/          11 tab files
 ```
 
-This folder is complete on its own: the checklists hold checkpoints only, no links. Only `work-order.json` names files, all inside this folder.
+This folder is complete on its own: the checklists hold checkpoints only, no links. Only `work-order.json` points to files of this folder; the checklists name the records and folders of your project. A template passes the schema of the same name in `master-files/`.
 
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
 
