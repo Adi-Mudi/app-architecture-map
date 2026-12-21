@@ -103,7 +103,7 @@ Workshop/04_requirements/   (one folder per secondary tab · one file per subtab
 ├── 07_test-plan/           01_test-plan
 ├── 08_feature-spec/        01_overview · 02_functional · 03_requirement-rules · 04_impact-and-launch · 05_review-and-approval
 ├── 09_handoff-checklist/   01_handoff-checklist
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,528 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,530 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
@@ -173,7 +173,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,872 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,873 checkpoints, built from the HTML)
 ```
 
 - `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | stage | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
@@ -395,5 +395,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Third independent check, Kimi Code (2026-12-21) | ✅ v2.5.555 | 25 findings, the proven ones fixed: environments with the foundation, pipeline security before feature tasks in the work order, stricter record schemas; 0 removed or renumbered | v2.5.555 |
 | Round 2 of the third check (2026-12-21) | ✅ v2.5.557 | Kimi Code and OpenCode confirmed the fixes; 3 leftovers of the old order corrected, 4 schemas stricter; 0 removed or renumbered | v2.5.557 |
 | Copied code (user request 2026-12-21) | ✅ v2.5.558 | `docs/build/shared-code.json` built from the code, search before writing, clone scan over the whole repository, same job under two names compared before each release; 5 checkpoints and 1 schema added, 2 checks added to the implementation flow; 0 removed or renumbered | v2.5.558 |
+| Feature followed end to end (user request 2026-12-21) | ✅ v2.5.559 | the links between idea, spec, issue, contract, pull request, tests, acceptance and release are checked by script and block the merge; 3 checkpoints added, 1 check added to the implementation flow; 0 removed or renumbered | v2.5.559 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (111 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
