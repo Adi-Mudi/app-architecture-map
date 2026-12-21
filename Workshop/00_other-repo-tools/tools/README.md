@@ -42,6 +42,8 @@ While building, follow `implementation-flow-checklist.json`: implement one step 
 
 **Output format:** every record a project writes is a `.json` file. The rule stands in every checklist (`outputRule`) and the schemas hold it as a fixed text. A record named without a file type means `.json`. Evidence that names a Markdown record is refused; Markdown is only for platform files (README, CHANGELOG, agent rule files and the like).
 
+**No extra documents:** write only the records a checkpoint names. Every other checkpoint is answered in the checklist itself: status plus one line of evidence, 300 characters at most (the schemas refuse longer text).
+
 In the project:
 
 1. Copy the folder in, then pin the map version: set `tailoredFrom` to the copied `checklistVersion`.

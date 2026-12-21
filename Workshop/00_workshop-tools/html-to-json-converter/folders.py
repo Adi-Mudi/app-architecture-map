@@ -191,7 +191,7 @@ import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit
-from output_rule import OUTPUT_RULE
+from output_rule import OUTPUT_RULE, RULE_SCHEMA
 manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": map_version(),
@@ -217,6 +217,10 @@ manifest = {
 }
 with open(OUT, "w") as f:
     json.dump(to_kit(manifest), f, indent=2, ensure_ascii=False); f.write("\n")
+SCHEMA = os.path.join(os.path.dirname(OUT), "structure.schema.json")  # the rule text in the schema follows output_rule.py
+with open(SCHEMA, encoding="utf-8") as f: sch = json.load(f)
+sch["properties"]["outputRule"] = RULE_SCHEMA
+with open(SCHEMA, "w", encoding="utf-8") as f: json.dump(sch, f, indent=2, ensure_ascii=False); f.write("\n")
 from collections import Counter
 print(len(entries), "entries ·", len(tabs), "tabs ·", len(cps), "checkpoints · without citation:", nocite)
 print(len(entries), "entries"); print(Counter(e["stage"] for e in entries)); print(Counter(e["presence"] for e in entries))
