@@ -29,7 +29,7 @@ tools/
     └── maintenance/          11 tab files
 ```
 
-This folder is complete on its own: the checklists hold checkpoints only, no links. Only `work-order.json` points to files of this folder; the checklists name the records and folders of your project. A template passes the schema of the same name in `master-files/`.
+This folder is complete on its own: the checklists hold complete checkpoints, no web links. They name the records and folders of your project and the schemas, templates and scripts of this folder. A template passes the schema of the same name in `master-files/`.
 
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
 
@@ -53,7 +53,7 @@ In the project:
 1. Copy the folder in, then pin the map version: set `tailoredFrom` to the copied `checklistVersion`.
    `checklistVersion` is the Architecture Map version (Example: 2.5.485); kits copied before 2.5.485 all say 1.0.0, so compare their checkpoints instead.
 2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
-3. Validate every file on every pull request: a checklist against the schema in its folder, a record against the schema of its name in `master-files/`; a phase gate passes with 0 `open` and 0 `fail`.
+3. Validate every file on every pull request: a checklist against the schema in its folder, a record against the schema of its name in `master-files/`, or against `master-files/record.schema.json` when it has no schema of its own; a phase gate passes with 0 `open` and 0 `fail`.
 
 4. Write the project's master files to match the schemas in `master-files/`: `docs/planning/master-index.json`, `design/architecture/nodes.json`, `design/architecture/arrows.json`, `design/architecture/diagrams.json`, `design/frontend/icons.json`. A schema checks one file at a time; unique IDs and links between files are checked by the project's own pipeline script (Implementation › Foundation › Pipeline & Environments 3.16).
 
