@@ -12,7 +12,9 @@ tools/
 ├── structure/                folder standard: structure.json + structure.schema.json
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
-├── master-files/             schemas for the project's own master files: master-index · nodes · arrows · diagrams · icons .schema.json
+├── master-files/             schemas for the project's own files: record (header of every document) · build-plan · feature-order ·
+│                             stack-register (also the lock record) · decision-matrix · master-index · nodes · arrows · diagrams · icons ·
+│                             contracts · end-of-life · formats · retention-and-erasure .schema.json
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
     ├── agents/               9 tab files
@@ -37,6 +39,8 @@ While building, follow `implementation-flow-checklist.json`: implement one step 
 - `everyPullRequest` (group 20) is checked before every merge.
 - Keep one filled copy for the project and one per feature (set `feature` to its ID) in that feature's evidence folder.
 - Every checkpoint is complete in this file: ID, title, pass condition, standard.
+
+**Output format:** every record a project writes is a `.json` file. The rule stands in every checklist (`outputRule`) and the schemas hold it as a fixed text. A record named without a file type means `.json`. Evidence that names a Markdown record is refused; Markdown is only for platform files (README, CHANGELOG, agent rule files and the like).
 
 In the project:
 
