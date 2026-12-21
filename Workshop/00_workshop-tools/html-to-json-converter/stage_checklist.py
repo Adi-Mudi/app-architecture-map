@@ -8,7 +8,7 @@ import os, re, json, html, sys, glob, hashlib
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(WS, "00_workshop-tools"))
 from map_version import map_version
-from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE
+from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE, MAX_ANSWER
 from kit_ref import place
 KIT = os.path.join(WS, "00_other-repo-tools", "tools")
 CHART = "Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
@@ -70,6 +70,7 @@ order = [c["id"] for g in stages for s in g["steps"] for c in s["checkpoints"]] 
 assert order == sorted(order, key=lambda i: [int(x) for x in i.split(".")]) and order[0] == "1.1", "IDs are not in document order"
 base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))["$defs"]["checkpoint"]
 cp = json.loads(json.dumps(base)); del cp["properties"]["where"]; cp["properties"]["evidence"]["pattern"] = EVIDENCE
+for k in ("evidence", "reason"): cp["properties"][k]["maxLength"] = MAX_ANSWER
 obj = lambda props, opt=(): {"type": "object", "additionalProperties": False, "required": [k for k in props if k not in opt], "properties": props}
 T = {"$ref": "#/$defs/text"}; CP = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/checkpoint"}}
 step = obj({"step": {"type": "integer", "minimum": 1}, "startsAfter": {"type": "array", "uniqueItems": True, "items": {"type": "integer", "minimum": 1}}, "implement": T, "build": T, "checkpoints": CP})
