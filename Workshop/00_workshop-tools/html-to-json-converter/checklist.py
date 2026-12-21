@@ -10,7 +10,7 @@ OUT = os.path.join(WS, "00_other-repo-tools", "tools", "checklists", PHASE)  # c
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit, SUBTAB
-from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE
+from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE, MAX_ANSWER
 VERSION = map_version()  # root version.js
 
 INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
@@ -174,6 +174,7 @@ tpl["title"] = f"{PHASE.capitalize()} checklist (one {PHASE.capitalize()} tab)"
 tpl["properties"]["phase"] = {"const": PHASE}
 tpl["properties"]["outputRule"] = RULE_SCHEMA; tpl["required"].append("outputRule")
 tpl["$defs"]["checkpoint"]["properties"]["evidence"]["pattern"] = EVIDENCE
+for k in ("evidence", "reason"): tpl["$defs"]["checkpoint"]["properties"][k]["maxLength"] = MAX_ANSWER
 tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
 tpl["$defs"]["subtab"]["properties"]["workOrder"] = WORK_ORDER_DEF
 if PHASE == "overview": tpl["$defs"]["subtab"]["properties"]["levels"]["minItems"] = 0  # Overall Flow holds chart-only pages (reference, 0 checkpoints)
