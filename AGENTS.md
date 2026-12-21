@@ -47,7 +47,7 @@ layout.html                        ← shell: primary + secondary + iframe (only
 version.js                         ← single version source (rule 2)
 flowcharts.js                      ← shows each flowchart file at its full height (rule 10)
 Workshop/
-├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + master-files/ (14 hand-kept schemas: record · build-plan · feature-order · stack-register · decision-matrix · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats) + work-order.json + implementation-flow-checklist.json, v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart)
+├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + templates/ (6 templates to copy and fill) + master-files/ (16 hand-kept schemas: record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats) + work-order.json + implementation-flow-checklist.json, v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart)
 ├── 00_flowcharts/              (one file per flowchart, same path as its page; shown at the top of that page, rule 10)
 ├── 00_workshop-tools/          (used ONLY in this repository)
 │   ├── work-order-cards/          (writes the "Where to start" work-order card on every start page; v2.5.461)
@@ -76,7 +76,7 @@ Workshop/03_agents/   (one folder per secondary tab · one file per subtab; 9 ta
 ├── 05_prompting-context/ 01_prompting-context · 06_reviewing-ai-output/ 01_reviewing-ai-output
 ├── 07_mistakes-guards/ 01_mistake-register · 02_guards-configuration · 03_guard-tests · 04_guards-gate · 08_agents-per-phase/ 01_agents-per-phase
 ├── 09_agents-lock/ 01_ai-build-gate · 02_agents-lock
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (517 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (519 checkpoints, built from the HTML)
 
 Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_design-overview
@@ -129,7 +129,7 @@ Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZ
 ├── 05_merge-approval/       01_approval-evidence · 02_bypasses-emergency
 ├── 06_configuration-audit/  01_functional-audit · 02_physical-audit
 └── 07_review-gate/          01_review-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 477 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 478 checkpoints, built from the HTML)
 
 Workshop/09_release/   (one folder per secondary tab · one file per subtab; FROZEN 11 tabs / 22 subtabs, user-approved 2026-12-20)
 ├── 01_overview/              01_phase-map-boundary · 02_entry-inputs · 03_roles-records-standards
@@ -388,5 +388,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Stack starts after 6 points (user rule 2026-12-21) | ✅ v2.5.548 | Implementation Overview: 6 start points open the Stack, the whole gate closes before the first feature; pages, work-order cards, flowcharts and the kit say the same; 2 checkpoints added, 2 retitled; flow checklist 111 checkpoints | v2.5.548 |
 | No extra documents (user rule 2026-12-21) | ✅ v2.5.549 | fixed output rule in every checklist: only named records are written, every other point = status + 1 line of proof ≤ 300 characters (schema limit); Implementation Overview writes 4 files; no standards register file in projects; 3 checkpoints added, 3 retitled | v2.5.549 |
 | Source rules before Foundation (user rule 2026-12-21) | ✅ v2.5.550 | work order after the stack: Source & Branching → Foundation → Coding Standards & Review → Secure Build, the same in the implementation flow, the work-order cards and the overall flow charts; flow steps 3 and 4 swapped; tab order unchanged | v2.5.550 |
+| Templates and audit limit (user rule 2026-12-21) | ✅ v2.5.551 | `tools/templates/` with 6 templates, each checked by its schema in `tools/master-files/`; 1 short audit result per step in docs/reviews/[gate]/, at most 2 rounds, Minor findings become issues; decision record 1 page; 6 checkpoints and 2 schemas added | v2.5.551 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (111 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
