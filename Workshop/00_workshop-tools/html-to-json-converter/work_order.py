@@ -6,6 +6,7 @@ Card format (reference card on top of an overview or first subtab page): ETVX en
 import os, re, sys, json, html
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from kit_ref import to_kit, FILE, SUBTAB, START
+from output_rule import OUTPUT_RULE, RULE_SCHEMA
 
 _INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
 def _txt(x): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", _INLINE.sub("", x)))).strip()
@@ -77,13 +78,13 @@ if __name__ == "__main__":
             if s["page"]: assert os.path.exists(os.path.join(ROOT, s["page"])), s["page"]
     kit = os.path.join(WS, "00_other-repo-tools", "tools")
     doc = {"$schema": "./work-order.schema.json", "title": "Where to start — work order of the Architecture Map",
-           "source": "Architecture Map · work order",
+           "source": "Architecture Map · work order", "outputRule": OUTPUT_RULE,
            "startHere": cards[0]["startHere"] if cards else "", "cardCount": len(cards),
            "stepCount": sum(len(c["steps"]) for c in cards), "cards": cards}
     schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "work-order.schema.json",
               "title": "Work order of the Architecture Map", "type": "object", "additionalProperties": False,
-              "required": ["$schema", "title", "source", "startHere", "cardCount", "stepCount", "cards"],
-              "properties": {"$schema": {"type": "string"}, "title": {"type": "string"}, "source": {"type": "string"},
+              "required": ["$schema", "title", "source", "outputRule", "startHere", "cardCount", "stepCount", "cards"],
+              "properties": {"$schema": {"type": "string"}, "title": {"type": "string"}, "source": {"type": "string"}, "outputRule": RULE_SCHEMA,
                              "startHere": START, "cardCount": {"type": "integer"}, "stepCount": {"type": "integer"},
                              "cards": SCHEMA_DEF}}
     with open(os.path.join(kit, "work-order.json"), "w", encoding="utf-8") as fh: json.dump(to_kit(doc, links=True), fh, indent=2, ensure_ascii=False); fh.write("\n")
