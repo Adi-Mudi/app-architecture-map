@@ -14,12 +14,12 @@ KIT = os.path.join(WS, "00_other-repo-tools", "tools")
 CHART = "Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
 text = open(os.path.join(WS, "..", CHART), encoding="utf-8").read()
 known = {}
-for f in sorted(glob.glob(os.path.join(KIT, "checklists", "implementation", "[0-9]*.json"))):
+for f in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json"))):
     d = json.load(open(f, encoding="utf-8"))
     for s in d["subtabs"]:
         for lv in s["levels"]:
             for g in lv["groups"]:
-                for c in g["checkpoints"]: known["checklists/implementation/" + os.path.basename(f), s["subtab"], c["id"]] = c
+                for c in g["checkpoints"]: known[f"checklists/{os.path.basename(os.path.dirname(f))}/" + os.path.basename(f), s["subtab"], c["id"]] = c
 norm = lambda x: re.sub(r"\s+", " ", x).replace("’", "'").upper().strip()
 
 LINE = re.compile(r'<g data-check="([^"]+)"(?: data-title="([^"]*)")?(?: data-condition="([^"]*)")?(?: data-seen="([0-9a-f]{12})")?><text[^>]*>(.*?)</text>')
