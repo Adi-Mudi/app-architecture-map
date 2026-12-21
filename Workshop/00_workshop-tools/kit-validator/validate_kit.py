@@ -40,11 +40,14 @@ def main():
              for p in (("work-order",), ("structure", "structure"), ("drawdb", "engine-types"), ("implementation-flow-checklist",))]
     lists = sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))
     pairs += [(f, os.path.join(os.path.dirname(f), "checklist.schema.json")) for f in lists]
+    tpl = sorted(glob.glob(os.path.join(KIT, "templates", "*.template.json")))
+    pairs += [(f, os.path.join(KIT, "master-files", os.path.basename(f).replace(".template.", ".schema."))) for f in tpl]
+    if not tpl: findings.append("kit has no templates")
     if not schemas or not lists: findings.append("kit is empty: no schema or no checklist found")
     for f, s in pairs:
         d, schema = load(f), load(s)
         if d is None or schema is None: continue
-        if "outputRule" not in d and not f.endswith("engine-types.json"): findings.append(f"{os.path.relpath(f, ROOT)}: outputRule missing")
+        if "outputRule" not in d and not f.endswith(("engine-types.json", ".template.json")): findings.append(f"{os.path.relpath(f, ROOT)}: outputRule missing")
         for e in V(schema, format_checker=V.FORMAT_CHECKER).iter_errors(d):
             findings.append(f"{os.path.relpath(f, ROOT)} {e.json_path}: {e.message[:200]}")
     for x in sorted(set(findings)): print(x)
