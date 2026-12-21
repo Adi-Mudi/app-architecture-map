@@ -10,6 +10,7 @@ OUT = os.path.join(WS, "00_other-repo-tools", "tools", "checklists", PHASE)  # c
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit, SUBTAB
+from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE
 VERSION = map_version()  # root version.js
 
 INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
@@ -161,7 +162,7 @@ for ti, tab in enumerate(TABS, 1):
                     if re.search(r"[a-z]", tc): report["titles with lower-case letters"] += 1
                     if not c["citation"]: report["checkpoints without a citation"] += 1
     slug = os.path.basename(tab["dir"])
-    doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "phase": PHASE,
+    doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "outputRule": OUTPUT_RULE, "phase": PHASE,
            "tab": {"order": ti, "id": tab["id"], "label": tab["label"]},
            "source": f"Architecture Map · {PHASE.capitalize()} › {tab['label']}",
            "checkpointCount": tab_n, "subtabs": subtabs}
@@ -171,6 +172,8 @@ for ti, tab in enumerate(TABS, 1):
 tpl = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))
 tpl["title"] = f"{PHASE.capitalize()} checklist (one {PHASE.capitalize()} tab)"
 tpl["properties"]["phase"] = {"const": PHASE}
+tpl["properties"]["outputRule"] = RULE_SCHEMA; tpl["required"].append("outputRule")
+tpl["$defs"]["checkpoint"]["properties"]["evidence"]["pattern"] = EVIDENCE
 tpl["properties"]["tab"]["properties"]["order"]["maximum"] = len(TABS)
 tpl["$defs"]["subtab"]["properties"]["workOrder"] = WORK_ORDER_DEF
 if PHASE == "overview": tpl["$defs"]["subtab"]["properties"]["levels"]["minItems"] = 0  # Overall Flow holds chart-only pages (reference, 0 checkpoints)
