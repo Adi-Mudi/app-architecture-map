@@ -47,7 +47,7 @@ layout.html                        ← shell: primary + secondary + iframe (only
 version.js                         ← single version source (rule 2)
 flowcharts.js                      ← shows each flowchart file at its full height (rule 10)
 Workshop/
-├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + templates/ (6 templates to copy and fill) + master-files/ (22 hand-kept schemas: sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats) + work-order.json + implementation-flow-checklist.json, v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart)
+├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + templates/ (6 templates to copy and fill) + master-files/ (23 hand-kept schemas: shared-code · sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats) + work-order.json + implementation-flow-checklist.json, v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart)
 ├── 00_flowcharts/              (one file per flowchart, same path as its page; shown at the top of that page, rule 10)
 ├── 00_workshop-tools/          (used ONLY in this repository)
 │   ├── work-order-cards/          (writes the "Where to start" work-order card on every start page; v2.5.461)
@@ -129,7 +129,7 @@ Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZ
 ├── 05_merge-approval/       01_approval-evidence · 02_bypasses-emergency
 ├── 06_configuration-audit/  01_functional-audit · 02_physical-audit
 └── 07_review-gate/          01_review-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 478 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 479 checkpoints, built from the HTML)
 
 Workshop/09_release/   (one folder per secondary tab · one file per subtab; FROZEN 11 tabs / 22 subtabs, user-approved 2026-12-20)
 ├── 01_overview/              01_phase-map-boundary · 02_entry-inputs · 03_roles-records-standards
@@ -173,7 +173,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,868 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,872 checkpoints, built from the HTML)
 ```
 
 - `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | stage | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
@@ -394,5 +394,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Independent check round 2 (2026-12-21) | ✅ v2.5.554 | every accepted finding of v2.5.553 confirmed as fixed by 2 OpenCode auditors; 2 small wording fixes; 0 removed or renumbered | v2.5.554 |
 | Third independent check, Kimi Code (2026-12-21) | ✅ v2.5.555 | 25 findings, the proven ones fixed: environments with the foundation, pipeline security before feature tasks in the work order, stricter record schemas; 0 removed or renumbered | v2.5.555 |
 | Round 2 of the third check (2026-12-21) | ✅ v2.5.557 | Kimi Code and OpenCode confirmed the fixes; 3 leftovers of the old order corrected, 4 schemas stricter; 0 removed or renumbered | v2.5.557 |
+| Copied code (user request 2026-12-21) | ✅ v2.5.558 | `docs/build/shared-code.json` built from the code, search before writing, clone scan over the whole repository, same job under two names compared before each release; 5 checkpoints and 1 schema added, 2 checks added to the implementation flow; 0 removed or renumbered | v2.5.558 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (111 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
