@@ -191,9 +191,11 @@ import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit
+from output_rule import OUTPUT_RULE
 manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": map_version(),
+  "outputRule": OUTPUT_RULE,
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Map · Folders",
   "rules": {
