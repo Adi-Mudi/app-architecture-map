@@ -8,6 +8,7 @@ import os, re, json, html, sys, glob, hashlib
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(WS, "00_workshop-tools"))
 from map_version import map_version
+from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE
 from kit_ref import place
 KIT = os.path.join(WS, "00_other-repo-tools", "tools")
 CHART = "Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
@@ -57,7 +58,7 @@ need = set(); todo = [len(seen)]
 while todo:
     n = todo.pop(); need.add(n); todo += [a for a in before[n] if a not in need]
 assert need == set(seen), f"steps no later step waits for, so they could be skipped: {sorted(set(seen) - need)}"
-doc = {"$schema": "./implementation-flow-checklist.schema.json", "checklistVersion": map_version(),
+doc = {"$schema": "./implementation-flow-checklist.schema.json", "checklistVersion": map_version(), "outputRule": OUTPUT_RULE,
        "title": "Implementation flow checklist — implement one step, pass its checkpoint, then start the next step",
        "source": "Architecture Map · Implementation flow",
        "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again. Steps 1 to 6 run once per project, steps 7 to 18 loop once per feature, step 19 runs once per release; group 20 (everyPullRequest) is checked before every merge.",
@@ -68,12 +69,13 @@ doc = {"$schema": "./implementation-flow-checklist.schema.json", "checklistVersi
 order = [c["id"] for g in stages for s in g["steps"] for c in s["checkpoints"]] + [c["id"] for c in pr]
 assert order == sorted(order, key=lambda i: [int(x) for x in i.split(".")]) and order[0] == "1.1", "IDs are not in document order"
 base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))["$defs"]["checkpoint"]
-cp = json.loads(json.dumps(base)); del cp["properties"]["where"]
+cp = json.loads(json.dumps(base)); del cp["properties"]["where"]; cp["properties"]["evidence"]["pattern"] = EVIDENCE
 obj = lambda props, opt=(): {"type": "object", "additionalProperties": False, "required": [k for k in props if k not in opt], "properties": props}
 T = {"$ref": "#/$defs/text"}; CP = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/checkpoint"}}
 step = obj({"step": {"type": "integer", "minimum": 1}, "startsAfter": {"type": "array", "uniqueItems": True, "items": {"type": "integer", "minimum": 1}}, "implement": T, "build": T, "checkpoints": CP})
 schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "implementation-flow-checklist.schema.json", "title": "Implementation flow checklist",
           **obj({"$schema": {"type": "string"}, "checklistVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+                 "outputRule": RULE_SCHEMA,
                  "tailoredFrom": {"description": "Project copies only: the checklistVersion this copy was taken from.", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
                  "feature": {"description": "Project copies only: the feature ID, in the copy made for one feature.", "type": "string", "minLength": 1},
                  "title": T, "source": T, "rule": T, "stepCount": {"type": "integer", "minimum": 1}, "checkpointCount": {"type": "integer", "minimum": 1},

@@ -18,6 +18,7 @@ Rules (id · severity · what it checks):
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
   SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
+  RECORD-FORMAT  error    a record in docs/, design/, contracts/ or observability/ is named with its file type (Example: docs/build/build-plan.json)
   KIT-PATH       error    the copy-ready tools/ folder never names this repository, and every file + subtab + ID reference exists inside it
   FOLDER-PATH    error    every folder path named in a checkpoint, at every depth, is in the strict folder lists (Folders tab)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
@@ -176,6 +177,8 @@ def check_folder_paths(pages):
     RX = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")/(?:[\w.\[\]*\-]+/)*)")
     exact = {e["path"] for e in E if "{" not in e["path"] and "[" not in e["path"]}
     RXB = re.compile(r"(?<![\w/.\-\]@:*])((?:" + "|".join(map(re.escape, tops)) + r")(?:/[\w\-]+)+)(?![\w/.\-])")
+    homes = {re.sub(r"\{[^}]*\}|\[[^\]]*\]", "[]", e["path"].rstrip("/")) for e in E}
+    RXR = re.compile(r"(?<![\w/.\-\]@:*])((?:docs|design|contracts|observability)(?:/[\w.\[\]*\-]+)+)(?![\w/\[\]\-])")
     for p in pages:
         s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
         for cid, body in re.findall(r'<strong>(\d+\.\d+) (?:&middot;|·) .*?<div class="sub">(.*?)</div></div></li>', s, re.S):
@@ -186,6 +189,9 @@ def check_folder_paths(pages):
                     hit = [c for h, c in have if len(h) == n and all(map(same, h, seg[:n])) and (h[0] == seg[0] or seg[0].startswith("["))]   # a root name must match word for word
                     if not hit: add("FOLDER-PATH", "error", rel, cid, f"folder not in the strict lists: {path}"); break
                     if not any(hit): break   # open folder: its inside is named by a tool
+            for path in RXR.findall(t):
+                path = path.rstrip(".-*"); like = re.sub(r"\[[^\]]*\]", "[]", path)
+                if not re.search(r"\.[a-z]\w*$", path.split("/")[-1]) and like.rstrip("/") not in homes and path != "design/bug": add("RECORD-FORMAT", "error", rel, cid, f"record named without its file type: {path}")
             for path in RXB.findall(t):   # a listed folder named without its "/" reads as a file: the record has no home
                 if path + "/" in exact: add("FOLDER-PATH", "error", rel, cid, f"folder named without its /: {path}")
 
