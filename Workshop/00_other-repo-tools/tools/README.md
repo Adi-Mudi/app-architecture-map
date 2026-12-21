@@ -13,7 +13,7 @@ tools/
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
 ├── master-files/             schemas for the project's own files: record (header of every document) · build-plan · feature-order ·
-│                             stack-register (also the lock record) · decision-matrix · audit-result · decision · sdk-inventory · caches · settings · access · live-parts · conventions · master-index · nodes · arrows · diagrams · icons ·
+│                             stack-register (also the lock record) · decision-matrix · audit-result · decision · sdk-inventory · caches · settings · access · live-parts · conventions · shared-code · master-index · nodes · arrows · diagrams · icons ·
 │                             contracts · end-of-life · formats · retention-and-erasure .schema.json
 ├── templates/                copy and fill: audit-result · decision · build-plan · feature-order · stack-register · decision-matrix
 │                             .template.json, each with its schema and size limits in master-files/
