@@ -8,6 +8,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 WS = os.path.join(ROOT, "Workshop")
 DATA = os.path.join(WS, "00_checkpoints")
 CONVERTED = (
+    "05_design/03_front-end",
     "05_design/02_system-architecture",
     "05_design/01_overview",
     "05_design/04_contract",
@@ -26,7 +27,7 @@ CARD_STYLE = "margin-bottom:.6rem;border:2px solid {c};background:#fff;"
 CARD_STYLE_RX = re.compile(r"^margin-bottom:\.6rem;border:2px solid (#[0-9A-Fa-f]{6});background:#fff;$")
 PILL_RX = re.compile(r'^<div class="pill" style="background:([^;"]*);color:#fff;">(.*)</div>$')
 UL = '<ul class="check-list" style="margin-top:.75rem;">'
-LI_RX = re.compile(r'^<li><div class="check-icon"></div><div class="check-label"><strong>(\d+\.\d+) &middot; (.*?)</strong><div class="sub">(.*)</div></div></li>$')
+LI_RX = re.compile(r'^<li><div class="check-icon"></div><div class="check-label"><strong>(\d+\.\d+) (&middot;|·) (.*?)</strong><div class="sub">(.*)</div></div>(?:<div class="check-where">(.*?)</div>)?</li>$')
 NUMBERED_RX = re.compile(r"<strong>\d+\.\d+ (?:&middot;|·) ")
 ENTITY_RX = re.compile(r"&(#\d+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]*);")
 
@@ -127,12 +128,17 @@ def parse_card(block):
         if not lm:
             cps.append({"html": dec(it.strip())})
             continue
-        cid, title, sub = lm.group(1), dec(lm.group(2)), dec(lm.group(3))
+        cid, title, sub = lm.group(1), dec(lm.group(3)), dec(lm.group(4))
         sp = split_sub(sub)
         if sp:
-            cps.append({"id": cid, "title": title, "condition": sp[0], "citation": sp[1]})
+            c = {"id": cid, "title": title, "condition": sp[0], "citation": sp[1]}
         else:
-            cps.append({"id": cid, "title": title, "text": sub})
+            c = {"id": cid, "title": title, "text": sub}
+        if lm.group(2) == "·":
+            c["separator"] = "·"
+        if lm.group(5) is not None:
+            c["where"] = dec(lm.group(5))
+        cps.append(c)
     g["checkpoints"] = cps
     if after:
         g["after"] = [dec(x.strip()) for x in after]
@@ -200,7 +206,8 @@ def render(levels):
                     out.append(enc(c["html"]))
                     continue
                 sub = c["text"] if "text" in c else f'{c["condition"]} ({c["citation"]}).'
-                out.append(f'<li><div class="check-icon"></div><div class="check-label"><strong>{c["id"]} &middot; {enc(c["title"])}</strong><div class="sub">{enc(sub)}</div></div></li>')
+                where = f'<div class="check-where">{enc(c["where"])}</div>' if "where" in c else ""
+                out.append(f'<li><div class="check-icon"></div><div class="check-label"><strong>{c["id"]} {c.get("separator", "&middot;")} {enc(c["title"])}</strong><div class="sub">{enc(sub)}</div></div>{where}</li>')
             out.append("</ul>")
             out.extend(enc(x) for x in g.get("after", []))
             out.append("</div>")
