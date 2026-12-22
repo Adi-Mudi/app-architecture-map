@@ -1,0 +1,381 @@
+{
+ "page": "05_design/07_security/04_application-and-api.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "sx3-lvl1",
+   "title": "Level 1 — Entry & validation",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Applied per feature.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Endpoint surface",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Data & transport gate passed; the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "ENDPOINT CLASSIFICATION — PUBLIC OR PROTECTED, WHICH ROLE",
+        "condition": "Every endpoint a feature adds carries its open or protected mark and role into the contract before code",
+        "citation": "OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "1.3",
+        "title": "ENDPOINT INVENTORY COMPLETE",
+        "condition": "Contract or OpenAPI is the source of truth — every endpoint listed with class and role; no shadow routes",
+        "citation": "ASVS · API9 inventory · OWASP API Top 10 2023 API9"
+       },
+       {
+        "id": "1.4",
+        "title": "CONTENT-TYPE + SCHEMA STRICTNESS",
+        "condition": "Unexpected content-types rejected; unknown JSON fields rejected unless explicitly allowed",
+        "citation": "ASVS validation · OWASP ASVS 5.0 V2 · V4"
+       },
+       {
+        "id": "1.5",
+        "title": "API VERSION POLICY",
+        "condition": "Deprecated API versions inventoried with sunset dates — no unmanaged old endpoints still in traffic",
+        "citation": "OWASP API9"
+       },
+       {
+        "id": "1.6",
+        "title": "SHADOW ENDPOINT DISCOVERY",
+        "condition": "Continuous or per-release check for routes missing from the inventory — or explicit N/A with owner",
+        "citation": "API9 · OWASP API Top 10 2023 API9"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Input & output",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "VALIDATION RULES — FIELD BY FIELD",
+        "condition": "Each input lists type, range and format checks — shape at the controller, business rules in the service",
+        "citation": "OWASP ASVS 5.0 V2"
+       },
+       {
+        "id": "2.2",
+        "title": "INJECTION FLOOR",
+        "condition": "Parameterized queries and output encoding named for SQL, XSS, and template sinks — no string-concat SQL",
+        "citation": "ASVS V5 · Top10 · OWASP ASVS 5.0 V1 · OWASP Top 10 2025 A05"
+       },
+       {
+        "id": "2.3",
+        "title": "FILE UPLOAD RULES OR N/A",
+        "condition": "Type allow-list, size/count caps, stored outside web root, never executable — or explicit not-applicable",
+        "citation": "ASVS V12 · OWASP ASVS 5.0 V5"
+       },
+       {
+        "id": "2.4",
+        "title": "OUTPUT ENCODING BY CONTEXT",
+        "condition": "HTML, attribute, CSS, URL, and JavaScript sinks each have the matching encode/sanitize rule",
+        "citation": "ASVS V1 encoding · OWASP ASVS 5.0 V1"
+       },
+       {
+        "id": "2.5",
+        "title": "DOM XSS CONTROL",
+        "condition": "Framework defaults kept; no untrusted data into unsafe innerHTML/eval; DOM sinks reviewed",
+        "citation": "ASVS V3 · OWASP ASVS 5.0 V3"
+       },
+       {
+        "id": "2.6",
+        "title": "FILE DOWNLOAD + PATH TRAVERSAL",
+        "condition": "Download paths allow-listed, no ../ escapes, content-type forced, executable storage blocked",
+        "citation": "ASVS V12 files · OWASP ASVS 5.0 V5"
+       },
+       {
+        "id": "2.7",
+        "title": "SAFE DESERIALIZATION",
+        "condition": "No native object deserialization of untrusted data; JSON parsed into typed models only",
+        "citation": "OWASP ASVS 5.0 V1 · OWASP Top 10 2025 A08"
+       },
+       {
+        "id": "2.8",
+        "title": "TRUSTED TYPES",
+        "condition": "Web front ends enforce Trusted Types with CSP to block DOM XSS sinks",
+        "citation": "W3C CSP Level 3 · Trusted Types"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "sx3-lvl2",
+   "title": "Level 2 — Authorization & abuse",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Applied per feature.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Object & function authorization",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "BOLA / IDOR — OBJECT AUTHZ",
+        "condition": "Every read and write checks the caller may touch that object — id swap must fail",
+        "citation": "OWASP API1 · ASVS V4"
+       },
+       {
+        "id": "3.2",
+        "title": "BFLA — FUNCTION AUTHZ",
+        "condition": "Admin and sensitive operations check function privilege server-side, not only UI",
+        "citation": "OWASP API5"
+       },
+       {
+        "id": "3.3",
+        "title": "MASS-ASSIGNMENT BLOCKED",
+        "condition": "Role, ownership, and tenant fields immutable after create; only allowed fields bindable",
+        "citation": "OWASP API3"
+       },
+       {
+        "id": "3.4",
+        "title": "TENANT ISOLATION",
+        "condition": "Every lookup enforces tenant boundary; cross-tenant access returns 404",
+        "citation": "multi-tenant practice · OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "3.5",
+        "title": "FAIL-CLOSED AUTHZ",
+        "condition": "Authz exception or missing check denies access — never defaults to allow",
+        "citation": "secure design · NIST · OWASP Top 10 2025 A10 · NIST SP 800-207"
+       },
+       {
+        "id": "3.6",
+        "title": "FIELD-LEVEL AUTHORIZATION",
+        "condition": "Responses return only the fields the caller may see; no 'filter in the client'",
+        "citation": "OWASP API Top 10 2023 API3"
+       },
+       {
+        "id": "3.7",
+        "title": "AI ACTIONS CHECKED ON THE SERVER",
+        "condition": "When an AI feature can call functions, the server checks the user’s rights for each call as for any request, text from users or documents is never read as instructions, and an action that deletes, pays or sends needs the user’s confirmation",
+        "citation": "OWASP Top 10 for LLM Applications 2025, LLM01 and LLM06 · OWASP ASVS 5.0 V8"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Rate, abuse & CSRF",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "RATE LIMITS — PER OPERATION GROUP",
+        "condition": "Limits stated per group (auth, read, write) and wired to the contract 429 rule",
+        "citation": "OWASP API Top 10 2023 API4"
+       },
+       {
+        "id": "4.2",
+        "title": "BODY / PAGE / UPLOAD CAPS",
+        "condition": "Request body size, page size, and upload limits stated and enforced",
+        "citation": "OWASP API4 resource consumption"
+       },
+       {
+        "id": "4.3",
+        "title": "BUSINESS-LOGIC LIMITS",
+        "condition": "Signup, refund, bulk, and other abuse-prone actions have caps",
+        "citation": "insecure design · Top10 A04 · OWASP Top 10 2025 A06"
+       },
+       {
+        "id": "4.4",
+        "title": "SSRF + INGEST CAPS APPLIED",
+        "condition": "Outbound URL allowlist and ingest caps from Data & transport apply to every endpoint that fetches URLs or accepts bulk input",
+        "citation": "OWASP API Top 10 2023 API7"
+       },
+       {
+        "id": "4.5",
+        "title": "CSRF PROTECTION",
+        "condition": "Cookie-auth state-changing requests use SameSite cookies and CSRF token or strict origin checks — CORS alone is not CSRF defence",
+        "citation": "ASVS V3 · OWASP"
+       },
+       {
+        "id": "4.6",
+        "title": "ABUSE CASES + STEP-ORDER",
+        "condition": "Flows that create accounts, move money or act on ≥ 100 records (signup, refund, bulk) document abuse scenarios and enforce step order",
+        "citation": "OWASP API6 business flows"
+       },
+       {
+        "id": "4.7",
+        "title": "REPLAY PROTECTION ON SENSITIVE OPS",
+        "condition": "Nonce/timestamp or strict idempotency on pay and admin mutations",
+        "citation": "OWASP ASVS 5.0 V2"
+       },
+       {
+        "id": "4.8",
+        "title": "BOT AND AUTOMATION DEFENCE",
+        "condition": "Sign-up, checkout and password-reset flows have bot detection or challenge rules",
+        "citation": "OWASP API Top 10 2023 API6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · CORS, headers & errors",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "CORS ALLOW-LIST — ONLY NAMED ORIGINS",
+        "condition": "Exact scheme + host + port entries. Never a wildcard origin with credentials",
+        "citation": "OWASP ASVS 5.0 V3"
+       },
+       {
+        "id": "5.2",
+        "title": "SECURITY HEADERS — CSP, HSTS, FRAME AND CONTENT-TYPE PROTECTIONS",
+        "condition": "Content Security Policy, Strict-Transport-Security, X-Content-Type-Options, frame options — declared once at the edge, verified per release",
+        "citation": "W3C CSP Level 3 · RFC 6797 HSTS · OWASP ASVS 5.0 V3"
+       },
+       {
+        "id": "5.3",
+        "title": "ERROR HYGIENE — RESPONSES NEVER LEAK INTERNALS",
+        "condition": "No stack traces, SQL, file paths or internal hostnames in responses. Details go to logs only",
+        "citation": "OWASP Top 10 2025 A10 · OWASP ASVS 5.0 V16"
+       },
+       {
+        "id": "5.4",
+        "title": "CSP STRICT POLICY",
+        "condition": "Nonce- or hash-based CSP with no unsafe-inline; report-to endpoint set",
+        "citation": "W3C CSP Level 3"
+       },
+       {
+        "id": "5.5",
+        "title": "MOBILE APP HARDENING",
+        "condition": "Release builds have debugging off, code shrinking on, exported components reviewed and deep links verified",
+        "citation": "OWASP MASVS v2.1 PLATFORM · RESILIENCE"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "sx3-lvl3",
+   "title": "Level 3 — Integrity & observability",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Close this level last.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Integrity",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "WEBHOOK SIGNATURES OR N/A",
+        "condition": "Inbound webhooks verified by signature and timestamp; replay window stated — or not applicable",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "6.2",
+        "title": "IDEMPOTENCY ON WRITES OR N/A",
+        "condition": "Create/pay endpoints accept idempotency keys to prevent duplicate effects — or not applicable",
+        "citation": "API practice · IETF Idempotency-Key draft"
+       },
+       {
+        "id": "6.3",
+        "title": "PAGINATION MAX + STABLE IDS",
+        "condition": "Default and max page size set; object IDs stable and non-enumerable (random UUID or equivalent)",
+        "citation": "API hygiene · OWASP API Top 10 2023 API4"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Security logging",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "SECURITY EVENTS LOGGED",
+        "condition": "Failed logins, lockouts, permission denials, admin actions, data exports — each with trace ID, actor and timestamp",
+        "citation": "OWASP ASVS 5.0 V16 · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "7.2",
+        "title": "LOG HYGIENE — NO SECRETS, NO PII DUMPS",
+        "condition": "Logs carry events, not credentials or full personal records; retention window stated",
+        "citation": "OWASP ASVS 5.0 V16"
+       },
+       {
+        "id": "7.3",
+        "title": "AUTHZ-DENIAL ALERTING",
+        "condition": "Spike in permission denials or cross-tenant 404s pages someone",
+        "citation": "ASVS V16 · monitoring · OWASP ASVS 5.0 V16"
+       },
+       {
+        "id": "7.4",
+        "title": "PER-ENDPOINT AUTHZ TEST PLANNED",
+        "condition": "CI tests are planned to prove object and function authz — evidence file named",
+        "citation": "ASVS verification · SDL · OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "7.5",
+        "title": "SECURITY EVENT VOCABULARY",
+        "condition": "Security events use one naming scheme (e.g. authn_login_fail, authz_fail) so alerts and SIEM rules match",
+        "citation": "OWASP Cheat Sheet Series Logging Vocabulary"
+       },
+       {
+        "id": "7.6",
+        "title": "LOG TAMPER PROTECTION",
+        "condition": "Security logs are sent off-host, append-only and access-controlled",
+        "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-53r5 AU-9"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Configuration",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "PRODUCTION CONFIG FLOOR",
+        "condition": "No default credentials, debug mode off in production, admin interfaces not exposed; the pipeline gates that enforce this live in DevSecOps",
+        "citation": "Top10 A05 · config · OWASP Top 10 2025 A02"
+       },
+       {
+        "id": "8.2",
+        "title": "ERROR — VERBOSE ERRORS",
+        "condition": "Stack traces or SQL in API responses",
+        "citation": "OWASP Top 10 2025 A10"
+       },
+       {
+        "id": "8.3",
+        "title": "ERROR — WILDCARD CORS WITH CREDENTIALS",
+        "condition": "Any origin allowed to send cookies",
+        "citation": "OWASP ASVS 5.0 V3"
+       },
+       {
+        "id": "8.4",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING APPLICATION & API",
+        "condition": "Last ID in this subtab. Every group above ticked; missing any item = not ready for DevSecOps & threat model",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
