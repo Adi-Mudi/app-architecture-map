@@ -245,99 +245,101 @@
       <div style="font-size:.85rem;color:var(--fg-muted);">Mistakes checked, then the App Architecture exit</div>
     </div>
   </div>
-  <div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
-  <div id="ov-apparch-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Architecture shape</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the System Architecture views.</p>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
-      <div class="pill" style="background:#7C5CFC;color:#fff;">1 &middot; Parts and boundaries</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; THREE SEPARATE PARTS</strong><div class="sub">Front end, back end and database are separate deployable or runnable parts, each shown as its own container on the container diagram (C4 model · ISO/IEC/IEEE 42010:2022).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; CONTRACT BETWEEN FRONT END AND BACK END</strong><div class="sub">Every call from the app to the back end is an operation in <code>contracts/openapi.json</code> (or the AsyncAPI document for events); calls outside the contract = 0 (OpenAPI 3.1 · consumer-driven contracts).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; APP NEVER REACHES THE DATABASE</strong><div class="sub">The Flutter app holds 0 database credentials and opens 0 database connections; only the back end connects (OWASP MASVS-STORAGE · OWASP ASVS 5.0 V13).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; THREE BACK-END LAYERS</strong><div class="sub">Each back-end feature has controller → service → repository; the import rules block every other direction (Fowler PoEAA · architecture fitness functions).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ONE CODEBASE FOR WEB AND ANDROID</strong><div class="sub">The web app and the Android app build from the same Flutter project; platform-specific code is limited to the platform folders and plugins (Flutter documentation).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; LOCAL DATA ON THE DEVICE HAS ONE OWNER</strong><div class="sub">Data kept on the device (cache, offline queue) is owned by the app&#8217;s data layer; screens never read device storage directly (Flutter app architecture guide · Android app architecture guide).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; BACK-END-FOR-FRONTEND DECIDED</strong><div class="sub">An ADR records whether a back-end-for-frontend is used, with the reason; default: no (MADR 4.0 · Sam Newman BFF pattern).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; PARTS CARRY A NODE ID</strong><div class="sub">Front end, back end and database each have 1 record in <code>design/architecture/nodes.json</code>, and the architecture diagram shows that ID; parts without an ID = 0 (OMG BPMN 2.0.2 element id).</div></div></li>
-      </ul>
-    </div>
-  </div>
-  <div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
-  <div id="ov-apparch-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — One request, end to end</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the contract and the back-end design.</p>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
-      <div class="pill" style="background:#0D7FBF;color:#fff;">2 &middot; Request path</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; HTTPS ONLY</strong><div class="sub">Every call between the parts uses TLS 1.2 or higher; plain HTTP endpoints = 0 (OWASP ASVS 5.0 V12 · RFC 9325).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; TOKEN CHECKED FIRST</strong><div class="sub">The controller (or the gateway in front of it) rejects a missing, expired or wrong-audience token before any business logic runs (OAuth 2.1 · OWASP API2:2023).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; INPUT CHECKED AGAINST THE CONTRACT</strong><div class="sub">Every request body, path and query value is validated against the contract schema; invalid input returns 400 or 422 with an RFC 9457 body (OpenAPI 3.1 · RFC 9457 · OWASP API8:2023).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; OBJECT ACCESS CHECKED IN THE SERVICE</strong><div class="sub">The service checks that the user may act on the specific object, not only that the user is signed in (OWASP API1:2023).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; ONE TRANSACTION PER COMMAND</strong><div class="sub">A write runs inside 1 transaction owned by the service; the repository never commits on its own (Fowler PoEAA Unit of Work · ISO/IEC 25010:2023 integrity).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; PARAMETERISED QUERIES ONLY</strong><div class="sub">Every query uses bound parameters; string-built SQL = 0 (OWASP ASVS 5.0 V1 · CWE-89).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; ONE ERROR SHAPE</strong><div class="sub">Every error response uses the RFC 9457 problem format with a stable error code from <code>contracts/errors.json</code> (RFC 9457).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; TRACE ID ON EVERY HOP</strong><div class="sub">The W3C <code>traceparent</code> header is sent by the app and passed by every layer, worker and outbound call (W3C Trace Context · OpenTelemetry).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; TIMEOUT PER HOP</strong><div class="sub">Each hop has a timeout in milliseconds; the hop timeouts add up to no more than the end-to-end budget allocated in <code>design/nfr/</code> (Google SRE · AWS Builders&#8217; Library timeouts).</div></div></li>
-      </ul>
-    </div>
-  </div>
-  <div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
-  <div id="ov-apparch-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Background work &amp; external sources</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the back-end and integration designs.</p>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
-      <div class="pill" style="background:#BF2D6E;color:#fff;">3 &middot; Background work</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; WORKER IS A SEPARATE PROCESS</strong><div class="sub">Scheduled and queued work runs in a worker process, not inside the request handler (Twelve-Factor App VIII · Google SRE).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; JOBS ARE IDEMPOTENT</strong><div class="sub">Running a job twice with the same input gives the same result; each job carries an idempotency key (IETF Idempotency-Key draft · AWS Builders&#8217; Library).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; WORK QUEUED AFTER COMMIT</strong><div class="sub">Messages and jobs created by a write are sent only after the transaction commits (transactional outbox) (Transactional outbox (microservices.io) · Fowler PoEAA).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; SCHEDULES IN UTC WITH NO OVERLAP</strong><div class="sub">Every schedule is written in UTC and a run does not start while the previous run of the same job is still running (Google SRE Workbook · ISO 8601).</div></div></li>
-      </ul>
-    </div>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
-      <div class="pill" style="background:#BF2D6E;color:#fff;">4 &middot; External sources</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; COLLECTED DATA READ FROM THE DATABASE</strong><div class="sub">Data the worker collects is read by the app from the database, never fetched live on a user request (Enterprise Integration Patterns · ISO/IEC 25010:2023 availability).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; LIVE CALLS THROUGH THE INTEGRATION LAYER</strong><div class="sub">Calls that must happen during a request go through 1 integration module per provider with timeout, retry with jitter and fallback (AWS Builders&#8217; Library · Azure cloud design patterns).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; WEB SOURCES ONLY WHERE ALLOWED</strong><div class="sub">A website is collected only when its terms allow it; <code>robots.txt</code> is respected and the rate limit is written in the provider file (RFC 9309 · EU DSM Directive Art. 4).</div></div></li>
-      </ul>
-    </div>
-  </div>
-  <div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
-  <div id="ov-apparch-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Planning &amp; freezing</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the lock records and ADRs.</p>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
-      <div class="pill" style="background:#BF6C0D;color:#fff;">5 &middot; Planning rules</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; PLANNING COVERS EVERY TAB BEFORE DETAIL</strong><div class="sub">Every planning tab has a first version before building starts. No tab holds per-feature detail beyond the "Freeze in planning" list above. Detail for a feature is written when its turn comes (ISO/IEC/IEEE 12207:2026 · Disciplined Agile Inception).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; FROZEN MEANS RECORDED</strong><div class="sub">A decision is frozen only when it has a numbered decision record naming what was chosen, why, and what was rejected (MADR 4.0 · IEEE 828-2012).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; FROZEN DECISIONS CHANGE BY A NEW RECORD</strong><div class="sub">Changing a frozen decision needs a new record that supersedes the old one. Nobody edits a frozen decision in place (MADR 4.0 · IEEE 828-2012 change control).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; ONE STATUS PER PLANNING TAB</strong><div class="sub">Each lock record states Draft or Frozen; <code>design/design-gate.json</code> lists the status of all 10 design locks and <code>docs/planning/requirements-baseline.json</code> the requirements status, so anyone can see what is ready (IEEE 828-2012 status accounting).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; THE PRE-BUILD FREEZE IS WRITTEN DOWN</strong><div class="sub">Before the first feature is built, these are Frozen: stack, architecture layers, shared conventions, feature list, contract skeleton, master ER diagram, environments and security approach (Design Gate and Foundation Lock records) (Stage-Gate · IEEE 828-2012 baseline).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; GAPS FOUND DURING THE BUILD GO BACK TO PLANNING ONCE</strong><div class="sub">If a build step reveals a gap in a frozen decision, the plan is updated once and recorded before the build continues; 0 silent patches in code (IEEE 828-2012 change control).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; DO NOT DETAIL FEATURES THAT ARE NOT SCHEDULED</strong><div class="sub">Feature specs are written only for features scheduled in the current or next build slice; the inventory lists the rest by ID and name only (Scrum Guide 2020 backlog refinement · Definition of Ready).</div></div></li>
-      </ul>
-    </div>
-  </div>
-  <div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
-  <div id="ov-apparch-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Common errors &amp; exit</span></div>
-  <p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 0 occurrences, then sign.</p>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
-      <div class="pill" style="background:#2E9E6B;color:#fff;">6 &middot; Common errors</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; BUSINESS LOGIC IN THE CONTROLLER</strong><div class="sub">0 business rules in controllers or widgets; rules live in the service (back end) or domain layer (app) (Fowler PoEAA Service Layer).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; CHATTY SCREENS</strong><div class="sub">0 screens that need more than 3 sequential API calls to render; a screen that needs more gets 1 combined read operation in the contract (OWASP API4:2023 · Google SRE).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; SHARED DATABASE BETWEEN SERVICES</strong><div class="sub">0 tables written by 2 or more services; each table has 1 owning service (microservices.io database per service · ISO/IEC/IEEE 42010:2022).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; SYNCHRONOUS CHAINS WITHOUT TIMEOUTS</strong><div class="sub">0 outbound calls without a timeout (AWS Builders&#8217; Library timeouts).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; SECRETS IN THE APP</strong><div class="sub">0 API secrets or private keys in the Flutter app bundle (OWASP MASVS-CODE · OWASP Mobile Top 10 2024 M1).</div></div></li>
-      </ul>
-    </div>
-    <div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
-      <div class="pill" style="background:#2E9E6B;color:#fff;">7 &middot; App Architecture exit</div>
-      <ul class="check-list" style="margin-top:.75rem;">
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; SHAPE CONFIRMED OR DEVIATION RECORDED</strong><div class="sub">The architect confirms the project follows this shape, or each difference has an ADR (ISO/IEC/IEEE 42010:2022 · MADR 4.0).</div></div></li>
-      <li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; APP ARCHITECTURE SIGNED</strong><div class="sub">Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the architect and the tech lead sign with date and version (IEEE 1028-2008 · IEEE 828-2012).</div></div></li>
-      </ul>
-    </div>
-  </div>
+<!-- checkpoints:start -->
+<div class="level-box" data-level="Level 1" style="border:2px solid #7C5CFC;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#F4F1FE;">
+<div id="ov-apparch-lvl1" class="section-divider" style="margin-top:.25rem;"><span style="color:#7C5CFC;">Level 1 — Architecture shape</span></div>
+<p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the System Architecture views.</p>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #7C5CFC;background:#fff;">
+<div class="pill" style="background:#7C5CFC;color:#fff;">1 · Parts and boundaries</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>1.1 &middot; THREE SEPARATE PARTS</strong><div class="sub">Front end, back end and database are separate deployable or runnable parts, each shown as its own container on the container diagram (C4 model · ISO/IEC/IEEE 42010:2022).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.2 &middot; CONTRACT BETWEEN FRONT END AND BACK END</strong><div class="sub">Every call from the app to the back end is an operation in <code>contracts/openapi.json</code> (or the AsyncAPI document for events); calls outside the contract = 0 (OpenAPI 3.1 · consumer-driven contracts).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.3 &middot; APP NEVER REACHES THE DATABASE</strong><div class="sub">The Flutter app holds 0 database credentials and opens 0 database connections; only the back end connects (OWASP MASVS-STORAGE · OWASP ASVS 5.0 V13).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.4 &middot; THREE BACK-END LAYERS</strong><div class="sub">Each back-end feature has controller → service → repository; the import rules block every other direction (Fowler PoEAA · architecture fitness functions).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.5 &middot; ONE CODEBASE FOR WEB AND ANDROID</strong><div class="sub">The web app and the Android app build from the same Flutter project; platform-specific code is limited to the platform folders and plugins (Flutter documentation).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.6 &middot; LOCAL DATA ON THE DEVICE HAS ONE OWNER</strong><div class="sub">Data kept on the device (cache, offline queue) is owned by the app’s data layer; screens never read device storage directly (Flutter app architecture guide · Android app architecture guide).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.7 &middot; BACK-END-FOR-FRONTEND DECIDED</strong><div class="sub">An ADR records whether a back-end-for-frontend is used, with the reason; default: no (MADR 4.0 · Sam Newman BFF pattern).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>1.8 &middot; PARTS CARRY A NODE ID</strong><div class="sub">Front end, back end and database each have 1 record in <code>design/architecture/nodes.json</code>, and the architecture diagram shows that ID; parts without an ID = 0 (OMG BPMN 2.0.2 element id).</div></div></li>
+</ul>
+</div>
+</div>
+<div class="level-box" data-level="Level 2" style="border:2px solid #0D7FBF;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F3FA;">
+<div id="ov-apparch-lvl2" class="section-divider" style="margin-top:.25rem;"><span style="color:#0D7FBF;">Level 2 — One request, end to end</span></div>
+<p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the contract and the back-end design.</p>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #0D7FBF;background:#fff;">
+<div class="pill" style="background:#0D7FBF;color:#fff;">2 · Request path</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>2.1 &middot; HTTPS ONLY</strong><div class="sub">Every call between the parts uses TLS 1.2 or higher; plain HTTP endpoints = 0 (OWASP ASVS 5.0 V12 · RFC 9325).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.2 &middot; TOKEN CHECKED FIRST</strong><div class="sub">The controller (or the gateway in front of it) rejects a missing, expired or wrong-audience token before any business logic runs (OAuth 2.1 · OWASP API2:2023).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.3 &middot; INPUT CHECKED AGAINST THE CONTRACT</strong><div class="sub">Every request body, path and query value is validated against the contract schema; invalid input returns 400 or 422 with an RFC 9457 body (OpenAPI 3.1 · RFC 9457 · OWASP API8:2023).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.4 &middot; OBJECT ACCESS CHECKED IN THE SERVICE</strong><div class="sub">The service checks that the user may act on the specific object, not only that the user is signed in (OWASP API1:2023).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.5 &middot; ONE TRANSACTION PER COMMAND</strong><div class="sub">A write runs inside 1 transaction owned by the service; the repository never commits on its own (Fowler PoEAA Unit of Work · ISO/IEC 25010:2023 integrity).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.6 &middot; PARAMETERISED QUERIES ONLY</strong><div class="sub">Every query uses bound parameters; string-built SQL = 0 (OWASP ASVS 5.0 V1 · CWE-89).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.7 &middot; ONE ERROR SHAPE</strong><div class="sub">Every error response uses the RFC 9457 problem format with a stable error code from <code>contracts/errors.json</code> (RFC 9457).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.8 &middot; TRACE ID ON EVERY HOP</strong><div class="sub">The W3C <code>traceparent</code> header is sent by the app and passed by every layer, worker and outbound call (W3C Trace Context · OpenTelemetry).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>2.9 &middot; TIMEOUT PER HOP</strong><div class="sub">Each hop has a timeout in milliseconds; the hop timeouts add up to no more than the end-to-end budget allocated in <code>design/nfr/</code> (Google SRE · AWS Builders’ Library timeouts).</div></div></li>
+</ul>
+</div>
+</div>
+<div class="level-box" data-level="Level 3" style="border:2px solid #BF2D6E;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FCEEF4;">
+<div id="ov-apparch-lvl3" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF2D6E;">Level 3 — Background work &amp; external sources</span></div>
+<p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm in the back-end and integration designs.</p>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+<div class="pill" style="background:#BF2D6E;color:#fff;">3 · Background work</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>3.1 &middot; WORKER IS A SEPARATE PROCESS</strong><div class="sub">Scheduled and queued work runs in a worker process, not inside the request handler (Twelve-Factor App VIII · Google SRE).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>3.2 &middot; JOBS ARE IDEMPOTENT</strong><div class="sub">Running a job twice with the same input gives the same result; each job carries an idempotency key (IETF Idempotency-Key draft · AWS Builders’ Library).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>3.3 &middot; WORK QUEUED AFTER COMMIT</strong><div class="sub">Messages and jobs created by a write are sent only after the transaction commits (transactional outbox) (Transactional outbox (microservices.io) · Fowler PoEAA).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>3.4 &middot; SCHEDULES IN UTC WITH NO OVERLAP</strong><div class="sub">Every schedule is written in UTC and a run does not start while the previous run of the same job is still running (Google SRE Workbook · ISO 8601).</div></div></li>
+</ul>
+</div>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #BF2D6E;background:#fff;">
+<div class="pill" style="background:#BF2D6E;color:#fff;">4 · External sources</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>4.1 &middot; COLLECTED DATA READ FROM THE DATABASE</strong><div class="sub">Data the worker collects is read by the app from the database, never fetched live on a user request (Enterprise Integration Patterns · ISO/IEC 25010:2023 availability).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>4.2 &middot; LIVE CALLS THROUGH THE INTEGRATION LAYER</strong><div class="sub">Calls that must happen during a request go through 1 integration module per provider with timeout, retry with jitter and fallback (AWS Builders’ Library · Azure cloud design patterns).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>4.3 &middot; WEB SOURCES ONLY WHERE ALLOWED</strong><div class="sub">A website is collected only when its terms allow it; <code>robots.txt</code> is respected and the rate limit is written in the provider file (RFC 9309 · EU DSM Directive Art. 4).</div></div></li>
+</ul>
+</div>
+</div>
+<div class="level-box" data-level="Level 4" style="border:2px solid #BF6C0D;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#FAF2E6;">
+<div id="ov-apparch-lvl4" class="section-divider" style="margin-top:.25rem;"><span style="color:#BF6C0D;">Level 4 — Planning &amp; freezing</span></div>
+<p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm with the lock records and ADRs.</p>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #BF6C0D;background:#fff;">
+<div class="pill" style="background:#BF6C0D;color:#fff;">5 · Planning rules</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>5.1 &middot; PLANNING COVERS EVERY TAB BEFORE DETAIL</strong><div class="sub">Every planning tab has a first version before building starts. No tab holds per-feature detail beyond the "Freeze in planning" list above. Detail for a feature is written when its turn comes (ISO/IEC/IEEE 12207:2026 · Disciplined Agile Inception).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>5.2 &middot; FROZEN MEANS RECORDED</strong><div class="sub">A decision is frozen only when it has a numbered decision record naming what was chosen, why, and what was rejected (MADR 4.0 · IEEE 828-2012).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>5.3 &middot; FROZEN DECISIONS CHANGE BY A NEW RECORD</strong><div class="sub">Changing a frozen decision needs a new record that supersedes the old one. Nobody edits a frozen decision in place (MADR 4.0 · IEEE 828-2012 change control).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>5.4 &middot; ONE STATUS PER PLANNING TAB</strong><div class="sub">Each lock record states Draft or Frozen; <code>design/design-gate.json</code> lists the status of all 10 design locks and <code>docs/planning/requirements-baseline.json</code> the requirements status, so anyone can see what is ready (IEEE 828-2012 status accounting).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>5.5 &middot; THE PRE-BUILD FREEZE IS WRITTEN DOWN</strong><div class="sub">Before the first feature is built, these are Frozen: stack, architecture layers, shared conventions, feature list, contract skeleton, master ER diagram, environments and security approach (Design Gate and Foundation Lock records) (Stage-Gate · IEEE 828-2012 baseline).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>5.6 &middot; GAPS FOUND DURING THE BUILD GO BACK TO PLANNING ONCE</strong><div class="sub">If a build step reveals a gap in a frozen decision, the plan is updated once and recorded before the build continues; 0 silent patches in code (IEEE 828-2012 change control).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>5.7 &middot; DO NOT DETAIL FEATURES THAT ARE NOT SCHEDULED</strong><div class="sub">Feature specs are written only for features scheduled in the current or next build slice; the inventory lists the rest by ID and name only (Scrum Guide 2020 backlog refinement · Definition of Ready).</div></div></li>
+</ul>
+</div>
+</div>
+<div class="level-box" data-level="Level 5" style="border:2px solid #2E9E6B;border-radius:14px;padding:.85rem 1rem 1.15rem;margin:0 0 1.5rem;background:#E6F5EE;">
+<div id="ov-apparch-lvl5" class="section-divider" style="margin-top:.25rem;"><span style="color:#2E9E6B;">Level 5 — Common errors &amp; exit</span></div>
+<p class="muted" style="margin:-.5rem 0 .85rem;">Each line = confirm 0 occurrences, then sign.</p>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+<div class="pill" style="background:#2E9E6B;color:#fff;">6 · Common errors</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>6.1 &middot; BUSINESS LOGIC IN THE CONTROLLER</strong><div class="sub">0 business rules in controllers or widgets; rules live in the service (back end) or domain layer (app) (Fowler PoEAA Service Layer).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>6.2 &middot; CHATTY SCREENS</strong><div class="sub">0 screens that need more than 3 sequential API calls to render; a screen that needs more gets 1 combined read operation in the contract (OWASP API4:2023 · Google SRE).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>6.3 &middot; SHARED DATABASE BETWEEN SERVICES</strong><div class="sub">0 tables written by 2 or more services; each table has 1 owning service (microservices.io database per service · ISO/IEC/IEEE 42010:2022).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>6.4 &middot; SYNCHRONOUS CHAINS WITHOUT TIMEOUTS</strong><div class="sub">0 outbound calls without a timeout (AWS Builders’ Library timeouts).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>6.5 &middot; SECRETS IN THE APP</strong><div class="sub">0 API secrets or private keys in the Flutter app bundle (OWASP MASVS-CODE · OWASP Mobile Top 10 2024 M1).</div></div></li>
+</ul>
+</div>
+<div class="card" style="margin-bottom:.6rem;border:2px solid #2E9E6B;background:#fff;">
+<div class="pill" style="background:#2E9E6B;color:#fff;">7 · App Architecture exit</div>
+<ul class="check-list" style="margin-top:.75rem;">
+<li><div class="check-icon"></div><div class="check-label"><strong>7.1 &middot; SHAPE CONFIRMED OR DEVIATION RECORDED</strong><div class="sub">The architect confirms the project follows this shape, or each difference has an ADR (ISO/IEC/IEEE 42010:2022 · MADR 4.0).</div></div></li>
+<li><div class="check-icon"></div><div class="check-label"><strong>7.2 &middot; APP ARCHITECTURE SIGNED</strong><div class="sub">Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the architect and the tech lead sign with date and version (IEEE 1028-2008 · IEEE 828-2012).</div></div></li>
+</ul>
+</div>
+</div>
+<!-- checkpoints:end -->
   <p class="muted" style="font-size:.84rem;">Standards basis: ISO/IEC/IEEE 42010:2022 · ISO/IEC/IEEE 12207:2026 · C4 model · arc42 · Fowler PoEAA (Service Layer, Repository) · Flutter app architecture guide · Android app architecture guide · OpenAPI 3.1 · RFC 9110 · RFC 9457 · W3C Trace Context · OWASP ASVS 5.0 · OWASP MASVS v2.1 · OWASP API Top 10 2023 · OAuth 2.1 · Twelve-Factor App · Google SRE · Transactional outbox (microservices.io) · RFC 9309 · MADR 4.0 · IEEE 828-2012 · Stage-Gate · Scrum Guide 2020</p>
 </section>
 
