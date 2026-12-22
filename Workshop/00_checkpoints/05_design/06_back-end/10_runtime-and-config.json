@@ -1,0 +1,549 @@
+{
+ "page": "05_design/06_back-end/10_runtime-and-config.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "rt-lvl1",
+   "title": "Level 1 — Pass 1 — Outline: configuration and process model",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Where configuration and secrets come from and how processes are shaped first; lock them before health, file and supply-chain detail.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Configuration and process model",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "CONFIG IN THE ENVIRONMENT",
+        "condition": "All deploy-specific config comes from environment variables or a config service; one build for every environment",
+        "citation": "Twelve-Factor III config"
+       },
+       {
+        "id": "1.2",
+        "title": "SECRETS FROM A SECRET MANAGER",
+        "condition": "Secrets never sit in git, images or logs; rotation works without a code change",
+        "citation": "OWASP Secrets Management Cheat Sheet · NIST SP 800-57"
+       },
+       {
+        "id": "1.3",
+        "title": "FEATURE FLAGS",
+        "condition": "<code>design/backend/flags.json</code> is the only flag list: risky features sit behind a flag with ID, owner, default off and removal date; flags in code and not listed = 0",
+        "citation": "Fowler, Feature Toggles — community · OpenFeature"
+       },
+       {
+        "id": "1.4",
+        "title": "CONFIG AS CODE",
+        "condition": "Config changes are versioned, reviewed and rolled out like code — never hand-edited on a server",
+        "citation": "Google SRE — configuration management · NIST SP 800-128"
+       },
+       {
+        "id": "1.5",
+        "title": "STATELESS PROCESSES",
+        "condition": "No session or file state kept in process memory or local disk between requests",
+        "citation": "Twelve-Factor VI processes"
+       },
+       {
+        "id": "1.6",
+        "title": "BACKING SERVICES ATTACHED",
+        "condition": "Database, cache, queue and storage attached by URL from config",
+        "citation": "Twelve-Factor IV backing services"
+       },
+       {
+        "id": "1.7",
+        "title": "ONE PROCESS TYPE PER ROLE",
+        "condition": "Web, worker and scheduler run as separate process types, each scalable on its own",
+        "citation": "Twelve-Factor VII, VIII"
+       },
+       {
+        "id": "1.8",
+        "title": "RUNTIME VERSION PINNED",
+        "condition": "Language runtime version fixed and inside vendor support",
+        "citation": "NIST SSDF · ISO/IEC 27001:2022 A.8.8"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Back-end lead and operations owner walk the pass 1 records (configuration source, secret manager, flag rule, process types, backing services and runtime version); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "2.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/backend/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "2.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · FHWA Systems Engineering Guidebook outline and detailed design · SEI ADD 3.0"
+       },
+       {
+        "id": "2.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "rt-lvl2",
+   "title": "Level 2 — Pass 2 — Configuration & process detail",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "One build, many environments; every process is disposable.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Configuration",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "CONFIG VALIDATED AT START",
+        "condition": "Required keys and types checked on boot; a missing value stops start-up with a clear message",
+        "citation": "Twelve-Factor III · community practice"
+       },
+       {
+        "id": "3.2",
+        "title": "SAFE DEFAULTS",
+        "condition": "Defaults are the production-safe value — debug off, verbose errors off",
+        "citation": "OWASP ASVS 5.0 configuration · ISO/IEC 27001:2022 A.8.9"
+       },
+       {
+        "id": "3.3",
+        "title": "CONFIG DOCUMENTED",
+        "condition": "Every key: name, meaning, default, required / optional, per-environment difference",
+        "citation": "IEEE 828 configuration identification"
+       },
+       {
+        "id": "3.4",
+        "title": "UNDEFINED KEYS FAIL CI",
+        "condition": "CI fails when code or manifests reference a config key that is not defined for every environment",
+        "citation": "community postmortems · Twelve-Factor III"
+       },
+       {
+        "id": "3.5",
+        "title": "DRIFT DETECTED",
+        "condition": "Running config is compared with the declared config every 24 hours; drift alerts and is fixed by redeploying, not by patching",
+        "citation": "NIST SP 800-128 · ISO/IEC 27001:2022 A.8.9"
+       },
+       {
+        "id": "3.6",
+        "title": "FLAG DEBT LIMIT",
+        "condition": "Each flag has an expiry; expired flags are removed within a set time and their count is tracked",
+        "citation": "Fowler, Feature Toggles — community"
+       },
+       {
+        "id": "3.7",
+        "title": "SECRET ROTATION TESTED",
+        "condition": "Rotating each secret is rehearsed with no downtime (two valid secrets during the overlap)",
+        "citation": "NIST SP 800-57 · OWASP Secrets Management Cheat Sheet"
+       },
+       {
+        "id": "3.8",
+        "title": "ONE SETTINGS LIST",
+        "condition": "<code>design/backend/settings.json</code> is the only list of settings and environment variables: name, type, unit, allowed range, default, secret yes or no, owner and the apps that read it; the .env.example of each app is built from it and holds only the variables that app reads; settings read by code and not listed = 0, listed and never read = 0; the file passes <code>tools/master-files/settings.schema.json</code> with 0 errors",
+        "citation": "Twelve-Factor III config · IEEE 828-2012 configuration identification"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Process model",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "DEPENDENCIES PINNED",
+        "condition": "Lockfile committed; builds are reproducible",
+        "citation": "Twelve-Factor II · NIST SSDF PS.3"
+       },
+       {
+        "id": "4.2",
+        "title": "MINIMAL PINNED BASE IMAGE",
+        "condition": "Images use a minimal or distroless base, pinned by digest, built in multiple stages so build tools stay out",
+        "citation": "CIS Docker Benchmark · NIST SP 800-190"
+       },
+       {
+        "id": "4.3",
+        "title": "NON-ROOT, READ-ONLY ROOT FS",
+        "condition": "Containers run as a non-root user with a read-only root filesystem, no privilege escalation, and a tmpfs only where needed",
+        "citation": "CIS Docker Benchmark · Kubernetes docs — security context"
+       },
+       {
+        "id": "4.4",
+        "title": "MEMORY SIZED TO THE LIMIT",
+        "condition": "Runtime heap is set as a share of the container limit with headroom for non-heap memory (e.g. JVM MaxRAMPercentage, Node max-old-space-size)",
+        "citation": "AWS Containers blog — JVM in containers · Kubernetes docs — resource management"
+       },
+       {
+        "id": "4.5",
+        "title": "IMAGE SCANNED",
+        "condition": "Every image is scanned in CI; HIGH / CRITICAL findings block the release unless waived with expiry",
+        "citation": "NIST SP 800-190 · NIST SSDF RV.1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "rt-lvl3",
+   "title": "Level 3 — Pass 2 — Lifecycle & files",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Start clean, report honestly, stop gracefully; treat every file as hostile.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Health & lifecycle",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "LIVENESS PROBE",
+        "condition": "The liveness endpoint reports process health only — no dependency checks",
+        "citation": "Kubernetes docs — probes"
+       },
+       {
+        "id": "5.2",
+        "title": "READINESS PROBE",
+        "condition": "The readiness endpoint checks the database and critical dependencies with short timeouts; not ready until warm-up is done",
+        "citation": "Kubernetes docs — probes"
+       },
+       {
+        "id": "5.3",
+        "title": "STARTUP TIME",
+        "condition": "A slow start is covered by a startup probe; boot-time target written",
+        "citation": "Kubernetes docs — probes · Twelve-Factor IX"
+       },
+       {
+        "id": "5.4",
+        "title": "GRACEFUL SHUTDOWN",
+        "condition": "On SIGTERM: stop accepting, drain in-flight requests, close pools, exit inside the grace period",
+        "citation": "Twelve-Factor IX disposability · Kubernetes pod lifecycle"
+       },
+       {
+        "id": "5.5",
+        "title": "HEALTH ENDPOINTS SAFE",
+        "condition": "No secrets or version details leak; detailed health is internal only",
+        "citation": "OWASP API8:2023 Security Misconfiguration"
+       },
+       {
+        "id": "5.6",
+        "title": "RESOURCE LIMITS",
+        "condition": "Memory and CPU limits plus request timeouts set; memory growth alerted",
+        "citation": "Kubernetes docs — resource management · ISO/IEC 25010"
+       },
+       {
+        "id": "5.7",
+        "title": "PRESTOP DELAY",
+        "condition": "A short preStop delay lets load balancers drop the pod before shutdown starts — no 502s during rollouts",
+        "citation": "Kubernetes docs — container lifecycle hooks"
+       },
+       {
+        "id": "5.8",
+        "title": "SHUTDOWN FITS THE GRACE PERIOD",
+        "condition": "preStop + request draining + pool closing fit inside terminationGracePeriodSeconds, with margin",
+        "citation": "Kubernetes docs — pod termination"
+       },
+       {
+        "id": "5.9",
+        "title": "READINESS FALSE FIRST",
+        "condition": "On SIGTERM the readiness endpoint reports not-ready before draining begins; keep-alive connections are closed",
+        "citation": "Kubernetes docs — probes · Google Cloud — terminating with grace"
+       },
+       {
+        "id": "5.10",
+        "title": "NO RESTART STORMS",
+        "condition": "Liveness thresholds are conservative so a slow dependency or GC pause never restarts every pod at once",
+        "citation": "Kubernetes docs — probes"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Files & uploads",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "UPLOAD ALLOW-LIST",
+        "condition": "Allowed extensions and types listed; content checked by file signature — the client Content-Type is not trusted",
+        "citation": "OWASP File Upload Cheat Sheet"
+       },
+       {
+        "id": "6.2",
+        "title": "SIZE LIMITS",
+        "condition": "Max file size and request body size enforced at the gateway and in the app",
+        "citation": "OWASP File Upload Cheat Sheet · OWASP API4:2023"
+       },
+       {
+        "id": "6.3",
+        "title": "SERVER-SIDE NAMES",
+        "condition": "The stored name is generated by the server (UUID); the user filename is kept only as sanitised metadata",
+        "citation": "OWASP File Upload Cheat Sheet"
+       },
+       {
+        "id": "6.4",
+        "title": "STORED OUTSIDE THE WEB ROOT",
+        "condition": "Files live in object storage or outside the web root, never executable",
+        "citation": "OWASP File Upload Cheat Sheet · OWASP ASVS 5.0 file handling"
+       },
+       {
+        "id": "6.5",
+        "title": "MALWARE SCAN",
+        "condition": "Shared uploads are scanned (or disarmed) before anyone else can open them",
+        "citation": "OWASP File Upload Cheat Sheet"
+       },
+       {
+        "id": "6.6",
+        "title": "SIGNED, EXPIRING DOWNLOADS",
+        "condition": "Private files are served by short-lived signed URLs issued after an authorization check",
+        "citation": "OWASP API1:2023 BOLA · AWS S3 presigned URLs"
+       },
+       {
+        "id": "6.7",
+        "title": "STREAMED, NOT BUFFERED",
+        "condition": "Uploads and downloads over 10 MB stream; memory use does not grow with file size",
+        "citation": "ISO/IEC 25010 resource utilisation · OWASP API4:2023"
+       },
+       {
+        "id": "6.8",
+        "title": "FILES WITHOUT A RECORD REMOVED",
+        "condition": "A daily job deletes stored files that no database record points to after a written number of hours (Example: 24), and reports the number; N/A when the app has none",
+        "citation": "ISO/IEC 27001:2022 A.8.10"
+       },
+       {
+        "id": "6.9",
+        "title": "LIMITS AFTER UNPACKING SET",
+        "condition": "Images have a limit in pixels; archives have a limit for unpacked bytes and number of files; the check stops while unpacking, not after it; N/A when the app has none",
+        "citation": "OWASP File Upload CS · OWASP ASVS 5.0 V5"
+       },
+       {
+        "id": "6.10",
+        "title": "USER FILES NEVER RUN IN THE BROWSER",
+        "condition": "Files from users are sent as a download or from a separate host, with the stored content type and the nosniff header; N/A when the app has none",
+        "citation": "OWASP File Upload CS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "rt-lvl4",
+   "title": "Level 4 — Pass 2 — Telemetry & supply chain",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "What the running service reports, and what it is built from.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Telemetry hooks",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "OPENTELEMETRY SDK",
+        "condition": "Traces, metrics and logs emitted through OpenTelemetry with service.name, version and environment",
+        "citation": "OpenTelemetry specification · semantic conventions"
+       },
+       {
+        "id": "7.2",
+        "title": "RED METRICS PER ROUTE",
+        "condition": "Request rate, errors and duration histograms per route",
+        "citation": "Google SRE — four golden signals · RED method — community"
+       },
+       {
+        "id": "7.3",
+        "title": "DEPENDENCY SPANS",
+        "condition": "Database, cache, HTTP client and queue calls each produce spans",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "7.4",
+        "title": "SAMPLING DECIDED",
+        "condition": "Trace sampling rate written; error traces always kept",
+        "citation": "OpenTelemetry — sampling"
+       },
+       {
+        "id": "7.5",
+        "title": "UTC CLOCKS SYNCED",
+        "condition": "Servers run in UTC with synchronised clocks",
+        "citation": "ISO 8601 · ISO/IEC 27001:2022 A.8.17"
+       },
+       {
+        "id": "7.6",
+        "title": "BUILD INFO FOR OPS",
+        "condition": "Version, commit and build time available on an internal endpoint or metric",
+        "citation": "SemVer 2.0.0 · IEEE 828"
+       },
+       {
+        "id": "7.7",
+        "title": "RUNTIME METRICS",
+        "condition": "Runtime internals are exported: memory / GC, threads or event-loop lag, open file descriptors",
+        "citation": "OpenTelemetry runtime semantic conventions"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Dependencies & supply chain",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "DEPENDENCY SCAN",
+        "condition": "Known-vulnerability scan on every build; critical or high findings block the merge, except a signed waiver with an end date",
+        "citation": "NIST SSDF RV.1"
+       },
+       {
+        "id": "8.2",
+        "title": "SBOM PRODUCED",
+        "condition": "An SBOM (CycloneDX or SPDX) is generated per build",
+        "citation": "NTIA SBOM minimum elements"
+       },
+       {
+        "id": "8.3",
+        "title": "LICENCE CHECK",
+        "condition": "Dependency licences checked against an allow-list",
+        "citation": "ISO/IEC 5230 OpenChain"
+       },
+       {
+        "id": "8.4",
+        "title": "UPDATE CADENCE",
+        "condition": "Owner and cadence for dependency updates written",
+        "citation": "NIST SSDF PW.4 · ISO/IEC 27001:2022 A.8.8"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "rt-lvl5",
+   "title": "Level 5 — Verify & gate",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Prove start-up, shutdown and failure behave as written.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Common runtime errors — checked absent",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "NO DEPENDENCY CHECKS IN LIVENESS",
+        "condition": "Checked absent: a liveness probe that calls the database or another service",
+        "citation": "Kubernetes docs — probes"
+       },
+       {
+        "id": "9.2",
+        "title": "NO MISSING SIGTERM HANDLER",
+        "condition": "Checked absent: a process that exits instantly on SIGTERM and drops in-flight requests",
+        "citation": "Twelve-Factor IX · Kubernetes docs"
+       },
+       {
+        "id": "9.3",
+        "title": "NO HEAP EQUAL TO THE LIMIT",
+        "condition": "Checked absent: heap sized to (or above) the container memory limit — the OOMKilled pattern",
+        "citation": "AWS Containers blog — JVM in containers"
+       },
+       {
+        "id": "9.4",
+        "title": "NO ROOT CONTAINERS",
+        "condition": "Checked absent: containers running as root or privileged",
+        "citation": "CIS Docker Benchmark"
+       },
+       {
+        "id": "9.5",
+        "title": "NO “latest” TAGS",
+        "condition": "Checked absent: images or base images referenced by a moving tag",
+        "citation": "CIS Docker Benchmark · SLSA"
+       },
+       {
+        "id": "9.6",
+        "title": "NO UNREVIEWED CONFIG CHANGES",
+        "condition": "Checked absent: a production config value changed outside the reviewed pipeline",
+        "citation": "Google SRE — configuration management"
+       },
+       {
+        "id": "9.7",
+        "title": "NO ENV DUMPS",
+        "condition": "Checked absent: printing all environment variables or config at start-up (secrets leak into logs)",
+        "citation": "OWASP Secrets Management Cheat Sheet"
+       },
+       {
+        "id": "9.8",
+        "title": "NO SERVER LOCAL TIME",
+        "condition": "Checked absent: servers or containers running in a local time zone",
+        "citation": "ISO 8601 · ISO/IEC 27001:2022 A.8.17"
+       },
+       {
+        "id": "9.9",
+        "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+        "condition": "A detailed-design item on this subtab is dated before the pass 1 lock 2.2, or a pass 1 decision changed after the lock without a change request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "10 · Output & gate",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "RUNTIME NOTE",
+        "condition": "Config key list, process types, probes, shutdown and upload rules written in design/backend/",
+        "citation": "IEEE 828 · Twelve-Factor"
+       },
+       {
+        "id": "10.2",
+        "title": "START + STOP TESTS",
+        "condition": "Tested: missing config fails fast · SIGTERM drains cleanly · readiness turns false during a dependency outage",
+        "citation": "ISO/IEC/IEEE 29119 · Kubernetes docs — probes"
+       },
+       {
+        "id": "10.3",
+        "title": "REVIEW SIGNED",
+        "condition": "Reviewer name, role and date recorded; every defect logged and re-checked before the gate",
+        "citation": "IEEE 1028 · ISO/IEC 20246"
+       },
+       {
+        "id": "10.4",
+        "title": "GATE",
+        "condition": "Groups 1–10 ticked → open Output & gate",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
