@@ -1,0 +1,1155 @@
+{
+ "page": "05_design/04_contract/04_stage-1-external-api.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ct1-lvl1",
+   "title": "Level 1 — Pass 1 — API profile: style, audience and endpoint outline",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Write the API profile first: style, audience and every endpoint as method + path + purpose. Lock it before any field or error is written.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Outline decisions — chosen before the outline is drawn",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "API STYLE",
+        "condition": "<strong>You must select one — there is no skip.</strong> Default if you accept it: REST. Options: REST (default) / GraphQL / gRPC. Selection parameters: audience, client variety, latency/volume, caching need, team skill, tooling appetite, real-time streams",
+        "citation": "Azure API design · Kong REST vs gRPC vs GraphQL"
+       },
+       {
+        "id": "1.2",
+        "title": "SPEC FILE FORMAT",
+        "condition": "Follows 1.1: REST → openapi.json · GraphQL → schema.graphql · gRPC → api.proto",
+        "citation": "OpenAPI 3.1 / 3.2 · GraphQL spec · Protocol Buffers"
+       },
+       {
+        "id": "1.3",
+        "title": "BASE URL + VERSION POSITION",
+        "condition": "Host base and version strategy (path /v1/ default) — decided before endpoints are listed",
+        "citation": "Google AIP-185"
+       },
+       {
+        "id": "1.4",
+        "title": "OPENAPI VERSION",
+        "condition": "3.1 or 3.2 chosen by tool support (3.2 adds QUERY, streaming, nested tags) — one version for the file",
+        "citation": "OpenAPI 3.2 · OpenAPI 3.1"
+       },
+       {
+        "id": "1.5",
+        "title": "AUDIENCE",
+        "condition": "private / partner / public — sets review strictness and compatibility promise",
+        "citation": "Zalando x-audience"
+       },
+       {
+        "id": "1.6",
+        "title": "ONE API OR BFF",
+        "condition": "One API for all clients (default) or a BFF per client kind — reason recorded",
+        "citation": "Sam Newman Backends for Frontends"
+       },
+       {
+        "id": "1.7",
+        "title": "REAL-TIME CHANNEL",
+        "condition": "None (default) / Server-Sent Events / WebSocket — if chosen, its messages are written in the async contract",
+        "citation": "WHATWG SSE · RFC 6455 · AsyncAPI 3.0"
+       },
+       {
+        "id": "1.8",
+        "title": "TOOLCHAIN",
+        "condition": "Lint (Spectral), breaking diff (oasdiff), mock (Prism), client generator and fuzzer (Schemathesis) named",
+        "citation": "Spectral · oasdiff · Prism · Schemathesis"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Surface",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "HTTP METHOD",
+        "condition": "Every endpoint has an HTTP method (GET / POST / PUT / PATCH / DELETE)",
+        "citation": "RFC 9110 §9"
+       },
+       {
+        "id": "2.2",
+        "title": "PATH",
+        "condition": "Every endpoint has a path",
+        "citation": "OpenAPI paths object"
+       },
+       {
+        "id": "2.3",
+        "title": "ONE-LINE PURPOSE",
+        "condition": "Every endpoint has a one-line purpose",
+        "citation": "OpenAPI operation summary"
+       },
+       {
+        "id": "2.4",
+        "title": "FEATURE ID",
+        "condition": "Every endpoint maps to a feature ID from the Feature Inventory",
+        "citation": "ISO/IEC/IEEE 29148 traceability"
+       },
+       {
+        "id": "2.5",
+        "title": "PATH STYLE",
+        "condition": "Path style is consistent across the whole plan: plural nouns, lowercase, no verbs in paths",
+        "citation": "Zalando · Google AIP-122"
+       },
+       {
+        "id": "2.6",
+        "title": "NOTHING ONLY IN CHAT",
+        "condition": "No endpoint exists only in a conversation or chat — every one is written in the plan",
+        "citation": "Zalando MUST follow API first"
+       },
+       {
+        "id": "2.7",
+        "title": "DOMAIN NAMES",
+        "condition": "Resource names match the Domain Model entity names",
+        "citation": "DDD ubiquitous language"
+       },
+       {
+        "id": "2.8",
+        "title": "HEALTH ENDPOINT",
+        "condition": "Health endpoint listed (/health or equivalent) with its response shape",
+        "citation": "Kubernetes probes · IETF health check draft"
+       },
+       {
+        "id": "2.9",
+        "title": "OWNER & CONSUMERS IN HEADER",
+        "condition": "API owner (team/service) and consumer(s) named in the document header",
+        "citation": "OpenAPI info.contact · Google AIP-1"
+       },
+       {
+        "id": "2.10",
+        "title": "ONE OPENAPI FILE",
+        "condition": "One OpenAPI file for the whole app — single source of truth; internal layers, inter-service and async contracts are not in it",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "2.11",
+        "title": "VALIDATOR PASSES",
+        "condition": "File passes an OpenAPI validator before merge — invalid file is not a contract",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "2.12",
+        "title": "UNIQUE OPERATIONID",
+        "condition": "Every operation has a unique operationId: non-empty, URL-safe, appears once",
+        "citation": "OpenAPI operationId"
+       },
+       {
+        "id": "2.13",
+        "title": "TAGGED",
+        "condition": "Every operation has at least one tag so generated docs group by feature",
+        "citation": "OpenAPI tag object"
+       },
+       {
+        "id": "2.14",
+        "title": "METHOD SEMANTICS RIGHT",
+        "condition": "GET / HEAD are safe; PUT / DELETE idempotent; POST for create and non-idempotent actions; no side effects on GET",
+        "citation": "RFC 9110 §9.2"
+       },
+       {
+        "id": "2.15",
+        "title": "SUCCESS CODES RIGHT",
+        "condition": "201 + Location on create, 202 for accepted async work, 204 when there is no body, 200 otherwise",
+        "citation": "RFC 9110 §15.3"
+       },
+       {
+        "id": "2.16",
+        "title": "ACTIONS BEYOND CRUD",
+        "condition": "Non-CRUD actions are named sub-resources or custom methods (POST /orders/{id}/cancel) — never verbs in base paths",
+        "citation": "Google AIP-136"
+       },
+       {
+        "id": "2.17",
+        "title": "SHALLOW NESTING",
+        "condition": "Paths nest at most two resource levels; deeper resources reached by their own ID",
+        "citation": "Zalando · Google AIP-122"
+       },
+       {
+        "id": "2.18",
+        "title": "SERVERS & SECURITY DECLARED",
+        "condition": "servers block per environment and security on every operation (or public on purpose)",
+        "citation": "OpenAPI servers & security objects"
+       },
+       {
+        "id": "2.19",
+        "title": "LISTS CONSISTENT",
+        "condition": "Every list uses the same page size, page token, filter and order-by parameters",
+        "citation": "Google AIP-132 / AIP-158 / AIP-160"
+       },
+       {
+        "id": "2.20",
+        "title": "SEARCH PROMISE WRITTEN",
+        "condition": "Each search states the fields searched, the kind of match (exact, start of word, whole text), the answer to an empty search text, the greatest number of results and the allowed sort fields; an unknown sort field gets 400; N/A when the app has none",
+        "citation": "Google AIP-132 · AIP-160"
+       },
+       {
+        "id": "2.21",
+        "title": "FILE PROMISE WRITTEN",
+        "condition": "An upload answers with file ID, size and content type; a download states content type, file name and the lifetime of its link in minutes; the right to the file is checked each time a link is given; for both it is stated whether a broken transfer can continue; N/A when the app has none",
+        "citation": "RFC 9110 §14 · OWASP API1:2023"
+       },
+       {
+        "id": "2.22",
+        "title": "LONG WORK SHOWS STATE, PROGRESS AND OWNER",
+        "condition": "The status answer has a fixed list of states, the progress, the start time, and at the end the result link or an error in the one error format; only a caller with the right to the work can read it; N/A when the app has none",
+        "citation": "Google AIP-151 · OWASP API1:2023"
+       },
+       {
+        "id": "2.23",
+        "title": "BATCH RULE WRITTEN",
+        "condition": "Each batch call states whether it is all or nothing or item by item, what happens to finished items when the time limit is reached, and that a repeat with the same key does not do finished items again; N/A when the app has none",
+        "citation": "Google AIP-233 · IETF Idempotency-Key draft"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Pass 1 lock — endpoint outline reviewed and locked",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "OUTLINE FROZEN",
+        "condition": "Endpoint outline (method, path, one-line purpose, feature ID) frozen in planning as the table of contents; feature detail is appended later, not written here",
+        "citation": "ISO/IEC/IEEE 12207"
+       },
+       {
+        "id": "3.2",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Front-end and back-end leads walk the pass 1 records (outline decisions and the endpoint outline (method, path, purpose, feature ID) in the API description file); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "3.3",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in contracts/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "3.4",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+       },
+       {
+        "id": "3.5",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ct1-lvl2",
+   "title": "Level 2 — Pass 2 — Detail decisions, data & errors",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Add the detail to the locked outline, then tick each line.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Detail decisions — chosen after the outline is locked",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "AUTH SCHEME",
+        "condition": "OAuth 2.1 (authorization code + PKCE for the app) / API key (server-to-server only) / session cookie (web through a BFF) — pick one; scopes list follows this pick",
+        "citation": "OAuth 2.1 · RFC 9700 · RFC 8252"
+       },
+       {
+        "id": "4.2",
+        "title": "PAGINATION STYLE",
+        "condition": "Cursor (default for lists that can exceed 10,000 items or change while paging) / offset — pick one for all list endpoints",
+        "citation": "Google AIP-158"
+       },
+       {
+        "id": "4.3",
+        "title": "ERROR SHAPE",
+        "condition": "One shared shape for the whole API: RFC 9457 Problem Details plus reason code and trace ID — pick once, apply everywhere",
+        "citation": "RFC 9457 · Google AIP-193"
+       },
+       {
+        "id": "4.4",
+        "title": "RATE LIMIT TIERS",
+        "condition": "Single global limit (default) / per-tier (free vs paid, auth vs public) — pick one",
+        "citation": "OWASP API4:2023 · IETF RateLimit draft"
+       },
+       {
+        "id": "4.5",
+        "title": "CORS POLICY",
+        "condition": "Allowed origins listed (default: only the app's own origins). OPTIONS preflight behavior recorded",
+        "citation": "WHATWG Fetch Standard (CORS)"
+       },
+       {
+        "id": "4.6",
+        "title": "CACHE POLICY FOR GET",
+        "condition": "ETag / Cache-Control usage decided (default: enabled on safe GET endpoints)",
+        "citation": "RFC 9111"
+       },
+       {
+        "id": "4.7",
+        "title": "SLA TARGET",
+        "condition": "Latency target (p95) and availability number recorded for the API",
+        "citation": "Google SRE SLOs · ISO/IEC 25010"
+       },
+       {
+        "id": "4.8",
+        "title": "COMPATIBILITY RULE",
+        "condition": "Additive changes inside a major version; breaking changes only in a new major; minimum overlap stated",
+        "citation": "Google AIP-180 · SemVer 2.0.0"
+       },
+       {
+        "id": "4.9",
+        "title": "IDEMPOTENCY POLICY",
+        "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided",
+        "citation": "IETF Idempotency-Key header field draft · Stripe API"
+       },
+       {
+        "id": "4.10",
+        "title": "PARTIAL UPDATE RULE",
+        "condition": "PATCH with JSON Merge Patch (default) or field mask — one rule for the API",
+        "citation": "RFC 7396 · Google AIP-134"
+       },
+       {
+        "id": "4.11",
+        "title": "LONG-RUNNING RULE",
+        "condition": "Work longer than the agreed threshold returns 202 + an operation resource to poll",
+        "citation": "Azure REST API Guidelines LRO · Google AIP-151"
+       },
+       {
+        "id": "4.12",
+        "title": "ENFORCEMENT POINT",
+        "condition": "Where auth, rate limits, CORS and request validation are enforced — gateway or app — recorded",
+        "citation": "NIST SP 800-204 · OWASP API Security"
+       },
+       {
+        "id": "4.13",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Stage 1 API style: ___ (spec: ___), auth: ___, pagination: ___, errors: RFC 9457, BFF: ___”",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Data",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "REQUEST FIELDS COMPLETE",
+        "condition": "Every request field has: name, type, required-or-optional, description",
+        "citation": "JSON Schema 2020-12"
+       },
+       {
+        "id": "5.2",
+        "title": "RESPONSE FIELDS COMPLETE",
+        "condition": "Every response field has: name, type, required-or-optional, description",
+        "citation": "JSON Schema 2020-12"
+       },
+       {
+        "id": "5.3",
+        "title": "NO TBD",
+        "condition": "Zero fields marked TBD or with an empty description",
+        "citation": "ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "5.4",
+        "title": "FULL WORDS",
+        "condition": "Field names are full semantic words — no abbreviations",
+        "citation": "Google AIP-140"
+       },
+       {
+        "id": "5.5",
+        "title": "SHARED SCHEMAS REUSED",
+        "condition": "Shared schemas are defined once and referenced — not copy-pasted per endpoint",
+        "citation": "OpenAPI components object"
+       },
+       {
+        "id": "5.6",
+        "title": "PAGINATION SHAPE",
+        "condition": "Every list endpoint defines its pagination shape (fields returned, page size default)",
+        "citation": "Google AIP-158"
+       },
+       {
+        "id": "5.7",
+        "title": "NO EXCESS DATA",
+        "condition": "Responses contain only fields the client needs — no excess data",
+        "citation": "OWASP API3:2023"
+       },
+       {
+        "id": "5.8",
+        "title": "EXAMPLES MATCH SCHEMA",
+        "condition": "Example payloads in the plan match their schema exactly",
+        "citation": "OpenAPI examples"
+       },
+       {
+        "id": "5.9",
+        "title": "NAMING CONVENTION",
+        "condition": "Field naming convention recorded in <code>contracts/conventions.json</code>: case format (camelCase / snake_case) and date-time format",
+        "citation": "Zalando · Google AIP-140"
+       },
+       {
+        "id": "5.10",
+        "title": "CONTENT TYPE DECLARED",
+        "condition": "Every response (success and error) declares its content type (e.g. application/json)",
+        "citation": "RFC 9110 §8.3"
+       },
+       {
+        "id": "5.11",
+        "title": "SHARED CONVENTIONS FROZEN",
+        "condition": "Shared conventions frozen once: ID format, number format, auth header name, idempotency key name, in <code>contracts/conventions.json</code>",
+        "citation": "Zalando API guidelines"
+       },
+       {
+        "id": "5.12",
+        "title": "CONSTRAINTS ON EVERY FIELD",
+        "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply",
+        "citation": "JSON Schema 2020-12 · OWASP API4:2023"
+       },
+       {
+        "id": "5.13",
+        "title": "READ-ONLY / WRITE-ONLY",
+        "condition": "Server-set fields readOnly, secrets writeOnly — clients cannot set id, role, balance or status directly",
+        "citation": "OpenAPI 3.1 · OWASP API3:2023"
+       },
+       {
+        "id": "5.14",
+        "title": "FORMATS DECLARED",
+        "condition": "date-time (RFC 3339), date, uuid, email, uri formats declared on the fields that use them",
+        "citation": "JSON Schema formats · RFC 3339"
+       },
+       {
+        "id": "5.15",
+        "title": "MONEY & BIG NUMBERS",
+        "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings",
+        "citation": "ISO 4217 · RFC 8259 §6"
+       },
+       {
+        "id": "5.16",
+        "title": "EXTENSIBLE ENUMS",
+        "condition": "Every enum that may grow lists its known values as examples and says so in its description, and clients handle unknown values with a fallback case",
+        "citation": "Zalando RESTful API Guidelines, open-ended list of values · Google AIP-126"
+       },
+       {
+        "id": "5.17",
+        "title": "REQUEST STRICTNESS",
+        "condition": "Unknown request fields rejected with 400 and the field name, in the body and in the query; additionalProperties set to match",
+        "citation": "JSON Schema 2020-12 · Zalando robustness"
+       },
+       {
+        "id": "5.18",
+        "title": "POLYMORPHISM EXPLICIT",
+        "condition": "Variant bodies use oneOf with a discriminator — no untyped “any object” bodies",
+        "citation": "OpenAPI discriminator object"
+       },
+       {
+        "id": "5.19",
+        "title": "NULLABLE EXPLICIT",
+        "condition": "Nullable fields declared with type [x, \"null\"] — never implied",
+        "citation": "OpenAPI 3.1 · JSON Schema 2020-12"
+       },
+       {
+        "id": "5.20",
+        "title": "ENUM OVER BOOLEAN",
+        "condition": "States that may gain a third value use an enum, not a boolean",
+        "citation": "Google AIP-126 / AIP-140"
+       },
+       {
+        "id": "5.21",
+        "title": "FIELD WITHOUT LIMIT OR EXAMPLE FAILS THE PULL REQUEST",
+        "condition": "A lint rule fails the pull request when a body field, path value or query value has no type, description or example, or has neither a limit nor the written word “unlimited”",
+        "citation": "OpenAPI 3.1 · OWASP API4:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Errors",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "ONE ERROR SHAPE",
+        "condition": "One error shape for the whole API: RFC 9457 Problem Details + reason code + trace ID",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "6.2",
+        "title": "400 CONDITION",
+        "condition": "400 listed with the exact condition that triggers it",
+        "citation": "RFC 9110 §15.5.1"
+       },
+       {
+        "id": "6.3",
+        "title": "401 CONDITION",
+        "condition": "401 listed with the exact condition that triggers it",
+        "citation": "RFC 9110 §15.5.2"
+       },
+       {
+        "id": "6.4",
+        "title": "403 CONDITION",
+        "condition": "403 listed with the exact condition that triggers it",
+        "citation": "RFC 9110 §15.5.4"
+       },
+       {
+        "id": "6.5",
+        "title": "404 CONDITION",
+        "condition": "404 listed with the exact condition that triggers it",
+        "citation": "RFC 9110 §15.5.5"
+       },
+       {
+        "id": "6.6",
+        "title": "409 CONDITION",
+        "condition": "409 listed with the exact condition that triggers it",
+        "citation": "RFC 9110 §15.5.10"
+       },
+       {
+        "id": "6.7",
+        "title": "429 CONDITION",
+        "condition": "429 listed with the exact condition that triggers it",
+        "citation": "RFC 6585 §4"
+       },
+       {
+        "id": "6.8",
+        "title": "ERROR EXAMPLE",
+        "condition": "At least one error example exists (sample error payload)",
+        "citation": "OpenAPI examples · RFC 9457"
+       },
+       {
+        "id": "6.9",
+        "title": "NO INTERNALS",
+        "condition": "No stack traces, file paths or database errors appear in any documented response",
+        "citation": "OWASP API8:2023"
+       },
+       {
+        "id": "6.10",
+        "title": "MACHINE-READABLE CODES",
+        "condition": "Error codes are machine-readable strings, not free text",
+        "citation": "Google AIP-193"
+       },
+       {
+        "id": "6.11",
+        "title": "405 DOCUMENTED",
+        "condition": "Unsupported method on a valid resource documented as 405",
+        "citation": "RFC 9110 §15.5.6"
+       },
+       {
+        "id": "6.12",
+        "title": "NO SUCCESS-ONLY OPERATION",
+        "condition": "Every operation lists its error responses — no operation is success-only",
+        "citation": "OpenAPI responses object"
+       },
+       {
+        "id": "6.13",
+        "title": "PROBLEM CONTENT TYPE",
+        "condition": "application/problem+json declared on every error response",
+        "citation": "RFC 9457 §3"
+       },
+       {
+        "id": "6.14",
+        "title": "ERROR CATALOG LINKED",
+        "condition": "Each problem type URI listed with status, reason code, retryable flag and client action",
+        "citation": "RFC 9457 · Google AIP-193"
+       },
+       {
+        "id": "6.15",
+        "title": "VALIDATION ERROR LIST",
+        "condition": "400 or 422 chosen once for validation; errors[] carries a JSON Pointer and detail per field",
+        "citation": "RFC 9457 · RFC 6901"
+       },
+       {
+        "id": "6.16",
+        "title": "CONCURRENCY ERRORS",
+        "condition": "412 on ETag mismatch, 428 when If-Match is required but missing",
+        "citation": "RFC 9110 §15.5.13 · RFC 6585 §3"
+       },
+       {
+        "id": "6.17",
+        "title": "SIZE & MEDIA ERRORS",
+        "condition": "413 body too large, 414 URI too long, 415 wrong media type, 406 not acceptable — conditions documented",
+        "citation": "RFC 9110 §15.5"
+       },
+       {
+        "id": "6.18",
+        "title": "SERVER ERRORS",
+        "condition": "500 / 503 documented as the default Problem response; 503 and 429 send Retry-After",
+        "citation": "RFC 9110 §10.2.3 · §15.6"
+       },
+       {
+        "id": "6.19",
+        "title": "401 VS 403 VS 404",
+        "condition": "401 = missing or bad credentials (with WWW-Authenticate); 403 = known caller not allowed; 404 used where existence must stay hidden",
+        "citation": "RFC 9110 · OWASP API1:2023"
+       },
+       {
+        "id": "6.20",
+        "title": "IDEMPOTENCY ERRORS",
+        "condition": "Same key with a different body → 422; same key still processing → 409",
+        "citation": "IETF Idempotency-Key draft"
+       },
+       {
+        "id": "6.21",
+        "title": "UPGRADE REQUIRED ERROR",
+        "condition": "An app below the minimum supported version gets one defined error the app shows as “update the app”",
+        "citation": "Google Play in-app updates · RFC 9457"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ct1-lvl3",
+   "title": "Level 3 — Pass 2 — Security, limits & evolution",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line is checked in the plan document before freeze.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Security",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "AUTH SCHEME NAMED",
+        "condition": "Auth scheme is named (OAuth 2.1 / API key / session cookie)",
+        "citation": "OAuth 2.1 · OpenAPI securitySchemes"
+       },
+       {
+        "id": "7.2",
+        "title": "SCOPES LISTED",
+        "condition": "Scopes or permission list is documented",
+        "citation": "OAuth 2.1 · OWASP API5:2023"
+       },
+       {
+        "id": "7.3",
+        "title": "TOKEN LIFETIME",
+        "condition": "Token or session lifetime is documented",
+        "citation": "RFC 9700 · NIST SP 800-63B"
+       },
+       {
+        "id": "7.4",
+        "title": "OBJECT-LEVEL RULE",
+        "condition": "Object-level authorization rule is written with an example (user A cannot read user B's order)",
+        "citation": "OWASP API1:2023"
+       },
+       {
+        "id": "7.5",
+        "title": "HTTPS ONLY",
+        "condition": "HTTPS-only is stated for every endpoint",
+        "citation": "OWASP REST Security Cheat Sheet"
+       },
+       {
+        "id": "7.6",
+        "title": "NO SECRETS IN URL",
+        "condition": "No secret, token or password is accepted via URL or query string",
+        "citation": "OWASP REST Security Cheat Sheet · RFC 6750 §5.3"
+       },
+       {
+        "id": "7.7",
+        "title": "AUTH VS PUBLIC LIST",
+        "condition": "Which endpoints require auth vs public is listed explicitly",
+        "citation": "OWASP API2:2023"
+       },
+       {
+        "id": "7.8",
+        "title": "APP FLOW SAFE",
+        "condition": "Mobile app uses authorization code + PKCE (S256) in the system browser; no implicit flow, no embedded web view login",
+        "citation": "RFC 8252 · RFC 9700"
+       },
+       {
+        "id": "7.9",
+        "title": "TOKEN AUDIENCE",
+        "condition": "Access tokens are bound to this API's audience; refresh token rotation stated",
+        "citation": "RFC 9700 · RFC 8725"
+       },
+       {
+        "id": "7.10",
+        "title": "FUNCTION-LEVEL RULE",
+        "condition": "Admin and staff operations are separate, with their own scopes",
+        "citation": "OWASP API5:2023"
+       },
+       {
+        "id": "7.11",
+        "title": "PROPERTY-LEVEL RULE",
+        "condition": "Fields hidden per role listed; writes cannot set server-owned fields",
+        "citation": "OWASP API3:2023"
+       },
+       {
+        "id": "7.12",
+        "title": "SENSITIVE BUSINESS FLOWS",
+        "condition": "Abuse-prone flows (sign-up, OTP, checkout) named with their anti-automation rule",
+        "citation": "OWASP API6:2023"
+       },
+       {
+        "id": "7.13",
+        "title": "RESPONSE SECURITY HEADERS",
+        "condition": "HSTS, Cache-Control: no-store on sensitive data, X-Content-Type-Options: nosniff stated",
+        "citation": "OWASP REST Security Cheat Sheet · OWASP Secure Headers"
+       },
+       {
+        "id": "7.14",
+        "title": "CORS EXACT",
+        "condition": "No wildcard origin with credentials; allowed methods and headers listed",
+        "citation": "WHATWG Fetch Standard · OWASP API8:2023"
+       },
+       {
+        "id": "7.15",
+        "title": "NO GUESSABLE IDS",
+        "condition": "Public IDs are not sequential integers",
+        "citation": "OWASP API1:2023 · RFC 9562"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Limits",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "RATE LIMIT VALUES",
+        "condition": "Rate limit value(s) documented, per tier if tiers exist",
+        "citation": "OWASP API4:2023"
+       },
+       {
+        "id": "8.2",
+        "title": "RATE LIMIT HEADERS",
+        "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it)",
+        "citation": "IETF RateLimit header fields draft"
+       },
+       {
+        "id": "8.3",
+        "title": "429 RETRY BEHAVIOUR",
+        "condition": "429 retry behavior is documented (Retry-After header, backoff)",
+        "citation": "RFC 6585 · RFC 9110 Retry-After"
+       },
+       {
+        "id": "8.4",
+        "title": "PAGINATION CHOSEN",
+        "condition": "Pagination style is chosen (cursor or offset) with default page size",
+        "citation": "Google AIP-158"
+       },
+       {
+        "id": "8.5",
+        "title": "IDEMPOTENCY KEY",
+        "condition": "An idempotency key is required on every non-idempotent write (POST or PATCH that creates, changes or charges); each key is unique and never reused with a different request body; a missing required key returns 400 with a link to the documentation; PUT and DELETE are idempotent by design",
+        "citation": "IETF Idempotency-Key header field draft §2.2, §2.7 · RFC 9110 §9.2.2"
+       },
+       {
+        "id": "8.6",
+        "title": "TIMEOUTS",
+        "condition": "Timeout expectation is documented for client and server",
+        "citation": "Google SRE · AWS Builders' Library"
+       },
+       {
+        "id": "8.7",
+        "title": "BULK LIMITS",
+        "condition": "Bulk or batch endpoint limits documented, if any exist",
+        "citation": "Google AIP-233"
+       },
+       {
+        "id": "8.8",
+        "title": "CACHE HEADERS",
+        "condition": "Cache headers documented for GET endpoints: ETag and Cache-Control values or rules",
+        "citation": "RFC 9111"
+       },
+       {
+        "id": "8.9",
+        "title": "PAYLOAD SIZE LIMIT",
+        "condition": "Maximum request body and upload size stated per operation",
+        "citation": "OWASP API4:2023"
+       },
+       {
+        "id": "8.10",
+        "title": "PAGE SIZE MAX",
+        "condition": "Default and maximum page size; larger requests clamped or rejected",
+        "citation": "Google AIP-158 · OWASP API4:2023"
+       },
+       {
+        "id": "8.11",
+        "title": "IDEMPOTENCY KEY WINDOW",
+        "condition": "How long keys are kept and what a replay returns",
+        "citation": "IETF Idempotency-Key draft"
+       },
+       {
+        "id": "8.12",
+        "title": "QUERY COST LIMITS",
+        "condition": "Filters, includes, search depth (GraphQL depth / complexity) bounded",
+        "citation": "OWASP API4:2023 · OWASP GraphQL Cheat Sheet"
+       },
+       {
+        "id": "8.13",
+        "title": "CONDITIONAL REQUESTS",
+        "condition": "ETag + If-None-Match for reads, If-Match for writes",
+        "citation": "RFC 9110 §13"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Evolution",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "VERSION STRATEGY",
+        "condition": "Version strategy is decided (path /v1/ or header)",
+        "citation": "Google AIP-185"
+       },
+       {
+        "id": "9.2",
+        "title": "VERSION IN PATH",
+        "condition": "Current version appears in every endpoint path (if path versioning)",
+        "citation": "Google AIP-185"
+       },
+       {
+        "id": "9.3",
+        "title": "DEPRECATION WINDOW",
+        "condition": "Deprecation window is written — minimum 12 months — and signalled with Deprecation and Sunset headers",
+        "citation": "RFC 9745 · RFC 8594"
+       },
+       {
+        "id": "9.4",
+        "title": "BREAKING CHANGE DEFINED",
+        "condition": "Definition of breaking change is written (removed field, new required field, changed status code)",
+        "citation": "Google AIP-180"
+       },
+       {
+        "id": "9.5",
+        "title": "SPEC DIFF STEP",
+        "condition": "Spec diff step is named in the release checklist",
+        "citation": "oasdiff"
+       },
+       {
+        "id": "9.6",
+        "title": "CHANGELOG",
+        "condition": "Changelog or version history exists for the plan document",
+        "citation": "Keep a Changelog · SemVer 2.0.0"
+       },
+       {
+        "id": "9.7",
+        "title": "OVERLAP PERIOD",
+        "condition": "Old version support overlap period is stated",
+        "citation": "Zalando · Google AIP-185"
+       },
+       {
+        "id": "9.8",
+        "title": "DIFF BLOCKS MERGE",
+        "condition": "oasdiff breaking check fails the PR unless an approved exception is recorded",
+        "citation": "oasdiff · Manning Automating API Delivery"
+       },
+       {
+        "id": "9.9",
+        "title": "INFO.VERSION IS SEMVER",
+        "condition": "info.version follows SemVer and changes with every published change",
+        "citation": "SemVer 2.0.0"
+       },
+       {
+        "id": "9.10",
+        "title": "DEPRECATED MARKED",
+        "condition": "deprecated: true on retiring operations and fields, with the replacement named",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "9.11",
+        "title": "MINIMUM APP VERSION",
+        "condition": "Minimum supported app version and how the API detects it (request header) recorded",
+        "citation": "Google Play in-app updates · Android app compatibility"
+       },
+       {
+        "id": "9.12",
+        "title": "CONSUMERS NOTIFIED",
+        "condition": "Changes announced to every consumer in the inventory before release",
+        "citation": "Zalando deprecation rules"
+       },
+       {
+        "id": "9.13",
+        "title": "USAGE MEASUREMENT PLANNED",
+        "condition": "Calls per operation and per app version will be tracked; nothing is removed without that data — tracked in Maintenance",
+        "citation": "Zalando · RFC 9745"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ct1-lvl4",
+   "title": "Level 4 — Proof, safeguards & freeze",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "The plan is frozen only when every proof line is green.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Proof",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "REQUEST EXAMPLES",
+        "condition": "Example request exists for every endpoint",
+        "citation": "OpenAPI examples"
+       },
+       {
+        "id": "10.2",
+        "title": "SUCCESS EXAMPLES",
+        "condition": "Example success response exists for every endpoint",
+        "citation": "OpenAPI examples"
+       },
+       {
+        "id": "10.3",
+        "title": "ERROR EXAMPLES",
+        "condition": "Example error response exists for every endpoint",
+        "citation": "OpenAPI examples · RFC 9457"
+       },
+       {
+        "id": "10.4",
+        "title": "EXAMPLES VALIDATE",
+        "condition": "All examples pass schema validation",
+        "citation": "OpenAPI 3.1 · Spectral"
+       },
+       {
+        "id": "10.5",
+        "title": "DOCS GENERATED",
+        "condition": "Doc generation from the plan file is named (tool)",
+        "citation": "OpenAPI tooling"
+       },
+       {
+        "id": "10.6",
+        "title": "CONTRACT TEST PLANNED",
+        "condition": "Contract test tool, owner and CI job named — runs in the build phase",
+        "citation": "Pact · AWS DevOps Guidance QA.NT.7"
+       },
+       {
+        "id": "10.7",
+        "title": "BOTH SIDES SIGNED",
+        "condition": "Review sign-off recorded: front end approved + back end approved + date",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "10.8",
+        "title": "NO OPEN QUESTIONS",
+        "condition": "Open-questions list is empty at sign-off",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "10.9",
+        "title": "CHECK ORDER",
+        "condition": "Check order fixed: file checks (validate, lint, examples, breaking-change diff) run first as the pre-merge gate (≤ 5 minutes); live staging tests run after",
+        "citation": "Manning Automating API Delivery"
+       },
+       {
+        "id": "10.10",
+        "title": "ONE PUBLISHED DOCUMENT",
+        "condition": "One published document for the whole app, bundled from the root document and 1 fragment file per feature; the fragment is added just before the feature builds; operations typed by hand in the published document = 0",
+        "citation": "ISO/IEC/IEEE 12207 · OpenAPI 3.1"
+       },
+       {
+        "id": "10.11",
+        "title": "LINT 0 ERRORS",
+        "condition": "Spectral ruleset passes with zero errors; every warning has a recorded exception",
+        "citation": "Spectral"
+       },
+       {
+        "id": "10.12",
+        "title": "MOCK READY",
+        "condition": "A Prism mock generated from the spec is available for the front end",
+        "citation": "Prism"
+       },
+       {
+        "id": "10.13",
+        "title": "CLIENT GENERATION PLANNED",
+        "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase",
+        "citation": "OpenAPI Generator"
+       },
+       {
+        "id": "10.14",
+        "title": "FUZZ TEST PLANNED",
+        "condition": "Schemathesis run against staging planned with its pass rule: no 5xx, no schema violations — runs in the build phase",
+        "citation": "Schemathesis"
+       },
+       {
+        "id": "10.15",
+        "title": "RUNTIME VALIDATION PLANNED",
+        "condition": "Validation proxy or middleware for staging traffic chosen — runs in the build phase",
+        "citation": "Prism validation proxy"
+       },
+       {
+        "id": "10.16",
+        "title": "JOURNEYS DESCRIBED",
+        "condition": "Key multi-step flows written as Arazzo workflows or sequence tables, ready to run as end-to-end tests",
+        "citation": "Arazzo 1.x"
+       },
+       {
+        "id": "10.17",
+        "title": "SECURITY REVIEWED",
+        "condition": "Security reviewer signed the auth, scopes, object-access and limits sections",
+        "citation": "OWASP API Top 10 2023 · IEEE 1028"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Safeguards — every rule holds",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "PATHS NAME RESOURCES",
+        "condition": "Every path holds resource nouns and IDs only, and the action is the HTTP method; a lint rule fails the pull request on a verb in a path",
+        "citation": "Zalando · Google AIP-136"
+       },
+       {
+        "id": "11.2",
+        "title": "PARTIAL UPDATES USE PATCH",
+        "condition": "Every partial update uses PATCH with JSON Merge Patch or JSON Patch, and every PUT replaces the whole resource; the review ticks each write operation, and fails on a PUT that changes part of a resource",
+        "citation": "RFC 9110 §9.3.4 · RFC 7396"
+       },
+       {
+        "id": "11.3",
+        "title": "GET ONLY READS",
+        "condition": "Every GET leaves data unchanged; the contract test repeats each GET and finds the same stored state",
+        "citation": "RFC 9110 §9.2.1"
+       },
+       {
+        "id": "11.4",
+        "title": "STATUS CODES MATCH THE OUTCOME",
+        "condition": "Every create returns 201, every accepted background job 202 and every delete without a body 204; a lint rule fails the pull request when any of the three returns another status",
+        "citation": "RFC 9110 §15"
+       },
+       {
+        "id": "11.5",
+        "title": "CHANGING DATA PAGES BY PAGE TOKEN",
+        "condition": "Every list over data that changes while it is paged uses a page token; the review ticks each list operation, and fails on offset paging over changing data",
+        "citation": "Google AIP-158"
+       },
+       {
+        "id": "11.6",
+        "title": "RESOURCE IDS CANNOT BE GUESSED",
+        "condition": "Every resource ID in a path is a random identifier with ≥ 122 random bits (Example: UUID version 4); a lint rule fails the pull request on an integer path ID",
+        "citation": "OWASP API1:2023"
+       },
+       {
+        "id": "11.7",
+        "title": "CORS NAMES EXACT ORIGINS WHEN CREDENTIALS ARE SENT",
+        "condition": "Every operation that receives cookies or tokens lists its allowed origins one by one; the security review ticks each origin list, and fails on a wildcard origin",
+        "citation": "WHATWG Fetch Standard"
+       },
+       {
+        "id": "11.8",
+        "title": "INTEGERS ABOVE 2^53 TRAVEL AS STRINGS",
+        "condition": "Every integer field that can exceed 2^53 is typed as a string; a lint rule fails the pull request on an int64 field typed as a number",
+        "citation": "RFC 8259 §6"
+       },
+       {
+        "id": "11.9",
+        "title": "ONE CLIENT RELEASE CALLS ONE MAJOR VERSION",
+        "condition": "Every client release uses a generated client for exactly 1 major version of the API; the dependency check fails the build when a release's generated client covers more than 1 major version",
+        "citation": "Google AIP-185"
+       },
+       {
+        "id": "11.10",
+        "title": "MOBILE SCREENS RECEIVE THE FIELDS THEY USE",
+        "condition": "Every field of a mobile response is shown or used by its screen; the screen-to-field map in the review record lists each field, and fails on a field with no screen use",
+        "citation": "Sam Newman BFF · OWASP API3:2023"
+       },
+       {
+        "id": "11.11",
+        "title": "ACCESS TOKENS TRAVEL IN THE AUTHORIZATION HEADER",
+        "condition": "Every access token travels in the Authorization header; a lint rule fails the pull request on a query parameter with a secret data class",
+        "citation": "RFC 6750 §5.3 · OWASP REST Security Cheat Sheet"
+       },
+       {
+        "id": "11.12",
+        "title": "EVERY REQUIRED HEADER IS IN THE CONTRACT",
+        "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes",
+        "citation": "OpenAPI parameter object"
+       },
+       {
+        "id": "11.13",
+        "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+        "condition": "Every detail item (field, error, limit, schema) is dated after the pass 1 lock, and every API profile change after the lock links a change request; the review compares the dates with the lock date, and fails on an earlier date or a change without a request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       },
+       {
+        "id": "11.14",
+        "title": "EVERY OPERATION HAS A RATE LIMIT TIER",
+        "condition": "Every operation names its rate limit tier; a lint rule fails the pull request on an operation without one",
+        "citation": "OWASP API Security Top 10 2023 API4 · IETF RateLimit header fields draft"
+       },
+       {
+        "id": "11.15",
+        "title": "EVERY RETRYABLE CREATE TAKES AN IDEMPOTENCY KEY",
+        "condition": "Every non-idempotent operation that clients may retry declares the Idempotency-Key header; a lint rule fails the pull request on a POST or PATCH without it unless marked safe to repeat",
+        "citation": "IETF Idempotency-Key header field draft · RFC 9110 §9.2.2"
+       },
+       {
+        "id": "11.16",
+        "title": "ONE NAMING STYLE ACROSS PATHS, FIELDS AND PARAMETERS",
+        "condition": "Every path, field and query parameter follows the casing of the style guide; the lint casing rules fail the pull request on a name in another style",
+        "citation": "Zalando RESTful API Guidelines · Google AIP-140"
+       },
+       {
+        "id": "11.17",
+        "title": "ABUSE-PRONE FLOWS HAVE AN AUTOMATION LIMIT",
+        "condition": "Every flow marked abuse-prone (sign-up, sign-in, one-time code, purchase, booking) states a limit per user and per device in the contract; the review ticks each flow, and fails on an abuse-prone flow without both limits",
+        "citation": "OWASP API Security Top 10 2023 API6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "12 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "12.1",
+        "title": "ALL GROUPS 1–11 TICKED",
+        "condition": "No unchecked item remains in this checklist, and every safeguard holds",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "12.2",
+        "title": "BOTH SIDES SIGNED THE SAME DOCUMENT",
+        "condition": "Front end and back end approved one version of the plan — not two copies",
+        "citation": "IEEE 828"
+       },
+       {
+        "id": "12.3",
+        "title": "PLAN FROZEN",
+        "condition": "Version tagged. After this, any change = new version + re-run this checklist",
+        "citation": "IEEE 828 baseline · SemVer 2.0.0"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
