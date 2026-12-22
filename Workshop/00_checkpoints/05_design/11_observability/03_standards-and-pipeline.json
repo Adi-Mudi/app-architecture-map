@@ -1,0 +1,515 @@
+{
+ "page": "05_design/11_observability/03_standards-and-pipeline.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ost-lvl1",
+   "title": "Level 1 — Standards decisions",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided first; every later subtab uses these.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Mandatory decisions",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "INSTRUMENTATION API",
+        "condition": "OpenTelemetry API and SDK per language (e.g. Python back end, Dart/Flutter and JavaScript clients)",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "1.2",
+        "title": "AUTO PLUS MANUAL",
+        "condition": "Auto-instrumentation for frameworks (HTTP, database, queue); manual spans and attributes for business steps",
+        "citation": "OpenTelemetry instrumentation docs"
+       },
+       {
+        "id": "1.3",
+        "title": "EXPORT PROTOCOL",
+        "condition": "OTLP (gRPC or HTTP) to a Collector; no vendor SDK calls in application code",
+        "citation": "OTLP specification"
+       },
+       {
+        "id": "1.4",
+        "title": "COLLECTOR TOPOLOGY",
+        "condition": "Agent / sidecar and / or gateway Collector chosen with reason",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "1.5",
+        "title": "PROPAGATION",
+        "condition": "One trace context accepted or started at the edge, passed through every layer and outbound call — the thread that ties logs, traces and provider tickets together; W3C traceparent replaces a custom correlation ID",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "1.6",
+        "title": "BAGGAGE RULE",
+        "condition": "W3C Baggage only for non-sensitive keys (tenant tier, feature flag); never personal data",
+        "citation": "W3C Baggage · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "1.7",
+        "title": "RESOURCE ATTRIBUTES",
+        "condition": "service.name, service.version, deployment.environment.name, service.instance.id and region on every signal",
+        "citation": "OpenTelemetry resource semantic conventions"
+       },
+       {
+        "id": "1.8",
+        "title": "TIME",
+        "condition": "UTC timestamps (RFC 3339, millisecond or better); clocks synchronised",
+        "citation": "RFC 3339 · ISO/IEC 27001 A.8.17"
+       },
+       {
+        "id": "1.9",
+        "title": "SEMCONV VERSION PINNED",
+        "condition": "Semantic-conventions version pinned; upgrades planned",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "1.10",
+        "title": "CUSTOM NAMESPACE",
+        "condition": "App-specific attributes under one prefix (e.g. app.*)",
+        "citation": "OpenTelemetry semantic conventions naming"
+       },
+       {
+        "id": "1.11",
+        "title": "SDK CONFIGURATION AS FILE",
+        "condition": "SDK settings (exporter, sampler, resource, limits) come from one declarative config file (OTEL_CONFIG_FILE) or environment variables, never hard-coded",
+        "citation": "OpenTelemetry declarative configuration"
+       },
+       {
+        "id": "1.12",
+        "title": "STABLE COMPONENTS ONLY",
+        "condition": "SDKs, instrumentation libraries and Collector components chosen at stable or beta level; anything alpha needs an ADR",
+        "citation": "OpenTelemetry versioning and stability"
+       },
+       {
+        "id": "1.13",
+        "title": "INSTRUMENTATION LIBRARIES LISTED",
+        "condition": "Auto-instrumentation libraries named per stack: HTTP server and client, database driver, queue client, scheduler",
+        "citation": "OpenTelemetry registry"
+       },
+       {
+        "id": "1.14",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Telemetry: SDK ___, export ___, Collector ___, propagation W3C”",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Propagation & context",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "INBOUND TRUST RULE",
+        "condition": "traceparent from the public internet is accepted only for linking; our edge makes its own sampling decision and never trusts incoming flags blindly",
+        "citation": "W3C Trace Context security considerations"
+       },
+       {
+        "id": "2.2",
+        "title": "TRACESTATE LIMITS",
+        "condition": "tracestate kept within the W3C entry and length limits; unknown vendor entries passed on, not grown",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "2.3",
+        "title": "TRUST-BOUNDARY STRIPPING",
+        "condition": "Baggage and internal tracestate removed on calls to third parties; traceparent sent only where the vendor uses it",
+        "citation": "W3C Baggage · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "2.4",
+        "title": "MESSAGING PROPAGATION",
+        "condition": "Context written into message headers (CloudEvents distributed-tracing extension where CloudEvents are used); consumer spans link to the producer",
+        "citation": "OpenTelemetry messaging semconv · CloudEvents 1.0"
+       },
+       {
+        "id": "2.5",
+        "title": "CLIENT TO SERVER",
+        "condition": "Web and Android clients start the trace and send traceparent to the API; CORS allows the header",
+        "citation": "OpenTelemetry client instrumentation · W3C Trace Context"
+       },
+       {
+        "id": "2.6",
+        "title": "SCHEDULED JOBS",
+        "condition": "Every cron run and batch job starts its own root trace named after the job",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "2.7",
+        "title": "PROXIES PASS HEADERS",
+        "condition": "Load balancers, gateways and CDNs pass traceparent through unchanged",
+        "citation": "W3C Trace Context"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ost-lvl2",
+   "title": "Level 2 — Telemetry plan per feature",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Plan per feature; reviewed with the feature spec.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Telemetry plan per feature",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "EMIT LIST PER FEATURE",
+        "condition": "Written before code: which events this feature logs (login success/failure, order placed, export done) and which counters/timers it increments",
+        "citation": "OpenTelemetry spec · Google SRE book"
+       },
+       {
+        "id": "3.2",
+        "title": "QUESTIONS FIRST",
+        "condition": "Each feature lists the questions its telemetry must answer",
+        "citation": "Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "3.3",
+        "title": "BUSINESS EVENTS NAMED",
+        "condition": "Key domain events named (order.placed) with their attributes",
+        "citation": "OpenTelemetry events · CloudEvents 1.0"
+       },
+       {
+        "id": "3.4",
+        "title": "ERRORS RECORDED ON SPANS",
+        "condition": "Span status set to Error with error.type; the exception itself recorded as a log-based event linked to the span (span events API is being deprecated)",
+        "citation": "OpenTelemetry semantic conventions exceptions · OpenTelemetry 2026 span events deprecation"
+       },
+       {
+        "id": "3.5",
+        "title": "CONTEXT ACROSS ASYNC",
+        "condition": "Context carried across threads, async tasks and queue messages",
+        "citation": "OpenTelemetry context specification"
+       },
+       {
+        "id": "3.6",
+        "title": "SIGNAL TABLE FORMAT",
+        "condition": "telemetry-plan has one row per signal: feature, signal, name, type, unit, attributes, question answered, owner",
+        "citation": "IEEE 828 · OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "3.7",
+        "title": "NAMES CHECKED AGAINST SEMCONV",
+        "condition": "Every new name checked against semantic conventions first, then added to the telemetry registry",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "3.8",
+        "title": "SLI EVENTS MARKED",
+        "condition": "The plan marks which spans and metrics feed which SLO",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "3.9",
+        "title": "VOLUME ESTIMATE",
+        "condition": "Expected events per second and attribute cardinality per feature",
+        "citation": "FinOps Framework · OpenTelemetry Metrics"
+       },
+       {
+        "id": "3.10",
+        "title": "DONE CRITERIA",
+        "condition": "A feature is done when its planned signals exist and pass review",
+        "citation": "Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "3.11",
+        "title": "PLAN REVIEWED WITH SPEC",
+        "condition": "The telemetry plan is reviewed together with the feature spec",
+        "citation": "IEEE 1028"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ost-lvl3",
+   "title": "Level 3 — Pipeline design",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Designed once; one pipeline per signal.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Pipeline design",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PIPELINE STAGES",
+        "condition": "receive → process (memory limit, batch, redact, sample) → export, written per signal",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "4.2",
+        "title": "PROCESSOR ORDER",
+        "condition": "memory_limiter first, then filtering and redaction, then sampling, then export",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "4.3",
+        "title": "REDACTION IN PIPELINE",
+        "condition": "Collector deletes or hashes sensitive attributes as a second line of defence",
+        "citation": "OpenTelemetry Collector docs · GDPR Art. 25"
+       },
+       {
+        "id": "4.4",
+        "title": "LIMITS AND RETRY",
+        "condition": "memory_limiter processor first; batching done in the exporter sending queue (the batch processor is deprecated); queued retry on export",
+        "citation": "OpenTelemetry Collector docs · OpenTelemetry 2026 batch processor deprecation"
+       },
+       {
+        "id": "4.5",
+        "title": "PERSISTENT QUEUE",
+        "condition": "File-backed sending queue for signals that must survive a backend outage or Collector restart (audit, security)",
+        "citation": "OpenTelemetry Collector docs exporter helper"
+       },
+       {
+        "id": "4.6",
+        "title": "TAIL SAMPLING PLACEMENT",
+        "condition": "If tail sampling is used, a gateway tier routes spans by trace ID (load-balancing exporter) so one trace lands on one Collector",
+        "citation": "OpenTelemetry Collector docs tail sampling · load-balancing exporter"
+       },
+       {
+        "id": "4.7",
+        "title": "COLLECTOR HA",
+        "condition": "Gateway Collectors run at least two replicas with health check and readiness",
+        "citation": "OpenTelemetry Collector docs scaling"
+       },
+       {
+        "id": "4.8",
+        "title": "TELEMETRY NEVER BREAKS THE APP",
+        "condition": "SDK or export failure never blocks or fails a user request",
+        "citation": "OpenTelemetry spec error handling"
+       },
+       {
+        "id": "4.9",
+        "title": "SELF-MONITORING",
+        "condition": "Collector's own metrics (dropped data, queue size) watched",
+        "citation": "OpenTelemetry Collector docs internal telemetry"
+       },
+       {
+        "id": "4.10",
+        "title": "ENVIRONMENTS SEPARATED",
+        "condition": "Dev, staging and production telemetry separated by attribute or backend",
+        "citation": "Twelve-Factor"
+       },
+       {
+        "id": "4.11",
+        "title": "SECURE TRANSPORT",
+        "condition": "TLS to Collector and backend; export authenticated",
+        "citation": "ISO/IEC 27001 A.8.24 · NIST SP 800-204"
+       },
+       {
+        "id": "4.12",
+        "title": "COLLECTOR HARDENING",
+        "condition": "Receivers bind to internal interfaces only; no unauthenticated public endpoint; secrets from environment, not config files",
+        "citation": "OpenTelemetry Collector security best practices"
+       },
+       {
+        "id": "4.13",
+        "title": "MINIMAL DISTRIBUTION",
+        "condition": "Collector built with only the components used (OpenTelemetry Collector Builder) and version pinned",
+        "citation": "OpenTelemetry Collector security best practices · IEEE 828"
+       },
+       {
+        "id": "4.14",
+        "title": "CLIENT INGEST ENDPOINT",
+        "condition": "Browser and Android telemetry go to a separate public ingest endpoint with authentication, size and rate limits",
+        "citation": "OWASP API4:2023 · OpenTelemetry Collector security best practices"
+       },
+       {
+        "id": "4.15",
+        "title": "FLEET MANAGEMENT",
+        "condition": "How Collector config is rolled out and Collector health watched is decided (OpAMP or GitOps)",
+        "citation": "OpAMP specification · GitOps (OpenGitOps)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Pipeline error handling",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "EXPORT RETRY RULE",
+        "condition": "Retryable failures (OTLP UNAVAILABLE, HTTP 429/502/503/504) retried with exponential backoff and Retry-After; permanent failures dropped and counted",
+        "citation": "OTLP specification"
+       },
+       {
+        "id": "5.2",
+        "title": "PARTIAL SUCCESS WATCHED",
+        "condition": "OTLP partial-success responses (rejected spans, points, records) counted and alerted",
+        "citation": "OTLP specification"
+       },
+       {
+        "id": "5.3",
+        "title": "SDK ERRORS CONTAINED",
+        "condition": "SDK and exporter errors go to the SDK’s own diagnostic log once, never as exceptions into application code",
+        "citation": "OpenTelemetry spec error handling principles"
+       },
+       {
+        "id": "5.4",
+        "title": "FLUSH ON SHUTDOWN",
+        "condition": "SDK and Collector flush buffered telemetry on graceful shutdown within a set timeout",
+        "citation": "OpenTelemetry SDK specification"
+       },
+       {
+        "id": "5.5",
+        "title": "DROP POLICY",
+        "condition": "When overloaded, what is dropped first is written (debug logs before metrics before audit)",
+        "citation": "OpenTelemetry Collector docs · NIST SP 800-92r1 draft"
+       },
+       {
+        "id": "5.6",
+        "title": "LOSS BUDGET",
+        "condition": "Acceptable loss written per signal (e.g. audit zero, debug best effort) and measured from Collector metrics",
+        "citation": "OpenTelemetry Collector docs internal telemetry · NIST SP 800-92r1 draft"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ost-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common instrumentation errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "CUSTOM CORRELATION HEADER",
+        "condition": "A home-made X-Correlation-ID instead of traceparent breaks tool support",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "6.2",
+        "title": "VENDOR SDK IN CODE",
+        "condition": "Backend change requires code changes everywhere",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "6.3",
+        "title": "MISSING SERVICE.VERSION",
+        "condition": "Regressions cannot be tied to a release",
+        "citation": "OpenTelemetry resource semantic conventions"
+       },
+       {
+        "id": "6.4",
+        "title": "BLOCKING EXPORT",
+        "condition": "A slow backend slows user requests",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "6.5",
+        "title": "PERSONAL DATA IN BAGGAGE",
+        "condition": "Baggage leaks to every downstream service and vendor",
+        "citation": "W3C Baggage"
+       },
+       {
+        "id": "6.6",
+        "title": "CLOCKS NOT SYNCED",
+        "condition": "Events from different hosts cannot be ordered",
+        "citation": "ISO/IEC 27001 A.8.17"
+       },
+       {
+        "id": "6.7",
+        "title": "HEADER STRIPPED AT THE EDGE",
+        "condition": "A proxy or gateway drops traceparent, so every request starts a new trace",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "6.8",
+        "title": "JOBS WITHOUT CONTEXT",
+        "condition": "Background jobs and consumers run outside any trace",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "6.9",
+        "title": "NO MEMORY LIMIT",
+        "condition": "Collector runs out of memory under a spike and loses everything",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "6.10",
+        "title": "SPLIT TRACES",
+        "condition": "Tail sampling without trace-ID routing keeps half of a trace",
+        "citation": "OpenTelemetry Collector docs tail sampling"
+       },
+       {
+        "id": "6.11",
+        "title": "DEPRECATED COMPONENTS",
+        "condition": "New design built on deprecated processors or APIs (batch processor, span events API)",
+        "citation": "OpenTelemetry versioning and stability"
+       },
+       {
+        "id": "6.12",
+        "title": "COLLECTOR EXPOSED",
+        "condition": "OTLP receiver open to the internet without authentication",
+        "citation": "OpenTelemetry Collector security best practices"
+       },
+       {
+        "id": "6.13",
+        "title": "SILENT DATA LOSS",
+        "condition": "Exporter failures and drops are not counted or alerted",
+        "citation": "OpenTelemetry Collector docs internal telemetry"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LEVEL 1 ALL DECIDED",
+        "condition": "Items 1.1–1.14 ticked",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 2–6 ticked; no unchecked item remains",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.3",
+        "title": "SIGNED",
+        "condition": "SRE / ops lead and back-end lead signed one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
