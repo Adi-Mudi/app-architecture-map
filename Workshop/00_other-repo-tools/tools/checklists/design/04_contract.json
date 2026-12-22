@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.573",
+  "checklistVersion": "2.5.574",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Contract"
   },
   "source": "Architecture Map · Design › Contract",
-  "checkpointCount": 1024,
+  "checkpointCount": 1028,
   "subtabs": [
     {
       "order": 1,
@@ -30,8 +30,8 @@
                 {
                   "id": "1.1",
                   "title": "EVERY BOUNDARY LISTED",
-                  "condition": "Every arrow between two parts of the app is covered by exactly 1 parent contract in contracts/catalog.json, with contract ID, stage type, provider and consumer(s)",
-                  "citation": "ISO/IEC/IEEE 42010"
+                  "condition": "Every arrow between two parts of the app is covered by exactly 1 parent contract in contracts/catalog.json, with contract ID, stage type, provider and consumer(s); the Overview fixes this rule and the catalog file, Inputs and Stage 0 fill the entries, and the catalog is complete before the Contract Lock",
+                  "citation": "ISO/IEC/IEEE 42010 · ADDR Define step, identify API boundaries"
                 },
                 {
                   "id": "1.2",
@@ -42,7 +42,7 @@
                 {
                   "id": "1.3",
                   "title": "CONSUMERS KNOWN",
-                  "condition": "Every consumer of each contract is listed (Android app, web, admin, partner, worker) so any change can be checked for impact",
+                  "condition": "Every consumer of each contract is listed (Android app, web, admin, partner, worker) so any change can be checked for impact; the list is filled during Inputs and complete before the Contract Lock",
                   "citation": "Consumer-driven contracts · Pact"
                 },
                 {
@@ -2103,8 +2103,8 @@
                 {
                   "id": "3.9",
                   "title": "BOUNDARY MAP LABELLED",
-                  "condition": "Every arrow in the boundary diagram carries its selected stage — no arrow without a stage",
-                  "citation": "C4 model · ISO/IEC/IEEE 42010"
+                  "condition": "The boundary diagram has a title, its scope and a key; every arrow carries its selected stage and a label stating its purpose in the arrow direction; the Stage 0 review fails on a missing title, scope, key, stage or label",
+                  "citation": "C4 model diagram review checklist · ISO/IEC/IEEE 42010"
                 }
               ]
             }
@@ -6684,6 +6684,18 @@
                   "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
                   "condition": "Every detail item is dated after the pass 1 lock, and every component inventory change after the lock links a change request; the review compares the dates with the lock date, and fails on an earlier date or a change without a request",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
+                },
+                {
+                  "id": "9.14",
+                  "title": "TOKEN FILE IS VALID DTCG 2025.10",
+                  "condition": "The design token file gives every token a $type on itself or on a parent group, keeps names free of a leading $, keeps tokens and groups apart and has 0 circular references; the token format check fails the build on any of these (Example: a DTCG validator)",
+                  "citation": "DTCG Design Tokens Format Module 2025.10 §5–§6 (community group report)"
+                },
+                {
+                  "id": "9.15",
+                  "title": "COMPONENT DATA IS IMMUTABLE AND FLOWS ONE WAY",
+                  "condition": "Every model and view model passed to a shared component is immutable, data flows from the state owner to the component and events flow back up; a lint rule fails the build on a mutable field in a view-model class (Example: @immutable)",
+                  "citation": "Flutter app architecture guide, recommendations"
                 }
               ]
             },
@@ -6742,8 +6754,8 @@
                 {
                   "id": "1.2",
                   "title": "STYLE GUIDE ADOPTED",
-                  "condition": "One written API style guide adopted (own or based on Google AIP / Zalando / Microsoft) and linked from every contract",
-                  "citation": "Google AIP-1 · Zalando RESTful API Guidelines"
+                  "condition": "One written, maintained API style guide adopted (own, or based on a maintained public guide, Example: Google AIP, Zalando RESTful API Guidelines, Microsoft Azure REST API Guidelines; a guide its publisher marks deprecated is not a base) and linked from every contract; its error format is RFC 9457 problem details",
+                  "citation": "Google AIP-1 · Zalando RESTful API Guidelines · Microsoft Azure REST API Guidelines · RFC 9457"
                 },
                 {
                   "id": "1.3",
@@ -6772,8 +6784,8 @@
                 {
                   "id": "1.7",
                   "title": "MACHINE-READABLE DISCOVERY",
-                  "condition": "Public APIs published at /.well-known/api-catalog (RFC 9727) or equivalent developer portal",
-                  "citation": "RFC 9727"
+                  "condition": "Every host of public APIs serves /.well-known/api-catalog as application/linkset+json with a link to each API and its description file; a developer portal may sit next to it, never in its place; internal catalogs are behind access control",
+                  "citation": "RFC 9727 §4.2, §6.2 · RFC 9264"
                 },
                 {
                   "id": "1.8",
@@ -6881,7 +6893,7 @@
                 {
                   "id": "3.3",
                   "title": "STABILITY PROMISE PER STAGE",
-                  "condition": "What may change without notice in alpha / beta, and what never changes in stable, written",
+                  "condition": "The stability promise per stage is written: alpha may change without notice; beta allows a breaking change only after a deprecation period that is fixed when the item enters beta; stable allows no breaking change inside its major version",
                   "citation": "Google AIP-181"
                 },
                 {
@@ -6893,8 +6905,8 @@
                 {
                   "id": "3.5",
                   "title": "DEPRECATION SIGNALS",
-                  "condition": "Deprecated operations send Deprecation and Sunset headers, are flagged in the spec, and are listed in the changelog",
-                  "citation": "RFC 9745 · RFC 8594"
+                  "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as an HTTP date not earlier than the deprecation date; it is marked deprecated in the spec and has a changelog line",
+                  "citation": "RFC 9745 §2.1, §4 · RFC 8594 · RFC 9651"
                 },
                 {
                   "id": "3.6",
@@ -6925,6 +6937,18 @@
                   "title": "ONE END-OF-LIFE LIST",
                   "condition": "docs/planning/end-of-life.json is the only list of what the project will remove: features, API operations, messages, shared components and app versions, each with record ID, deprecated on, end date, removal version, replacement and owner; support dates of outside components stay in the stack register and flag expiry in design/backend/flags.json; the list passes tools/master-files/end-of-life.schema.json with 0 errors",
                   "citation": "RFC 8594 · ISO/IEC/IEEE 14764:2022"
+                },
+                {
+                  "id": "3.11",
+                  "title": "ONLY ACTIVE ITEMS ARE PROMOTED",
+                  "condition": "Every operation, field, message and component promoted from alpha to beta or from beta to stable is active; the promotion check compares the promoted items with the deprecated items and fails on a match",
+                  "citation": "Google AIP-185"
+                },
+                {
+                  "id": "3.12",
+                  "title": "EACH MAJOR VERSION STANDS ON ITS OWN",
+                  "condition": "Every new major version runs without calling or importing a previous major version of the same API, and 2 supported major versions work side by side in one client application; the client test loads both and passes",
+                  "citation": "Google AIP-185"
                 }
               ]
             }
