@@ -1,0 +1,509 @@
+{
+ "page": "05_design/11_observability/05_metrics-and-traces.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "omt-lvl1",
+   "title": "Level 1 — Metric and trace decisions",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided first.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Mandatory metric decisions",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "METRIC NAMESPACED & CONSISTENT",
+        "condition": "prefix_feature_unit pattern (e.g. api_login_duration_seconds) when exported to Prometheus; OpenTelemetry semantic names (http.server.request.duration) at the source. One naming scheme app-wide so queries compose",
+        "citation": "OpenTelemetry semantic conventions · Prometheus naming best practices"
+       },
+       {
+        "id": "1.2",
+        "title": "NAME TRANSLATION",
+        "condition": "How OpenTelemetry dotted names reach the backend is decided once: Prometheus 3 UTF-8 names, or underscores plus unit and _total suffixes",
+        "citation": "OpenTelemetry Prometheus compatibility · Prometheus UTF-8 guide"
+       },
+       {
+        "id": "1.3",
+        "title": "INSTRUMENT TYPES",
+        "condition": "Counter, up-down counter, histogram or gauge chosen per metric",
+        "citation": "OpenTelemetry Metrics API"
+       },
+       {
+        "id": "1.4",
+        "title": "HISTOGRAMS FOR LATENCY",
+        "condition": "Latency recorded as histograms (explicit or exponential buckets), never as averages only",
+        "citation": "OpenTelemetry Metrics · Google SRE book"
+       },
+       {
+        "id": "1.5",
+        "title": "EXPONENTIAL HISTOGRAMS",
+        "condition": "Base-2 exponential histograms (Prometheus native histograms) preferred for latency where the backend supports them; fixed buckets otherwise",
+        "citation": "OpenTelemetry Metrics data model · Prometheus native histograms"
+       },
+       {
+        "id": "1.6",
+        "title": "BUCKETS COVER THE TARGET",
+        "condition": "Fixed bucket boundaries include the SLO latency threshold exactly",
+        "citation": "Prometheus docs histograms and summaries"
+       },
+       {
+        "id": "1.7",
+        "title": "UNITS",
+        "condition": "UCUM units on every metric (s, By, {request})",
+        "citation": "OpenTelemetry semantic conventions · UCUM"
+       },
+       {
+        "id": "1.8",
+        "title": "TEMPORALITY",
+        "condition": "Cumulative or delta temporality chosen per backend",
+        "citation": "OpenTelemetry Metrics data model"
+       },
+       {
+        "id": "1.9",
+        "title": "VIEWS",
+        "condition": "SDK views drop unused attributes, rename where needed and set bucket boundaries",
+        "citation": "OpenTelemetry Metrics SDK views"
+       },
+       {
+        "id": "1.10",
+        "title": "COLLECTION INTERVAL",
+        "condition": "Export or scrape interval set (e.g. 15–60 s) and the same for all services",
+        "citation": "OpenTelemetry Metrics SDK · Prometheus docs"
+       },
+       {
+        "id": "1.11",
+        "title": "CARDINALITY BOUNDED",
+        "condition": "Never label metrics with user IDs, emails or unbounded values — unbounded labels melt the metrics system",
+        "citation": "OpenTelemetry Metrics · Prometheus docs"
+       },
+       {
+        "id": "1.12",
+        "title": "CARDINALITY BUDGET",
+        "condition": "Maximum series per metric and per service written",
+        "citation": "OpenTelemetry SDK cardinality limits · FinOps Framework"
+       },
+       {
+        "id": "1.13",
+        "title": "EXEMPLARS",
+        "condition": "Latency metrics carry exemplar trace IDs so a spike opens an example trace",
+        "citation": "OpenMetrics exemplars"
+       },
+       {
+        "id": "1.14",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Metrics: naming ___, histograms ___; Traces: sampling ___”",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Sampling & trace decisions",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "SAMPLING POLICY",
+        "condition": "Head-based sampling rate for normal traffic, always keep errors and slow traces — debuggable when it matters, cheap when it does not. Tail sampling in the Collector where needed",
+        "citation": "OpenTelemetry sampling · OpenTelemetry tail sampling"
+       },
+       {
+        "id": "2.2",
+        "title": "PARENT-BASED SAMPLER",
+        "condition": "The root decides (ratio-based); every child follows the parent’s decision",
+        "citation": "OpenTelemetry trace SDK samplers"
+       },
+       {
+        "id": "2.3",
+        "title": "SAMPLING PROBABILITY RECORDED",
+        "condition": "Sampling probability recorded with each span so counts can be scaled back up",
+        "citation": "OpenTelemetry TraceState probability sampling (development)"
+       },
+       {
+        "id": "2.4",
+        "title": "RED FROM ALL REQUESTS",
+        "condition": "Rate, error and duration metrics computed from every request (in-process, or a span-metrics connector before sampling), never from sampled traces",
+        "citation": "OpenTelemetry Collector spanmetrics connector"
+       },
+       {
+        "id": "2.5",
+        "title": "TAIL POLICIES",
+        "condition": "Tail rules written: keep all errors, keep traces slower than the threshold, keep named routes, sample the rest by ratio",
+        "citation": "OpenTelemetry tail sampling"
+       },
+       {
+        "id": "2.6",
+        "title": "SPAN LIMITS",
+        "condition": "Limits set for attribute count and length, events and links per span",
+        "citation": "OpenTelemetry trace SDK span limits"
+       },
+       {
+        "id": "2.7",
+        "title": "TRACE RETENTION",
+        "condition": "How long traces are kept, shorter than metrics",
+        "citation": "FinOps Framework"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "omt-lvl2",
+   "title": "Level 2 — Service metrics & traces",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Applies to every service and worker in scope.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Service metrics",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "STANDARD METRICS FIRST",
+        "condition": "Semantic-convention metrics used before custom ones (http.server.request.duration, db.client.operation.duration, messaging metrics)",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "3.2",
+        "title": "RED PER OPERATION",
+        "condition": "Rate, errors and duration per API operation",
+        "citation": "RED method (Wilkie)"
+       },
+       {
+        "id": "3.3",
+        "title": "USE PER RESOURCE",
+        "condition": "Utilisation, saturation and errors for CPU, memory, connection pools and queues",
+        "citation": "USE method (Gregg)"
+       },
+       {
+        "id": "3.4",
+        "title": "GOLDEN SIGNALS PER SERVICE",
+        "condition": "Latency, traffic, errors and saturation per user-facing service",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "3.5",
+        "title": "ERROR.TYPE ON DURATION",
+        "condition": "Duration metrics carry error.type on failures, so error rate and latency come from one histogram",
+        "citation": "OpenTelemetry HTTP metrics semconv"
+       },
+       {
+        "id": "3.6",
+        "title": "SATURATION SIGNALS",
+        "condition": "Queue depth, pool wait time, worker usage and rate-limit rejections measured",
+        "citation": "Google SRE book Ch.6 · USE method (Gregg)"
+       },
+       {
+        "id": "3.7",
+        "title": "DEPENDENCY METRICS",
+        "condition": "Database pool, cache hit rate, queue lag and vendor latency",
+        "citation": "OpenTelemetry semantic conventions database and messaging"
+       },
+       {
+        "id": "3.8",
+        "title": "RESILIENCE METRICS",
+        "condition": "Retry count, circuit-breaker state and fallback count per dependency",
+        "citation": "Google SRE book Ch.22"
+       },
+       {
+        "id": "3.9",
+        "title": "BUSINESS METRICS",
+        "condition": "Orders per minute, sign-ups, payment success rate for the critical journeys",
+        "citation": "Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "3.10",
+        "title": "JOB METRICS",
+        "condition": "Success, failure, duration and last-success time for every job and cron",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "3.11",
+        "title": "RUNTIME METRICS",
+        "condition": "Garbage collection, threads and event-loop lag",
+        "citation": "OpenTelemetry semantic conventions runtime"
+       },
+       {
+        "id": "3.12",
+        "title": "SLI METRIC DEFINED",
+        "condition": "For each SLI the exact metric, filter and good / total rule is written",
+        "citation": "Google SRE Workbook Ch.2"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Traces",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ROOT SPAN AT THE EDGE",
+        "condition": "The first server span starts at the edge (gateway or first service) so queueing time is inside the trace",
+        "citation": "OpenTelemetry semantic conventions HTTP"
+       },
+       {
+        "id": "4.2",
+        "title": "SPAN PER LAYER ON CRITICAL JOURNEYS",
+        "condition": "Login and the core feature get spans at controller, service and repository so a slow request shows exactly which hop is slow",
+        "citation": "OpenTelemetry Traces"
+       },
+       {
+        "id": "4.3",
+        "title": "CONTEXT PROPAGATED OUTBOUND",
+        "condition": "The trace context travels in headers of every outbound call and every message",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "4.4",
+        "title": "SPAN NAMING",
+        "condition": "Low-cardinality span names: “{method} {route}”, “{operation} {destination}”",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "4.5",
+        "title": "ROUTE TEMPLATE",
+        "condition": "http.route holds the route template (/orders/{id}), never the raw path",
+        "citation": "OpenTelemetry semantic conventions HTTP"
+       },
+       {
+        "id": "4.6",
+        "title": "SPAN KIND AND STATUS",
+        "condition": "Span kind set; status Error on failure with error.type, the exception recorded as a log-based event linked to the span (span events API is being deprecated)",
+        "citation": "OpenTelemetry spec trace API · OpenTelemetry 2026 span events deprecation"
+       },
+       {
+        "id": "4.7",
+        "title": "DEPENDENCY CALL SPANS",
+        "condition": "Every database, cache, queue and vendor call is a CLIENT or PRODUCER span with server.address",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "4.8",
+        "title": "ASYNC LINKS",
+        "condition": "Consumer spans link to the producer context",
+        "citation": "OpenTelemetry semantic conventions messaging"
+       },
+       {
+        "id": "4.9",
+        "title": "BATCH LINKS",
+        "condition": "Batch and fan-in work carries span links to each source trace",
+        "citation": "OpenTelemetry spec trace API"
+       },
+       {
+        "id": "4.10",
+        "title": "LONG WORK SPLIT",
+        "condition": "Long jobs split into child spans per step, not one span lasting hours",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "4.11",
+        "title": "DATABASE SPANS SAFE",
+        "condition": "Query text sanitised — no literal values or personal data",
+        "citation": "OpenTelemetry semantic conventions database · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "4.12",
+        "title": "NO SENSITIVE ATTRIBUTES",
+        "condition": "url.query, headers and bodies redacted from spans",
+        "citation": "OpenTelemetry semantic conventions HTTP · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "4.13",
+        "title": "KEY ATTRIBUTES ON ROOT SPANS",
+        "condition": "Tenant tier, app version and feature flag on root spans for slicing",
+        "citation": "Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "4.14",
+        "title": "TRACE TO LOGS LINK",
+        "condition": "From a trace, the logs of the same trace_id are one click away",
+        "citation": "OpenTelemetry spec"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "omt-lvl3",
+   "title": "Level 3 — Error handling & data quality",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Failures must be measured, not lost.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Metric and trace error handling",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "FAILED REQUESTS STILL TIMED",
+        "condition": "Duration recorded for failed and timed-out requests too",
+        "citation": "OpenTelemetry HTTP metrics semconv"
+       },
+       {
+        "id": "5.2",
+        "title": "TIMEOUTS DISTINCT",
+        "condition": "Timeouts and cancellations get their own error.type value",
+        "citation": "OpenTelemetry semantic conventions error registry"
+       },
+       {
+        "id": "5.3",
+        "title": "CARDINALITY OVERFLOW WATCHED",
+        "condition": "When the SDK cardinality limit is hit, the overflow series is counted and alerted",
+        "citation": "OpenTelemetry Metrics SDK cardinality limits"
+       },
+       {
+        "id": "5.4",
+        "title": "MISSING DATA RULE",
+        "condition": "No data is treated as unknown, not healthy; absent metrics raise their own alert",
+        "citation": "Prometheus docs alerting · Google SRE book"
+       },
+       {
+        "id": "5.5",
+        "title": "COUNTER RESETS HANDLED",
+        "condition": "Rates computed with reset-aware functions so restarts do not create spikes",
+        "citation": "Prometheus docs querying"
+       },
+       {
+        "id": "5.6",
+        "title": "CLOCK SKEW GUARD",
+        "condition": "Spans timed with one host clock; negative or impossible durations flagged",
+        "citation": "ISO/IEC 27001 A.8.17 · OpenTelemetry spec"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "omt-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common metric and trace errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "AVERAGES ONLY",
+        "condition": "Mean latency hides the slow tail users feel",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "6.2",
+        "title": "USER ID AS LABEL",
+        "condition": "Series count grows with users",
+        "citation": "OpenTelemetry Metrics"
+       },
+       {
+        "id": "6.3",
+        "title": "IDS IN SPAN NAMES",
+        "condition": "Every span name unique, so nothing aggregates",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "6.4",
+        "title": "BROKEN TRACES",
+        "condition": "A hop without propagation splits the trace in two",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "6.5",
+        "title": "HEAD SAMPLING DROPS ERRORS",
+        "condition": "The failing requests are the ones thrown away",
+        "citation": "OpenTelemetry tail sampling"
+       },
+       {
+        "id": "6.6",
+        "title": "METRICS WITHOUT UNITS",
+        "condition": "Seconds and milliseconds mixed on one chart",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "6.7",
+        "title": "AVERAGED PERCENTILES",
+        "condition": "Percentiles from ≥ 2 instances averaged instead of computed from merged histograms",
+        "citation": "Prometheus docs histograms and summaries"
+       },
+       {
+        "id": "6.8",
+        "title": "RAW PATH AS ROUTE",
+        "condition": "Every URL becomes its own series and span name",
+        "citation": "OpenTelemetry semantic conventions HTTP"
+       },
+       {
+        "id": "6.9",
+        "title": "METRICS FROM SAMPLED TRACES",
+        "condition": "Error rate computed from the 10% of traces kept",
+        "citation": "OpenTelemetry Collector spanmetrics connector"
+       },
+       {
+        "id": "6.10",
+        "title": "BUCKETS MISS THE SLO",
+        "condition": "No bucket boundary at the latency target, so the SLI is guessed",
+        "citation": "Prometheus docs histograms and summaries"
+       },
+       {
+        "id": "6.11",
+        "title": "NO DEPENDENCY SPANS",
+        "condition": "Slow vendor or database calls are invisible inside one long span",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "6.12",
+        "title": "CUSTOM METRIC SPRAWL",
+        "condition": "Hundreds of custom metrics nobody queries",
+        "citation": "FinOps Framework"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LEVEL 1 ALL DECIDED",
+        "condition": "Items 1.1–1.14 ticked",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 2–6 ticked; no unchecked item remains",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.3",
+        "title": "SIGNED",
+        "condition": "SRE / ops lead and back-end lead signed one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
