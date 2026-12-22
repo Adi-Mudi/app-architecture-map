@@ -1,0 +1,789 @@
+{
+ "page": "07_testing/12_defects-reporting/02_logs-for-diagnosis.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ts-defects-reporting-logs-for-diagnosis-lvl1",
+   "title": "Level 1 — Entry & plan",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm in the logging standard or the test plan.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Plan",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "LOGS ARE THE EVIDENCE",
+        "condition": "Logs are the named evidence source for production and test failures in the test plan; a failure with no log entry is itself recorded as a defect",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "1.2",
+        "title": "LOGGING STANDARD WRITTEN",
+        "condition": "The logging standard in <code>docs/engineering/</code> names fields, levels, never-log list, retention and the trace header",
+        "citation": "OWASP Logging Cheat Sheet · NIST SP 800-92r1"
+       },
+       {
+        "id": "1.3",
+        "title": "LOG SCHEMA VERSIONED",
+        "condition": "The log record schema has a version number and follows the OpenTelemetry Logs Data Model",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "1.4",
+        "title": "LOG STORE SELECTED",
+        "condition": "The log and trace store is chosen against criteria (OTLP intake, query by trace ID, retention control, access control, cost) and recorded in an ADR (Example: Grafana Loki, OpenSearch)",
+        "citation": "OpenTelemetry · MADR 4.0"
+       },
+       {
+        "id": "1.5",
+        "title": "TEST ENVIRONMENTS SHIP LOGS",
+        "condition": "Every test environment sends logs and traces to the store with the same settings as production",
+        "citation": "ISO/IEC/IEEE 29119-2:2021 · Twelve-Factor XI"
+       },
+       {
+        "id": "1.6",
+        "title": "TEST LOGS KEPT FOR THE CYCLE",
+        "condition": "Test environment logs are kept for the test cycle + 30 days",
+        "citation": "NIST SP 800-92r1"
+       },
+       {
+        "id": "1.7",
+        "title": "LEVEL PER ENVIRONMENT",
+        "condition": "A table states the default log level for each environment",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "1.8",
+        "title": "VOLUME BUDGET SET",
+        "condition": "Expected log volume per day per environment is stated with an alert at 120 % of it",
+        "citation": "NIST SP 800-92r1 · FinOps"
+       },
+       {
+        "id": "1.9",
+        "title": "LOGGING FAILURES CONTAINED",
+        "condition": "A failing log sink never crashes or blocks a user request",
+        "citation": "OpenTelemetry error handling principles"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ts-defects-reporting-logs-for-diagnosis-lvl2",
+   "title": "Level 2 — Structured logs",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm on 20 sampled log records.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Format",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "STRUCTURED RECORDS",
+        "condition": "Every log entry is a machine-readable record with fixed fields, not a free-form sentence",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "2.2",
+        "title": "FIXED FIELDS PRESENT",
+        "condition": "Every entry carries timestamp (UTC, RFC 3339), level, service, message and the event's own fields",
+        "citation": "original logging rule · RFC 3339"
+       },
+       {
+        "id": "2.3",
+        "title": "JSON FORMAT",
+        "condition": "Log records are written as JSON, 1 record per line",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "2.4",
+        "title": "NO STRING INTERPOLATION",
+        "condition": "Extra data is passed as separate fields (<code>{\"message\": \"User login failed\", \"user_id\": 42, \"reason\": \"bad_password\"}</code>), never joined into the message text",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "2.5",
+        "title": "LOG INJECTION NEUTRALISED",
+        "condition": "Carriage return, line feed and delimiter characters from user input are encoded before logging",
+        "citation": "CWE-117 · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "2.6",
+        "title": "FIELD NAMES FROM SEMANTIC CONVENTIONS",
+        "condition": "Field names follow OpenTelemetry semantic conventions where one exists",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "2.7",
+        "title": "EXCEPTION FIELDS",
+        "condition": "Exceptions are logged with <code>exception.type</code>, <code>exception.message</code> and <code>exception.stacktrace</code>",
+        "citation": "OpenTelemetry semantic conventions for exceptions in logs"
+       },
+       {
+        "id": "2.8",
+        "title": "ERROR TYPE BOUNDED",
+        "condition": "<code>error.type</code> holds a value from a fixed set (class name or error code), never free text",
+        "citation": "OpenTelemetry semantic conventions"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Severity levels",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "DEBUG OFF IN PRODUCTION",
+        "condition": "DEBUG is enabled only in development or during an active incident, never by default in production",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "3.2",
+        "title": "INFO FOR NORMAL EVENTS",
+        "condition": "INFO records normal events: login, job start, request served",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "3.3",
+        "title": "WARN FOR RECOVERED PROBLEMS",
+        "condition": "WARN records unexpected events the app recovered from: retry succeeded, deprecated API called, resource running out",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "3.4",
+        "title": "ERROR FOR UNRECOVERED FAILURES",
+        "condition": "ERROR records failures the app could not recover from automatically: unhandled exception, failed database write, third-party 5xx",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "3.5",
+        "title": "EVERY ERROR ENDS IN A DECISION",
+        "condition": "Every distinct ERROR event has a defect record or a recorded decision to ignore it",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "3.6",
+        "title": "LEVELS MAPPED TO SEVERITY NUMBERS",
+        "condition": "Each level maps to an OpenTelemetry SeverityNumber",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "3.7",
+        "title": "CALLER ERRORS NOT SERVER ERRORS",
+        "condition": "Caller errors (4xx) are logged below ERROR; server errors (5xx) at ERROR",
+        "citation": "OpenTelemetry HTTP semantic conventions · RFC 9110"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Correlation",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "TRACE ID AT ENTRY",
+        "condition": "A trace ID is created at the entry point (request handler or message consumer) when none arrives",
+        "citation": "original logging rule · W3C Trace Context"
+       },
+       {
+        "id": "4.2",
+        "title": "CONTEXT NOT GLOBAL",
+        "condition": "The trace ID is held in a context object passed down the call, not in a global variable",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "4.3",
+        "title": "TRACE ID ON EVERY ENTRY",
+        "condition": "Every log entry written while handling a request carries the trace ID",
+        "citation": "original logging rule · OpenTelemetry"
+       },
+       {
+        "id": "4.4",
+        "title": "TRACE ID PASSED DOWNSTREAM",
+        "condition": "Every outgoing call and queued message carries the <code>traceparent</code> header",
+        "citation": "original logging rule · W3C Trace Context"
+       },
+       {
+        "id": "4.5",
+        "title": "ERROR REFERENCE SHOWN TO USERS",
+        "condition": "The error response and the error screen show a reference that finds the trace ID, so a user report leads to the exact entries",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "4.6",
+        "title": "CLIENT ERRORS CARRY THE TRACE ID",
+        "condition": "Client error events for a failed request carry that request's trace ID",
+        "citation": "W3C Trace Context · OpenTelemetry"
+       },
+       {
+        "id": "4.7",
+        "title": "JOBS START THEIR OWN TRACES",
+        "condition": "Scheduled and background jobs start a root trace per run",
+        "citation": "OpenTelemetry"
+       },
+       {
+        "id": "4.8",
+        "title": "SPAN STATUS SET ON ERROR",
+        "condition": "Failed operations set span status Error with <code>error.type</code>",
+        "citation": "OpenTelemetry trace API"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Sensitive data",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "NEVER-LOG LIST ENFORCED",
+        "condition": "Passwords, tokens, API keys, full card numbers, full government IDs, raw health records and session cookies in logs = 0",
+        "citation": "original logging rule · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "5.2",
+        "title": "USER ID, NOT PERSONAL DATA",
+        "condition": "Users are identified in logs by user ID only; email, name and other personal data are looked up from the ID, never stored in logs",
+        "citation": "original logging rule · GDPR Art. 5(1)(c)"
+       },
+       {
+        "id": "5.3",
+        "title": "PARTIAL VALUES ONLY",
+        "condition": "A sensitive value that must be referenced is logged in part only (Example: last 4 card digits)",
+        "citation": "original logging rule · PCI DSS v4.0.1 Req. 3.4"
+       },
+       {
+        "id": "5.4",
+        "title": "SENSITIVE-LOG RULE IN THE PIPELINE",
+        "condition": "A static analysis rule for sensitive data in log calls runs on every pull request",
+        "citation": "CWE-532 · NIST SSDF PW.7"
+       },
+       {
+        "id": "5.5",
+        "title": "EXCEPTION MESSAGES SCRUBBED",
+        "condition": "Exception messages pass the same scrub list as other fields",
+        "citation": "OpenTelemetry semantic conventions (exception.message may be sensitive)"
+       },
+       {
+        "id": "5.6",
+        "title": "LOG ACCESS RESTRICTED",
+        "condition": "Read access to logs is limited to named roles and each access is logged",
+        "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-53 AU-9"
+       },
+       {
+        "id": "5.7",
+        "title": "LOGS ENCRYPTED",
+        "condition": "Logs are encrypted in transit and at rest",
+        "citation": "NIST SP 800-92r1 · ISO/IEC 27001:2022 A.8.24"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Retention",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "APPLICATION LOG RETENTION SET",
+        "condition": "INFO application logs have a retention between 30 and 90 days, written in the retention table; ERROR logs may be kept longer for incident review",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "6.2",
+        "title": "AUDIT LOGS SEPARATE",
+        "condition": "Audit logs (admin actions, exports, permission changes) are stored apart with stricter access, kept 1–7 years as the regulation in scope requires, with no automatic deletion before that",
+        "citation": "original logging rule · ISO/IEC 27001:2022 A.8.15"
+       },
+       {
+        "id": "6.3",
+        "title": "DEBUG LOGS ≤ 7 DAYS",
+        "condition": "DEBUG logs are kept ≤ 7 days",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "6.4",
+        "title": "DELETION AUTOMATED",
+        "condition": "Log deletion runs automatically from the retention table",
+        "citation": "original logging rule · GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "6.5",
+        "title": "AUDIT LOG INTEGRITY",
+        "condition": "Audit logs are append-only or hash-chained; edits = 0",
+        "citation": "NIST SP 800-53 AU-9 · NIST SP 800-92"
+       },
+       {
+        "id": "6.6",
+        "title": "LEGAL HOLD POSSIBLE",
+        "condition": "A legal hold stops deletion of named logs until released",
+        "citation": "ISO/IEC 27001:2022 A.5.33"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · What to log",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "BOUNDARY EVENTS ALWAYS LOGGED",
+        "condition": "Authentication events, permission denials, all errors and exceptions, operations over their time threshold and background job start and end are logged",
+        "citation": "original logging rule · OWASP Logging Vocabulary"
+       },
+       {
+        "id": "7.2",
+        "title": "ERROR CONTEXT COMPLETE",
+        "condition": "Every error entry holds user ID, operation, the input that caused it (sensitive fields removed), the full error message and the stack trace",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "7.3",
+        "title": "NO TRIVIAL SUCCESS LOGS",
+        "condition": "Every-read and every-write INFO entries = 0; start and end of significant operations only",
+        "citation": "original logging rule"
+       },
+       {
+        "id": "7.4",
+        "title": "LOG ONCE",
+        "condition": "An error is logged once where it is handled, not again at every layer it passes",
+        "citation": "OpenTelemetry error recording · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "7.5",
+        "title": "LOGS PAIRED WITH ALERTS",
+        "condition": "Alerts on ERROR rate, slow responses and background job failures exist; logs are read after an alert fires",
+        "citation": "original logging rule"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ts-defects-reporting-logs-for-diagnosis-lvl3",
+   "title": "Level 3 — Front-end error reporting",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in the app configuration or a planted error.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Capture",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "UNHANDLED ERRORS CAPTURED",
+        "condition": "Every unhandled exception and unhandled promise or future error is sent to the error store, not only to the console (<code>FlutterError.onError</code> and <code>PlatformDispatcher.instance.onError</code> set before <code>runApp</code>)",
+        "citation": "original front-end logging rule FELOG.1 · Flutter docs: Handling errors"
+       },
+       {
+        "id": "8.2",
+        "title": "ERROR BOUNDARIES CATCH SUBTREE FAILURES",
+        "condition": "Each UI section that can fail alone shows a fallback and reports the error (<code>ErrorWidget.builder</code> set for release builds)",
+        "citation": "original front-end logging rule FELOG.2 · Flutter docs: Handling errors"
+       },
+       {
+        "id": "8.3",
+        "title": "SYMBOLS UPLOADED PRIVATELY",
+        "condition": "Web source maps, Flutter <code>--split-debug-info</code> symbols and the Android R8 mapping file are uploaded to the error store per build and never served as public assets",
+        "citation": "original front-end logging rule FELOG.3 · Flutter docs: Obfuscating Dart code"
+       },
+       {
+        "id": "8.4",
+        "title": "RELEASE VERSION ON EVERY ERROR",
+        "condition": "Every error event carries the release version and build number",
+        "citation": "original front-end logging rule FELOG.4"
+       },
+       {
+        "id": "8.5",
+        "title": "SAFE USER CONTEXT",
+        "condition": "Each error event carries page or screen, browser or device, the action trail and a safe user ID; email or name only if the privacy policy permits; raw form values and tokens = 0",
+        "citation": "original front-end logging rule FELOG.5 · GDPR Art. 25"
+       },
+       {
+        "id": "8.6",
+        "title": "SCRUBBED BEFORE SENDING",
+        "condition": "The scrub list names passwords, card numbers, tokens and national IDs; scrubbing runs on the device before sending; the list is reviewed when a form or data type is added",
+        "citation": "original front-end logging rule FELOG.6"
+       },
+       {
+        "id": "8.7",
+        "title": "ERRORS 100 %, TRACES SAMPLED",
+        "condition": "Errors are sent at 100 %; performance traces are sampled (Example: 10 %); sampled errors = 0",
+        "citation": "original front-end logging rule FELOG.7"
+       },
+       {
+        "id": "8.8",
+        "title": "NOISE FILTERED",
+        "condition": "Errors from browser extensions, bots and listed harmless warnings are filtered by rule before the alert queue; the filter list is reviewed every 30 days",
+        "citation": "original front-end logging rule FELOG.8"
+       },
+       {
+        "id": "8.9",
+        "title": "FIELD VITALS TRACKED",
+        "condition": "LCP, INP and CLS are measured from real user sessions as well as in pipeline tests",
+        "citation": "original front-end logging rule FELOG.9 · Core Web Vitals"
+       },
+       {
+        "id": "8.10",
+        "title": "NAMED KEY EVENTS ONLY",
+        "condition": "Failed login, failed payment, feature flag evaluation and significant state changes are logged as named events with fixed fields; every-click logging = 0",
+        "citation": "original front-end logging rule FELOG.10"
+       },
+       {
+        "id": "8.11",
+        "title": "ANDROID EXIT REASONS RECORDED",
+        "condition": "On Android API 30+ the app reads <code>getHistoricalProcessExitReasons</code> at start and reports crash, ANR and native-crash exits",
+        "citation": "Android ApplicationExitInfo reference"
+       },
+       {
+        "id": "8.12",
+        "title": "ISOLATE ERRORS CAPTURED",
+        "condition": "Spawned isolates pass an error port at spawn so their errors reach the error store",
+        "citation": "Dart Isolate API · Flutter docs: Handling errors"
+       },
+       {
+        "id": "8.13",
+        "title": "NON-FATAL ERRORS RECORDED",
+        "condition": "Caught errors that change the user's result are reported as non-fatal events",
+        "citation": "Flutter docs: Handling errors · Android vitals"
+       },
+       {
+        "id": "8.14",
+        "title": "NATIVE PLATFORM CRASHES CAPTURED",
+        "condition": "Crashes in Android platform code and native libraries reach the same error store",
+        "citation": "Android NDK: Debug native crashes"
+       },
+       {
+        "id": "8.15",
+        "title": "OFFLINE ERRORS QUEUED",
+        "condition": "Error events raised offline are stored on the device and sent on reconnect",
+        "citation": "OpenTelemetry · Android offline-first guidance"
+       },
+       {
+        "id": "8.16",
+        "title": "BREADCRUMBS CAPPED",
+        "condition": "The action trail keeps the last 100 actions or fewer, without input values",
+        "citation": "OWASP Logging Cheat Sheet · GDPR Art. 5(1)(c)"
+       },
+       {
+        "id": "8.17",
+        "title": "CONSENT RESPECTED",
+        "condition": "Error reporting that needs consent under the laws in scope starts only after consent",
+        "citation": "ePrivacy Directive Art. 5(3) · GDPR Art. 6"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ts-defects-reporting-logs-for-diagnosis-lvl4",
+   "title": "Level 4 — Diagnosis artifacts in testing",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm on 5 failed tests or defects.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Android",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "BUG REPORT FOR EVERY CRITICAL AND MAJOR",
+        "condition": "Each Android Critical or Major record has an <code>adb bugreport</code> zip from the failing device",
+        "citation": "AOSP: Read bug reports"
+       },
+       {
+        "id": "9.2",
+        "title": "LOGCAT FILTERED TO THE APP",
+        "condition": "The attached logcat covers the failure time ± 2 minutes and is filtered to the app process ID",
+        "citation": "AOSP: Read bug reports"
+       },
+       {
+        "id": "9.3",
+        "title": "ANR TRACES CHECKED",
+        "condition": "For an ANR the main-thread stack from the matching PID and timestamp is attached",
+        "citation": "AOSP: Read bug reports · Android vitals"
+       },
+       {
+        "id": "9.4",
+        "title": "NATIVE CRASHES SYMBOLISED",
+        "condition": "Native crash tombstones are symbolised (Example: ndk-stack) before attaching",
+        "citation": "Android NDK: Debug native crashes"
+       },
+       {
+        "id": "9.5",
+        "title": "STRICT MODE IN DEBUG BUILDS",
+        "condition": "Debug test builds run Android StrictMode and its violations are logged",
+        "citation": "Android StrictMode reference"
+       },
+       {
+        "id": "9.6",
+        "title": "VITALS READ DURING BETA",
+        "condition": "User-perceived crash rate and ANR rate from the beta track are recorded in the status report",
+        "citation": "Android vitals"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "10 · Web",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "CONSOLE AND NETWORK EXPORTED",
+        "condition": "Each web defect has the console log and the network export of the failing session, with tokens and cookies removed",
+        "citation": "W3C Web Performance · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "10.2",
+        "title": "BROWSER BUILD RECORDED",
+        "condition": "Browser name, exact version and OS are recorded",
+        "citation": "Chromium bug reporting guidelines"
+       },
+       {
+        "id": "10.3",
+        "title": "CSP VIOLATIONS COLLECTED",
+        "condition": "Content Security Policy violation reports are collected from test environments",
+        "citation": "W3C CSP Level 3 · W3C Reporting API"
+       },
+       {
+        "id": "10.4",
+        "title": "SERVICE WORKER VERSION RECORDED",
+        "condition": "Web defects record the active service worker version",
+        "citation": "W3C Service Workers"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Test runner",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "TRACE KEPT ON FAILURE",
+        "condition": "Every failed E2E test keeps its trace, screenshot and video (Example: Playwright <code>trace: retain-on-failure</code>)",
+        "citation": "Selected E2E tool's documentation"
+       },
+       {
+        "id": "11.2",
+        "title": "MACHINE-READABLE RESULTS",
+        "condition": "Every pipeline test run publishes JUnit XML results",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "11.3",
+        "title": "ARTIFACTS KEPT UNTIL CLOSE",
+        "condition": "Diagnosis artifacts are kept ≥ 30 days and until the linked defect is Closed",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "11.4",
+        "title": "ARTIFACTS TREATED AS PRIVATE",
+        "condition": "E2E traces and network exports are access-controlled because they can hold session tokens",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "11.5",
+        "title": "ARTIFACT NAMES LINK RUN AND COMMIT",
+        "condition": "Each artifact name holds the test ID, run ID and commit SHA",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "11.6",
+        "title": "ASSERTIONS STATE EXPECTED AND ACTUAL",
+        "condition": "Failure messages show expected and actual values",
+        "citation": "ISTQB CTFL v4.0.1"
+       },
+       {
+        "id": "11.7",
+        "title": "SERVER LOGS FOUND FROM THE TEST",
+        "condition": "The test run ID travels as trace baggage so server logs for a failed test are found by that ID",
+        "citation": "W3C Baggage · OpenTelemetry"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ts-defects-reporting-logs-for-diagnosis-lvl5",
+   "title": "Level 5 — Diagnosability proven",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm with a test result.",
+   "items": [
+    {
+     "group": {
+      "title": "12 · Proof tests",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "12.1",
+        "title": "PLANTED ERROR REACHES THE STORE",
+        "condition": "A planted server error appears in the log store within 5 minutes with its trace ID",
+        "citation": "OpenTelemetry · NIST SP 800-92r1"
+       },
+       {
+        "id": "12.2",
+        "title": "ERROR REFERENCE FINDS ALL ENTRIES",
+        "condition": "Searching the user-visible error reference returns entries from every service on the request path",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "12.3",
+        "title": "PLANTED CRASH IS READABLE",
+        "condition": "A planted crash in an obfuscated release build shows file and line in the error store on Android and web",
+        "citation": "Flutter docs: Obfuscating Dart code"
+       },
+       {
+        "id": "12.4",
+        "title": "LOG LEVEL CHANGES WITHOUT REDEPLOY",
+        "condition": "The log level of 1 service is changed at runtime and back without a deploy",
+        "citation": "OpenTelemetry · Twelve-Factor III"
+       },
+       {
+        "id": "12.5",
+        "title": "LOG LOSS ALERTS",
+        "condition": "Stopping log shipping for 10 minutes fires an alert",
+        "citation": "NIST SP 800-53 AU-5"
+       },
+       {
+        "id": "12.6",
+        "title": "CLOCKS IN SYNC",
+        "condition": "Clock offset between services and the log store ≤ 1 s",
+        "citation": "NIST SP 800-53 AU-8"
+       },
+       {
+        "id": "12.7",
+        "title": "PII SCAN CLEAN",
+        "condition": "A scan of 1 day of test logs for emails, card numbers and tokens finds 0 hits",
+        "citation": "OWASP Logging Cheat Sheet · GDPR Art. 32"
+       },
+       {
+        "id": "12.8",
+        "title": "LOG INJECTION PROOF",
+        "condition": "A planted CRLF input appears encoded on 1 line in the log store",
+        "citation": "CWE-117"
+       },
+       {
+        "id": "12.9",
+        "title": "ISOLATE AND OFFLINE PROOF",
+        "condition": "A planted error in a spawned isolate and 1 raised offline both reach the error store",
+        "citation": "Flutter docs: Handling errors"
+       },
+       {
+        "id": "12.10",
+        "title": "TIME TO DIAGNOSE MEASURED",
+        "condition": "Median hours from defect record to recorded root cause are reported per release",
+        "citation": "ISO/IEC/IEEE 15939:2017"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "ts-defects-reporting-logs-for-diagnosis-lvl6",
+   "title": "Level 6 — Common errors & exit",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm 0 occurrences, then sign.",
+   "items": [
+    {
+     "group": {
+      "title": "13 · Common logging errors",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "13.1",
+        "title": "ENTRIES WITHOUT TRACE ID",
+        "condition": "Request-handling entries without a trace ID = 0",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "13.2",
+        "title": "UNREADABLE STACK TRACES",
+        "condition": "Release-build errors without symbols in the store = 0",
+        "citation": "Flutter docs: Obfuscating Dart code"
+       },
+       {
+        "id": "13.3",
+        "title": "SWALLOWED ERRORS",
+        "condition": "Catch blocks that neither log, rethrow nor return an error = 0 in static analysis",
+        "citation": "CWE-390 · CWE-391"
+       },
+       {
+        "id": "13.4",
+        "title": "SECRETS IN LOGS",
+        "condition": "Secret scanner hits on log samples = 0",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "13.5",
+        "title": "EVIDENCE EXPIRED BEFORE CLOSE",
+        "condition": "Defects whose attached logs expired while still open = 0",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "13.6",
+        "title": "PRINT CALLS IN RELEASE CODE",
+        "condition": "<code>print</code> calls in release code = 0 (Flutter lint <code>avoid_print</code>)",
+        "citation": "Flutter lints · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "13.7",
+        "title": "DEBUG LEFT ON",
+        "condition": "Production services running at DEBUG outside an open incident = 0",
+        "citation": "OWASP Logging Cheat Sheet"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "14 · Logs exit",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "14.1",
+        "title": "LOGS FOR DIAGNOSIS GATE PASSED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; all 10 proof tests pass; the test manager and the operations owner sign with date and release version",
+        "citation": "IEEE 1028-2008 · ISO/IEC/IEEE 29119-2:2021"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
