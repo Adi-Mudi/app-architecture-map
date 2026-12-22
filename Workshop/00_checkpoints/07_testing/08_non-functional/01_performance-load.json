@@ -1,0 +1,703 @@
+{
+ "page": "07_testing/08_non-functional/01_performance-load.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ts-non-functional-performance-load-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "NFR TARGETS BASELINED",
+        "condition": "Performance targets with numbers (latency percentiles, throughput, error rate, start-up, frame, size) are baselined in the non-functional requirements",
+        "citation": "ISO/IEC 25010:2023 performance efficiency · ISO/IEC/IEEE 29148:2018"
+       },
+       {
+        "id": "1.2",
+        "title": "SYSTEM GATE PASSED",
+        "condition": "The System & End-to-End gate is passed, so functional failures do not hide performance results",
+        "citation": "ISO/IEC/IEEE 29119-2:2021 · Stage-Gate"
+       },
+       {
+        "id": "1.3",
+        "title": "RELEASE CANDIDATE UNDER TEST",
+        "condition": "Performance runs use the release candidate artifact by digest, in release build mode",
+        "citation": "IEEE 828-2012 · SLSA v1.2"
+       },
+       {
+        "id": "1.4",
+        "title": "PERFORMANCE ENVIRONMENT RECORDED",
+        "condition": "The test environment's size, configuration and differences from production are recorded with a scaling factor",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · ISTQB CT-PT"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ts-non-functional-performance-load-lvl2",
+   "title": "Level 2 — Plan & workload model",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm in the performance test plan in <code>docs/testing/performance/</code>.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Workload model",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "WORKLOAD MODEL FROM DATA",
+        "condition": "The load mix (operations per second per endpoint and journey) comes from production analytics or the capacity forecast, with the source recorded",
+        "citation": "ISTQB CT-PT §4 · ISO/IEC 25010:2023 capacity"
+       },
+       {
+        "id": "2.2",
+        "title": "PEAK AND GROWTH LEVELS",
+        "condition": "The plan states the expected peak load and the growth level for the next 12 months",
+        "citation": "ISTQB CT-PT · Google SRE (capacity planning)"
+       },
+       {
+        "id": "2.3",
+        "title": "THINK TIME AND PACING",
+        "condition": "Virtual users include think time and pacing taken from real sessions; zero-wait loops only in stress tests",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "2.4",
+        "title": "OPEN OR CLOSED MODEL STATED",
+        "condition": "The plan states whether load is an arrival rate (open model) or a fixed user count (closed model) for each test",
+        "citation": "ISTQB CT-PT · Schroeder et al., Open versus Closed (NSDI 2006)"
+       },
+       {
+        "id": "2.5",
+        "title": "REALISTIC DATA VOLUME",
+        "condition": "The database holds the production-size data volume of the next 12 months (Example: 10 million records) before runs start",
+        "citation": "ISTQB CT-PT · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "2.6",
+        "title": "UNIQUE TEST DATA PER USER",
+        "condition": "Each virtual user uses its own account and data so caches and locks behave as in production",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "2.7",
+        "title": "PASS CRITERIA PER TEST",
+        "condition": "Each test type has pass criteria: p95 and p99 latency, error rate, throughput and resource use limits",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · Google SRE (SLOs)"
+       },
+       {
+        "id": "2.8",
+        "title": "RAMP-UP AND WARM-UP",
+        "condition": "Each test states its ramp-up time and warm-up period; warm-up data is excluded from results",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "2.9",
+        "title": "CACHE STATE STATED",
+        "condition": "Each run states whether caches start cold or warm; both are run for the peak load test",
+        "citation": "ISTQB CT-PT · RFC 9111"
+       },
+       {
+        "id": "2.10",
+        "title": "DYNAMIC VALUES CORRELATED",
+        "condition": "Scripts extract and reuse session tokens, CSRF tokens and IDs; requests failing for stale values = 0",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "2.11",
+        "title": "LOAD FROM USER REGIONS",
+        "condition": "Load generators run from the network regions where users are, or added latency is recorded",
+        "citation": "ISTQB CT-PT · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "2.12",
+        "title": "OUTSIDE SERVICES VIRTUALISED",
+        "condition": "Outside services are replaced by virtual services with recorded latency, so vendor sandboxes are not loaded beyond their terms",
+        "citation": "ISTQB CT-PT · ISO/IEC/IEEE 29119-2:2021"
+       },
+       {
+        "id": "2.13",
+        "title": "CLIENT TIMEOUTS AS IN PRODUCTION",
+        "condition": "Scripts use the same timeouts and retry rules as the real clients",
+        "citation": "ISTQB CT-PT · AWS Builders' Library (timeouts)"
+       },
+       {
+        "id": "2.14",
+        "title": "OPERATIONAL PROFILES DEFINED",
+        "condition": "Each user type's step-by-step usage flow (operational profile) is written before the load profile is built from them",
+        "citation": "ISTQB CT-PT v1.0 §4.2.3 and §4.2.4"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Tooling",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "TOOL CRITERIA LISTED",
+        "condition": "Criteria cover: protocol support, open-model load, scripting in code, distributed load generation, percentile results, pipeline use (Example: k6, Gatling, JMeter, Locust)",
+        "citation": "ISTQB CT-PT · ISTQB CTAL-TAE"
+       },
+       {
+        "id": "3.2",
+        "title": "TOOL SELECTION RECORDED",
+        "condition": "The selected load tool and the options compared are recorded in an ADR",
+        "citation": "MADR 4.0"
+       },
+       {
+        "id": "3.3",
+        "title": "LOAD GENERATOR NOT THE BOTTLENECK",
+        "condition": "Load generators stay below 70 % CPU and network use during every run",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "3.4",
+        "title": "SCRIPTS IN THE REPOSITORY",
+        "condition": "Load scripts live in <code>tests/performance/</code> and are reviewed like product code",
+        "citation": "ISTQB CTAL-TAE · ISO/IEC 20246:2017"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ts-non-functional-performance-load-lvl3",
+   "title": "Level 3 — Back-end load tests",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in the run report.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Runs",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "BASELINE RUN",
+        "condition": "A single-user and a 10 % load run set the baseline before each campaign",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "4.2",
+        "title": "LOAD TEST AT PEAK",
+        "condition": "At expected peak load for ≥ 30 minutes, latency, error rate and throughput meet the NFR targets",
+        "citation": "ISTQB CT-PT · ISO/IEC 25010:2023 time behaviour"
+       },
+       {
+        "id": "4.3",
+        "title": "STRESS TO BREAKPOINT",
+        "condition": "Load is raised in steps until a target fails; the breakpoint load and the first failing part are recorded",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "4.4",
+        "title": "GRACEFUL FAILURE UNDER STRESS",
+        "condition": "Past the breakpoint the system sheds load with 429 or 503 and recovers within the recovery target when load drops",
+        "citation": "Google SRE (handling overload) · RFC 9110"
+       },
+       {
+        "id": "4.5",
+        "title": "SPIKE SURVIVED",
+        "condition": "A spike to the multiple in the plan (Example: 5× in 30 s) passes with errors within target and recovery within the target time",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "4.6",
+        "title": "SOAK TEST",
+        "condition": "Expected load held for the soak duration in the plan (Example: 8 hours) shows no growth trend in memory, connections, threads or queue depth",
+        "citation": "ISTQB CT-PT · ISO/IEC 25010:2023 resource utilisation"
+       },
+       {
+        "id": "4.7",
+        "title": "CAPACITY HEADROOM",
+        "condition": "At the 12-month growth load the system meets targets or the scaling plan is proven to add capacity",
+        "citation": "Google SRE (capacity planning) · ISO/IEC 25010:2023 capacity"
+       },
+       {
+        "id": "4.8",
+        "title": "AUTOSCALING PROVEN",
+        "condition": "When autoscaling is used, instances are added before latency targets fail and removed after load drops",
+        "citation": "Kubernetes autoscaling documentation · ISTQB CT-PT"
+       },
+       {
+        "id": "4.9",
+        "title": "SCALABILITY CURVE",
+        "condition": "Throughput is measured at 1, 2 and 4 instances and the scaling factor is recorded",
+        "citation": "ISO/IEC 25010:2023 capacity · ISTQB CT-PT"
+       },
+       {
+        "id": "4.10",
+        "title": "VOLUME TEST",
+        "condition": "Operations on the largest data per user in the plan (Example: 10 000-item list, largest upload, full export) meet their targets",
+        "citation": "ISTQB CT-PT volume testing"
+       },
+       {
+        "id": "4.11",
+        "title": "HOT RECORD CONCURRENCY",
+        "condition": "Concurrent writes to the same record at peak give 0 lost updates and lock waits within target",
+        "citation": "ISO/IEC 9075 · ISTQB CT-PT"
+       },
+       {
+        "id": "4.12",
+        "title": "SERVICE COLD START",
+        "condition": "New instances or functions start and serve within the cold-start target in the plan",
+        "citation": "Kubernetes documentation · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "4.13",
+        "title": "REAL-TIME CONNECTIONS",
+        "condition": "When long-lived connections are used, the planned maximum concurrent connections hold with message latency within target",
+        "citation": "RFC 6455 · ISTQB CT-PT"
+       },
+       {
+        "id": "4.14",
+        "title": "STATIC ASSETS UNDER LOAD",
+        "condition": "Web assets are served from the content delivery network during load with a cache hit ratio ≥ the plan target (Example: 95 %)",
+        "citation": "RFC 9111 · web.dev caching guidance"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Back-end measures",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "PERCENTILES, NOT AVERAGES",
+        "condition": "Latency results are reported as p50, p95 and p99 per operation; averages alone are not used for pass or fail",
+        "citation": "Google SRE (SLIs) · ISTQB CT-PT"
+       },
+       {
+        "id": "5.2",
+        "title": "ERROR RATE PER OPERATION",
+        "condition": "The error rate under load is measured per operation and stays within the NFR target",
+        "citation": "Google SRE · RFC 9110"
+       },
+       {
+        "id": "5.3",
+        "title": "RESOURCE USE RECORDED",
+        "condition": "CPU, memory, disk, network, connection pools and queue depth are recorded for each tier during every run",
+        "citation": "USE method (Gregg) · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "5.4",
+        "title": "DATABASE UNDER LOAD",
+        "condition": "Slow queries, lock waits and connection pool waits during runs are listed with counts",
+        "citation": "ISTQB CT-PT · selected database's documentation"
+       },
+       {
+        "id": "5.5",
+        "title": "BACKGROUND JOBS UNDER LOAD",
+        "condition": "Job and queue processing keeps its lag within target while the API is at peak",
+        "citation": "ISO/IEC 25010:2023 · Google SRE"
+       },
+       {
+        "id": "5.6",
+        "title": "RATE LIMITS PROVEN",
+        "condition": "Per-client rate limits return 429 with Retry-After at the configured limit",
+        "citation": "IETF RateLimit header fields draft · OWASP API Top 10 2023 API4"
+       },
+       {
+        "id": "5.7",
+        "title": "FOUR GOLDEN SIGNALS",
+        "condition": "Latency, traffic, errors and saturation are recorded for every service in each run",
+        "citation": "Google SRE (monitoring distributed systems)"
+       },
+       {
+        "id": "5.8",
+        "title": "RUNTIME PAUSES",
+        "condition": "Garbage collection or runtime pause times are recorded and the p99 pause is within the plan target",
+        "citation": "selected runtime's documentation · ISTQB CT-PT"
+       },
+       {
+        "id": "5.9",
+        "title": "TAIL LATENCY FOR CRITICAL OPERATIONS",
+        "condition": "p99.9 latency is reported for the critical operations in the NFRs",
+        "citation": "Google SRE · Dean and Barroso, The Tail at Scale"
+       },
+       {
+        "id": "5.10",
+        "title": "COST AT PEAK",
+        "condition": "The infrastructure cost per hour at peak load is recorded and is within the budget in the NFRs",
+        "citation": "FinOps Framework (unit economics)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ts-non-functional-performance-load-lvl4",
+   "title": "Level 4 — App performance",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm in the measurement record per device tier and browser.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Android app",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "START-UP TIME",
+        "condition": "Cold start time to first frame and to fully drawn meets the NFR target on each device tier, measured in release mode (Example: Macrobenchmark)",
+        "citation": "Android app start-up documentation · Android vitals"
+       },
+       {
+        "id": "6.2",
+        "title": "FRAME RENDERING",
+        "condition": "Slow frames (&gt; 16 ms) and frozen frames (&gt; 700 ms) in each critical journey are within the NFR target on the Tier 3 device",
+        "citation": "Android vitals (slow and frozen frames) · Flutter performance documentation"
+       },
+       {
+        "id": "6.3",
+        "title": "FLUTTER SHADER AND BUILD JANK",
+        "condition": "First-run animation jank and widget rebuild counts are measured in profile mode on a physical device",
+        "citation": "Flutter performance profiling documentation"
+       },
+       {
+        "id": "6.4",
+        "title": "MEMORY USE",
+        "condition": "Peak memory in each critical journey is within the NFR target and returns to baseline after leaving the screen",
+        "citation": "Android memory documentation · Android vitals memory metrics"
+       },
+       {
+        "id": "6.5",
+        "title": "BATTERY AND WAKE LOCKS",
+        "condition": "A 30-minute journey run shows partial wake locks released and battery drain within the NFR target",
+        "citation": "Android vitals (excessive partial wake locks) · Android power documentation"
+       },
+       {
+        "id": "6.6",
+        "title": "APP SIZE",
+        "condition": "Download and install size of the release bundle are within the NFR target and the change from the last release is recorded",
+        "citation": "Google Play app size guidance · Android App Bundle documentation"
+       },
+       {
+        "id": "6.7",
+        "title": "NETWORK USE",
+        "condition": "Data transferred per critical journey is within the NFR target and images are served at the displayed size",
+        "citation": "ISO/IEC 25010:2023 resource utilisation"
+       },
+       {
+        "id": "6.8",
+        "title": "WARM AND HOT START",
+        "condition": "Warm and hot start times are measured and meet the NFR targets",
+        "citation": "Android app start-up documentation"
+       },
+       {
+        "id": "6.9",
+        "title": "LONG LIST SCROLLING",
+        "condition": "Scrolling the longest list in the plan keeps slow frames within the NFR target",
+        "citation": "Android vitals · Flutter performance documentation"
+       },
+       {
+        "id": "6.10",
+        "title": "NO MEMORY LEAK ON REPEAT",
+        "condition": "Opening and closing each critical screen 20 times leaves memory within 10 % of the starting level",
+        "citation": "Android memory documentation · Flutter DevTools memory documentation"
+       },
+       {
+        "id": "6.11",
+        "title": "THERMAL RUN",
+        "condition": "A 30-minute critical journey loop on the Tier 3 device keeps frame and response targets while the device heats",
+        "citation": "Android thermal API documentation"
+       },
+       {
+        "id": "6.12",
+        "title": "MAIN THREAD FREE",
+        "condition": "Main-thread blocks longer than 5 s = 0 in critical journeys",
+        "citation": "Android ANR documentation"
+       },
+       {
+        "id": "6.13",
+        "title": "REQUESTS PER SCREEN",
+        "condition": "Network requests per screen open are counted and within the NFR target",
+        "citation": "ISO/IEC 25010:2023 resource utilisation"
+       },
+       {
+        "id": "6.14",
+        "title": "START-UP AFTER UPDATE",
+        "condition": "Start-up time after an app update is measured and meets the target",
+        "citation": "Android app start-up documentation"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Web app",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "CORE WEB VITALS IN THE LAB",
+        "condition": "LCP, INP and CLS of each critical page meet the thresholds in the plan on a throttled mobile profile (Example: Lighthouse)",
+        "citation": "web.dev Core Web Vitals · original FET.9"
+       },
+       {
+        "id": "7.2",
+        "title": "BUNDLE SIZE THRESHOLD",
+        "condition": "The web build's transfer size and initial load time have thresholds and a build over a threshold fails (original FET.9)",
+        "citation": "original FET.9 · web.dev performance budgets"
+       },
+       {
+        "id": "7.3",
+        "title": "THRESHOLDS ENFORCED IN CI",
+        "condition": "Performance thresholds run in the pipeline on every build so performance does not degrade release by release (original FET.9)",
+        "citation": "original FET.9 · DORA 2025"
+       },
+       {
+        "id": "7.4",
+        "title": "FIRST LOAD ON A THROTTLED NETWORK",
+        "condition": "First load with an empty cache on the slow profile in the plan reaches an interactive first screen within the NFR target",
+        "citation": "web.dev performance guidance · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "7.5",
+        "title": "CACHING PROVEN",
+        "condition": "A repeat visit loads versioned assets from cache with 0 re-downloads",
+        "citation": "RFC 9111 · web.dev caching guidance"
+       },
+       {
+        "id": "7.6",
+        "title": "INP FOR EACH CRITICAL INTERACTION",
+        "condition": "Each critical interaction (tap, type, submit) is measured for INP in the lab",
+        "citation": "web.dev Interaction to Next Paint"
+       },
+       {
+        "id": "7.7",
+        "title": "LONG SESSION MEMORY",
+        "condition": "A 60-minute session in 1 tab keeps memory within 20 % of the first 5 minutes",
+        "citation": "web.dev memory guidance · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "7.8",
+        "title": "BUILD TARGET LOAD COMPARED",
+        "condition": "When WebAssembly and JavaScript builds are both shipped, first load time is measured for each",
+        "citation": "Flutter web renderers documentation"
+       },
+       {
+        "id": "7.9",
+        "title": "FIELD DATA PLANNED",
+        "condition": "Real-user measurement of Core Web Vitals is set up to collect field data after release",
+        "citation": "web.dev Core Web Vitals (field data)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ts-non-functional-performance-load-lvl5",
+   "title": "Level 5 — Analysis",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm in the performance report.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Results",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "RESULTS AGAINST TARGETS",
+        "condition": "The report lists each target, the measured value and pass or fail",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · ISTQB CT-PT"
+       },
+       {
+        "id": "8.2",
+        "title": "COMPARED WITH THE LAST RELEASE",
+        "condition": "Each measure is compared with the previous release; regressions over the plan's tolerance (Example: 10 %) are raised as defects",
+        "citation": "ISTQB CT-PT · DORA 2025"
+       },
+       {
+        "id": "8.3",
+        "title": "BOTTLENECK NAMED",
+        "condition": "Each failed target names its bottleneck with the trace, profile or query that shows it",
+        "citation": "ISTQB CT-PT · OpenTelemetry"
+       },
+       {
+        "id": "8.4",
+        "title": "RE-RUN AFTER TUNING",
+        "condition": "Each fix is proven by re-running the same test with the same data and load",
+        "citation": "ISTQB CT-PT · ISTQB CTFL v4.0.1 confirmation testing"
+       },
+       {
+        "id": "8.5",
+        "title": "RUNS REPEATABLE",
+        "condition": "The same test run twice gives p95 results within the plan's variance (Example: ± 5 %)",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "8.6",
+        "title": "RAW RESULTS KEPT",
+        "condition": "Raw results, scripts, data set and environment configuration of each run are archived with the run ID",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · IEEE 828-2012"
+       },
+       {
+        "id": "8.7",
+        "title": "BASELINE STORED FOR NEXT RELEASE",
+        "condition": "The release's results are stored as the baseline for the next release's comparison",
+        "citation": "ISTQB CT-PT"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "ts-non-functional-performance-load-lvl6",
+   "title": "Level 6 — Error handling",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm in the run and defect records.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Diagnosis",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "TRACES AND LOGS DURING RUNS",
+        "condition": "Back-end traces, metrics and logs are kept for each run with the run ID in the test labels",
+        "citation": "OpenTelemetry · W3C Trace Context"
+       },
+       {
+        "id": "9.2",
+        "title": "ERRORS GROUPED BY CAUSE",
+        "condition": "Errors in a run are grouped by status code and error type with counts",
+        "citation": "RFC 9457 · IEEE 1044-2009"
+       },
+       {
+        "id": "9.3",
+        "title": "ENVIRONMENT FAILURES SEPARATED",
+        "condition": "Failures caused by the test environment or load generators are recorded as environment problems and the run is repeated",
+        "citation": "IEEE 1044-2009 · ISTQB CT-PT"
+       },
+       {
+        "id": "9.4",
+        "title": "NO RUN AGAINST PRODUCTION WITHOUT APPROVAL",
+        "condition": "Load runs against production = 0 unless approved in writing with a time window and stop rule",
+        "citation": "ISTQB CT-PT · ITIL 4 change enablement"
+       },
+       {
+        "id": "9.5",
+        "title": "STOP RULE",
+        "condition": "Each run has an abort rule (Example: error rate &gt; 20 % for 2 minutes) so a broken run does not continue",
+        "citation": "ISTQB CT-PT"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 7",
+   "anchor": "ts-non-functional-performance-load-lvl7",
+   "title": "Level 7 — Common errors & exit",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm 0 occurrences, then sign.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Common performance errors",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "AVERAGES AS PASS CRITERIA",
+        "condition": "Pass decisions based on average latency only = 0",
+        "citation": "Google SRE (SLIs)"
+       },
+       {
+        "id": "10.2",
+        "title": "EMPTY DATABASE",
+        "condition": "Load runs on a database with less than the planned data volume = 0",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "10.3",
+        "title": "DEBUG BUILD MEASURED",
+        "condition": "App performance measured on a debug build = 0",
+        "citation": "Flutter performance documentation"
+       },
+       {
+        "id": "10.4",
+        "title": "COORDINATED OMISSION",
+        "condition": "Closed-model results reported as arrival-rate latency without correction = 0",
+        "citation": "Schroeder et al., Open versus Closed (NSDI 2006) · Tene, coordinated omission"
+       },
+       {
+        "id": "10.5",
+        "title": "EMULATOR TIMINGS",
+        "condition": "Start-up or frame results measured only on emulators = 0",
+        "citation": "Android app start-up documentation"
+       },
+       {
+        "id": "10.6",
+        "title": "ZERO THINK TIME IN LOAD TESTS",
+        "condition": "Load (not stress) tests with zero think time = 0",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "10.7",
+        "title": "ONE RUN ONLY",
+        "condition": "Pass decisions from a single run without a repeat = 0",
+        "citation": "ISTQB CT-PT"
+       },
+       {
+        "id": "10.8",
+        "title": "WARM-UP IN RESULTS",
+        "condition": "Results that include warm-up data = 0",
+        "citation": "ISTQB CT-PT"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Performance & load exit",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "PERFORMANCE AND LOAD SIGNED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the test manager and the performance owner sign with date and release version",
+        "citation": "IEEE 1028-2008 · Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
