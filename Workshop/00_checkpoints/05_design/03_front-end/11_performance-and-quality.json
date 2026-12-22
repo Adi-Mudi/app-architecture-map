@@ -1,0 +1,314 @@
+{
+ "page": "05_design/03_front-end/11_performance-and-quality.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "fpf-lvl1",
+   "title": "Level 1 — Performance budgets",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Budgets are set before build, measured in the field.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Targets",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "WEB VITALS TARGETS",
+        "condition": "LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at the 75th percentile",
+        "citation": "Core Web Vitals"
+       },
+       {
+        "id": "1.2",
+        "title": "ANDROID VITALS TARGETS",
+        "condition": "Store limits never reached: user-perceived crash rate below 1.09% and ANR rate below 0.47%, excessive wake locks avoided; the release target is stricter: crash-free users ≥ 99.5%",
+        "citation": "Android vitals"
+       },
+       {
+        "id": "1.3",
+        "title": "STARTUP TARGET",
+        "condition": "Cold start to first useful content target set (well under the 5 s slow-start threshold)",
+        "citation": "Android vitals app startup"
+       },
+       {
+        "id": "1.4",
+        "title": "FRAME BUDGET",
+        "condition": "16 ms per frame at 60 Hz (8 ms at 120 Hz); slow and frozen frames tracked",
+        "citation": "Flutter performance docs · Android vitals"
+       },
+       {
+        "id": "1.5",
+        "title": "SIZE BUDGET",
+        "condition": "App download size and web bundle size budgets set",
+        "citation": "Android app size · web.dev performance budgets"
+       },
+       {
+        "id": "1.6",
+        "title": "MEMORY AND BATTERY",
+        "condition": "Memory ceiling for low-end devices and background battery use set",
+        "citation": "Android vitals"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "fpf-lvl2",
+   "title": "Level 2 — Design for speed",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each check is decided during design, not after ship.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Loading & rendering",
+      "color": "#0D7FBF",
+      "before": [
+       "<p style=\"font-size:.84rem;color:var(--fg-muted);margin:.5rem 0 0;\">Performance is not an optimisation phase at the end. Decisions made during design — how data loads, how lists render, how assets are sized — determine whether the app feels fast or slow. Work through each check while the design is being built, not after it ships.</p>"
+      ],
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TIME TO FIRST MEANINGFUL CONTENT IS DEFINED AND MEASURED",
+        "condition": "Before building, name the moment the user sees something useful — the first list item, the first value, the first screen of text. Set a target for how long that should take on a mid-range device over a typical connection. Track this number across releases; a regression that is not measured is not caught",
+        "citation": "Core Web Vitals LCP",
+        "where": "design file"
+       },
+       {
+        "id": "2.2",
+        "title": "DATA IS FETCHED ONLY WHEN IT IS NEEDED, NOT ON APP START",
+        "condition": "Each screen fetches its own data when it is opened, not all at once on launch. Data that is not visible to the user is not loaded. Prefetching is an explicit decision, not a default, and is applied only when the next screen is opened in ≥ 80% of sessions and the prefetch is ≤ 100 KB",
+        "citation": "Flutter app architecture guide",
+        "where": "design file"
+       },
+       {
+        "id": "2.3",
+        "title": "LONG LISTS USE VIRTUALISATION — ONLY VISIBLE ROWS ARE RENDERED",
+        "condition": "Any list that can exceed fifty items uses a virtual or recycling scroll view: only the rows currently on screen are rendered; rows that scroll off are recycled. Rendering all rows at once is acceptable only for lists that are always short by design. The choice is stated in the design file for each list",
+        "citation": "Flutter performance docs",
+        "where": "design file"
+       },
+       {
+        "id": "2.4",
+        "title": "COMPONENTS REBUILD ONLY WHEN THEIR OWN DATA CHANGES",
+        "condition": "Each component receives only the data it displays. A change to data the component does not use must not cause it to rebuild. This is achieved through memoisation, selective subscriptions, or scoped state — whichever the framework provides. Rebuilds that cross component boundaries are justified individually",
+        "citation": "Flutter performance docs",
+        "where": "design file"
+       },
+       {
+        "id": "2.5",
+        "title": "IMAGES ARE SIZED, COMPRESSED, AND LOADED LAZILY",
+        "condition": "Every image is served at the size it will be displayed — not larger. Photographs use a compressed format; diagrams and icons use vector formats. Images below the fold are loaded lazily: they are not downloaded until the user is about to scroll to them. A page with more than 5 images defines a maximum total image payload",
+        "citation": "web.dev image optimisation",
+        "where": "design file"
+       },
+       {
+        "id": "2.6",
+        "title": "NETWORK REQUESTS ARE BATCHED AND RESPONSES ARE CACHED",
+        "condition": "Reads made within the same 50 ms are consolidated into one request where the API allows. Responses that do not change frequently carry a cache duration; the client respects that duration before making a repeat request. A screen that makes more than three network calls on open states why each call cannot be combined or deferred",
+        "citation": "RFC 9111",
+        "where": "design file"
+       },
+       {
+        "id": "2.7",
+        "title": "SUBSCRIPTIONS AND LISTENERS ARE RELEASED WHEN THE COMPONENT IS REMOVED",
+        "condition": "Every event listener, timer, stream subscription, or observer that a component registers is cancelled when that component is destroyed or leaves the screen. A component that does not clean up after itself accumulates listeners across navigations, eventually degrading performance and causing incorrect behaviour",
+        "citation": "Flutter performance docs",
+        "where": "code review"
+       },
+       {
+        "id": "2.8",
+        "title": "HEAVY COMPUTATION IS KEPT OFF THE MAIN THREAD",
+        "condition": "Parsing data sets over 1 MB, sorting, filtering, encryption, or any work that takes more than 16 ms runs on a background thread or worker. Work on the main thread blocks the UI; the user sees a frozen screen. The boundary is set before build: any operation that cannot complete in under sixteen milliseconds belongs off the main thread",
+        "citation": "Flutter performance docs isolates",
+        "where": "design file"
+       },
+       {
+        "id": "2.9",
+        "title": "ANIMATIONS RUN AT THE TARGET FRAME RATE AND DEGRADE GRACEFULLY",
+        "condition": "Transitions and animations are defined to run at the device's target frame rate (typically sixty frames per second). They use hardware-accelerated properties where available. On a device that cannot sustain the target rate, the animation is shortened or removed — never slowed down, which is more noticeable than absence",
+        "citation": "Flutter performance docs",
+        "where": "design file"
+       },
+       {
+        "id": "2.10",
+        "title": "LAYOUT SPACE RESERVED",
+        "condition": "Images and late content reserve space so nothing jumps",
+        "citation": "Core Web Vitals CLS"
+       },
+       {
+        "id": "2.11",
+        "title": "CODE SPLITTING",
+        "condition": "Rarely used features load on demand (deferred imports, code splitting)",
+        "citation": "Flutter deferred components · web.dev"
+       },
+       {
+        "id": "2.12",
+        "title": "STARTUP OPTIMISED",
+        "condition": "Baseline Profiles (Android) and startup work limited to what the first screen needs; cold start ≤ 2 s on the mid-range test device",
+        "citation": "Android Baseline Profiles"
+       },
+       {
+        "id": "2.13",
+        "title": "FONTS AND ASSETS SUBSET",
+        "condition": "Fonts subset and assets compressed (WebP/AVIF)",
+        "citation": "web.dev"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "fpf-lvl3",
+   "title": "Level 3 — Quality evaluation",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Evaluate with users, plan the rest.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Evaluation plan",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "PERFORMANCE IS TESTED ON A MID-RANGE DEVICE, NOT ONLY ON A DEVELOPMENT MACHINE",
+        "condition": "Development machines are faster than the devices most users carry. Every performance target is verified on a physical mid-range device; a simulator is for daily development only. A result that only holds on a high-end device is not a result",
+        "citation": "Android vitals device tiers",
+        "where": "design file"
+       },
+       {
+        "id": "3.2",
+        "title": "DEVICE AND BROWSER MATRIX",
+        "condition": "Device tiers (Example: ≤ 4 GB, 6–8 GB and ≥ 12 GB RAM) and supported browsers listed for testing",
+        "citation": "WebDX Baseline · Google Play policy"
+       },
+       {
+        "id": "3.3",
+        "title": "HEURISTIC REVIEW",
+        "condition": "Prototype reviewed against the 10 usability heuristics before user tests",
+        "citation": "Nielsen 10 usability heuristics"
+       },
+       {
+        "id": "3.4",
+        "title": "USABILITY TEST ROUNDS",
+        "condition": "Rounds of about 5 users per round on top tasks, repeated after fixes",
+        "citation": "Nielsen Norman Group · ISO 9241-210:2019 §6.5"
+       },
+       {
+        "id": "3.5",
+        "title": "USABILITY MEASURES",
+        "condition": "Task success, time on task and satisfaction (e.g. SUS) recorded",
+        "citation": "ISO 9241-11:2018 · ISO/IEC 25066"
+       },
+       {
+        "id": "3.6",
+        "title": "FINDINGS REPORT",
+        "condition": "Evaluation results written in a standard report format",
+        "citation": "ISO/IEC 25066"
+       },
+       {
+        "id": "3.7",
+        "title": "DESIGN QA PLANNED",
+        "condition": "Build is compared with the design during development (visual review per page)",
+        "citation": "design-to-code handoff practice (Figma Dev Mode / Code Connect)"
+       },
+       {
+        "id": "3.8",
+        "title": "VISUAL REGRESSION PLANNED",
+        "condition": "Golden or screenshot tests planned for components and key pages",
+        "citation": "Storybook / Widgetbook component catalog"
+       },
+       {
+        "id": "3.9",
+        "title": "PERFORMANCE MEASUREMENT PLANNED",
+        "condition": "Field data (RUM, Android vitals, Crashlytics) and lab checks planned",
+        "citation": "Core Web Vitals · Android vitals"
+       },
+       {
+        "id": "3.10",
+        "title": "QUALITY MODEL",
+        "condition": "Interaction capability, performance efficiency and compatibility mapped to checks",
+        "citation": "ISO/IEC 25010:2023"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "fpf-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Common performance errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "FAST-PHONE ILLUSION",
+        "condition": "Performance judged only on a developer device",
+        "citation": "Android vitals"
+       },
+       {
+        "id": "4.2",
+        "title": "LOAD EVERYTHING AT START",
+        "condition": "All data fetched on launch",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "4.3",
+        "title": "UNSIZED IMAGES",
+        "condition": "Images larger than shown, causing layout shift",
+        "citation": "Core Web Vitals"
+       },
+       {
+        "id": "4.4",
+        "title": "NO BUDGET",
+        "condition": "No numbers, so no one can say it is slow",
+        "citation": "Core Web Vitals"
+       },
+       {
+        "id": "4.5",
+        "title": "TESTED ONLY WITH COLLEAGUES",
+        "condition": "Usability tested only with the team",
+        "citation": "Nielsen Norman Group"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Performance gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "ENTRY TICKS",
+        "condition": "Accessibility & Inclusion gate passed; the inputs this subtab needs are available and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "5.2",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING PERFORMANCE & QUALITY",
+        "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Governance & Handoff",
+        "citation": "IEEE 1028"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
