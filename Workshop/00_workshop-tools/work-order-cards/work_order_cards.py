@@ -224,17 +224,17 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
         if t["label"] == "Contract":
             pg = dict((l, p) for p, l in t["pages"])
             SEL = "Once per project, only if Stage 0 selects this stage"
-            outl = {"Stage 1 · External API": "API profile (style, audience, endpoint outline)", "Stage 2 · Internal Layers": "layer map",
-                    "Stage 3 · Inter-service": "link map", "Stage 4 · Async & Events": "event catalog",
-                    "Stage 5 · Third-party": "vendor map", "Stage 6 · Component": "component inventory"}
-            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, ""),
-                    ("Stage 0 · Selection", pg["Stage 0 · Selection"], ONCE, None, "")]
+            outl = {"4 · Stage 1 · External API": "API profile (style, audience, endpoint outline)", "4 · Stage 2 · Internal Layers": "layer map",
+                    "4 · Stage 3 · Inter-service": "link map", "4 · Stage 4 · Async & Events": "event catalog",
+                    "4 · Stage 5 · Third-party": "vendor map", "4 · Stage 6 · Component": "component inventory"}
+            rows = [("1 · Overview", pg["1 · Overview"], ONCE, None, ""), ("2 · Inputs", pg["2 · Inputs"], ONCE, None, ""),
+                    ("3 · Stage 0 · Kind of talk", pg["3 · Stage 0 · Kind of talk"], ONCE, None, "")]
             for k, (st, what) in enumerate(outl.items()):
                 rows.append((f"{st} — pass 1: {what}", pg[st], SEL, "Step 3 exit ticked" if k == 0 else None, "", 1))
             for k, st in enumerate(outl):
                 rows.append((f"{st} — pass 2: detail", pg[st], SEL, "Step 9 pass 1 lock ticked (or the stage skipped at Stage 0)" if k == 0 else None, ""))
-            rows += [("Governance & Evolution", pg["Governance & Evolution"], ONCE, None, ""), ("Contract Lock", pg["Contract Lock"], ONCE, None, "")]
-            card(host, "tab", "Where to start — Contract work order: every stage's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
+            rows += [("5 · Governance & Evolution", pg["5 · Governance & Evolution"], ONCE, None, ""), ("6 · Contract Lock", pg["6 · Contract Lock"], ONCE, None, "")]
+            card(host, "tab", "Where to start — Contract work order: the tab numbers 1–6 are the steps; step 4 runs pass 1 (outline) of every chosen stage, then pass 2 (detail) of each",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "System Architecture":
             pg = dict((l, p) for p, l in t["pages"])
