@@ -1,0 +1,309 @@
+{
+ "page": "05_design/08_integration/02_foundations.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ix1-lvl1",
+   "title": "Level 1 — Third-party registry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided once for the whole system.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Inventory & supplier",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Overview gate passed; the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "INVENTORY — EVERY EXTERNAL SYSTEM LISTED ONCE",
+        "condition": "One row per provider: interface ID from <code>docs/planning/interface-requirements.json</code>, purpose, criticality (must-work vs nice-to-have), owner, support contact, and the business/legal agreement if any. An integration nobody listed is an integration nobody monitors",
+        "citation": "NIST CSF 2.0 GV.SC · EU DORA Art. 28–30 Art. 28(3) register"
+       },
+       {
+        "id": "1.3",
+        "title": "AUTH TO THIRD PARTIES — HOW YOU PROVE IDENTITY, HOW IT ROTATES",
+        "condition": "API key, OAuth client, or signed request — stored in the secrets manager, rotated every 90 days and immediately on suspected leak",
+        "citation": "OAuth 2.1 client credentials · RFC 8705 mTLS"
+       },
+       {
+        "id": "1.4",
+        "title": "SANDBOX VS PRODUCTION ENDPOINTS",
+        "condition": "Every provider has a test/sandbox URL; local and CI runs never touch production APIs of third parties",
+        "citation": "Twelve-Factor App (backing services)"
+       },
+       {
+        "id": "1.5",
+        "title": "DUE DILIGENCE BEFORE CREDENTIALS",
+        "condition": "Supplier/security assessment closes before any API key or data feed is issued",
+        "citation": "ISO 27001 A.5.19 supplier relationships · ISO/IEC 27001:2022 A.5.19–A.5.23"
+       },
+       {
+        "id": "1.6",
+        "title": "TRANSITIVE DEPENDENCIES",
+        "condition": "Providers the provider depends on are listed — second-order outage paths visible",
+        "citation": "arc42 tip 3-13 · NIST SP 800-161r1 · arc42"
+       },
+       {
+        "id": "1.7",
+        "title": "SUPPLIER CONTRACT CLAUSES & PROVENANCE",
+        "condition": "DPA, breach-notification SLA, right-to-audit in agreements; pinned SDK/sub-processor integrity tracked",
+        "citation": "ISO 27001 A.5.20 · A.5.21 · ISO/IEC 27001:2022 A.5.19–A.5.23"
+       },
+       {
+        "id": "1.8",
+        "title": "SUPPLIER ASSURANCE EVIDENCE",
+        "condition": "Current ISO/IEC 27001 certificate or SOC 2 Type II report, pen-test summary and sub-processor list collected per tier-0 provider",
+        "citation": "ISO/IEC 27036-2/-3 · ISO/IEC 27001:2022 A.5.19–A.5.23"
+       },
+       {
+        "id": "1.9",
+        "title": "SUB-PROCESSOR CHAIN",
+        "condition": "Fourth parties that touch your data are listed with region; new sub-processor notice is required by contract",
+        "citation": "GDPR Art. 28 + Art. 44–49 · DORA RTS on subcontracting"
+       },
+       {
+        "id": "1.10",
+        "title": "DATA LOCATION + TRANSFER BASIS",
+        "condition": "Region where each provider stores and processes data, plus the transfer mechanism (adequacy, SCCs) for any non-EEA transfer",
+        "citation": "GDPR Art. 28 + Art. 44–49"
+       },
+       {
+        "id": "1.11",
+        "title": "SDK AND CLIENT LIBRARIES PINNED",
+        "condition": "Provider SDKs pinned by version and hash, listed in the SBOM, and licence checked",
+        "citation": "NTIA SBOM minimum elements · OWASP Top 10 2025 A03"
+       },
+       {
+        "id": "1.12",
+        "title": "CONCENTRATION RISK",
+        "condition": "Single providers that back ≥ 2 critical functions are flagged with a substitute or mitigation",
+        "citation": "EU DORA Art. 28–30 Art. 29"
+       },
+       {
+        "id": "1.13",
+        "title": "AI SERVICE TERMS CHECKED",
+        "condition": "For each AI service the contract states that our data does not train its models, how many days prompts and answers are kept, and in which region; the fields sent are listed; N/A when the app has none",
+        "citation": "GDPR Art. 28 · NIST AI 600-1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ix1-lvl2",
+   "title": "Level 2 — Reliability rules",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Applies to every seam; per-seam values go in Per integration.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Calls & retries",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TIMEOUTS EVERYWHERE — NO CALL WITHOUT A DEADLINE",
+        "condition": "Connect timeout and read timeout on every outbound call. A missing timeout is how one slow provider takes down your whole app",
+        "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+       },
+       {
+        "id": "2.2",
+        "title": "RETRIES WITH BACKOFF — BOUNDED, JITTERED, ONLY WHERE SAFE",
+        "condition": "Exponential backoff plus random jitter; a hard cap on attempts; only idempotent calls are retried automatically",
+        "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+       },
+       {
+        "id": "2.3",
+        "title": "IDEMPOTENCY ON WRITES — RUNNING TWICE MUST NOT CORRUPT",
+        "condition": "Every non-read call carries an idempotency key. The provider or your handler deduplicates",
+        "citation": "IETF Idempotency-Key draft-09"
+       },
+       {
+        "id": "2.4",
+        "title": "CIRCUIT BREAKER / DEGRADED MODE — WHAT HAPPENS WHEN IT KEEPS FAILING",
+        "condition": "After N failures the circuit opens: fail fast instead of hammering. Each integration states its fail-open (serve stale) or fail-closed (reject) choice; one that decides on sign-in, rights or payment always fails closed",
+        "citation": "Azure cloud design patterns circuit breaker"
+       },
+       {
+        "id": "2.5",
+        "title": "RETRY POLISH + ISOLATION",
+        "condition": "Honor Retry-After · retry budget (max % of traffic in retries) · per-operation circuit breakers · bulkhead so one slow provider cannot exhaust the pool",
+        "citation": "resilience patterns · Google SRE book (cascading failures, handling overload) · RFC 9110 §10.2.3 Retry-After"
+       },
+       {
+        "id": "2.6",
+        "title": "TIMEOUT BUDGET",
+        "condition": "Outbound timeouts fit inside the caller's own deadline; the deadline is passed downstream so nothing works on a request the user has abandoned",
+        "citation": "Google SRE book (cascading failures, handling overload) deadline propagation"
+       },
+       {
+        "id": "2.7",
+        "title": "RETRIES AT ONE LAYER",
+        "condition": "Retries happen at exactly one layer of the call stack so attempts do not multiply (3 × 3 × 3 = 27)",
+        "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+       },
+       {
+        "id": "2.8",
+        "title": "CONNECTION POOLS SIZED",
+        "condition": "Per-provider connection pool size, keep-alive and DNS refresh set; pools are separate per provider",
+        "citation": "Azure cloud design patterns bulkhead"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Transport & limits",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "TRANSPORT ENCRYPTION & CERT VALIDATION",
+        "condition": "TLS 1.2+ (1.3 preferred) on every outbound seam; strict certificate verification; mTLS where the provider supports it",
+        "citation": "ISO 27001 A.8.24 · NIST SP 800-52r2 · RFC 9325 · ISO/IEC 27001:2022 A.8.24"
+       },
+       {
+        "id": "3.2",
+        "title": "BOUNDED PAYLOAD SIZE & BACKPRESSURE",
+        "condition": "Max request/response/event body sizes enforced; queue lag throttles ingest so a slow consumer cannot be flooded",
+        "citation": "EIP · OWASP API4 · Enterprise Integration Patterns (Hohpe & Woolf) · OWASP API Top 10 2023 API4"
+       },
+       {
+        "id": "3.3",
+        "title": "EGRESS ALLOW-LIST",
+        "condition": "Outbound traffic leaves through a proxy or firewall that only allows listed provider hosts",
+        "citation": "OWASP API Top 10 2023 API7 (SSRF) · ISO/IEC 27001:2022 A.8.22"
+       },
+       {
+        "id": "3.4",
+        "title": "FALLBACK ORDER",
+        "condition": "Where a second provider or cached value exists, the fallback order and switch rule are written down",
+        "citation": "Azure cloud design patterns · ISO 22301 · NIST SP 800-34"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ix1-lvl3",
+   "title": "Level 3 — Data at the seam",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Applies to every seam.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Validate & translate",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PROVIDER RESPONSES VALIDATED — SCHEMA CHECK BEFORE USE",
+        "condition": "Response shape checked against the saved contract; unexpected fields or types quarantine the payload instead of storing it",
+        "citation": "OWASP API Top 10 2023 API10"
+       },
+       {
+        "id": "4.2",
+        "title": "THIRD-PARTY DATA IS UNTRUSTED",
+        "condition": "Anything from outside — API or collected — passes the same validation and escaping rules as user input",
+        "citation": "OWASP API Top 10 2023 API10 · OWASP ASVS 5.0"
+       },
+       {
+        "id": "4.3",
+        "title": "QUOTAS — THEIR LIMITS AND YOURS",
+        "condition": "Provider rate limits recorded with headroom math; outbound calls from your side also rate-limited so a bug cannot burn the quota",
+        "citation": "IETF RateLimit headers draft"
+       },
+       {
+        "id": "4.4",
+        "title": "QUALITY AT THE SEAM",
+        "condition": "p95 latency and availability expectation stated per tier-0 integration",
+        "citation": "arc42 tip 3-14 quality at external interfaces"
+       },
+       {
+        "id": "4.5",
+        "title": "DATA MINIMIZATION & PII/SECRET REDACTION",
+        "condition": "Least-privilege OAuth/API scopes; PII and tokens scrubbed from logs, fixtures, and DLQ payloads",
+        "citation": "OWASP · GDPR"
+       },
+       {
+        "id": "4.6",
+        "title": "ANTI-CORRUPTION LAYER & WIRE SEMANTICS",
+        "condition": "Vendor DTOs translate to internal domain models at the edge; UTF-8, ISO-8601 UTC, money in minor units documented",
+        "citation": "EIP · DDD · arc42 · Domain-Driven Design (anti-corruption layer) · Enterprise Integration Patterns (Hohpe & Woolf)"
+       },
+       {
+        "id": "4.7",
+        "title": "UNKNOWN FIELDS TOLERATED",
+        "condition": "Consumers ignore unknown fields and do not fail on additive provider changes (tolerant reader)",
+        "citation": "Enterprise Integration Patterns (Hohpe & Woolf) · Fowler tolerant reader"
+       },
+       {
+        "id": "4.8",
+        "title": "CHARACTER SET AND TIME RULES",
+        "condition": "Encoding, time zone, number and date formats checked at the edge; local times converted to UTC on entry",
+        "citation": "RFC 3339"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Support & common errors",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "RUNBOOK PER PROVIDER",
+        "condition": "Support path and 3am contact per provider, with status page URL and escalation route",
+        "citation": "Google SRE production readiness review"
+       },
+       {
+        "id": "5.2",
+        "title": "PROVIDER STATUS SUBSCRIPTION",
+        "condition": "Provider status page and incident feed subscribed to by the on-call channel",
+        "citation": "Google SRE production readiness review"
+       },
+       {
+        "id": "5.3",
+        "title": "ERROR — ONE POOL FOR ALL PROVIDERS",
+        "condition": "A shared HTTP pool lets one slow provider starve the others",
+        "citation": "Azure cloud design patterns bulkhead"
+       },
+       {
+        "id": "5.4",
+        "title": "ERROR — SECRETS IN CONFIG FILES",
+        "condition": "Provider keys committed to config or images instead of the secrets manager",
+        "citation": "OWASP ASVS 5.0 V13"
+       },
+       {
+        "id": "5.5",
+        "title": "ERROR — RETRIES ON NON-IDEMPOTENT CALLS",
+        "condition": "Automatic retry of a payment or create call without an idempotency key",
+        "citation": "IETF Idempotency-Key draft-09"
+       },
+       {
+        "id": "5.6",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING FOUNDATIONS",
+        "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Per integration",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
