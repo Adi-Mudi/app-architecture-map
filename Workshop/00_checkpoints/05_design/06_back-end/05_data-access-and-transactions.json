@@ -1,0 +1,625 @@
+{
+ "page": "05_design/06_back-end/05_data-access-and-transactions.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "da-lvl1",
+   "title": "Level 1 — Pass 1 — Outline: transaction, concurrency, query and cache strategy",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Where transactions start, how conflicts are handled, who owns SQL and whether a cache exists — locked before any query or key detail.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Data-access strategy",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "BOUNDARY IN SERVICE",
+        "condition": "The transaction opens and commits in the Service layer — one use case = one transaction; never in the Controller, never per Repository call",
+        "citation": "Fowler, PoEAA Unit of Work — community"
+       },
+       {
+        "id": "1.2",
+        "title": "ISOLATION LEVEL NAMED",
+        "condition": "Default isolation level written as the engine’s actual default (Example: READ COMMITTED on PostgreSQL, REPEATABLE READ on MySQL InnoDB); REPEATABLE READ or SERIALIZABLE named for each use case that needs it",
+        "citation": "ISO/IEC 9075 isolation levels · selected engine docs — transaction isolation"
+       },
+       {
+        "id": "1.3",
+        "title": "NO DUAL WRITE",
+        "condition": "A database change plus a message or HTTP call is never two independent writes — the outbox pattern carries the second write",
+        "citation": "microservices.io — transactional outbox · AWS Prescriptive Guidance"
+       },
+       {
+        "id": "1.4",
+        "title": "LOST-UPDATE GUARD",
+        "condition": "Every update of a user-editable row uses optimistic locking: version column or ETag checked in the WHERE clause",
+        "citation": "Fowler, PoEAA Optimistic Offline Lock — community · RFC 9110 §13.1.1"
+       },
+       {
+        "id": "1.5",
+        "title": "PESSIMISTIC LOCK LIMITED",
+        "condition": "SELECT … FOR UPDATE only for stock, balances and counters, always with lock_timeout set",
+        "citation": "selected engine docs — explicit locking"
+       },
+       {
+        "id": "1.6",
+        "title": "REPOSITORY OWNS SQL",
+        "condition": "All queries live in the Repository; the Service never builds SQL strings",
+        "citation": "Fowler, PoEAA Repository — community"
+       },
+       {
+        "id": "1.7",
+        "title": "CACHE ONLY ON EVIDENCE",
+        "condition": "A cache is added only for a measured hot read; reason and hit-rate target written",
+        "citation": "AWS caching best practices · ISO/IEC 25010"
+       },
+       {
+        "id": "1.8",
+        "title": "PATTERN NAMED",
+        "condition": "Cache-aside is the default; write-through only where named per entity",
+        "citation": "AWS caching best practices"
+       },
+       {
+        "id": "1.9",
+        "title": "LOCAL vs SHARED CACHE",
+        "condition": "In-process caches are used only for data that may differ briefly between instances; shared data uses the shared cache",
+        "citation": "AWS caching best practices · community practice"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Back-end lead and database owner walk the pass 1 records (transaction boundary, isolation level, conflict strategy, SQL ownership and cache pattern); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "2.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/backend/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "2.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · FHWA Systems Engineering Guidebook outline and detailed design · SEI ADD 3.0"
+       },
+       {
+        "id": "2.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "da-lvl2",
+   "title": "Level 2 — Pass 2 — Transactions",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Where a transaction starts and ends, how strict it is, and what happens when it fails.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Transaction boundaries",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "SHORT TRANSACTIONS",
+        "condition": "No HTTP call, file I/O, email or user wait inside an open transaction",
+        "citation": "selected engine docs — idle_in_transaction_session_timeout"
+       },
+       {
+        "id": "3.2",
+        "title": "SERIALIZATION RETRY",
+        "condition": "Use cases at REPEATABLE READ / SERIALIZABLE retry on serialization failure (Example: SQLSTATE 40001) ≤ 3 times with back-off, then return an error",
+        "citation": "PostgreSQL docs, transaction isolation"
+       },
+       {
+        "id": "3.3",
+        "title": "DEADLOCK ORDER",
+        "condition": "Rows are locked in one fixed order across use cases; a deadlock is retried ≤ 3 times with back-off and logged, the same limit as for serialisation failures",
+        "citation": "PostgreSQL docs, explicit locking"
+       },
+       {
+        "id": "3.4",
+        "title": "ROLLBACK ON ANY ERROR",
+        "condition": "Every exception path rolls back; no partial commit; one test proves it",
+        "citation": "ISO/IEC 9075 atomicity · ISO/IEC/IEEE 29119-4"
+       },
+       {
+        "id": "3.5",
+        "title": "WRITE SKEW COVERED",
+        "condition": "Invariants that span ≥ 2 rows (e.g. at least one on-call, no double booking) use SERIALIZABLE, a constraint, or an explicit lock — READ COMMITTED alone does not protect them",
+        "citation": "selected engine docs — transaction isolation · ISO/IEC 9075"
+       },
+       {
+        "id": "3.6",
+        "title": "READ-ONLY TRANSACTIONS MARKED",
+        "condition": "Read-only use cases run as READ ONLY transactions (and may route to a replica); no transaction is opened for a single read that needs none",
+        "citation": "selected engine docs — SET TRANSACTION"
+       },
+       {
+        "id": "3.7",
+        "title": "SAVEPOINTS ONLY BY DESIGN",
+        "condition": "Savepoints are used only for a named partial-retry case; a failed statement never silently continues the outer transaction",
+        "citation": "selected engine docs — SAVEPOINT"
+       },
+       {
+        "id": "3.8",
+        "title": "LONG TRANSACTIONS WATCHED",
+        "condition": "Transactions open longer than 60 s raise an alert — they hold locks and block cleanup",
+        "citation": "selected engine docs — routine maintenance · activity view"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Concurrency control",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "CONFLICT RESPONSE",
+        "condition": "A stale version returns 409 Conflict or 412 Precondition Failed as problem+json — never a silent overwrite",
+        "citation": "RFC 9110 §15.5.10, §15.5.13 · RFC 9457"
+       },
+       {
+        "id": "4.2",
+        "title": "ATOMIC COUNTERS",
+        "condition": "Counters and balances change in one statement (SET x = x + n) or under a constraint — never read-modify-write in app code",
+        "citation": "selected engine docs — UPDATE · community practice"
+       },
+       {
+        "id": "4.3",
+        "title": "UNIQUENESS IN THE DATABASE",
+        "condition": "“Only one” rules (unique email, one active plan) are enforced by a unique or exclusion constraint — never by SELECT-then-INSERT",
+        "citation": "selected engine docs — constraints · Karwin, SQL Antipatterns — community"
+       },
+       {
+        "id": "4.4",
+        "title": "UPSERT FOR RACES",
+        "condition": "Insert-if-absent uses INSERT … ON CONFLICT with the conflict target named",
+        "citation": "selected engine docs — INSERT ON CONFLICT"
+       },
+       {
+        "id": "4.5",
+        "title": "CONCURRENT TEST",
+        "condition": "Each guard above has a test that fires two requests at once and expects exactly one winner",
+        "citation": "ISO/IEC/IEEE 29119-4"
+       },
+       {
+        "id": "4.6",
+        "title": "LOCK-SKIPPING CLAIM FOR WORK QUEUES",
+        "condition": "Workers claiming rows from a table queue use a lock-skipping claim so they never block each other (Example: SELECT … FOR UPDATE SKIP LOCKED on PostgreSQL and MySQL 8)",
+        "citation": "selected engine docs — SELECT locking clause"
+       },
+       {
+        "id": "4.7",
+        "title": "ADVISORY LOCKS NAMED",
+        "condition": "Application-level mutual exclusion uses advisory locks with a written key scheme and a timeout",
+        "citation": "selected engine docs — advisory locks"
+       },
+       {
+        "id": "4.8",
+        "title": "UNIQUE KEYS FOR IDEMPOTENT WRITES",
+        "condition": "Idempotent creates rely on a unique constraint (idempotency key or natural key), so a retried insert cannot create a second row",
+        "citation": "selected engine docs — unique constraints · IETF Idempotency-Key draft"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "da-lvl3",
+   "title": "Level 3 — Pass 2 — Query efficiency",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "How queries are written and how connections are shared.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Data access patterns",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "PARAMETERISED ONLY",
+        "condition": "Every query uses bound parameters or ORM binding; dynamic column or sort names come from an allow-list",
+        "citation": "OWASP SQL Injection Prevention Cheat Sheet"
+       },
+       {
+        "id": "5.2",
+        "title": "NO N+1",
+        "condition": "List endpoints load related rows with a join, eager load or one batched IN query; query count per request does not grow with page size",
+        "citation": "community practice · Use The Index, Luke — community"
+       },
+       {
+        "id": "5.3",
+        "title": "BOUNDED READS",
+        "condition": "Every list query has a LIMIT taken from the page size; no unbounded SELECT on a user-facing path",
+        "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
+       },
+       {
+        "id": "5.4",
+        "title": "NAMED COLUMNS",
+        "condition": "No SELECT * in Repository code — columns are named",
+        "citation": "Use The Index, Luke — community · sqlstyle.guide — community"
+       },
+       {
+        "id": "5.5",
+        "title": "KEYSET FOR DEEP PAGES",
+        "condition": "Lists that can exceed 10,000 rows page by keyset / cursor, not OFFSET",
+        "citation": "Use The Index, Luke — community"
+       },
+       {
+        "id": "5.6",
+        "title": "QUERY BUDGET",
+        "condition": "Max queries and max database time per request written for each hot endpoint and checked in tests or APM",
+        "citation": "ISO/IEC 25010 performance efficiency · Google SRE"
+       },
+       {
+        "id": "5.7",
+        "title": "SLOW QUERY LOG",
+        "condition": "Slow-query logging on at ≥ 100 ms and per-query statistics collected (Example: log_min_duration_statement and pg_stat_statements on PostgreSQL); the top 10 queries by total time are reviewed every release",
+        "citation": "selected engine docs — pg_stat_statements"
+       },
+       {
+        "id": "5.8",
+        "title": "BULK PATHS BATCHED",
+        "condition": "Imports and backfills write in batches with a commit per batch — no one-row-per-round-trip loops",
+        "citation": "selected engine docs — populating a database"
+       },
+       {
+        "id": "5.9",
+        "title": "ORM SQL REVIEWED",
+        "condition": "The SQL an ORM generates is logged in development and reviewed for hot paths; ORM defaults (fetch type, batch size, flush mode) are set on purpose",
+        "citation": "selected ORM docs — community · community practice"
+       },
+       {
+        "id": "5.10",
+        "title": "EXPLICIT FETCH PLANS",
+        "condition": "Associations default to lazy; each use case states what it loads (join fetch / include / select_related)",
+        "citation": "selected ORM docs — fetching · Use The Index, Luke — community"
+       },
+       {
+        "id": "5.11",
+        "title": "NO EXACT COUNT ON BIG TABLES",
+        "condition": "Lists over tables of ≥ 100,000 rows do not run count(*) per page; use has-more, a cursor, or an estimate",
+        "citation": "selected engine docs — count estimates wiki"
+       },
+       {
+        "id": "5.12",
+        "title": "EXPLAIN IN REVIEW",
+        "condition": "Every new or changed query on a table expected to exceed 100,000 rows has its EXPLAIN plan attached to the review",
+        "citation": "selected engine docs — EXPLAIN"
+       },
+       {
+        "id": "5.13",
+        "title": "PREPARED STATEMENTS + POOLER CHECKED",
+        "condition": "Prepared-statement caching works with the chosen pooler mode (or is disabled for it)",
+        "citation": "PgBouncer docs — prepared statements"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Connections",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "POOL SIZED",
+        "condition": "Pool max per instance × instance count ≤ database max_connections minus reserved admin slots — numbers written",
+        "citation": "selected engine docs — max_connections · pool sizing by Little’s law"
+       },
+       {
+        "id": "6.2",
+        "title": "POOL TIMEOUTS",
+        "condition": "Connection acquire timeout, statement_timeout and idle_in_transaction_session_timeout set",
+        "citation": "selected engine docs — client connection defaults"
+       },
+       {
+        "id": "6.3",
+        "title": "CONNECTIONS RETURNED",
+        "condition": "Every code path releases its connection (try/finally or framework scope); leak detection on outside production",
+        "citation": "HikariCP docs — community"
+       },
+       {
+        "id": "6.4",
+        "title": "POOLER DECIDED",
+        "condition": "External pooler (PgBouncer) used or not; in transaction mode, session features (prepared statements, SET, advisory locks) checked",
+        "citation": "PgBouncer docs"
+       },
+       {
+        "id": "6.5",
+        "title": "READ REPLICA RULES",
+        "condition": "If reads go to a replica, the queries that tolerate lag are listed; read-your-own-write paths stay on the primary",
+        "citation": "selected engine docs — hot standby"
+       },
+       {
+        "id": "6.6",
+        "title": "LEAST-PRIVILEGE DB ROLE",
+        "condition": "The app connects with a role that has only the DML it needs; migrations use a separate role",
+        "citation": "CIS Benchmark for the selected engine · ISO/IEC 27001:2022 A.8.2"
+       },
+       {
+        "id": "6.7",
+        "title": "POOL SIZE BY FORMULA",
+        "condition": "Pool size starts from arrival rate × average transaction time (Little's Law) and is tuned by measurement — not raised blindly",
+        "citation": "Little's Law · pool sizing by Little’s law"
+       },
+       {
+        "id": "6.8",
+        "title": "POOL METRICS ALERTED",
+        "condition": "Active, idle and waiting connections and acquire time are graphed; waiting &gt; 0 for a sustained period alerts",
+        "citation": "Google SRE — saturation · HikariCP metrics — community"
+       },
+       {
+        "id": "6.9",
+        "title": "IDLE-IN-TRANSACTION MONITORED",
+        "condition": "Sessions idle inside a transaction for more than 30 s raise an alert from the engine’s activity view, and a server-side idle-in-transaction timeout is set (Example: pg_stat_activity and idle_in_transaction_session_timeout on PostgreSQL)",
+        "citation": "selected engine docs — activity view"
+       },
+       {
+        "id": "6.10",
+        "title": "FAILOVER RECONNECT",
+        "condition": "On primary failover the pool drops dead connections and reconnects; connection errors are retried once with backoff",
+        "citation": "selected engine docs — high availability · Azure cloud design patterns — Retry"
+       },
+       {
+        "id": "6.11",
+        "title": "SERVERLESS CONNECTIONS",
+        "condition": "Short-lived functions reach the database through a pooler or proxy — never one new connection per invocation",
+        "citation": "PgBouncer docs · AWS RDS Proxy docs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "da-lvl4",
+   "title": "Level 4 — Pass 2 — Caching",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Caches make reads fast and data wrong — each one needs a reason, a TTL and an invalidation rule.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Cache design",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "TTL ON EVERY KEY",
+        "condition": "Every cached key has a TTL; hot keys add random jitter so they do not expire together",
+        "citation": "AWS caching best practices — ElastiCache"
+       },
+       {
+        "id": "7.2",
+        "title": "INVALIDATION ON WRITE",
+        "condition": "The write path deletes or updates the cache key after commit; the rule is listed per entity",
+        "citation": "AWS ElastiCache guidance"
+       },
+       {
+        "id": "7.3",
+        "title": "STAMPEDE GUARD",
+        "condition": "Hot keys use a single-flight lock, stale-while-revalidate or early refresh so one miss sends at most 1 query per key to the database",
+        "citation": "AWS Builders' Library — caching challenges · RFC 5861"
+       },
+       {
+        "id": "7.4",
+        "title": "KEY NAMING + SCOPE",
+        "condition": "Cache keys follow one written pattern with a version and tenant / user scope — no cross-tenant key",
+        "citation": "OWASP API1:2023 BOLA · AWS SaaS Lens"
+       },
+       {
+        "id": "7.5",
+        "title": "NO SECRETS OR RAW PII IN CACHE",
+        "condition": "Sensitive data is not cached, or is cached encrypted with the same retention as its source",
+        "citation": "ISO/IEC 27001:2022 A.8.11 · GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "7.6",
+        "title": "CACHE DOWN = DATABASE FALLBACK",
+        "condition": "If the cache is unavailable the app reads the database with a timeout — it does not fail",
+        "citation": "Azure cloud design patterns — Cache-Aside"
+       },
+       {
+        "id": "7.7",
+        "title": "HTTP CACHE HEADERS",
+        "condition": "GET responses set Cache-Control and ETag where safe; private data marked private or no-store",
+        "citation": "RFC 9111 · RFC 9110"
+       },
+       {
+        "id": "7.8",
+        "title": "CACHE METRICS",
+        "condition": "Hit rate, evictions and memory watched with an alert threshold",
+        "citation": "Google SRE monitoring"
+       },
+       {
+        "id": "7.9",
+        "title": "NEGATIVE CACHING BOUNDED",
+        "condition": "“Not found” results are cached only with a TTL ≤ 60 s so new records appear within 60 s",
+        "citation": "AWS caching best practices"
+       },
+       {
+        "id": "7.10",
+        "title": "ONE CACHE LIST",
+        "condition": "<code>design/backend/caches.json</code> is the only cache list: 1 record per cache with name, key parts, lifetime, size limit, the writes that clear it and owner; the key holds tenant, user or role, language and data version where the value depends on them; N/A when the app has none; the file passes <code>tools/master-files/caches.schema.json</code> with 0 errors",
+        "citation": "AWS Builders’ Library caching · RFC 9111 §4.1"
+       },
+       {
+        "id": "7.11",
+        "title": "CACHE CLEARED WHEN ACCESS CHANGES",
+        "condition": "A role change, a removed permission, a ban, a password reset and a sign-out clear the cached entries of that user within 60 seconds; a cached answer that grants access after its removal = 0",
+        "citation": "OWASP ASVS 5.0 V8 · OWASP Authorization Cheat Sheet"
+       },
+       {
+        "id": "7.12",
+        "title": "NO SECRETS IN A SHARED CACHE",
+        "condition": "Passwords, tokens, keys and full payment or identity numbers stored in a shared cache = 0; cached personal data has a time to live ≤ 15 minutes and is deleted with the user",
+        "citation": "OWASP ASVS 5.0 V14 · GDPR Art. 5(1)(e)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "da-lvl5",
+   "title": "Level 5 — Verify & gate",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Prove the rules above hold, then open Async & jobs.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Common data-access errors — checked absent",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "NO TRANSACTION ACROSS A NETWORK CALL",
+        "condition": "Checked absent: an HTTP or vendor call made while a database transaction is open",
+        "citation": "community incident reports · selected engine docs"
+       },
+       {
+        "id": "8.2",
+        "title": "NO IDLE-IN-TRANSACTION LEAK",
+        "condition": "Checked absent: code paths that open a transaction and can return without commit or rollback",
+        "citation": "selected engine docs — activity view"
+       },
+       {
+        "id": "8.3",
+        "title": "NO MAX_CONNECTIONS AS THE FIX",
+        "condition": "Checked absent: raising max_connections or pool size to hide slow transactions",
+        "citation": "community incident reports · selected engine docs — max_connections"
+       },
+       {
+        "id": "8.4",
+        "title": "NO READ-MODIFY-WRITE IN APP CODE",
+        "condition": "Checked absent: SELECT a value, change it in code, UPDATE it back without a version check or lock",
+        "citation": "selected engine docs — transaction isolation"
+       },
+       {
+        "id": "8.5",
+        "title": "NO CHECK-THEN-INSERT",
+        "condition": "Checked absent: “SELECT to see if it exists, then INSERT” used to enforce uniqueness",
+        "citation": "Karwin, SQL Antipatterns — community"
+       },
+       {
+        "id": "8.6",
+        "title": "NO UNTUNED ORM DEFAULTS",
+        "condition": "Checked absent: eager-loading defaults, open-session-in-view or auto-flush left as shipped",
+        "citation": "selected framework docs — open-session-in-view · selected ORM docs"
+       },
+       {
+        "id": "8.7",
+        "title": "NO N+1 OR SELECT *",
+        "condition": "Checked absent: per-row queries in loops or SELECT * in repository code",
+        "citation": "Use The Index, Luke — community"
+       },
+       {
+        "id": "8.8",
+        "title": "NO DEEP OFFSET PAGING",
+        "condition": "Checked absent: OFFSET pagination on tables that can exceed 10,000 rows",
+        "citation": "Use The Index, Luke — community"
+       },
+       {
+        "id": "8.9",
+        "title": "NO CACHE WITHOUT INVALIDATION",
+        "condition": "Checked absent: a cached entity with no TTL or write-path invalidation",
+        "citation": "AWS caching best practices"
+       },
+       {
+        "id": "8.10",
+        "title": "NO SWALLOWED SERIALIZATION FAILURES",
+        "condition": "Checked absent: 40001 / 40P01 errors caught and ignored instead of retried or reported",
+        "citation": "selected engine docs — serialization failure handling"
+       },
+       {
+        "id": "8.11",
+        "title": "NO MISSING TIMEOUTS",
+        "condition": "Checked absent: statement, lock or pool-acquire timeouts left unset",
+        "citation": "selected engine docs — client connection defaults"
+       },
+       {
+        "id": "8.12",
+        "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+        "condition": "A detailed-design item on this subtab is dated before the pass 1 lock 2.2, or a pass 1 decision changed after the lock without a change request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Output & gate",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "DATA-ACCESS NOTE",
+        "condition": "One page per service in design/backend/: transaction rules, isolation levels, locks, pool numbers and the cache list",
+        "citation": "ISO/IEC/IEEE 42010 · IEEE 828"
+       },
+       {
+        "id": "9.2",
+        "title": "QUERY-TO-INDEX MAP",
+        "condition": "Each Repository query is listed with the index that serves it from the physical data model",
+        "citation": "Use The Index, Luke — community"
+       },
+       {
+        "id": "9.3",
+        "title": "TESTS ON THE REAL ENGINE",
+        "condition": "Repository tests run against the same database engine (e.g. Testcontainers PostgreSQL), not an in-memory substitute",
+        "citation": "Testcontainers docs — community · ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "9.4",
+        "title": "LOAD TEST ON HOT PATHS",
+        "condition": "Hot endpoints load-tested at the NFR peak; pool saturation and lock waits recorded",
+        "citation": "ISO/IEC 25010 · ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "9.5",
+        "title": "REVIEW SIGNED",
+        "condition": "Reviewer name, role and date recorded; every defect logged and re-checked before the gate",
+        "citation": "IEEE 1028 · ISO/IEC 20246"
+       },
+       {
+        "id": "9.6",
+        "title": "GATE",
+        "condition": "Groups 1–9 ticked → open Async & jobs",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
