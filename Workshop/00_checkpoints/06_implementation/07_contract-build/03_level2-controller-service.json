@@ -1,0 +1,443 @@
+{
+ "page": "06_implementation/07_contract-build/03_level2-controller-service.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "im-contract-build-level2-controller-service-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "LEVEL 1 APPROVED",
+        "condition": "The feature's Level 1 contract status is Approved",
+        "citation": "Stage-Gate"
+       },
+       {
+        "id": "1.2",
+        "title": "BACK END DESIGN LAYERS LOCKED",
+        "condition": "Layer rules from Design › Back End › Layers are locked",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "im-contract-build-level2-controller-service-lvl2",
+   "title": "Level 2 — Thinking",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm the decision is recorded.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Thinking",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "DATA OR ACTION HANDED TO THE SERVICE STATED",
+        "condition": "One sentence: what the controller receives from the web request, strips of transport details, and passes to the service. No HTTP codes or headers are named here — only the data shape and the action.",
+        "citation": "contract file · Contract lock · IEEE 828"
+       },
+       {
+        "id": "2.2",
+        "title": "SERVICE RETURN VALUE STATED",
+        "condition": "One sentence: the result object the service gives back — the success value or the plain domain error. The controller translates that into the HTTP response; the service never does.",
+        "citation": "contract file · Contract lock · IEEE 828"
+       },
+       {
+        "id": "2.3",
+        "title": "NO BUSINESS LOGIC IN THE CONTROLLER, NO HTTP DETAIL IN THE SERVICE",
+        "condition": "The controller only receives, validates input shape, calls the service, and maps the result to a response. The service only applies business rules. If any business rule is in the controller, or any HTTP status code is in the service, that is a boundary violation for this feature.",
+        "citation": "contract file · Fowler PoEAA · ISO/IEC 25010:2023 maintainability"
+       },
+       {
+        "id": "2.4",
+        "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
+        "condition": "Shared conventions are decisions made once for the whole app: ID format, timestamp format (UTC ISO 8601), pagination shape, standard error envelope, and common type names. For this feature, list each shared convention the contract references. If the contract defines something that already exists in Shared Conventions under a different name, that is a conflict — align to the shared name before the contract file is created.",
+        "citation": "shared conventions · Google AIP-158 · AIP-132"
+       },
+       {
+        "id": "2.5",
+        "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
+        "condition": "The Domain Model is the agreed vocabulary for the whole app — entity names, attribute names, and business rules. For this feature, name every entity the contract references. If the contract uses a different name or attribute from the Domain Model (for example “purchase” where the Domain Model says “order”), that is a naming conflict — use the Domain Model term in the contract, not a local invention.",
+        "citation": "domain model · DDD ubiquitous language · ISO/IEC 11179-4"
+       },
+       {
+        "id": "2.6",
+        "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
+        "condition": "This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.",
+        "citation": "contract file · ISO/IEC/IEEE 29148"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "im-contract-build-level2-controller-service-lvl3",
+   "title": "Level 3 — Checkpoints",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in the contract file, review or CI.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Boundary rules",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].DTO.[EXT]",
+        "condition": "The DTO file name starts with the feature’s stable ID, followed by its name in lowercase with hyphens, followed by .dto and the language extension. A file name that does not follow this rule is renamed before the contract is approved.",
+        "citation": "contract · IEEE 828 · ISO/IEC 11179-5"
+       },
+       {
+        "id": "3.2",
+        "title": "THE CONTROLLER PASSES ONLY A TYPED DTO TO THE SERVICE — NEVER A RAW REQUEST OBJECT",
+        "condition": "The service function signature accepts the DTO type, not the framework’s request type. This keeps the service testable without a web framework and prevents transport details from leaking into business logic.",
+        "citation": "code review · Fowler PoEAA (DTO)"
+       },
+       {
+        "id": "3.3",
+        "title": "THE SERVICE RAISES PLAIN DOMAIN ERRORS — NO HTTP STATUS CODES",
+        "condition": "Service errors are named in domain language: “item-not-found”, “insufficient-balance”, “duplicate-entry”. The controller catches each domain error and maps it to the correct HTTP status. A service that raises an HTTP exception directly is a boundary violation.",
+        "citation": "code review · RFC 9457"
+       },
+       {
+        "id": "3.4",
+        "title": "TRANSACTIONS ARE MANAGED BY THE SERVICE — NEVER BY THE CONTROLLER OR REPOSITORY",
+        "condition": "When a feature requires multiple writes to succeed together, the service starts and ends the transaction. The repository performs individual reads and writes inside it. The controller knows nothing about transactions. A transaction started in the controller or the repository is a boundary violation.",
+        "citation": "code review · Fowler PoEAA (Unit of Work)"
+       },
+       {
+        "id": "3.5",
+        "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
+        "condition": "The finished contract covers exactly one feature — no more. The contract file name, the FEAT-NNN prefix, and the Feature Inventory entry all name the same feature. If the implementation added fields or operations from a second feature, those are removed and placed in a separate contract.",
+        "citation": "code review · ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "3.6",
+        "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
+        "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
+        "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
+       },
+       {
+        "id": "3.7",
+        "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
+        "condition": "Every entity, attribute, and term in the finished contract matches the Domain Model. No local synonym or renamed field was introduced during implementation.",
+        "citation": "domain model · DDD ubiquitous language · ISO/IEC 11179-4"
+       },
+       {
+        "id": "3.8",
+        "title": "AN AUTOMATIC CHECK VERIFIES THAT THE CONTROLLER-TO-SERVICE BOUNDARY IS RESPECTED ON EVERY PULL REQUEST",
+        "condition": "A type check, a linter rule, or an automated test confirms that the controller passes only a typed DTO to the service and that the service raises only domain errors. The check runs in CI. A failure blocks the pull request from merging. A check that is optional or advisory does not count.",
+        "citation": "CI · OpenAPI 3.1 · NIST SSDF PW.7"
+       },
+       {
+        "id": "3.9",
+        "title": "BREAKING CHANGES AT THIS BOUNDARY ARE CAUGHT BEFORE THEY REACH PRODUCTION",
+        "condition": "A breaking change at the controller-service boundary is a changed DTO shape, a renamed function, a removed parameter, or a new required argument. The type system or automated tests catch the break during development — not after the app is live. If the type system does not catch this break, a contract test covers it.",
+        "citation": "CI · SemVer 2.0.0 · IEEE 828"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Shared rules at this boundary",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
+        "condition": "Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.",
+        "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
+       },
+       {
+        "id": "4.2",
+        "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
+        "condition": "When an agreed convention changes in a way that affects this contract, the contract version is bumped and the change is recorded. No silent convention change reaches this boundary.",
+        "citation": "contract · SemVer 2.0.0 · IEEE 828"
+       },
+       {
+        "id": "4.3",
+        "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
+        "condition": "Every error raised at this boundary uses the agreed error envelope. No service method introduces a local exception shape that differs from the envelope the controller expects.",
+        "citation": "contract · RFC 9457"
+       },
+       {
+        "id": "4.4",
+        "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
+        "condition": "Service-layer errors name what went wrong — invalid input, not authenticated, forbidden, not found, conflict, rate limited, server error — not the HTTP status that will carry them. The controller maps categories to transport codes; the service does not.",
+        "citation": "contract · RFC 9457"
+       },
+       {
+        "id": "4.5",
+        "title": "EVERY LIST METHOD STATES ITS PAGING STYLE, SORT ORDER, MAXIMUM PAGE SIZE, AND ALLOWED FILTERS",
+        "condition": "One paging style is used across all list methods at this boundary. Each list method declares its sort order, its maximum page size, and the complete set of allowed filter parameters. No list method accepts an undeclared filter.",
+        "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
+       },
+       {
+        "id": "4.6",
+        "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
+        "condition": "Permission names and role names passed between the controller and service are taken from the agreed convention. Every service method that checks a permission names the exact permission it requires.",
+        "citation": "contract · OAuth 2.1 · OWASP API5:2023"
+       },
+       {
+        "id": "4.7",
+        "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
+        "condition": "The compatibility policy for this contract level is written and versioned. It states which changes are breaking — a removed method, a renamed parameter, a changed return type — and what the deprecation notice period is.",
+        "citation": "contract · SemVer 2.0.0 · RFC 9745"
+       },
+       {
+        "id": "4.8",
+        "title": "EVERY WRITE METHOD ACCEPTS AN IDEMPOTENCY KEY WITH THE AGREED NAME AND WINDOW",
+        "condition": "One idempotency key name is used for all write methods. Every method that creates or changes data accepts it. The service remembers the key for the stated window and returns the first result when it sees the same key again.",
+        "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
+       },
+       {
+        "id": "4.9",
+        "title": "EVERY RESPONSE OR RETURN VALUE CARRIES A CORRELATION ID THAT TRACES BACK TO THE ORIGINATING REQUEST",
+        "condition": "The request ID received from the controller is passed through to the service layer and appears in every log entry for that operation. Errors returned by the service include the correlation ID.",
+        "citation": "contract · W3C Trace Context · OpenTelemetry"
+       },
+       {
+        "id": "4.10",
+        "title": "EVERY UPDATABLE DOMAIN OBJECT CARRIES A VERSION MARKER, AND A STALE MARKER RAISES THE CONFLICT ERROR",
+        "condition": "Every domain object that can be updated carries a version marker. An update call must pass the marker it last read. If the marker is stale, the service raises the conflict error, not a silent overwrite.",
+        "citation": "contract · RFC 9457"
+       },
+       {
+        "id": "4.11",
+        "title": "SLOW SERVICE OPERATIONS SIGNAL AN IN-PROGRESS STATE RATHER THAN BLOCKING",
+        "condition": "Any service method that may exceed the stated latency limit returns immediately with an in-progress or accepted state. The caller polls a status method. The status has a fixed set of states and is kept for the stated retention period.",
+        "citation": "contract · Google AIP-151 · RFC 9110 (202)"
+       },
+       {
+        "id": "4.12",
+        "title": "PERMISSION IS CHECKED PER DOMAIN OBJECT AND PER RETURNED FIELD, AND ERRORS EXPOSE NO INTERNALS",
+        "condition": "Permission is enforced per object and per field, not only per method. Error return values never include stack traces, internal identifiers, or system details. Sensitive data classes are listed and excluded from log output.",
+        "citation": "contract · RFC 9457"
+       },
+       {
+        "id": "4.13",
+        "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
+        "condition": "A new enum value is an additive change. Every enum in service method signatures and return types is marked as open. Consumers are tested to confirm they handle an unrecognised value without crashing.",
+        "citation": "contract · Google AIP-126 · tolerant reader"
+       },
+       {
+        "id": "4.14",
+        "title": "EVENT MESSAGES FROM THIS LAYER CARRY A UNIQUE ID, A TYPE, A TIMESTAMP, AND AN ORDERING RULE",
+        "condition": "Every domain event emitted at this boundary carries a unique message ID, a type, a UTC timestamp, and a stated ordering rule. Consumers are tested to confirm they handle duplicate and out-of-order delivery correctly.",
+        "citation": "contract · CloudEvents 1.0 · AsyncAPI 3.0"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Inside the boundary",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "VALIDATION SPLIT",
+        "condition": "Shape and type checks run at the controller from the spec; business rules run in the service",
+        "citation": "OWASP ASVS 5.0 · Fowler PoEAA"
+       },
+       {
+        "id": "5.2",
+        "title": "DTOS IMMUTABLE",
+        "condition": "DTOs are immutable value objects with no behaviour",
+        "citation": "Fowler PoEAA (DTO)"
+       },
+       {
+        "id": "5.3",
+        "title": "NO PERSISTENCE ENTITIES ABOVE THE SERVICE",
+        "condition": "Database or ORM entities never reach the controller; mapping happens in the service or a mapper",
+        "citation": "Fowler PoEAA · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "5.4",
+        "title": "ERROR MAPPING TABLE",
+        "condition": "Each domain error maps to 1 category and 1 status in one table; a test covers every row",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "5.5",
+        "title": "SERVICE INTERFACE DOCUMENTED",
+        "condition": "Each service method lists inputs, outputs, errors and side effects",
+        "citation": "IEEE 1016"
+       },
+       {
+        "id": "5.6",
+        "title": "SERVICE TESTS WITH FAKES",
+        "condition": "Each service method has tests with an in-memory repository fake: ≥ 1 per business rule and ≥ 1 per error",
+        "citation": "ISO/IEC/IEEE 29119-4"
+       },
+       {
+        "id": "5.7",
+        "title": "SIDE EFFECTS AFTER COMMIT",
+        "condition": "Emails, events and outbound calls run after the transaction commits; events that must not be lost use an outbox",
+        "citation": "Transactional outbox · Enterprise Integration Patterns"
+       },
+       {
+        "id": "5.8",
+        "title": "OBJECT-LEVEL DECISION IN THE SERVICE",
+        "condition": "Object-level permission is decided in the service from the caller identity passed with the DTO",
+        "citation": "OWASP API1:2023 · OWASP ASVS 5.0"
+       },
+       {
+        "id": "5.9",
+        "title": "ARCHITECTURE TEST",
+        "condition": "A test fails when a controller imports a repository or a service imports a web framework type (Example: import-linter, ArchUnit-style tests)",
+        "citation": "Fitness functions · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "5.10",
+        "title": "DEADLINE PASSED DOWN",
+        "condition": "The request deadline or cancellation is passed to the service and on to outbound calls",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "5.11",
+        "title": "COMMANDS AND QUERIES APART",
+        "condition": "Service methods either change state or return data, not both; names use domain verbs",
+        "citation": "CQS (Meyer) · DDD"
+       },
+       {
+        "id": "5.12",
+        "title": "IDEMPOTENCY STORE STATED",
+        "condition": "Where idempotency keys are stored, for how long and how a concurrent duplicate is answered is stated",
+        "citation": "IETF Idempotency-Key draft"
+       },
+       {
+        "id": "5.13",
+        "title": "DOMAIN EVENTS NAMED IN PAST TENSE",
+        "condition": "Events are named as facts (Example: item-created) and their schema is in the AsyncAPI file",
+        "citation": "AsyncAPI 3.0 · CloudEvents 1.0"
+       },
+       {
+        "id": "5.14",
+        "title": "AUDIT EVENTS FROM THE SERVICE",
+        "condition": "Sensitive actions write an audit event with actor, action, object and result",
+        "citation": "OWASP Logging Vocabulary Cheat Sheet · ISO/IEC 27001:2022 A.8.15"
+       },
+       {
+        "id": "5.15",
+        "title": "STRUCTURED LOGS WITH TRACE ID",
+        "condition": "Service logs are structured, carry the trace ID and hold 0 personal data fields",
+        "citation": "OpenTelemetry · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "5.16",
+        "title": "CONFLICT RETRY RULE",
+        "condition": "What happens on a version conflict is stated: return conflict, or retry ≤ 3 times for system-only updates",
+        "citation": "RFC 9110 §13 · Fowler PoEAA (Optimistic Offline Lock)"
+       },
+       {
+        "id": "5.17",
+        "title": "CLOCK INJECTED",
+        "condition": "Current time comes from an injected clock in UTC so tests control it",
+        "citation": "ISO/IEC/IEEE 29119-4 · RFC 3339"
+       },
+       {
+        "id": "5.18",
+        "title": "BUSINESS LIMITS ENFORCED",
+        "condition": "Per-user quotas and limits from the spec are checked in the service and return the agreed category",
+        "citation": "OWASP API6:2023 · RFC 6585"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "im-contract-build-level2-controller-service-lvl4",
+   "title": "Level 4 — Common errors & exit",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each common-error line = confirm this error is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common Level 2 errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "HTTP STATUS IN THE SERVICE",
+        "condition": "A service that raises or returns a transport status",
+        "citation": "Fowler PoEAA"
+       },
+       {
+        "id": "6.2",
+        "title": "BUSINESS RULE IN THE CONTROLLER",
+        "condition": "A controller branch that applies a business rule",
+        "citation": "Fowler PoEAA"
+       },
+       {
+        "id": "6.3",
+        "title": "TRANSACTION OUTSIDE THE SERVICE",
+        "condition": "A transaction started in a controller or repository",
+        "citation": "Fowler PoEAA (Unit of Work)"
+       },
+       {
+        "id": "6.4",
+        "title": "RAW REQUEST PASSED DOWN",
+        "condition": "A framework request object passed into a service",
+        "citation": "Fowler PoEAA (DTO)"
+       },
+       {
+        "id": "6.5",
+        "title": "EVENT BEFORE COMMIT",
+        "condition": "An event or message sent before the transaction committed",
+        "citation": "Transactional outbox"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Level 2 exit",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LEVEL SIGNED",
+        "condition": "Back-end lead sign the contract record with the date; status set as stated",
+        "citation": "IEEE 1028 · Stage-Gate"
+       },
+       {
+        "id": "7.2",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 1–6 ticked or marked N/A with a reason",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.3",
+        "title": "EXIT TICKS",
+        "condition": "Level 2 Approved; Level 3 may start",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
