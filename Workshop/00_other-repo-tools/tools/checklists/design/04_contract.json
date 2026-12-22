@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.570",
+  "checklistVersion": "2.5.571",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Contract"
   },
   "source": "Architecture Map · Design › Contract",
-  "checkpointCount": 1022,
+  "checkpointCount": 1024,
   "subtabs": [
     {
       "order": 1,
@@ -743,155 +743,155 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & gate",
-          "title": "Bad contracts & gate",
+          "label": "Level 4 — Safeguards & gate",
+          "title": "Safeguards & gate",
           "groups": [
             {
               "group": 10,
-              "title": "Bad contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "10.1",
-                  "title": "NO CODE-FIRST DRIFT",
-                  "condition": "Operations whose running behaviour differs from the contract file = 0; 1 or more = fail. Bad example: the spec is generated from code after release and no longer matches what runs",
+                  "title": "CONTRACT FILE MATCHES WHAT RUNS",
+                  "condition": "Every operation behaves as its contract file says; runtime validation against the contract file (Example: Prism validation proxy) fails the test run on any difference",
                   "citation": "OpenAPI Initiative design-first · Prism validation proxy"
                 },
                 {
                   "id": "10.2",
-                  "title": "NO CONTRACT ONLY IN CHAT",
-                  "condition": "Operations agreed in messages or meetings but missing from the contract file = 0; 1 or more = fail. Bad example: an endpoint promised in a chat thread and built without a contract line",
+                  "title": "EVERY AGREED OPERATION IS IN THE CONTRACT FILE",
+                  "condition": "Every operation agreed in a meeting or message is written into the contract file before its code starts; the contract check fails the pull request that adds code for an operation missing from the file",
                   "citation": "Zalando MUST follow API first"
                 },
                 {
                   "id": "10.3",
-                  "title": "NO SILENT BREAKING CHANGE",
-                  "condition": "Fields renamed, removed or made required without a new major version = 0; 1 or more = fail. Bad example: customerName renamed to name in the same version",
+                  "title": "EVERY BREAKING CHANGE CARRIES A NEW MAJOR VERSION",
+                  "condition": "Every rename, removal or newly required field ships with a new major version; the diff tool fails the pull request when a breaking change keeps the same major version",
                   "citation": "oasdiff · Google AIP-180"
                 },
                 {
                   "id": "10.4",
-                  "title": "NO FIELD REUSED WITH A NEW MEANING",
-                  "condition": "Fields whose meaning or unit changed while the name stayed = 0; 1 or more = fail. Bad example: amount changed from cents to whole units under the same name",
+                  "title": "A CHANGED MEANING GETS A NEW FIELD",
+                  "condition": "Every change of meaning or unit adds a new field and deprecates the old one; the review checklist line for changed field descriptions is ticked by a named reviewer",
                   "citation": "Google AIP-180 · Protocol Buffers reserved fields"
                 },
                 {
                   "id": "10.5",
-                  "title": "NO SECOND ERROR SHAPE",
-                  "condition": "Error bodies that are not the one shared problem format = 0; 1 or more = fail. Bad example: one endpoint returns {error: text}, another returns RFC 9457 problem details",
+                  "title": "EVERY ERROR BODY USES THE SHARED PROBLEM FORMAT",
+                  "condition": "Every error response uses the one shared problem format; a lint rule fails the pull request on an error response with another schema",
                   "citation": "RFC 9457"
                 },
                 {
                   "id": "10.6",
-                  "title": "NO UNBOUNDED PAYLOAD",
-                  "condition": "Strings, arrays, pages or uploads without a maximum in the contract = 0; 1 or more = fail. Bad example: a list operation that returns every row with no page size",
+                  "title": "EVERY PAYLOAD HAS A MAXIMUM",
+                  "condition": "Every string, array, page and upload states its maximum; a lint rule fails the pull request on a string without maxLength or an array without maxItems",
                   "citation": "OWASP API4:2023"
                 },
                 {
                   "id": "10.7",
-                  "title": "NO INTERNAL MODEL IN A BODY",
-                  "condition": "Request or response bodies that expose database rows, data-access entities, internal flags or hashes = 0; 1 or more = fail. Bad example: a user response that carries passwordHash and isDeleted",
+                  "title": "BODIES CARRY CONTRACT FIELDS ONLY",
+                  "condition": "Every request and response field is a contract field with a data class; a check fails the pull request on a field whose data class is internal or secret",
                   "citation": "OWASP API3:2023"
                 },
                 {
                   "id": "10.8",
-                  "title": "NO FLOAT MONEY AND NO LOCAL TIME",
-                  "condition": "Money fields typed as floating point plus time fields without an offset = 0; 1 or more = fail. Bad example: price: 19.99 as a float, or 2026-12-22T10:00:00 without Z or +hh:mm",
+                  "title": "MONEY IS EXACT AND TIME CARRIES AN OFFSET",
+                  "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 with an offset; a lint rule fails the pull request on a floating-point money field or a time field without format date-time",
                   "citation": "ISO 4217 · RFC 3339"
                 },
                 {
                   "id": "10.9",
-                  "title": "NO CHATTY CONTRACT",
-                  "condition": "Screens that need more than 3 round trips on first load = 0; 1 or more = fail. Bad example: an order screen that calls order, customer, items and prices one by one",
+                  "title": "FIRST SCREEN LOAD TAKES AT MOST 3 ROUND TRIPS",
+                  "condition": "Every screen needs ≤ 3 round trips on first load; the screen-to-operation map in the review record shows the count per screen",
                   "citation": "Azure REST API Guidelines · Fowler Remote Facade"
                 },
                 {
                   "id": "10.10",
-                  "title": "NO OLD APP BROKEN BY A RELEASE",
-                  "condition": "Server releases that remove or change something an installed, still supported app version calls = 0; 1 or more = fail. Bad example: an operation removed while app version 1.4 is still supported and calls it",
+                  "title": "EVERY SUPPORTED APP VERSION KEEPS WORKING",
+                  "condition": "Every operation a supported app version calls stays available until that version leaves support; the release check compares removed operations with the minimum supported app version and fails on a match",
                   "citation": "Android app compatibility · RFC 9745"
                 },
                 {
                   "id": "10.11",
-                  "title": "NO SUCCESS STATUS ON A FAILURE",
-                  "condition": "Operations that return status 200 with an error flag in the body = 0; 1 or more = fail. Bad example: 200 OK with {success: false}",
+                  "title": "FAILURES RETURN A 4XX OR 5XX STATUS",
+                  "condition": "Every failure response carries a 4xx or 5xx status; a lint rule fails the pull request on a 2xx response whose schema holds an error flag",
                   "citation": "RFC 9110 §15"
                 },
                 {
                   "id": "10.12",
-                  "title": "NO CLIENT LOGIC ON MESSAGE TEXT",
-                  "condition": "Client decisions based on the wording of an error message instead of its reason code = 0; 1 or more = fail. Bad example: the app checks whether detail contains \"expired\"",
+                  "title": "CLIENT LOGIC READS REASON CODES",
+                  "condition": "Every client decision on an error reads the machine reason code; the review of the client error map confirms the detail text is only displayed",
                   "citation": "Google AIP-193"
                 },
                 {
                   "id": "10.13",
-                  "title": "NO ONE-ERROR-AT-A-TIME VALIDATION",
-                  "condition": "Validation responses that report only the first failing field when several fail = 0; 1 or more = fail. Bad example: a form with 3 wrong fields gets back 1 error",
+                  "title": "VALIDATION RETURNS EVERY FAILING FIELD",
+                  "condition": "Every validation error response lists all failing fields at once, each with a JSON Pointer; the contract test that sends 3 wrong fields expects 3 errors",
                   "citation": "RFC 9457"
                 },
                 {
                   "id": "10.14",
-                  "title": "NO SUCCESS-ONLY OPERATION",
-                  "condition": "Operations that document success responses only = 0; 1 or more = fail. Bad example: an operation that lists 200 and no 4xx or 5xx response",
+                  "title": "EVERY OPERATION DOCUMENTS ITS ERROR RESPONSES",
+                  "condition": "Every operation lists its 4xx and 5xx responses or a default error response; a lint rule fails the pull request on an operation with success responses only",
                   "citation": "OpenAPI 3.1 responses object"
                 },
                 {
                   "id": "10.15",
-                  "title": "NO EXAMPLE THAT FAILS ITS SCHEMA",
-                  "condition": "Examples that do not validate against their own schema = 0; 1 or more = fail. Bad example: an example with a field the schema no longer has",
+                  "title": "EVERY EXAMPLE VALIDATES AGAINST ITS SCHEMA",
+                  "condition": "Every example in the contract file matches its schema; the example validation step fails the pull request on a mismatch",
                   "citation": "OpenAPI 3.1 · Prism"
                 },
                 {
                   "id": "10.16",
-                  "title": "NO REVIEW AFTER MERGE",
-                  "condition": "Contract changes merged before their contract review was approved = 0; 1 or more = fail. Bad example: the contract review is held after the code is already on the main branch",
+                  "title": "CONTRACT REVIEW IS APPROVED BEFORE MERGE",
+                  "condition": "Every contract change is approved by its named reviewers before merge; branch protection requires the code-owner approval on contract files",
                   "citation": "Manning Automating API Delivery"
                 },
                 {
                   "id": "10.17",
-                  "title": "NO IGNORED LINT WARNING",
-                  "condition": "Lint warnings left open without an approved exception issue = 0; 1 or more = fail. Bad example: the same lint warning in every build for months",
+                  "title": "EVERY LINT WARNING IS FIXED OR HAS AN APPROVED EXCEPTION",
+                  "condition": "Every lint warning is fixed or has an exception issue with an end date; the lint step fails the pull request on a warning without one",
                   "citation": "Spectral · Zalando API guidelines"
                 },
                 {
                   "id": "10.18",
-                  "title": "NO FIELD WITHOUT REQUIRED OR OPTIONAL",
-                  "condition": "Schema fields that do not state whether they are required or optional and whether null is allowed = 0; 1 or more = fail. Bad example: a field that is sometimes missing and sometimes null with no rule written",
+                  "title": "EVERY FIELD STATES REQUIRED OR OPTIONAL AND ITS NULL RULE",
+                  "condition": "Every object schema has a required list and every field states whether null is allowed; a lint rule fails the pull request when either is missing",
                   "citation": "OpenAPI 3.1 Schema Object · JSON Schema 2020-12 required"
                 },
                 {
                   "id": "10.19",
-                  "title": "NO FIELD WITHOUT A MEANING",
-                  "condition": "Fields without a description of what they stand for and their unit = 0; 1 or more = fail. Bad example: a field named value with type number and no description",
+                  "title": "EVERY FIELD STATES ITS MEANING AND UNIT",
+                  "condition": "Every field has a description, and every numeric field names its unit; a lint rule fails the pull request on a field without a description",
                   "citation": "OpenAPI 3.1 description · Open Data Contract Standard v3, schema"
                 },
                 {
                   "id": "10.20",
-                  "title": "NO CLOSED LIST WITHOUT AN UNKNOWN RULE",
-                  "condition": "Value lists (enums) without a written rule for a value the client does not know yet = 0; 1 or more = fail. Bad example: an app that crashes when the server adds a new order status",
+                  "title": "EVERY VALUE LIST STATES ITS UNKNOWN-VALUE RULE",
+                  "condition": "Every enum states what a client does with a value it does not know yet (Example: x-extensible-enum); a lint rule fails the pull request on an enum without that rule",
                   "citation": "Zalando RESTful API Guidelines, extensible enums · Google AIP-126"
                 },
                 {
                   "id": "10.21",
-                  "title": "NO WRITE OF SERVER-OWNED FIELDS",
-                  "condition": "Request schemas that accept fields only the server may set (ID, owner, role, price, created date) = 0; 1 or more = fail. Bad example: a client sends role: admin in an update and it is saved",
+                  "title": "SERVER-OWNED FIELDS ARE READ-ONLY",
+                  "condition": "Every field only the server sets (ID, owner, role, price, created date) is marked readOnly; the contract test that sends one expects it ignored or rejected",
                   "citation": "OWASP API Security Top 10 2023 API3 · OpenAPI 3.1 readOnly"
                 },
                 {
                   "id": "10.22",
-                  "title": "NO PERSONAL DATA OR SECRETS IN A URL",
-                  "condition": "Paths or query strings that carry personal data, tokens or secrets = 0; 1 or more = fail. Bad example: /users/search?email=name@example.org",
+                  "title": "PERSONAL DATA AND SECRETS TRAVEL IN HEADERS OR BODIES",
+                  "condition": "Every personal data item, token and secret travels in a header or body; a lint rule fails the pull request on a path or query parameter whose data class is personal or secret",
                   "citation": "OWASP REST Security Cheat Sheet · RFC 9110 §17.9"
                 },
                 {
                   "id": "10.23",
-                  "title": "NO OPERATION WITHOUT AN ACCESS RULE",
-                  "condition": "Operations without a stated authentication rule and a stated owner or role check = 0; 1 or more = fail. Bad example: an operation that returns any order by ID to any signed-in user",
+                  "title": "EVERY OPERATION STATES ITS ACCESS RULE",
+                  "condition": "Every operation names its authentication scheme and its owner or role check; a lint rule fails the pull request on an operation without a security entry, and the review ticks the object check per operation",
                   "citation": "OWASP API Security Top 10 2023 API1 and API5"
                 },
                 {
                   "id": "10.24",
-                  "title": "NO DATASET DELIVERY WITHOUT A DATA CONTRACT",
-                  "condition": "Files, exports, table copies or feeds delivered without a data contract that gives owner, fields, quality rules, how often and how late = 0; 1 or more = fail. Bad example: a nightly export file whose columns change without notice",
+                  "title": "EVERY DATASET DELIVERY HAS A DATA CONTRACT",
+                  "condition": "Every file, export, table copy or feed has a data contract with owner, fields, quality rules, schedule and maximum delay; the catalog check fails on a delivery without one",
                   "citation": "Open Data Contract Standard v3, Bitol · Linux Foundation AI & Data"
                 }
               ]
@@ -909,7 +909,7 @@
                 {
                   "id": "11.2",
                   "title": "SHARED RULES SIGNED",
-                  "condition": "Groups 1–10 ticked, with 0 found for every checkpoint of the bad-contracts group; description rules, conventions, security baseline, error contract, patterns and compatibility rules signed by front-end, back-end and security leads with date",
+                  "condition": "Groups 1–10 ticked, every safeguard included; description rules, conventions, security baseline, error contract, patterns and compatibility rules signed by front-end, back-end and security leads with date",
                   "citation": "IEEE 1028 · IEEE 828"
                 },
                 {
@@ -1719,72 +1719,72 @@
             },
             {
               "group": 4,
-              "title": "Bad inputs — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "4.1",
-                  "title": "NO OPERATION WITHOUT AN INPUT",
-                  "condition": "Operations with no feature, screen or requirement behind them = 0; 1 or more = fail. Bad example: an export operation added because it might be useful",
+                  "title": "EVERY OPERATION TRACES TO AN INPUT",
+                  "condition": "Every operation names a feature, screen or requirement ID; the trace check fails on an operation without one",
                   "citation": "ISO/IEC/IEEE 29148 traceability"
                 },
                 {
                   "id": "4.2",
-                  "title": "NO FORGOTTEN CONSUMER",
-                  "condition": "Known clients missing from the consumer list (admin tool, partner, worker, each supported app version) = 0; 1 or more = fail. Bad example: the admin tool calls the API but is not listed",
+                  "title": "EVERY CONSUMER IS LISTED",
+                  "condition": "Every client (admin tool, partner, worker and each supported app version) is in the consumer list; the review record shows the list compared with the client inventory",
                   "citation": "Consumer-driven contracts"
                 },
                 {
                   "id": "4.3",
-                  "title": "NO UNREAD VENDOR LIMIT",
-                  "condition": "Vendors whose rate limits, payload limits and webhook rules are not recorded = 0; 1 or more = fail. Bad example: an SMS provider used without its per-second limit written down",
+                  "title": "EVERY VENDOR'S LIMITS ARE RECORDED",
+                  "condition": "Every vendor's rate limits, payload limits and webhook rules are recorded with the vendor document link and date; the review ticks each vendor",
                   "citation": "ISO/IEC 27001 A.5.20"
                 },
                 {
                   "id": "4.4",
-                  "title": "NO WORDS INSTEAD OF NUMBERS",
-                  "condition": "Inputs that use a quality word (\"fast\", \"large\", \"many\") instead of a number with a unit = 0; 1 or more = fail. Bad example: \"responses must be fast\"",
+                  "title": "EVERY QUALITY INPUT IS A NUMBER WITH A UNIT",
+                  "condition": "Every speed, size or quantity input is a number with a unit; the vague-word scan of the inputs register passes",
                   "citation": "ISO/IEC 25010"
                 },
                 {
                   "id": "4.5",
-                  "title": "NO TABLES AS INPUT",
-                  "condition": "Contracts shaped from database tables instead of domain entities and screen needs = 0; 1 or more = fail. Bad example: one operation per table with every column exposed",
+                  "title": "CONTRACTS FOLLOW DOMAIN ENTITIES AND SCREEN NEEDS",
+                  "condition": "Every contract schema maps to a domain entity or a screen need in the inputs; the review confirms each schema field is named by one of them",
                   "citation": "Zalando API first · OWASP API3:2023"
                 },
                 {
                   "id": "4.6",
-                  "title": "NO HAPPY PATH ONLY",
-                  "condition": "Arrows whose inputs record success only, with no rejection, failure or limit = 0; 1 or more = fail. Bad example: a payment arrow with no card-declined case",
+                  "title": "EVERY ARROW RECORDS ITS REJECTIONS, FAILURES AND LIMITS",
+                  "condition": "The inputs register check fails on an arrow without a rejection case, a failure case or a limit",
                   "citation": "ISO/IEC/IEEE 29148"
                 },
                 {
                   "id": "4.7",
-                  "title": "NO STALE INPUT",
-                  "condition": "Inputs whose source document changed after it was captured, without the input being updated = 0; 1 or more = fail. Bad example: a requirement revised last week while the contract input still holds the old text",
+                  "title": "EVERY INPUT MATCHES ITS SOURCE VERSION",
+                  "condition": "The source version recorded per input equals the current version of that source; the review before the gate compares them",
                   "citation": "IEEE 828"
                 },
                 {
                   "id": "4.8",
-                  "title": "NO HIDDEN CONSUMER",
-                  "condition": "Exports, reports, analytics jobs or scripts that use the API but are not listed = 0; 1 or more = fail. Bad example: a reporting script that reads the API every night and is on no list",
+                  "title": "EVERY EXPORT, REPORT AND SCRIPT CALLER IS LISTED",
+                  "condition": "Every export, report, analytics job and script that calls the API is in the consumer list; the review records the answer of each data owner",
                   "citation": "OWASP API9:2023"
                 },
                 {
                   "id": "4.9",
-                  "title": "NO ALWAYS-ONLINE ASSUMPTION",
-                  "condition": "Mobile arrows without a recorded offline rule = 0; 1 or more = fail. Bad example: an app screen that shows nothing without a network",
+                  "title": "EVERY MOBILE ARROW STATES ITS OFFLINE RULE",
+                  "condition": "The inputs register check fails on a mobile arrow without an offline rule",
                   "citation": "Android offline-first guidance"
                 },
                 {
                   "id": "4.10",
-                  "title": "NO VERBAL-ONLY INPUT",
-                  "condition": "Inputs taken only from meetings with no written source = 0; 1 or more = fail. Bad example: a field added because someone said so in a meeting",
+                  "title": "EVERY INPUT HAS A WRITTEN SOURCE",
+                  "condition": "Every input links a written source (document, issue or record); meeting outcomes are written to an issue first; the check fails on an input without a source link",
                   "citation": "ISO/IEC/IEEE 29148"
                 },
                 {
                   "id": "4.11",
-                  "title": "NO ARROW WITHOUT A KIND OF TALK",
-                  "condition": "Arrows not marked ask and answer, notification, inside one app or dataset delivery = 0; 1 or more = fail. Bad example: an arrow labelled only \"sync\"",
+                  "title": "EVERY ARROW HAS ITS KIND OF TALK",
+                  "condition": "Every arrow is marked ask and answer, notification, inside one app or dataset delivery; the check fails on an arrow without one",
                   "citation": "C4 model relationships · Enterprise Integration Patterns, integration styles"
                 }
               ]
@@ -1826,7 +1826,7 @@
                 {
                   "id": "5.6",
                   "title": "GATE",
-                  "condition": "Groups 1–5 ticked, with 0 found for every checkpoint of the bad-inputs group, and inputs signed with date → open Stage 0",
+                  "condition": "Groups 1–5 ticked, every safeguard included, and inputs signed with date → open Stage 0",
                   "citation": "IEEE 1028 entry criteria"
                 }
               ]
@@ -1842,7 +1842,7 @@
       "label": "3 · Stage 0 · Kind of talk",
       "subtab": "03_stage-0-selection",
       "title": "Step 3 · Stage 0 — Pick the kind of talk for each arrow and the stages it needs",
-      "lead": "Three levels: answer the parameters → apply the stage rules and record the output → bad contracts and freeze. Decide first — no contract document exists before this. What to decide and what to check only — no how-to.",
+      "lead": "Three levels: answer the parameters → apply the stage rules and record the output → safeguards and freeze. Decide first — no contract document exists before this. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -2112,59 +2112,59 @@
         },
         {
           "level": 3,
-          "label": "Level 3 — Bad contracts & freeze",
-          "title": "Bad contracts & freeze",
+          "label": "Level 3 — Safeguards & freeze",
+          "title": "Safeguards & freeze",
           "groups": [
             {
               "group": 4,
-              "title": "Bad stage choices — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "4.1",
-                  "title": "NO SERVICE SPLIT WITHOUT THE FOUR STAGE 3 CONDITIONS",
-                  "condition": "Separate services created while one of the four Stage 3 conditions is No = 0; 1 or more = fail. Bad example: orders and payments split into two services by one team in one repository",
+                  "title": "EVERY SERVICE SPLIT MEETS THE FOUR STAGE 3 CONDITIONS",
+                  "condition": "Every separate service has all four Stage 3 conditions answered Yes in the selection record; the review ticks each condition per service",
                   "citation": "Fowler MonolithFirst · Microservice Premium"
                 },
                 {
                   "id": "4.2",
-                  "title": "NO HIDDEN ASYNC WORK",
-                  "condition": "Scheduled jobs, queues or webhooks that exist while Stage 4 is skipped = 0; 1 or more = fail. Bad example: a nightly job whose payload is described nowhere",
+                  "title": "EVERY SCHEDULED JOB, QUEUE AND WEBHOOK OPENS STAGE 4",
+                  "condition": "Stage 4 is Yes whenever the inputs list a scheduled job, queue or webhook; the selection review compares the inputs list with the Stage 4 answer",
                   "citation": "AsyncAPI 3.0"
                 },
                 {
                   "id": "4.3",
-                  "title": "NO VENDOR WITHOUT A CONTRACT",
-                  "condition": "Vendor calls made while Stage 5 is skipped = 0; 1 or more = fail. Bad example: a maps vendor called from the app with no vendor contract",
+                  "title": "EVERY VENDOR CALL OPENS STAGE 5",
+                  "condition": "Stage 5 is Yes whenever the inputs list a vendor; the selection review compares the vendor list with the Stage 5 answer",
                   "citation": "OWASP API10:2023"
                 },
                 {
                   "id": "4.4",
-                  "title": "NO ONE API FORCED ON ALL CLIENTS",
-                  "condition": "Client types that receive another client's payload shape without a recorded back-end-for-front-end review = 0; 1 or more = fail. Bad example: the mobile app downloads web-sized responses",
+                  "title": "EVERY CLIENT TYPE HAS ITS PAYLOAD SHAPE REVIEWED",
+                  "condition": "Every client type has its payload shape reviewed against its screens, with the back-end-for-front-end decision recorded",
                   "citation": "Sam Newman Backends for Frontends"
                 },
                 {
                   "id": "4.5",
-                  "title": "NO STYLE CHOSEN WITHOUT A CONSUMER REASON",
-                  "condition": "API styles (Example: GraphQL, gRPC) chosen without a recorded consumer reason = 0; 1 or more = fail. Bad example: gRPC chosen for a public browser API because it is new",
+                  "title": "EVERY API STYLE HAS A CONSUMER REASON",
+                  "condition": "Every chosen API style (Example: REST, GraphQL, gRPC) has its consumer reason in the decision record",
                   "citation": "Kong REST vs gRPC vs GraphQL"
                 },
                 {
                   "id": "4.6",
-                  "title": "NO UNDOCUMENTED REAL-TIME MESSAGES",
-                  "condition": "Real-time channels (Example: WebSocket, server-sent events) whose messages exist only in code = 0; 1 or more = fail. Bad example: a live price channel with no message description",
+                  "title": "EVERY REAL-TIME CHANNEL IS DESCRIBED IN STAGE 4",
+                  "condition": "Every real-time channel (Example: WebSocket, server-sent events) has its messages in the Stage 4 contract",
                   "citation": "AsyncAPI 3.0"
                 },
                 {
                   "id": "4.7",
-                  "title": "NO NEW BOUNDARY WITHOUT A STAGE 0 RE-RUN",
-                  "condition": "New vendors, queues or clients added after the stage list was frozen without re-running this page = 0; 1 or more = fail. Bad example: a partner API added six months later with no new Stage 0 record",
+                  "title": "EVERY NEW BOUNDARY RE-RUNS STAGE 0",
+                  "condition": "Every vendor, queue or client added after the freeze comes with a new version of the Stage 0 record",
                   "citation": "IEEE 828"
                 },
                 {
                   "id": "4.8",
-                  "title": "NO DATASET DELIVERY OUTSIDE ITS PRODUCER'S STAGE",
-                  "condition": "Dataset deliveries whose data contract sits in a stage other than the stage of their producer = 0; 1 or more = fail. Bad example: a vendor feed described under Stage 3",
+                  "title": "EVERY DATASET DELIVERY SITS IN ITS PRODUCER'S STAGE",
+                  "condition": "Every dataset delivery's data contract sits in the stage of its producer; the review ticks each delivery",
                   "citation": "Open Data Contract Standard v3 · Enterprise Integration Patterns, File Transfer"
                 }
               ]
@@ -2182,7 +2182,7 @@
                 {
                   "id": "5.2",
                   "title": "ALL RULES AND RECORDS TICKED",
-                  "condition": "Groups 2–4 ticked: stage rules decided, output line written, skip reasons present, every bad stage choice counted 0",
+                  "condition": "Groups 2–4 ticked: stage rules decided, output line written, skip reasons present, every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -2204,7 +2204,7 @@
       "label": "4 · Stage 1 · External API",
       "subtab": "04_stage-1-external-api",
       "title": "Step 4 · Stage 1 — External API Contract",
-      "lead": "4 levels: Pass 1 — API profile: style, audience and endpoint outline → Pass 2 — Detail decisions, data & errors → Pass 2 — Security, limits & evolution → proof, bad contracts & freeze. Pass 1 ends in a signed lock (3.3); pass 2 starts only after it. Your team writes the API plan document from the locked pass 1, then ticks every line before freeze. What to check only — no how-to.",
+      "lead": "4 levels: Pass 1 — API profile: style, audience and endpoint outline → Pass 2 — Detail decisions, data & errors → Pass 2 — Security, limits & evolution → proof, safeguards & freeze. Pass 1 ends in a signed lock (3.3); pass 2 starts only after it. Your team writes the API plan document from the locked pass 1, then ticks every line before freeze. What to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -3075,8 +3075,8 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Proof, bad contracts & freeze",
-          "title": "Proof, bad contracts & freeze",
+          "label": "Level 4 — Proof, safeguards & freeze",
+          "title": "Proof, safeguards & freeze",
           "groups": [
             {
               "group": 10,
@@ -3188,103 +3188,109 @@
             },
             {
               "group": 11,
-              "title": "Bad External API contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "11.1",
-                  "title": "NO VERBS IN PATHS",
-                  "condition": "Paths that contain a verb = 0; 1 or more = fail. Bad example: /getOrders or /createUser",
+                  "title": "PATHS NAME RESOURCES",
+                  "condition": "Every path holds resource nouns and IDs only, and the action is the HTTP method; a lint rule fails the pull request on a verb in a path",
                   "citation": "Zalando · Google AIP-136"
                 },
                 {
                   "id": "11.2",
-                  "title": "NO PUT FOR A PARTIAL UPDATE",
-                  "condition": "Operations that use PUT to change part of a resource = 0; 1 or more = fail. Bad example: PUT /orders/7 with only the status field, which wipes the other fields",
+                  "title": "PARTIAL UPDATES USE PATCH",
+                  "condition": "Every partial update uses PATCH with JSON Merge Patch or JSON Patch, and every PUT replaces the whole resource; the review ticks each write operation",
                   "citation": "RFC 9110 §9.3.4 · RFC 7396"
                 },
                 {
                   "id": "11.3",
-                  "title": "NO GET THAT CHANGES DATA",
-                  "condition": "GET operations that create, change or delete data = 0; 1 or more = fail. Bad example: GET /orders/7/cancel",
+                  "title": "GET ONLY READS",
+                  "condition": "Every GET leaves data unchanged; the contract test repeats each GET and finds the same stored state",
                   "citation": "RFC 9110 §9.2.1"
                 },
                 {
                   "id": "11.4",
-                  "title": "NO 200 FOR EVERY OUTCOME",
-                  "condition": "Operations that return 200 for creates, failures or accepted background work = 0; 1 or more = fail. Bad example: a create that returns 200 instead of 201, or a queued job that returns 200 instead of 202",
+                  "title": "STATUS CODES MATCH THE OUTCOME",
+                  "condition": "Every create returns 201, every accepted background job 202 and every delete without a body 204; a lint rule fails the pull request on a create operation without 201",
                   "citation": "RFC 9110 §15"
                 },
                 {
                   "id": "11.5",
-                  "title": "NO OFFSET PAGING ON CHANGING DATA",
-                  "condition": "List operations on data that changes during paging that use offset pages instead of a page token = 0; 1 or more = fail. Bad example: ?offset=40 on a live feed, which skips or repeats rows",
+                  "title": "CHANGING DATA PAGES BY PAGE TOKEN",
+                  "condition": "Every list over data that changes while it is paged uses a page token; the review ticks each list operation",
                   "citation": "Google AIP-158"
                 },
                 {
                   "id": "11.6",
-                  "title": "NO SEQUENTIAL IDS IN PATHS",
-                  "condition": "Resource IDs in paths that can be guessed by counting = 0; 1 or more = fail. Bad example: /orders/1001, /orders/1002",
+                  "title": "RESOURCE IDS CANNOT BE GUESSED",
+                  "condition": "Every resource ID in a path is a random identifier with ≥ 122 random bits (Example: UUID version 4); a lint rule fails the pull request on an integer path ID",
                   "citation": "OWASP API1:2023"
                 },
                 {
                   "id": "11.7",
-                  "title": "NO WILDCARD CORS WITH CREDENTIALS",
-                  "condition": "Responses that allow any origin while cookies or tokens are sent = 0; 1 or more = fail. Bad example: Access-Control-Allow-Origin: * on an operation that reads a session cookie",
+                  "title": "CORS NAMES EXACT ORIGINS WHEN CREDENTIALS ARE SENT",
+                  "condition": "Every operation that receives cookies or tokens lists its allowed origins one by one; the security review ticks each origin list",
                   "citation": "WHATWG Fetch Standard"
                 },
                 {
                   "id": "11.8",
-                  "title": "NO LARGE NUMBERS AS JSON NUMBERS",
-                  "condition": "Integer fields that can exceed 2^53 typed as JSON numbers = 0; 1 or more = fail. Bad example: a 64-bit ID sent as a number and rounded by a JavaScript client",
+                  "title": "INTEGERS ABOVE 2^53 TRAVEL AS STRINGS",
+                  "condition": "Every integer field that can exceed 2^53 is typed as a string; a lint rule fails the pull request on an int64 field typed as a number",
                   "citation": "RFC 8259 §6"
                 },
                 {
                   "id": "11.9",
-                  "title": "NO MIXED VERSIONS IN ONE CLIENT RELEASE",
-                  "condition": "Client releases that call two major versions of the same API = 0; 1 or more = fail. Bad example: /v1/orders next to /v2/users in one app release",
+                  "title": "ONE CLIENT RELEASE CALLS ONE MAJOR VERSION",
+                  "condition": "Every client release uses a generated client for exactly 1 major version of the API",
                   "citation": "Google AIP-185"
                 },
                 {
                   "id": "11.10",
-                  "title": "NO OVER-FETCHING ON MOBILE",
-                  "condition": "Mobile screens that download fields they never show = 0; 1 or more = fail. Bad example: a list screen that downloads full order objects to show 3 fields",
+                  "title": "MOBILE SCREENS RECEIVE THE FIELDS THEY USE",
+                  "condition": "Every field of a mobile response is shown or used by its screen; the screen-to-field map in the review record lists each field",
                   "citation": "Sam Newman BFF · OWASP API3:2023"
                 },
                 {
                   "id": "11.11",
-                  "title": "NO TOKEN IN A QUERY STRING",
-                  "condition": "Operations that accept access tokens in the query string = 0; 1 or more = fail. Bad example: ?token=abc123",
+                  "title": "ACCESS TOKENS TRAVEL IN THE AUTHORIZATION HEADER",
+                  "condition": "Every access token travels in the Authorization header; a lint rule fails the pull request on a query parameter with a secret data class",
                   "citation": "RFC 6750 §5.3 · OWASP REST Security Cheat Sheet"
                 },
                 {
                   "id": "11.12",
-                  "title": "NO UNDOCUMENTED REQUIRED HEADER",
-                  "condition": "Required headers (trace, idempotency key, app version) missing from the contract = 0; 1 or more = fail. Bad example: the server rejects calls without an Idempotency-Key header the contract never mentions",
+                  "title": "EVERY REQUIRED HEADER IS IN THE CONTRACT",
+                  "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes",
                   "citation": "OpenAPI parameter object"
                 },
                 {
                   "id": "11.13",
-                  "title": "NO DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
-                  "condition": "Detail items (field, error, limit, schema) dated before the pass 1 lock 3.3, plus API profile changes after the lock without a change request = 0; 1 or more = fail. Bad example: error codes written while the endpoint outline is still being reviewed",
+                  "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+                  "condition": "Every detail item (field, error, limit, schema) is dated after the pass 1 lock, and every API profile change after the lock links a change request; the review compares the dates with the lock date",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 },
                 {
                   "id": "11.14",
-                  "title": "NO OPERATION WITHOUT A RATE LIMIT",
-                  "condition": "Operations without a stated request limit per client and time window = 0; 1 or more = fail. Bad example: a sign-in operation that can be called without limit",
+                  "title": "EVERY OPERATION HAS A RATE LIMIT TIER",
+                  "condition": "Every operation names its rate limit tier; a lint rule fails the pull request on an operation without one",
                   "citation": "OWASP API Security Top 10 2023 API4 · IETF RateLimit header fields draft"
                 },
                 {
                   "id": "11.15",
-                  "title": "NO RETRIED CREATE WITHOUT AN IDEMPOTENCY KEY",
-                  "condition": "Non-idempotent operations that clients may retry without an idempotency key in the contract = 0; 1 or more = fail. Bad example: a payment create retried after a timeout charges twice",
+                  "title": "EVERY RETRYABLE CREATE TAKES AN IDEMPOTENCY KEY",
+                  "condition": "Every non-idempotent operation that clients may retry declares the Idempotency-Key header; a lint rule fails the pull request on a POST without it unless marked safe to repeat",
                   "citation": "IETF Idempotency-Key header field draft · RFC 9110 §9.2.2"
                 },
                 {
                   "id": "11.16",
-                  "title": "NO MIXED NAMING STYLE",
-                  "condition": "Paths, fields or query parameters that break the one naming style of the style guide = 0; 1 or more = fail. Bad example: order_id in one response and orderId in another",
+                  "title": "ONE NAMING STYLE ACROSS PATHS, FIELDS AND PARAMETERS",
+                  "condition": "Every path, field and query parameter follows the casing of the style guide; the lint casing rules fail the pull request on a name in another style",
                   "citation": "Zalando RESTful API Guidelines · Google AIP-140"
+                },
+                {
+                  "id": "11.17",
+                  "title": "ABUSE-PRONE FLOWS HAVE AN AUTOMATION LIMIT",
+                  "condition": "Every flow marked abuse-prone (sign-up, sign-in, one-time code, purchase, booking) states a limit per user and per device in the contract; the review ticks each flow",
+                  "citation": "OWASP API Security Top 10 2023 API6"
                 }
               ]
             },
@@ -3295,7 +3301,7 @@
                 {
                   "id": "12.1",
                   "title": "ALL GROUPS 1–11 TICKED",
-                  "condition": "No unchecked item remains in this checklist, and every checkpoint of the bad-contracts group is counted 0",
+                  "condition": "No unchecked item remains in this checklist, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -3323,7 +3329,7 @@
       "label": "4 · Stage 2 · Internal Layers",
       "subtab": "05_stage-2-internal-layers",
       "title": "Step 4 · Stage 2 — Internal Layer Contract",
-      "lead": "4 levels: Pass 1 — Layer map: pattern, layers and boundary rules → Pass 2 — Detail decisions; controller, service & repository → Pass 2 — Enforcement & tests → bad contracts & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. Pass 1 is decided and locked first; the layer-rules document is written from it. What to decide and what to check only — no how-to.",
+      "lead": "4 levels: Pass 1 — Layer map: pattern, layers and boundary rules → Pass 2 — Detail decisions; controller, service & repository → Pass 2 — Enforcement & tests → safeguards & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. Pass 1 is decided and locked first; the layer-rules document is written from it. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -3894,77 +3900,77 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & freeze",
-          "title": "Bad contracts & freeze",
+          "label": "Level 4 — Safeguards & freeze",
+          "title": "Safeguards & freeze",
           "groups": [
             {
               "group": 10,
-              "title": "Bad layer contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "10.1",
-                  "title": "NO BUSINESS LOGIC IN A CONTROLLER",
-                  "condition": "Controllers that hold business rules or queries = 0; 1 or more = fail. Bad example: a controller that calculates a discount and runs SQL",
+                  "title": "BUSINESS RULES AND QUERIES LIVE BELOW THE CONTROLLER",
+                  "condition": "Every business rule sits in a service and every query in a repository; the architecture test fails the build when a controller imports a repository or data-access module",
                   "citation": "Fowler PoEAA"
                 },
                 {
                   "id": "10.2",
-                  "title": "NO PASS-THROUGH SERVICE OUTSIDE THE CRUD EXCEPTION",
-                  "condition": "Services that only forward calls, outside the CRUD exception chosen at 1.3 = 0; 1 or more = fail. Bad example: OrderService.get() that only returns repository.get()",
+                  "title": "EVERY SERVICE METHOD ADDS A RULE OR IS A LISTED CRUD EXCEPTION",
+                  "condition": "Every service method applies a rule, check or coordination step, or is on the CRUD exception list chosen in the outline decisions; the review ticks each method",
                   "citation": "Fowler Anemic Domain Model"
                 },
                 {
                   "id": "10.3",
-                  "title": "NO GOD SERVICE",
-                  "condition": "Services that own 2 or more unrelated domain areas = 0; 1 or more = fail. Bad example: one AppService that handles orders, users and billing",
+                  "title": "EVERY SERVICE OWNS ONE DOMAIN AREA",
+                  "condition": "Every service owns exactly 1 domain area; the layer map lists the area per service",
                   "citation": "SOLID single responsibility"
                 },
                 {
                   "id": "10.4",
-                  "title": "NO LEAKY REPOSITORY",
-                  "condition": "Repositories that return data-access sessions or query objects to upper layers = 0; 1 or more = fail. Bad example: a repository that returns a lazy query the service runs later",
+                  "title": "REPOSITORIES RETURN DOMAIN OBJECTS",
+                  "condition": "Every repository method returns domain objects; the architecture test fails the build when a repository returns a data-access session or query type",
                   "citation": "Fowler Repository"
                 },
                 {
                   "id": "10.5",
-                  "title": "NO SWALLOWED EXCEPTION",
-                  "condition": "Catch blocks that drop the error or return success = 0; 1 or more = fail. Bad example: a catch block that logs nothing and returns an empty list",
+                  "title": "EVERY CAUGHT ERROR IS HANDLED OR RAISED AGAIN",
+                  "condition": "Every catch block maps, handles or raises the error again; the static-analysis rule for empty catch blocks fails the build",
                   "citation": "OWASP Error Handling Cheat Sheet"
                 },
                 {
                   "id": "10.6",
-                  "title": "NO RAW DRIVER ERROR TO A CLIENT",
-                  "condition": "API responses that show database or driver error text = 0; 1 or more = fail. Bad example: a response that contains \"duplicate key value violates unique constraint\"",
+                  "title": "CLIENTS RECEIVE CATALOG ERRORS ONLY",
+                  "condition": "Every error response comes from the error catalog; the error-mapping test forces a driver error and expects the catalog error",
                   "citation": "OWASP API8:2023"
                 },
                 {
                   "id": "10.7",
-                  "title": "NO TRANSACTION IN A CONTROLLER",
-                  "condition": "Controllers that open or commit transactions = 0; 1 or more = fail. Bad example: a controller that calls commit() after the service returns",
+                  "title": "TRANSACTIONS OPEN IN THE SERVICE",
+                  "condition": "Every transaction is opened and committed by the service; the architecture test fails the build when a controller calls the transaction interface",
                   "citation": "Fowler Unit of Work"
                 },
                 {
                   "id": "10.8",
-                  "title": "NO CROSS-DOMAIN REPOSITORY CALL",
-                  "condition": "Services that read another domain's tables through its repository = 0; 1 or more = fail. Bad example: the order service reads the user table directly",
+                  "title": "EACH SERVICE READS ITS OWN DOMAIN'S REPOSITORIES",
+                  "condition": "Every service reads other domains through their services; the architecture test fails the build on a cross-domain repository import",
                   "citation": "DDD aggregates (Evans)"
                 },
                 {
                   "id": "10.9",
-                  "title": "NO N+1 QUERIES FROM LAZY LOADING",
-                  "condition": "Code paths that run one query per row because relations load lazily = 0; 1 or more = fail. Bad example: a list of 50 orders that runs 51 queries",
+                  "title": "LIST QUERIES LOAD RELATIONS IN A FIXED NUMBER OF QUERIES",
+                  "condition": "Every list loads its relations in the same number of queries for 1 row as for 50 rows; the repository test counts the queries for both",
                   "citation": "Use The Index, Luke · selected data-access library docs"
                 },
                 {
                   "id": "10.10",
-                  "title": "NO ERROR LOGGED AT EVERY LAYER",
-                  "condition": "Errors logged more than once on their way up = 0; 1 or more = fail. Bad example: the same failure logged by repository, service and controller with three texts",
+                  "title": "EACH ERROR IS LOGGED ONCE",
+                  "condition": "Every error is logged once, at the global error handler; the logging test raises one error and finds exactly 1 log entry",
                   "citation": "OWASP Logging Cheat Sheet"
                 },
                 {
                   "id": "10.11",
-                  "title": "NO DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
-                  "condition": "Detail items dated before the pass 1 lock 3.2, plus layer map changes after the lock without a change request = 0; 1 or more = fail. Bad example: method signatures written while the layer map is still being reviewed",
+                  "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+                  "condition": "Every detail item is dated after the pass 1 lock, and every layer map change after the lock links a change request; the review compares the dates with the lock date",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 }
               ]
@@ -3982,7 +3988,7 @@
                 {
                   "id": "11.2",
                   "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
-                  "condition": "No unchecked item remains in the document checklist, and every checkpoint of the bad-contracts group is counted 0",
+                  "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -4004,7 +4010,7 @@
       "label": "4 · Stage 3 · Inter-service",
       "subtab": "06_stage-3-inter-service",
       "title": "Step 4 · Stage 3 — Inter-service Contract",
-      "lead": "Only for apps split into separate services with separate teams or repos. If Stage 0 recorded Stage 3 = No, this tab is N/A. 4 levels: Pass 1 — Link map: who calls whom, in which style → Pass 2 — Detail decisions, link targets, content & compatibility → Pass 2 — Tests, security & diagnosis → bad contracts & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. What to decide and what to check only — no how-to.",
+      "lead": "Only for apps split into separate services with separate teams or repos. If Stage 0 recorded Stage 3 = No, this tab is N/A. 4 levels: Pass 1 — Link map: who calls whom, in which style → Pass 2 — Detail decisions, link targets, content & compatibility → Pass 2 — Tests, security & diagnosis → safeguards & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -4545,83 +4551,83 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & freeze",
-          "title": "Bad contracts & freeze",
+          "label": "Level 4 — Safeguards & freeze",
+          "title": "Safeguards & freeze",
           "groups": [
             {
               "group": 10,
-              "title": "Bad inter-service contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "10.1",
-                  "title": "NO DISTRIBUTED MONOLITH",
-                  "condition": "Services that must always be deployed together = 0; 1 or more = fail. Bad example: a change to the order service fails unless the payment service is released the same hour",
+                  "title": "EVERY SERVICE DEPLOYS ON ITS OWN",
+                  "condition": "Every service deploys without the others; the deploy gate (Example: Pact can-i-deploy) passes for each service alone",
                   "citation": "Fowler MonolithFirst · Newman Building Microservices"
                 },
                 {
                   "id": "10.2",
-                  "title": "NO LONG SYNCHRONOUS CHAIN",
-                  "condition": "User requests that wait on a chain of more than 2 synchronous service calls = 0; 1 or more = fail. Bad example: A calls B calls C calls D for one screen",
+                  "title": "A USER REQUEST WAITS ON A CHAIN OF AT MOST 2 SYNCHRONOUS CALLS",
+                  "condition": "Every user request waits on ≤ 2 synchronous service calls in a chain; the dependency map shows the chain length per request",
                   "citation": "Azure microservices guidance · project limit"
                 },
                 {
                   "id": "10.3",
-                  "title": "NO CALL WITHOUT A DEADLINE",
-                  "condition": "Service calls without a stated deadline = 0; 1 or more = fail. Bad example: a call that waits until the connection drops",
+                  "title": "EVERY CALL STOPS AT ITS DEADLINE",
+                  "condition": "Every service call carries a deadline; the failure-mode test delays the provider beyond it and expects the caller to stop at the deadline",
                   "citation": "gRPC deadlines guide"
                 },
                 {
                   "id": "10.4",
-                  "title": "NO RETRY AT EVERY LAYER",
-                  "condition": "Calls retried at more than one layer of the same request = 0; 1 or more = fail. Bad example: client, gateway and service each retry 3 times, so 1 failure becomes 27 calls",
+                  "title": "RETRIES HAPPEN AT ONE LAYER",
+                  "condition": "Every request path names the 1 layer that retries; the link map records that layer per link",
                   "citation": "Google SRE Handling Overload"
                 },
                 {
                   "id": "10.5",
-                  "title": "NO SHARED DATABASE",
-                  "condition": "Tables read and written by more than one service = 0; 1 or more = fail. Bad example: the order and payment services both write the payments table",
+                  "title": "EACH TABLE HAS ONE OWNING SERVICE",
+                  "condition": "Every table is written by 1 service; the database permission check grants write on each table to 1 service account",
                   "citation": "microservices.io Database per Service"
                 },
                 {
                   "id": "10.6",
-                  "title": "NO SHARED MODEL LIBRARY THAT FORCES LOCKSTEP RELEASES",
-                  "condition": "Shared model packages that make services release together = 0; 1 or more = fail. Bad example: a common-models package every service must upgrade at once",
+                  "title": "SERVICES RELEASE WITHOUT A SHARED MODEL PACKAGE",
+                  "condition": "Every service owns its own models; the dependency check fails the build when 2 services depend on one model package",
                   "citation": "Newman Building Microservices"
                 },
                 {
                   "id": "10.7",
-                  "title": "NO BRITTLE CONSUMER TEST",
-                  "condition": "Consumer tests that assert exact values or fields the consumer does not use = 0; 1 or more = fail. Bad example: a consumer test that fails when the provider adds a field",
+                  "title": "CONSUMER TESTS CHECK USED FIELDS BY TYPE",
+                  "condition": "Every consumer test asserts only the fields the consumer reads, matched by type; the review ticks each consumer test",
                   "citation": "Pact best practices"
                 },
                 {
                   "id": "10.8",
-                  "title": "NO UNVERIFIED CONSUMER CONTRACT",
-                  "condition": "Published consumer contracts that the provider never verifies = 0; 1 or more = fail. Bad example: a consumer contract in the broker with no provider verification result",
+                  "title": "EVERY CONSUMER CONTRACT HAS A PROVIDER VERIFICATION",
+                  "condition": "Every published consumer contract has a provider verification result in the broker before deploy",
                   "citation": "Pact docs"
                 },
                 {
                   "id": "10.9",
-                  "title": "NO DUAL WRITE",
-                  "condition": "Changes that commit to the database and publish a message in two separate steps without an outbox = 0; 1 or more = fail. Bad example: the order is saved, then the publish fails and no event is ever sent",
+                  "title": "EVERY MESSAGE LEAVES THROUGH AN OUTBOX",
+                  "condition": "Every producer writes the data change and the outgoing message in one database transaction, and a relay publishes it; the review ticks each producer",
                   "citation": "microservices.io Transactional Outbox"
                 },
                 {
                   "id": "10.10",
-                  "title": "NO STATIC SHARED SECRET",
-                  "condition": "Service pairs that share one long-lived key = 0; 1 or more = fail. Bad example: one API key in both services' settings for years",
+                  "title": "SERVICE CREDENTIALS ARE SHORT-LIVED AND PER SERVICE",
+                  "condition": "Every service has its own credential within its rotation period; the secret store check fails on a credential that is older or used by 2 services",
                   "citation": "NIST SP 800-204"
                 },
                 {
                   "id": "10.11",
-                  "title": "NO DOWNSTREAM ERROR PASSED TO USERS",
-                  "condition": "Provider error bodies passed straight to end users = 0; 1 or more = fail. Bad example: a stock-service stack trace shown in the app",
+                  "title": "DOWNSTREAM ERRORS ARE TRANSLATED",
+                  "condition": "Every provider error is translated into the caller's own catalog error; the failure-mode test makes the provider fail and expects the caller's catalog error",
                   "citation": "OWASP API8:2023"
                 },
                 {
                   "id": "10.12",
-                  "title": "NO DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
-                  "condition": "Detail items dated before the pass 1 lock 3.2, plus link map changes after the lock without a change request = 0; 1 or more = fail. Bad example: message fields written while the link map is still being reviewed",
+                  "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+                  "condition": "Every detail item is dated after the pass 1 lock, and every link map change after the lock links a change request; the review compares the dates with the lock date",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 }
               ]
@@ -4639,7 +4645,7 @@
                 {
                   "id": "11.2",
                   "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
-                  "condition": "No unchecked item remains in the document checklist, and every checkpoint of the bad-contracts group is counted 0",
+                  "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -4661,7 +4667,7 @@
       "label": "4 · Stage 4 · Async & Events",
       "subtab": "07_stage-4-async-and-events",
       "title": "Step 4 · Stage 4 — Async & Events Contract (cron, queue, webhook, events)",
-      "lead": "For work that does not need an answer right now: cron jobs, message queues, event streams, inbound and outbound webhooks. If Stage 0 recorded Stage 4 = No, this tab is N/A. 4 levels: Pass 1 — Event catalog: channels, message types and owners → Pass 2 — Detail decisions, channel limits & message schema → Pass 2 — Reliability, security & tests → bad contracts & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. The contract is one AsyncAPI 3.0 document. What to decide and what to check only — no how-to.",
+      "lead": "For work that does not need an answer right now: cron jobs, message queues, event streams, inbound and outbound webhooks. If Stage 0 recorded Stage 4 = No, this tab is N/A. 4 levels: Pass 1 — Event catalog: channels, message types and owners → Pass 2 — Detail decisions, channel limits & message schema → Pass 2 — Reliability, security & tests → safeguards & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. The contract is one AsyncAPI 3.0 document. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -5250,114 +5256,120 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & freeze",
-          "title": "Bad contracts & freeze",
+          "label": "Level 4 — Safeguards & freeze",
+          "title": "Safeguards & freeze",
           "groups": [
             {
               "group": 10,
-              "title": "Bad async contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "10.1",
-                  "title": "NO DUAL WRITE",
-                  "condition": "Producers that commit to the database and publish in two separate steps = 0; 1 or more = fail. Bad example: the database commit succeeds and the publish fails, so consumers never hear of it",
+                  "title": "EVERY MESSAGE LEAVES THROUGH AN OUTBOX",
+                  "condition": "Every producer writes the data change and the outgoing message in one database transaction; the kill test stops the relay after the commit and finds the message sent after restart",
                   "citation": "microservices.io Transactional Outbox"
                 },
                 {
                   "id": "10.2",
-                  "title": "NO NON-IDEMPOTENT CONSUMER",
-                  "condition": "Consumers that act twice on a redelivered message = 0; 1 or more = fail. Bad example: a redelivered message charges, emails or inserts a second time",
+                  "title": "EVERY CONSUMER IS IDEMPOTENT",
+                  "condition": "Every consumer acts once per message ID; the duplicate test delivers each message twice and expects 1 effect",
                   "citation": "microservices.io Idempotent Consumer"
                 },
                 {
                   "id": "10.3",
-                  "title": "NO ACKNOWLEDGE BEFORE PROCESSING",
-                  "condition": "Consumers that acknowledge a message before their work is committed = 0; 1 or more = fail. Bad example: the message is acknowledged, the worker crashes and the work is lost",
+                  "title": "ACKNOWLEDGE COMES AFTER COMMIT",
+                  "condition": "Every consumer acknowledges after its work is committed; the crash test stops the consumer between commit and acknowledge and finds the work done once",
                   "citation": "selected job queue docs"
                 },
                 {
                   "id": "10.4",
-                  "title": "NO ENDLESS RETRY OF A BAD MESSAGE",
-                  "condition": "Messages that can be retried without a limit = 0; 1 or more = fail. Bad example: one malformed message retried forever and blocking the queue",
+                  "title": "EVERY MESSAGE HAS A RETRY LIMIT",
+                  "condition": "Every message is retried up to its limit and then moved to the dead-letter queue; the poison-message test sends a malformed message and finds it in the dead-letter queue",
                   "citation": "Enterprise Integration Patterns"
                 },
                 {
                   "id": "10.5",
-                  "title": "NO SILENT DROP",
-                  "condition": "Consumers that discard a failed message without a dead-letter queue entry and an alert = 0; 1 or more = fail. Bad example: a catch block that drops the message and returns",
+                  "title": "EVERY FAILED MESSAGE REACHES THE DEAD-LETTER QUEUE WITH AN ALERT",
+                  "condition": "Every failed message is stored in the dead-letter queue and raises an alert; the failure-path test expects both",
                   "citation": "Enterprise Integration Patterns"
                 },
                 {
                   "id": "10.6",
-                  "title": "NO ASSUMED ORDER",
-                  "condition": "Consumer logic that depends on an order the channel does not guarantee = 0; 1 or more = fail. Bad example: a consumer that expects \"created\" before \"paid\" on a channel with no ordering key",
+                  "title": "CONSUMERS RELY ON GUARANTEED ORDER ONLY",
+                  "condition": "Every consumer depends only on the order its channel guarantees; the reorder test delivers messages out of order and expects the same final state",
                   "citation": "Kafka docs"
                 },
                 {
                   "id": "10.7",
-                  "title": "NO OVERLAPPING SCHEDULED RUNS",
-                  "condition": "Scheduled jobs that can start while their previous run is still working = 0; 1 or more = fail. Bad example: a slow nightly job overlaps the next run and both write the same rows",
+                  "title": "EACH SCHEDULED JOB RUNS ONE AT A TIME",
+                  "condition": "Every scheduled job blocks a second run while one is working (Example: Kubernetes CronJob concurrencyPolicy Forbid); the cron test starts a run during a run and finds it skipped",
                   "citation": "Kubernetes CronJob docs"
                 },
                 {
                   "id": "10.8",
-                  "title": "NO SCHEDULE IN SERVER LOCAL TIME",
-                  "condition": "Schedules written in server local time instead of UTC = 0; 1 or more = fail. Bad example: a job that runs twice on the daylight-saving change",
+                  "title": "SCHEDULES ARE WRITTEN IN UTC",
+                  "condition": "Every schedule is written in UTC; the schedule lint fails the pull request on a schedule with another time zone",
                   "citation": "Kubernetes CronJob docs"
                 },
                 {
                   "id": "10.9",
-                  "title": "NO SCHEDULED JOB WITHOUT A MISSED-RUN ALERT",
-                  "condition": "Scheduled jobs without an alert when a run does not happen = 0; 1 or more = fail. Bad example: a job that stopped 5 days ago and nobody noticed",
+                  "title": "EVERY SCHEDULED JOB HAS A MISSED-RUN ALERT",
+                  "condition": "Every scheduled job has an alert that fires when a run is missed; the metrics and alerts list names it per job",
                   "citation": "Google SRE"
                 },
                 {
                   "id": "10.10",
-                  "title": "NO PERSONAL DATA BEYOND NEED IN EVENTS",
-                  "condition": "Events that carry personal fields their consumers do not need = 0; 1 or more = fail. Bad example: a full customer record copied into a topic kept for a year",
+                  "title": "EVENTS CARRY THE PERSONAL FIELDS CONSUMERS USE",
+                  "condition": "Every personal field in an event has a consumer that uses it; the field-to-consumer map lists that consumer per field",
                   "citation": "GDPR Art. 5(1)(c)"
                 },
                 {
                   "id": "10.11",
-                  "title": "NO BREAKING SCHEMA CHANGE IN PLACE",
-                  "condition": "Fields removed or retyped on the same message type and channel = 0; 1 or more = fail. Bad example: amount changed from integer to text on the same topic",
+                  "title": "BREAKING SCHEMA CHANGES GET A NEW MESSAGE TYPE",
+                  "condition": "Every breaking schema change creates a new message type; the schema registry compatibility mode rejects a breaking change on an existing type",
                   "citation": "Confluent Schema Registry docs"
                 },
                 {
                   "id": "10.12",
-                  "title": "NO UNVERIFIED WEBHOOK",
-                  "condition": "Inbound webhooks acted on without a signature and timestamp check = 0; 1 or more = fail. Bad example: an order marked paid from an unsigned webhook",
+                  "title": "EVERY INBOUND WEBHOOK IS VERIFIED BEFORE USE",
+                  "condition": "Every inbound webhook has its signature and timestamp checked before use; the signature test with a wrong signature expects rejection",
                   "citation": "OWASP Webhook Security Cheat Sheet"
                 },
                 {
                   "id": "10.13",
-                  "title": "NO SLOW WORK INSIDE A WEBHOOK REQUEST",
-                  "condition": "Webhook handlers that do the work before answering the sender = 0; 1 or more = fail. Bad example: a handler that renders a PDF before returning, so the sender times out and resends",
+                  "title": "WEBHOOKS ARE ANSWERED BEFORE THE WORK",
+                  "condition": "Every webhook handler stores and queues the request, then answers 2xx within 5 s; the timing test measures the answer time",
                   "citation": "Standard Webhooks spec"
                 },
                 {
                   "id": "10.14",
-                  "title": "NO DEAD-LETTER QUEUE WITHOUT AN OWNER",
-                  "condition": "Dead-letter queues without an owner, an alert and a replay path = 0; 1 or more = fail. Bad example: a dead-letter queue with 40,000 messages nobody reads",
+                  "title": "EVERY DEAD-LETTER QUEUE HAS AN OWNER, AN ALERT AND A REPLAY PATH",
+                  "condition": "Every dead-letter queue names its owner, its alert and its replay path in the contract",
                   "citation": "Google SRE"
                 },
                 {
                   "id": "10.15",
-                  "title": "NO DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
-                  "condition": "Detail items dated before the pass 1 lock 3.2, plus event catalog changes after the lock without a change request = 0; 1 or more = fail. Bad example: payload fields written while the event catalog is still being reviewed",
+                  "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+                  "condition": "Every detail item is dated after the pass 1 lock, and every event catalog change after the lock links a change request; the review compares the dates with the lock date",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 },
                 {
                   "id": "10.16",
-                  "title": "NO COMMAND SENT AS AN EVENT",
-                  "condition": "Messages named as past facts that in fact order a consumer to do something = 0; 1 or more = fail. Bad example: an event \"SendEmail\" or \"OrderShouldBeCharged\" instead of a command on its own channel",
+                  "title": "EVENTS STATE FACTS AND COMMANDS USE COMMAND CHANNELS",
+                  "condition": "Every event name states a past fact, and every request to act is a command on its own channel; the catalog review ticks each name",
                   "citation": "Fowler, What do you mean by event-driven · Enterprise Integration Patterns, Command Message and Event Message"
                 },
                 {
                   "id": "10.17",
-                  "title": "NO MESSAGE WITHOUT AN ID AND A SCHEMA VERSION",
-                  "condition": "Messages without a unique ID for deduplication and a schema version = 0; 1 or more = fail. Bad example: two copies of a message that cannot be told apart",
+                  "title": "EVERY MESSAGE CARRIES THE REQUIRED ENVELOPE FIELDS",
+                  "condition": "Every message carries id, source, type, specversion and dataschema; the AsyncAPI lint fails the pull request on a message without one of them",
                   "citation": "CloudEvents 1.0 id and dataschema · AsyncAPI 3.0"
+                },
+                {
+                  "id": "10.18",
+                  "title": "OUTBOUND WEBHOOKS REACH ALLOWED ADDRESSES ONLY",
+                  "condition": "Every outbound webhook address is checked against the allow-list and private address ranges before each send; the test with a private address expects refusal",
+                  "citation": "OWASP API Security Top 10 2023 API7 · OWASP SSRF Prevention Cheat Sheet"
                 }
               ]
             },
@@ -5374,7 +5386,7 @@
                 {
                   "id": "11.2",
                   "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
-                  "condition": "No unchecked item remains in the document checklist, and every checkpoint of the bad-contracts group is counted 0",
+                  "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -5396,7 +5408,7 @@
       "label": "4 · Stage 5 · Third-party",
       "subtab": "08_stage-5-third-party",
       "title": "Step 4 · Stage 5 — Third-party Contract (Example: sign-in, payment and SMS providers)",
-      "lead": "For capabilities you buy instead of build: login, payments, SMS, maps, email. If Stage 0 recorded Stage 5 = No, this tab is N/A. 4 levels: Pass 1 — Vendor map: which vendors, why, and what data → Pass 2 — Detail decisions, vendor terms, auth & version → Pass 2 — Failure, webhooks & exit → bad contracts & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. Vendor data and vendor failures are treated as untrusted and expected. What to decide and what to check only — no how-to.",
+      "lead": "For capabilities you buy instead of build: login, payments, SMS, maps, email. If Stage 0 recorded Stage 5 = No, this tab is N/A. 4 levels: Pass 1 — Vendor map: which vendors, why, and what data → Pass 2 — Detail decisions, vendor terms, auth & version → Pass 2 — Failure, webhooks & exit → safeguards & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. Vendor data and vendor failures are treated as untrusted and expected. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -5925,95 +5937,95 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & freeze",
-          "title": "Bad contracts & freeze",
+          "label": "Level 4 — Safeguards & freeze",
+          "title": "Safeguards & freeze",
           "groups": [
             {
               "group": 9,
-              "title": "Bad third-party contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "9.1",
-                  "title": "NO VENDOR TYPES OUTSIDE THE WRAPPER",
-                  "condition": "Vendor types used outside the vendor wrapper = 0; 1 or more = fail. Bad example: a payment provider's charge object passed through services and screens",
+                  "title": "VENDOR TYPES STAY INSIDE THE WRAPPER",
+                  "condition": "Every vendor type is used only inside its wrapper; the architecture test fails the build when another module imports the vendor library",
                   "citation": "Evans DDD Anti-Corruption Layer"
                 },
                 {
                   "id": "9.2",
-                  "title": "NO VENDOR CALL WITHOUT A TIMEOUT",
-                  "condition": "Vendor calls without a timeout = 0; 1 or more = fail. Bad example: a vendor call that waits until the connection drops and blocks workers",
+                  "title": "EVERY VENDOR CALL STOPS AT ITS TIMEOUT",
+                  "condition": "Every vendor call has a timeout; the failure-mode test delays the vendor beyond it and expects the wrapper to stop at the timeout",
                   "citation": "AWS Builders' Library"
                 },
                 {
                   "id": "9.3",
-                  "title": "NO RETRIED VENDOR WRITE WITHOUT AN IDEMPOTENCY KEY",
-                  "condition": "Vendor writes (payment, SMS, email) retried without an idempotency key = 0; 1 or more = fail. Bad example: a payment retried after a timeout charges twice",
+                  "title": "EVERY RETRIED VENDOR WRITE SENDS AN IDEMPOTENCY KEY",
+                  "condition": "Every vendor write (payment, message, email) that may be retried sends an idempotency key; the wrapper test retries a write and expects 1 effect at the vendor sandbox",
                   "citation": "Stripe idempotent requests"
                 },
                 {
                   "id": "9.4",
-                  "title": "NO SECRET VENDOR KEY IN THE APP",
-                  "condition": "Secret vendor keys shipped in the app or the web front end = 0; 1 or more = fail. Bad example: a secret payment key inside the app package",
+                  "title": "SECRET VENDOR KEYS STAY ON THE SERVER",
+                  "condition": "Every secret vendor key lives on the server; the secret scan of each app package and web bundle passes",
                   "citation": "OWASP MASVS"
                 },
                 {
                   "id": "9.5",
-                  "title": "NO ACTION ON WEBHOOK DATA WITHOUT A CHECK",
-                  "condition": "Access or orders granted from webhook data without verifying it or fetching it from the vendor = 0; 1 or more = fail. Bad example: premium access granted from the webhook body alone",
+                  "title": "WEBHOOK DATA IS VERIFIED OR FETCHED BEFORE ACTION",
+                  "condition": "Every access or order change from a webhook follows a signature check or a fetch from the vendor; the webhook test with forged data expects no change",
                   "citation": "OWASP API10:2023"
                 },
                 {
                   "id": "9.6",
-                  "title": "NO UNPINNED VENDOR VERSION",
-                  "condition": "Vendor APIs or SDKs used without a pinned version = 0; 1 or more = fail. Bad example: the vendor changes its default version and parsing breaks",
+                  "title": "EVERY VENDOR API AND LIBRARY VERSION IS PINNED",
+                  "condition": "Every vendor API version and library version is pinned; the dependency check fails the build on a version range",
                   "citation": "Stripe API versioning"
                 },
                 {
                   "id": "9.7",
-                  "title": "NO UNVALIDATED VENDOR DATA",
-                  "condition": "Vendor responses written to storage or screens without validation = 0; 1 or more = fail. Bad example: a vendor's address field saved and shown with HTML inside",
+                  "title": "EVERY VENDOR RESPONSE IS VALIDATED BEFORE USE",
+                  "condition": "Every vendor response passes a schema check in the wrapper; the fixture test with an unknown field and markup text expects it rejected or escaped",
                   "citation": "OWASP API10:2023"
                 },
                 {
                   "id": "9.8",
-                  "title": "NO MONEY OR STATE WITHOUT RECONCILIATION",
-                  "condition": "Vendor states (payments, refunds, deliveries) with no reconciliation against our records = 0; 1 or more = fail. Bad example: a missed webhook leaves an order paid at the vendor and unpaid in our records",
+                  "title": "EVERY VENDOR STATE IS RECONCILED",
+                  "condition": "Every vendor state that holds money or delivery status is reconciled with our records on a schedule written in the contract (Example: every 24 h)",
                   "citation": "PCI DSS v4.0"
                 },
                 {
                   "id": "9.9",
-                  "title": "NO UNLIMITED ONE-TIME-CODE SENDS",
-                  "condition": "One-time-code or message sends without a per-user and per-number limit = 0; 1 or more = fail. Bad example: a bot sends 10,000 sign-in codes and drains the SMS budget",
+                  "title": "ONE-TIME CODES AND MESSAGES HAVE PER-USER AND PER-NUMBER LIMITS",
+                  "condition": "Every one-time code and message send has a limit per user and per phone number; the abuse test sends past the limit and expects refusal",
                   "citation": "OWASP Automated Threats"
                 },
                 {
                   "id": "9.10",
-                  "title": "NO RAW VENDOR ERROR TO A USER",
-                  "condition": "Vendor error text shown to users = 0; 1 or more = fail. Bad example: \"card_declined: do_not_honor\" shown in the app",
+                  "title": "USERS SEE OUR OWN MESSAGES FOR VENDOR ERRORS",
+                  "condition": "Every vendor error code in the vendor documentation has a row in the error translation table; the review compares the two lists",
                   "citation": "OWASP API8:2023"
                 },
                 {
                   "id": "9.11",
-                  "title": "NO CRITICAL VENDOR WITHOUT A FALLBACK",
-                  "condition": "Critical capabilities (sign-in, payment) that stop fully when one vendor is down, with no fallback written = 0; 1 or more = fail. Bad example: nobody can sign in while one identity provider is down",
+                  "title": "EVERY CRITICAL VENDOR CAPABILITY HAS A WRITTEN FALLBACK",
+                  "condition": "Every critical capability (Example: sign-in, payment) names the fallback used while its vendor is down",
                   "citation": "ISO 22301"
                 },
                 {
                   "id": "9.12",
-                  "title": "NO UNREAD VENDOR DEPRECATION NOTICE",
-                  "condition": "Vendor deprecation or sunset notices without an owner action recorded = 0; 1 or more = fail. Bad example: a sunset email unread until the vendor API stops working",
+                  "title": "EVERY VENDOR NOTICE HAS AN OWNER ACTION",
+                  "condition": "Every vendor deprecation or sunset notice is recorded as an issue with an owner and a due date before the vendor's date",
                   "citation": "ISO/IEC 27001 A.5.22"
                 },
                 {
                   "id": "9.13",
-                  "title": "NO PERSONAL DATA SENT BEYOND NEED",
-                  "condition": "Fields sent to a vendor that the capability does not need = 0; 1 or more = fail. Bad example: date of birth sent to a maps vendor",
+                  "title": "VENDORS RECEIVE THE FIELDS THE CAPABILITY NEEDS",
+                  "condition": "Every field sent to a vendor has its reason in the field-level data list; the review ticks each field",
                   "citation": "GDPR Art. 5(1)(c)"
                 },
                 {
                   "id": "9.14",
-                  "title": "NO DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
-                  "condition": "Detail items dated before the pass 1 lock 3.2, plus vendor map changes after the lock without a change request = 0; 1 or more = fail. Bad example: vendor terms written while the vendor map is still being reviewed",
+                  "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+                  "condition": "Every detail item is dated after the pass 1 lock, and every vendor map change after the lock links a change request; the review compares the dates with the lock date",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 }
               ]
@@ -6031,7 +6043,7 @@
                 {
                   "id": "10.2",
                   "title": "ALL GROUPS 2, 3 AND 5–9 TICKED",
-                  "condition": "No unchecked item remains in the document checklist, and every checkpoint of the bad-contracts group is counted 0",
+                  "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -6053,7 +6065,7 @@
       "label": "4 · Stage 6 · Component",
       "subtab": "09_stage-6-component",
       "title": "Step 4 · Stage 6 — Component Contract (props)",
-      "lead": "For the front end: the contract between a page and its components is the props list. If Stage 0 recorded Stage 6 = No, this tab is N/A. 4 levels: Pass 1 — Component inventory: framework, tiers and list → Pass 2 — Detail decisions & props → Pass 2 — Behaviour, accessibility & tests → bad contracts & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. What to decide and what to check only — no how-to.",
+      "lead": "For the front end: the contract between a page and its components is the props list. If Stage 0 recorded Stage 6 = No, this tab is N/A. 4 levels: Pass 1 — Component inventory: framework, tiers and list → Pass 2 — Detail decisions & props → Pass 2 — Behaviour, accessibility & tests → safeguards & freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -6588,89 +6600,89 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & freeze",
-          "title": "Bad contracts & freeze",
+          "label": "Level 4 — Safeguards & freeze",
+          "title": "Safeguards & freeze",
           "groups": [
             {
               "group": 9,
-              "title": "Bad component contracts — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "9.1",
-                  "title": "NO BOOLEAN PROP COMBINATIONS",
-                  "condition": "Components with 2 or more boolean props that can form an impossible combination = 0; 1 or more = fail. Bad example: isPrimary, isDanger and isGhost all true at once",
+                  "title": "VARIANTS ARE ONE ENUM PROP",
+                  "condition": "Every component expresses its variants with 1 enum prop; the review of each props table ticks it",
                   "citation": "Material 3 components"
                 },
                 {
                   "id": "9.2",
-                  "title": "NO GOD COMPONENT",
-                  "condition": "Components with more than 9 props or more than 1 job = 0; 1 or more = fail. Bad example: one card widget that also loads data, edits and paginates",
+                  "title": "EVERY COMPONENT HAS AT MOST 9 PROPS AND 1 JOB",
+                  "condition": "Every component has ≤ 9 props and 1 job; the props table check fails on a component with more than 9 props",
                   "citation": "Atomic Design (Frost)"
                 },
                 {
                   "id": "9.3",
-                  "title": "NO HIDDEN FETCH IN A SHARED COMPONENT",
-                  "condition": "Shared components that call the API or read global state = 0; 1 or more = fail. Bad example: a shared avatar that fetches the user itself",
+                  "title": "SHARED COMPONENTS RECEIVE DATA THROUGH PROPS",
+                  "condition": "Every shared component gets its data through props; the architecture test fails the build when a shared component imports the API client or global state",
                   "citation": "Flutter architecture guide"
                 },
                 {
                   "id": "9.4",
-                  "title": "NO PROP DRILLING CHAIN",
-                  "condition": "Props passed through 3 or more layers only to reach one child = 0; 1 or more = fail. Bad example: a theme value passed through page, section and row to reach one icon",
+                  "title": "PROPS PASS THROUGH AT MOST 2 LAYERS",
+                  "condition": "Every prop passes through ≤ 2 widget layers, and deeper needs use the chosen state approach; the review of the widget tree ticks each prop",
                   "citation": "Flutter state management docs"
                 },
                 {
                   "id": "9.5",
-                  "title": "NO HARD-CODED STYLE OR TEXT",
-                  "condition": "Colours, spacing or user-facing text written directly in a component instead of tokens and text keys = 0; 1 or more = fail. Bad example: a hex colour and an English label inside the widget",
+                  "title": "COMPONENTS USE TOKENS AND TEXT KEYS",
+                  "condition": "Every colour, spacing value and user-facing text in a component comes from a token or text key; a lint rule fails the build on a literal value inside a shared component",
                   "citation": "DTCG Design Tokens Format 2025.10"
                 },
                 {
                   "id": "9.6",
-                  "title": "NO MISSING STATE",
-                  "condition": "Components without a loading, empty or error state in their contract = 0; 1 or more = fail. Bad example: a list that shows a blank screen when the call fails",
+                  "title": "EVERY COMPONENT HAS LOADING, EMPTY AND ERROR STATES",
+                  "condition": "Every data-showing component has a loading, an empty and an error state; a golden test exists per state",
                   "citation": "Material 3"
                 },
                 {
                   "id": "9.7",
-                  "title": "NO ICON BUTTON WITHOUT A LABEL",
-                  "condition": "Icon-only buttons without an accessible name = 0; 1 or more = fail. Bad example: a screen reader announces only \"button\"",
+                  "title": "EVERY ICON BUTTON HAS AN ACCESSIBLE NAME",
+                  "condition": "Every icon-only button has an accessible name; the accessibility check fails the build on a button without one (Example: Flutter labeledTapTargetGuideline)",
                   "citation": "WCAG 2.2 4.1.2"
                 },
                 {
                   "id": "9.8",
-                  "title": "NO TAP TARGET BELOW THE MINIMUM",
-                  "condition": "Tap targets smaller than 24 by 24 CSS pixels = 0; 1 or more = fail. Bad example: a 16-pixel close icon with no extra tap area",
+                  "title": "EVERY TAP TARGET MEETS THE MINIMUM SIZE",
+                  "condition": "Every tap target is ≥ 24 by 24 CSS pixels (Example: Android guidance 48 by 48 dp); the accessibility check fails the build on a smaller target",
                   "citation": "WCAG 2.2 2.5.8"
                 },
                 {
                   "id": "9.9",
-                  "title": "NO LAYOUT THAT BREAKS AT 200 % TEXT",
-                  "condition": "Components whose layout cuts or overlaps text at 200 % text size = 0; 1 or more = fail. Bad example: a button label cut off at large text",
+                  "title": "LAYOUTS HOLD AT 200 % TEXT SIZE",
+                  "condition": "Every component shows its full text at 200 % text size; the golden test at 200 % text size passes",
                   "citation": "WCAG 2.2 1.4.4"
                 },
                 {
                   "id": "9.10",
-                  "title": "NO SILENT PROP RENAME",
-                  "condition": "Props renamed or removed without deprecation and a new major version = 0; 1 or more = fail. Bad example: onTap renamed to onPressed in a minor release",
+                  "title": "EVERY PROP RENAME GOES THROUGH DEPRECATION AND A NEW MAJOR VERSION",
+                  "condition": "Every renamed or removed prop is deprecated first and removed in a new major version; the release check fails when either step is missing",
                   "citation": "SemVer 2.0.0"
                 },
                 {
                   "id": "9.11",
-                  "title": "NO PROPS TABLE THAT DIFFERS FROM THE CODE",
-                  "condition": "Props tables that differ from the component's code signature = 0; 1 or more = fail. Bad example: the table lists a size prop the code removed",
+                  "title": "PROPS TABLES MATCH THE CODE",
+                  "condition": "Every props table is generated from the component's code signature; the docs check fails the build on a difference",
                   "citation": "ISO/IEC/IEEE 26514 · Atomic Design (Frost)"
                 },
                 {
                   "id": "9.12",
-                  "title": "NO VISUAL CHANGE ACCEPTED WITHOUT REVIEW",
-                  "condition": "Changed reference images accepted without a named reviewer = 0; 1 or more = fail. Bad example: updated golden images merged automatically",
+                  "title": "EVERY CHANGED REFERENCE IMAGE HAS A NAMED REVIEWER",
+                  "condition": "Every changed golden image is approved by a named reviewer; branch protection requires that approval on golden files",
                   "citation": "IEEE 1028"
                 },
                 {
                   "id": "9.13",
-                  "title": "NO DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
-                  "condition": "Detail items dated before the pass 1 lock 3.2, plus component inventory changes after the lock without a change request = 0; 1 or more = fail. Bad example: props written while the component inventory is still being reviewed",
+                  "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+                  "condition": "Every detail item is dated after the pass 1 lock, and every component inventory change after the lock links a change request; the review compares the dates with the lock date",
                   "citation": "IEEE 828-2012 baselines · Stage-Gate"
                 }
               ]
@@ -6688,7 +6700,7 @@
                 {
                   "id": "10.2",
                   "title": "ALL GROUPS 2, 3 AND 5–9 TICKED",
-                  "condition": "No unchecked item remains in the document checklist, and every checkpoint of the bad-contracts group is counted 0",
+                  "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -6710,7 +6722,7 @@
       "label": "5 · Governance & Evolution",
       "subtab": "10_governance-and-evolution",
       "title": "Step 5 · Governance & Evolution — rules, change and lifecycle",
-      "lead": "How contracts stay consistent and change safely over time: ownership, style rules as code, catalog, change classes, versioning, deprecation and retirement. Applies to every contract from Stages 1–6. Four levels: ownership, style and catalog → change and lifecycle → communication and health → bad contracts and gate. What to decide and what to check only — no how-to.",
+      "lead": "How contracts stay consistent and change safely over time: ownership, style rules as code, catalog, change classes, versioning, deprecation and retirement. Applies to every contract from Stages 1–6. Four levels: ownership, style and catalog → change and lifecycle → communication and health → safeguards and gate. What to decide and what to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -6999,59 +7011,59 @@
         },
         {
           "level": 4,
-          "label": "Level 4 — Bad contracts & gate",
-          "title": "Bad contracts & gate",
+          "label": "Level 4 — Safeguards & gate",
+          "title": "Safeguards & gate",
           "groups": [
             {
               "group": 6,
-              "title": "Bad governance — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "6.1",
-                  "title": "NO STYLE RULE THAT IS NOT LINTED",
-                  "condition": "Style guide rules without a lint rule that checks them = 0; 1 or more = fail. Bad example: a naming rule written in the guide and checked by nobody",
+                  "title": "EVERY STYLE RULE HAS A LINT RULE",
+                  "condition": "Every rule in the style guide names the lint rule that checks it",
                   "citation": "Spectral"
                 },
                 {
                   "id": "6.2",
-                  "title": "NO REVIEW WAITING LONGER THAN THE REVIEW TIME LIMIT",
-                  "condition": "Contract changes waiting longer than the review time limit of the governance record = 0; 1 or more = fail. Bad example: every change waits a week for one central board",
+                  "title": "CONTRACT REVIEWS FINISH WITHIN THE REVIEW TIME LIMIT",
+                  "condition": "Every contract review finishes within the review time limit of the governance record; the monthly review time report shows each review",
                   "citation": "Azure API design guidelines"
                 },
                 {
                   "id": "6.3",
-                  "title": "NO CONTRACT WITHOUT AN OWNER",
-                  "condition": "Contracts in the catalog without a named owner = 0; 1 or more = fail. Bad example: an old contract nobody answers for",
+                  "title": "EVERY CONTRACT HAS A NAMED OWNER",
+                  "condition": "Every contract in the catalog names its owner; the catalog schema makes the owner field required",
                   "citation": "IEEE 828"
                 },
                 {
                   "id": "6.4",
-                  "title": "NO ZOMBIE ENDPOINT",
-                  "condition": "Live operations or versions missing from the catalog = 0; 1 or more = fail. Bad example: version 1 still running, unlisted and unpatched",
+                  "title": "EVERY LIVE OPERATION IS IN THE CATALOG",
+                  "condition": "Every live operation and version is listed in the catalog; the monthly comparison of live routes with the catalog matches",
                   "citation": "OWASP API9:2023"
                 },
                 {
                   "id": "6.5",
-                  "title": "NO SURPRISE BREAKING CHANGE",
-                  "condition": "Breaking changes shipped without a new major version and consumer notice = 0; 1 or more = fail. Bad example: a field removed in a patch release",
+                  "title": "EVERY BREAKING CHANGE HAS A NEW MAJOR VERSION AND A CONSUMER NOTICE",
+                  "condition": "Every breaking change ships with a new major version and a consumer notice; the release check fails when either one is missing",
                   "citation": "SemVer 2.0.0 · Google AIP-180"
                 },
                 {
                   "id": "6.6",
-                  "title": "NO DEPRECATION WITHOUT USAGE DATA",
-                  "condition": "Removal dates set without the current callers measured = 0; 1 or more = fail. Bad example: a removal date picked with no idea who still calls the operation",
+                  "title": "EVERY REMOVAL DATE IS SET FROM MEASURED USAGE",
+                  "condition": "Every removal date is set after the current callers are measured; the deprecation record links the usage report",
                   "citation": "RFC 9745"
                 },
                 {
                   "id": "6.7",
-                  "title": "NO HAND-EDITED DOCUMENTATION",
-                  "condition": "Published documentation that differs from the contract file = 0; 1 or more = fail. Bad example: the docs portal shows a field the contract no longer has",
+                  "title": "DOCUMENTATION IS GENERATED FROM THE CONTRACT FILE",
+                  "condition": "Every published document is generated from the contract file in the pipeline",
                   "citation": "OpenAPI 3.1"
                 },
                 {
                   "id": "6.8",
-                  "title": "NO EXCEPTION WITHOUT AN END DATE",
-                  "condition": "Approved exceptions without an end date = 0; 1 or more = fail. Bad example: a lint exception approved two years ago and never reviewed",
+                  "title": "EVERY EXCEPTION HAS AN END DATE",
+                  "condition": "Every approved exception carries an end date; the exceptions register schema makes the end date required",
                   "citation": "IEEE 1028"
                 }
               ]
@@ -7063,7 +7075,7 @@
                 {
                   "id": "7.1",
                   "title": "GROUPS 1–6 TICKED",
-                  "condition": "No unchecked item remains, and every checkpoint of the bad-governance group is counted 0",
+                  "condition": "No unchecked item remains, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
@@ -7097,7 +7109,7 @@
       "label": "6 · Contract Lock",
       "subtab": "11_contract-lock",
       "title": "Step 6 · Contract Lock — baseline and sign-off",
-      "lead": "The exit of Contract design: every subtab gate passed, the full contract set captured as one signed, tagged baseline, audited (functional and physical), traced, published to builders and protected by tooling. After lock, change only through change control. Five levels: readiness and baseline → audits and traceability → publish and enforce → change control → bad contracts and lock. What to check only — no how-to.",
+      "lead": "The exit of Contract design: every subtab gate passed, the full contract set captured as one signed, tagged baseline, audited (functional and physical), traced, published to builders and protected by tooling. After lock, change only through change control. Five levels: readiness and baseline → audits and traceability → publish and enforce → change control → safeguards and lock. What to check only — no how-to.",
       "levels": [
         {
           "level": 1,
@@ -7537,71 +7549,71 @@
         },
         {
           "level": 5,
-          "label": "Level 5 — Bad contracts & lock",
-          "title": "Bad contracts & lock",
+          "label": "Level 5 — Safeguards & lock",
+          "title": "Safeguards & lock",
           "groups": [
             {
               "group": 8,
-              "title": "Bad locks — must be absent (count = 0)",
+              "title": "Safeguards — every rule holds",
               "checkpoints": [
                 {
                   "id": "8.1",
-                  "title": "NO LOCK WITH AN OPEN GATE",
-                  "condition": "Stages locked while their own gate has an unticked item = 0; 1 or more = fail. Bad example: Stage 4 locked while its freeze gate is still open",
+                  "title": "EVERY STAGE GATE IS FULLY TICKED BEFORE THE LOCK",
+                  "condition": "Every in-scope stage gate has all items ticked on the lock date",
                   "citation": "IEEE 1028"
                 },
                 {
                   "id": "8.2",
-                  "title": "NO BASELINE WITHOUT A TAG",
-                  "condition": "Locked baselines without a tag = 0; 1 or more = fail. Bad example: nobody can say which version of the contract was approved",
+                  "title": "EVERY LOCKED BASELINE HAS A TAG",
+                  "condition": "Every locked baseline has a tag recorded in the lock record",
                   "citation": "IEEE 828"
                 },
                 {
                   "id": "8.3",
-                  "title": "NO EDIT AFTER THE LOCK WITHOUT A CHANGE REQUEST",
-                  "condition": "Changes to locked contract files without a change request and a new tag = 0; 1 or more = fail. Bad example: a field fixed in place the day after the lock",
+                  "title": "EVERY CHANGE AFTER THE LOCK HAS A CHANGE REQUEST AND A NEW TAG",
+                  "condition": "Every change to a locked contract file links a change request and gets a new tag; the diff against the baseline in the pipeline fails when either one is missing",
                   "citation": "EIA-649C"
                 },
                 {
                   "id": "8.4",
-                  "title": "NO UNTRACED OPERATION",
-                  "condition": "Operations or messages with no requirement behind them = 0; 1 or more = fail. Bad example: an operation in the baseline that no requirement asks for",
+                  "title": "EVERY OPERATION AND MESSAGE TRACES TO A REQUIREMENT",
+                  "condition": "Every operation and message names a requirement ID; the trace check fails on one without it",
                   "citation": "ISO/IEC/IEEE 29148"
                 },
                 {
                   "id": "8.5",
-                  "title": "NO CONSUMER ON AN OLD BASELINE WITHOUT NOTICE",
-                  "condition": "Consumer teams building against an older baseline without having been told = 0; 1 or more = fail. Bad example: the app team builds on the baseline before the last change",
+                  "title": "EVERY CONSUMER TEAM IS TOLD OF EACH NEW BASELINE",
+                  "condition": "Every new baseline is announced to each consumer team; the notice record lists each team and date",
                   "citation": "Consumer-driven contracts (Fowler)"
                 },
                 {
                   "id": "8.6",
-                  "title": "NO LOCK WITHOUT A CHANGE PATH",
-                  "condition": "Locks without a written change request path = 0; 1 or more = fail. Bad example: teams work around the contract because nobody can change it",
+                  "title": "THE LOCK HAS A WRITTEN CHANGE PATH",
+                  "condition": "The lock record names the change request path, its approvers and its steps",
                   "citation": "ITIL 4 Change Enablement"
                 },
                 {
                   "id": "8.7",
-                  "title": "NO DIRECT PUSH TO CONTRACT FILES",
-                  "condition": "Contract changes that reached the main branch without a pull request = 0; 1 or more = fail. Bad example: a contract file changed by a direct push",
+                  "title": "CONTRACT FILES CHANGE ONLY THROUGH PULL REQUESTS",
+                  "condition": "Every change to a contract file reaches the main branch through a pull request; branch protection is on for the contract files",
                   "citation": "GitHub protected branches"
                 },
                 {
                   "id": "8.8",
-                  "title": "NO REMOTE REFERENCE THAT CAN CHANGE",
-                  "condition": "Baselines that point to remote files instead of a bundled copy = 0; 1 or more = fail. Bad example: the baseline links to a schema on a server that changed later",
+                  "title": "THE BASELINE BUNDLES EVERY REFERENCED FILE",
+                  "condition": "Every file the baseline references is bundled into it (Example: Redocly bundle); the baseline resolves with the network off",
                   "citation": "Redocly bundle"
                 },
                 {
                   "id": "8.9",
-                  "title": "NO HAND-EDITED GENERATED CODE",
-                  "condition": "Generated clients or server types edited by hand = 0; 1 or more = fail. Bad example: a generated client patched by hand and lost on the next generation",
+                  "title": "GENERATED CODE MATCHES A FRESH GENERATION",
+                  "condition": "Every generated client and server type matches a fresh generation from the baseline; the pipeline regenerates and compares",
                   "citation": "OpenAPI Generator docs"
                 },
                 {
                   "id": "8.10",
-                  "title": "NO HIDDEN RISK",
-                  "condition": "Known gaps or risks missing from the lock record = 0; 1 or more = fail. Bad example: builders find a known gap after the lock",
+                  "title": "EVERY KNOWN GAP AND RISK IS IN THE LOCK RECORD",
+                  "condition": "Every known gap and risk is listed in the lock record with its owner",
                   "citation": "ISO 31000"
                 }
               ]
@@ -7613,7 +7625,7 @@
                 {
                   "id": "9.1",
                   "title": "ALL GROUPS TICKED",
-                  "condition": "Groups 1–8 ticked; no unchecked item remains, and every checkpoint of the bad-locks group is counted 0",
+                  "condition": "Groups 1–8 ticked; no unchecked item remains, and every safeguard holds",
                   "citation": "IEEE 1028"
                 },
                 {
