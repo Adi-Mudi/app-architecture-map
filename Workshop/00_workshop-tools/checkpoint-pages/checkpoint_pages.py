@@ -8,6 +8,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 WS = os.path.join(ROOT, "Workshop")
 DATA = os.path.join(WS, "00_checkpoints")
 CONVERTED = (
+    "03_agents/04_permissions-sandbox",
     "03_agents/03_rule-files",
     "03_agents/02_tool-selection",
     "03_agents/01_overview",
