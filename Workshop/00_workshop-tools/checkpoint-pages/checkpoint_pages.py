@@ -22,6 +22,7 @@ CARD_STYLE_RX = re.compile(r"^margin-bottom:\.6rem;border:2px solid (#[0-9A-Fa-f
 PILL_RX = re.compile(r'^<div class="pill" style="background:([^;"]*);color:#fff;">(.*)</div>$')
 UL = '<ul class="check-list" style="margin-top:.75rem;">'
 LI_RX = re.compile(r'^<li><div class="check-icon"></div><div class="check-label"><strong>(\d+\.\d+) &middot; (.*?)</strong><div class="sub">(.*)</div></div></li>$')
+NUMBERED_RX = re.compile(r"<strong>\d+\.\d+ (?:&middot;|·) ")
 ENTITY_RX = re.compile(r"&(#\d+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]*);")
 
 
@@ -249,20 +250,36 @@ def extract(scope):
 
 
 def schema_check():
-    try:
-        import jsonschema
-    except ImportError:
-        return []
+    import jsonschema
     sc = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checkpoint-page.schema.json"), encoding="utf-8"))
     v = jsonschema.Draft202012Validator(sc)
     out = []
     for d, _, fs in os.walk(DATA):
         for f in sorted(fs):
-            if f.endswith(".json"):
-                p = os.path.join(d, f)
-                for e in v.iter_errors(json.load(open(p, encoding="utf-8"))):
-                    out.append(f"{os.path.relpath(p, ROOT)}: {e.message[:160]}")
+            p = os.path.join(d, f)
+            rel = os.path.relpath(p, ROOT)
+            if not f.endswith(".json"):
+                out.append(f"{rel}: only page JSON files belong here")
+                continue
+            doc = json.load(open(p, encoding="utf-8"))
+            for e in v.iter_errors(doc):
+                out.append(f"{rel}: {e.message[:160]}")
+            page = os.path.relpath(p, DATA)[:-5].replace(os.sep, "/") + ".html"
+            if doc.get("page") != page:
+                out.append(f"{rel}: page field is {doc.get('page')!r}, its path says {page!r}")
+            if not os.path.exists(os.path.join(WS, page)):
+                out.append(f"{rel}: no page {page}")
     return out
+
+
+def marker_problems(p, lines):
+    st = [l.strip() for l in lines]
+    rel = os.path.relpath(p, ROOT)
+    if st.count(START) != 1 or st.count(END) != 1 or st.index(START) > st.index(END):
+        return [f"{rel}: needs exactly 1 {START} before 1 {END}"]
+    s, e = st.index(START), st.index(END)
+    outside = [i + 1 for i, l in enumerate(st) if (i < s or i > e) and (NUMBERED_RX.search(l) or 'class="level-box"' in l)]
+    return [f"{rel}: checkpoint or level outside the markers, line {outside[0]}"] if outside else []
 
 
 def build(scope, check_only=False):
@@ -274,14 +291,18 @@ def build(scope, check_only=False):
         return 1
     for p in page_paths(scope):
         dp = data_path(p)
+        lines = open(p, encoding="utf-8").read().split("\n")
+        has_marks = any(l.strip() in (START, END) for l in lines)
         if not os.path.exists(dp):
+            if has_marks:
+                bad.append(os.path.relpath(p, ROOT) + " has checkpoints markers but no JSON")
             continue
         d = json.load(open(dp, encoding="utf-8"))
-        lines = open(p, encoding="utf-8").read().split("\n")
-        b = region_bounds(lines)
-        if not b or not b[2]:
-            bad.append(os.path.relpath(p, ROOT) + " has no checkpoints markers")
+        mp = marker_problems(p, lines)
+        if mp:
+            bad.extend(mp)
             continue
+        b = region_bounds(lines)
         s, e, _ = b
         new = render(d["levels"])
         if lines[s:e] != new:
