@@ -1,0 +1,534 @@
+{
+ "page": "05_design/05_database/09_operations-and-resilience.html",
+ "layout": "flat",
+ "items": [
+  {
+   "html": [
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">1 · Entry — what must be signed before Operations & Resilience starts</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "1.1",
+     "title": "GOVERNANCE PASS 1 LOCKED",
+     "condition": "The Governance & Security pass 1 lock is signed before pass 1 starts, so retention, residency and classification shape topology and backup targets",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.2",
+     "title": "RELIABILITY TARGETS AT HAND",
+     "condition": "The non-functional requirements version holding availability, RPO and RTO targets is named in design/db/operations/; targets without a source = 0",
+     "citation": "ISO/IEC 25010:2023 reliability · ISO 22301 §8.2"
+    },
+    {
+     "id": "1.3",
+     "title": "GOVERNANCE GATE SIGNED BEFORE PASS 2",
+     "condition": "Mechanisms (failover, connections, backup, maintenance) start only after the Governance & Security gate is signed",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.4",
+     "title": "HELD-BACK ITEMS FOR THIS SUBTAB PLACED",
+     "condition": "Every item on an earlier hand-over or held-back list with target Operations & Resilience is placed here or moved on with a reason; unplaced items = 0",
+     "citation": "IEEE 828-2012 configuration items"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 2 — Pass 1 — Targets & topology (availability, SLO, capacity, cost, local store)</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #4F5BD5;background:#EEF0FD;\">",
+    "<div class=\"pill\" style=\"background:#4F5BD5;color:#fff;\">2 · Targets, topology and budget</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "2.1",
+     "title": "AVAILABILITY TARGETS TAKEN FROM NFR",
+     "condition": "Uptime, RPO and RTO for the database copied from the NFR with source and version",
+     "citation": "ISO 22301 §8.2.2 · NIST SP 800-34"
+    },
+    {
+     "id": "2.2",
+     "title": "TOPOLOGY CHOSEN",
+     "condition": "Single instance, primary + standby, or managed high availability — chosen from the targets, with the reason",
+     "citation": "selected engine docs — high availability · Percona HA guidance"
+    },
+    {
+     "id": "2.3",
+     "title": "SLO + ERROR BUDGET",
+     "condition": "The database has an SLO (availability, latency) with an error budget; budget burn triggers a reliability-first response",
+     "citation": "Google SRE — SLOs, error budgets"
+    },
+    {
+     "id": "2.4",
+     "title": "CAPACITY FORECAST",
+     "condition": "Storage, connections and IO projected 12 months ahead from the Inputs growth figures and reviewed every 90 days",
+     "citation": "ITIL 4 capacity & performance management"
+    },
+    {
+     "id": "2.5",
+     "title": "COST BUDGET",
+     "condition": "Monthly database cost (compute, storage, backup, egress) tracked against a budget with a named owner",
+     "citation": "FinOps Framework"
+    },
+    {
+     "id": "2.6",
+     "title": "LOCAL STORE CHOSEN",
+     "condition": "On-device store selected for the Flutter app (Example: drift, sqflite, Isar), key-value preferences, or none — what is cached and what is owned on the device — or N/A for web-only",
+     "citation": "Android data storage guidance"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">3 · Pass 1 lock — targets and topology locked</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "3.1",
+     "title": "PASS 1 WALKTHROUGH HELD",
+     "condition": "Operations owner and developer walk the pass 1 records (availability targets, topology, SLO, capacity forecast, cost budget and local store choice in the operations record); every finding is recorded and open findings = 0",
+     "citation": "IEEE 1028-2008 walkthrough"
+    },
+    {
+     "id": "3.2",
+     "title": "PASS 1 LOCKED",
+     "condition": "A lock record in design/db/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+     "citation": "IEEE 828-2012 baselines · EIA-649C"
+    },
+    {
+     "id": "3.3",
+     "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+     "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+     "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+    },
+    {
+     "id": "3.4",
+     "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+     "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+     "citation": "IEEE 828-2012 change control"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 3 — Pass 2 — Mechanisms (failover, connections, backup, maintenance, on-device)</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;\">",
+    "<div class=\"pill\" style=\"background:#7C5CFC;color:#fff;\">4 · Topology, failover & DR</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "4.1",
+     "title": "REPLICATION MODE",
+     "condition": "Synchronous or asynchronous per standby, with the data loss each allows; streaming replication for HA",
+     "citation": "selected engine docs · Percona HA guidance"
+    },
+    {
+     "id": "4.2",
+     "title": "AUTOMATIC FAILOVER TOOL",
+     "condition": "Failover tool or managed service selected and named in an ADR; when the engine has no built-in automatic failover an external tool provides it (Example: Patroni or pg_auto_failover for PostgreSQL); fencing prevents split brain",
+     "citation": "Percona HA guidance · GitLab replication docs"
+    },
+    {
+     "id": "4.3",
+     "title": "CONNECTION ROUTING AFTER FAILOVER",
+     "condition": "The app reaches the new primary through a proxy, router or DNS; floating-VIP split-brain risk noted",
+     "citation": "Percona HA guidance"
+    },
+    {
+     "id": "4.4",
+     "title": "FAILOVER TESTED",
+     "condition": "A planned switchover and an unplanned failover run in staging with time and data loss measured — untested HA is not HA",
+     "citation": "Google SRE · Percona HA guidance"
+    },
+    {
+     "id": "4.5",
+     "title": "DR COPY IN SECOND REGION",
+     "condition": "A disaster-recovery copy runs in another zone or region, with promotion steps and a measured RTO / RPO",
+     "citation": "ISO 22301 · NIST SP 800-34 · cloud vendor DR guidance"
+    },
+    {
+     "id": "4.6",
+     "title": "HUMAN-ERROR RECOVERY",
+     "condition": "A bad DELETE or UPDATE can be undone by point-in-time recovery to a chosen time or a delayed replica; the method and its time window are written",
+     "citation": "selected engine docs — point-in-time recovery, delayed replica"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">5 · Connections, capacity & cost</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "5.1",
+     "title": "CONNECTION POOL",
+     "condition": "Pooler (e.g. PgBouncer) or app pool with mode and size written; total connections stay below max_connections with headroom",
+     "citation": "Crunchy Data production checklist · selected pooler docs"
+    },
+    {
+     "id": "5.2",
+     "title": "TIMEOUT DEFAULTS PER ROLE",
+     "condition": "statement_timeout, idle_in_transaction_session_timeout and lock_timeout set per role",
+     "citation": "selected engine docs · Crunchy Data production checklist"
+    },
+    {
+     "id": "5.3",
+     "title": "READ REPLICAS FOR REPORTS",
+     "condition": "Heavy reporting runs off the primary; maximum replica lag stated",
+     "citation": "DAMA-DMBOK2 data storage & operations"
+    },
+    {
+     "id": "5.4",
+     "title": "CAPACITY ALERTS",
+     "condition": "Disk, connections, replication lag and transaction-ID age alert before their limits",
+     "citation": "Google SRE monitoring · selected engine docs — routine maintenance"
+    },
+    {
+     "id": "5.5",
+     "title": "CONFIGURATION AS CODE",
+     "condition": "Engine parameters (memory, write-ahead log, maintenance, logging) kept in version control; changes reviewed and traceable",
+     "citation": "NIST SP 800-128 · IEEE 828"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">6 · Backup design</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "6.1",
+     "title": "BACKUP METHOD",
+     "condition": "Base backup + continuous WAL archiving for point-in-time recovery; tool named (e.g. pgBackRest or managed)",
+     "citation": "selected engine docs — continuous archiving · ISO/IEC 27001:2022 A.8.13"
+    },
+    {
+     "id": "6.2",
+     "title": "FREQUENCY FROM RPO",
+     "condition": "Backup and archive frequency derived from the RPO, not picked freely",
+     "citation": "ISO 22301 · NIST SP 800-34"
+    },
+    {
+     "id": "6.3",
+     "title": "3-2-1 + IMMUTABLE COPY",
+     "condition": "Three copies, two media, one offsite — with one immutable copy against ransomware",
+     "citation": "ISO/IEC 27001:2022 A.8.13 · 3-2-1 rule — community"
+    },
+    {
+     "id": "6.4",
+     "title": "RESTORE RUNBOOK + DRILL SCHEDULE",
+     "condition": "Restore steps written; a drill runs every 90 days and records the measured RTO",
+     "citation": "ISO 22301 §8.5 exercising · NIST SP 800-34"
+    },
+    {
+     "id": "6.5",
+     "title": "BACKUP MONITORING",
+     "condition": "A failed backup or missing WAL segment alerts the owner the same day",
+     "citation": "ISO/IEC 27001:2022 A.8.13"
+    },
+    {
+     "id": "6.6",
+     "title": "DATA CHECKSUMS ON",
+     "condition": "The cluster runs with data checksums so silent page corruption is detected",
+     "citation": "selected engine docs — data checksums"
+    },
+    {
+     "id": "6.7",
+     "title": "EVERY BACKUP VERIFIED",
+     "condition": "Each backup is verified by the tool (e.g. pg_verifybackup, pgBackRest verify) and an automated test restore runs every 7 days",
+     "citation": "selected engine docs — backup verification"
+    },
+    {
+     "id": "6.8",
+     "title": "BACKUP RETENTION + KEY ESCROW",
+     "condition": "Backup retention matches the erasure window in Governance; the key needed to decrypt backups is held apart and tested in each drill",
+     "citation": "ISO/IEC 27001:2022 A.8.13 · NIST SP 800-57"
+    },
+    {
+     "id": "6.9",
+     "title": "LOGICAL EXPORT",
+     "condition": "A logical dump runs every 24 hours and is kept for single-table recovery and version-independent restore (Example: pg_dump, mysqldump)",
+     "citation": "selected engine docs — SQL dump"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;\">",
+    "<div class=\"pill\" style=\"background:#BF6C0D;color:#fff;\">7 · Maintenance & observability</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "7.1",
+     "title": "VACUUM + ANALYZE POLICY",
+     "condition": "Maintenance settings tuned for every table of ≥ 10 million rows; planner statistics refreshed after every bulk load of ≥ 10% of a table (Example: autovacuum / ANALYZE on PostgreSQL)",
+     "citation": "selected engine docs — routine maintenance"
+    },
+    {
+     "id": "7.2",
+     "title": "BLOAT + INDEX HEALTH",
+     "condition": "Table bloat and unused or invalid indexes reviewed every 30 days",
+     "citation": "selected engine docs · engine community practice"
+    },
+    {
+     "id": "7.3",
+     "title": "SLOW QUERY LOGGING",
+     "condition": "Slow-query logging at ≥ 100 ms, per-query statistics and plan logging switched on (Example: log_min_duration_statement, pg_stat_statements, auto_explain on PostgreSQL)",
+     "citation": "Crunchy Data production checklist · CIS Benchmark for the selected engine §3"
+    },
+    {
+     "id": "7.4",
+     "title": "DATABASE GOLDEN SIGNALS",
+     "condition": "Latency, traffic, errors and saturation (connections, CPU, IO) on one dashboard",
+     "citation": "Google SRE four golden signals"
+    },
+    {
+     "id": "7.5",
+     "title": "ENGINE VERSION + PATCH POLICY",
+     "condition": "Supported major version, minor patches applied within a set number of days, end-of-life date tracked",
+     "citation": "selected engine versioning policy · CIS Benchmark for the selected engine"
+    },
+    {
+     "id": "7.6",
+     "title": "DATABASE RUNBOOKS",
+     "condition": "Disk full, replica lag, lock pile-up and failover each have a runbook",
+     "citation": "Google SRE · ITIL 4 incident management"
+    },
+    {
+     "id": "7.7",
+     "title": "MAJOR UPGRADE PLAN",
+     "condition": "Method (Example: pg_upgrade, logical replication or managed upgrade), extension compatibility, rehearsal on a copy and a rollback point written before the end-of-life date",
+     "citation": "Percona upgrade checklist · selected engine docs — upgrading"
+    },
+    {
+     "id": "7.8",
+     "title": "LOCK + LONG-TRANSACTION WATCH",
+     "condition": "Blocked sessions and transactions older than a threshold alert the owner",
+     "citation": "selected engine docs — activity and lock views"
+    },
+    {
+     "id": "7.9",
+     "title": "QUERY REGRESSION WATCH",
+     "condition": "After each release the engine’s per-query statistics are compared with the Physical performance baseline (Example: pg_stat_statements); a query ≥ 20% slower at p95 opens an issue",
+     "citation": "selected engine docs — query statistics"
+    },
+    {
+     "id": "7.10",
+     "title": "ON-CALL + POSTMORTEM",
+     "condition": "A named on-call owner and escalation path exist for the database; every major incident gets a blameless postmortem with actions",
+     "citation": "Google SRE · ITIL 4 incident management"
+    },
+    {
+     "id": "7.11",
+     "title": "GAME DAYS SCHEDULED",
+     "condition": "Failover, restore and zone-outage game days are on the calendar and their findings tracked",
+     "citation": "Google SRE — disaster testing · GitLab game days — community"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;\">",
+    "<div class=\"pill\" style=\"background:#BF2D6E;color:#fff;\">8 · Local database</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "8.1",
+     "title": "ON-DEVICE SCHEMA EXPORTED",
+     "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git",
+     "citation": "Android offline-first guidance"
+    },
+    {
+     "id": "8.2",
+     "title": "ON-DEVICE MIGRATIONS DEFINED",
+     "condition": "Every version step of the on-device store has a migration step (Example: drift MigrationStrategy, Room Migration); no destructive fallback in release builds",
+     "citation": "Android Room migration guide"
+    },
+    {
+     "id": "8.3",
+     "title": "ON-DEVICE MIGRATIONS TESTED",
+     "condition": "A migration test (Example: drift schema verifier, Room MigrationTestHelper) runs each path and checks both schema and data",
+     "citation": "Android Room testing"
+    },
+    {
+     "id": "8.4",
+     "title": "LOCAL DATA PROTECTION",
+     "condition": "Sensitive data kept off the device or encrypted, and excluded from device backup where needed",
+     "citation": "Android security guidance · OWASP MASVS-STORAGE"
+    },
+    {
+     "id": "8.5",
+     "title": "SYNC + CONFLICT RULE",
+     "condition": "How local and server data sync, which side wins, and how deletes reach the device",
+     "citation": "Android offline-first guidance"
+    },
+    {
+     "id": "8.6",
+     "title": "LOCAL DATA BOUNDED",
+     "condition": "The on-device cache has a size limit and an eviction rule; old data is cleared",
+     "citation": "Android data storage guidance"
+    },
+    {
+     "id": "8.7",
+     "title": "OFF-MAIN-THREAD ACCESS",
+     "condition": "All on-device queries run off the UI thread (Example: drift background isolate, Room with coroutines); main-thread queries are not allowed in release builds",
+     "citation": "Android offline-first guidance"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 4 — Common errors</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">9 · Common errors — what goes wrong in Operations & Resilience</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "9.1",
+     "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+     "condition": "A pass 2 (detail) item on this subtab is dated before its signed pass 1 lock record in design/db/locks/, or a pass 1 decision changed after the lock without a change request; occurrences = 0",
+     "citation": "IEEE 828-2012 baselines · Stage-Gate"
+    },
+    {
+     "id": "9.2",
+     "title": "TARGETS COPIED, NOT DERIVED",
+     "condition": "An availability, RPO or RTO target is set without its NFR source or business-impact figure; unsourced targets = 0",
+     "citation": "ISO 22301 §8.2 business impact analysis"
+    },
+    {
+     "id": "9.3",
+     "title": "BACKUPS IN THE SAME FAILURE DOMAIN",
+     "condition": "Every backup copy sits in the same account, region or storage as the database; designs without 1 isolated copy = 0",
+     "citation": "ISO/IEC 27001:2022 A.8.13 · NIST SP 800-34"
+    },
+    {
+     "id": "9.4",
+     "title": "ON-DEVICE STORE LEFT OUT OF RECOVERY",
+     "condition": "The on-device database has no recovery path for app reinstall, failed upgrade or corruption; occurrences = 0",
+     "citation": "Android Room migration docs · OWASP MASVS v2.1 MASVS-STORAGE"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 5 — Output & gate</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A7F7F;background:#E6F4F4;\">",
+    "<div class=\"pill\" style=\"background:#1A7F7F;color:#fff;\">10 · Output & gate</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "10.1",
+     "title": "OPERATIONS RECORD IN REPO",
+     "condition": "Topology, pool, timeouts, backup, maintenance, runbooks and readiness checklist documented in <code>design/db/operations/</code> (topology · backup-and-restore · runbooks · readiness-checklist)",
+     "citation": "DAMA-DMBOK2 data storage & operations"
+    },
+    {
+     "id": "10.2",
+     "title": "DBA / OPS REVIEW",
+     "condition": "Reviewer name, role and date; defects re-checked",
+     "citation": "IEEE 1028"
+    },
+    {
+     "id": "10.3",
+     "title": "PRODUCTION READINESS REVIEW",
+     "condition": "A production-readiness checklist (HA, backups, monitoring, runbooks, capacity, security) is signed before go-live",
+     "citation": "Google SRE production readiness review · Crunchy Data production checklist"
+    },
+    {
+     "id": "10.4",
+     "title": "INDEPENDENT REVIEWERS, ONE BRIEF",
+     "condition": "At least 2 reviewers who did not write the Operations & Resilience records each receive the same written brief (scope, files, version, questions to answer) and review separately; their findings are merged into 1 list and 1 fix round is run before the gate; reviews with fewer than 2 independent reviewers = 0",
+     "citation": "IEEE 1028-2008 technical review · ISO/IEC 20246:2017"
+    },
+    {
+     "id": "10.5",
+     "title": "EVERY FINDING DISPOSITIONED",
+     "condition": "Each review finding on the Operations & Resilience records is marked fixed, rejected with a written reason, or deferred with its target subtab; findings without a disposition = 0, and fixes are re-checked once before the gate",
+     "citation": "IEEE 1028-2008 review outputs · IEEE 828-2012"
+    },
+    {
+     "id": "10.6",
+     "title": "RULINGS SWEPT THROUGH EVERY RECORD",
+     "condition": "After each decision or ruling, the Operations & Resilience records are searched for older text that contradicts it; contradictions found at the gate = 0",
+     "citation": "ISO/IEC/IEEE 42010:2022 consistency · IEEE 828-2012 change impact"
+    },
+    {
+     "id": "10.7",
+     "title": "UPSTREAM CHANGES BY CHANGE REQUEST",
+     "condition": "A Operations & Resilience finding that changes the Physical model or a Governance & Security record is raised as a change request: the upstream record gets a new version and its gate is re-ticked before Operations & Resilience work continues; silent upstream edits = 0",
+     "citation": "IEEE 828-2012 change control · Stage-Gate"
+    },
+    {
+     "id": "10.8",
+     "title": "HAND-OVER LIST FOR LATER SUBTABS",
+     "condition": "Items decided in Operations & Resilience but built or proved later (Migrations, Verification) are listed in design/db/operations/ with their target subtab; items dropped without a target = 0",
+     "citation": "IEEE 828-2012 configuration items"
+    },
+    {
+     "id": "10.9",
+     "title": "GATE",
+     "condition": "Groups 1–10 ticked → open <strong>Migrations</strong>. Last ID in this subtab",
+     "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>"
+   ]
+  }
+ ]
+}
