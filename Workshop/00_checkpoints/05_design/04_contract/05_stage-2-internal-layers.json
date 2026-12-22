@@ -1,0 +1,709 @@
+{
+ "page": "05_design/04_contract/05_stage-2-internal-layers.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ct2-lvl1",
+   "title": "Level 1 — Pass 1 — Layer map: pattern, layers and boundary rules",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Fix the layers and the call rules between them first. Lock them before writing each layer's contract.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Outline decisions — chosen before the outline is drawn",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "LAYER PATTERN",
+        "condition": "<strong>You must select one — there is no skip.</strong> Default if you accept it: Controller-Service-Repository (CSR). Options: CSR (default) / Hexagonal (ports-adapters) / MVC. Selection parameters: framework default, team familiarity, testability need, existing codebase convention, domain complexity",
+        "citation": "Fowler PoEAA · Cockburn Hexagonal Architecture"
+       },
+       {
+        "id": "1.2",
+        "title": "FRAMEWORK",
+        "condition": "The stack this pattern runs on (e.g. FastAPI, Express, Spring). Framework default wins unless a selection parameter overrides it",
+        "citation": "ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "1.3",
+        "title": "LAYERS IN SCOPE",
+        "condition": "Controller + Service + Repository all ON; a CRUD operation with no business rule beyond validation still passes through its service as a listed forwarding method on the CRUD exception list, never from controller to repository",
+        "citation": "Fowler PoEAA Service Layer"
+       },
+       {
+        "id": "1.4",
+        "title": "BOUNDARY GUARD",
+        "condition": "One architecture rule checker enforces no skip-layer and is named with its CI job (Example: import-linter, dependency-cruiser, ESLint boundaries, ArchUnit)",
+        "citation": "fitness functions · architecture rule checker"
+       },
+       {
+        "id": "1.5",
+        "title": "WORKER RULE",
+        "condition": "Background workers follow the same three layers (default) or a separate path — pick one, record it",
+        "citation": "Fowler PoEAA · OWASP ASVS 5.0"
+       },
+       {
+        "id": "1.6",
+        "title": "PORTS AS INTERFACES",
+        "condition": "Repository and external-service ports declared as abstract types / protocols",
+        "citation": "Cockburn Hexagonal Architecture"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Layer map — which layer may call which",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "DOWNWARD ONLY",
+        "condition": "Dependency direction is down only: Controller → Service → Repository → DB",
+        "citation": "Fowler PoEAA layering"
+       },
+       {
+        "id": "2.2",
+        "title": "NO SKIP-LAYER",
+        "condition": "No skip-layer call exists (Controller never calls Repository directly)",
+        "citation": "Fowler PoEAA layering"
+       },
+       {
+        "id": "2.3",
+        "title": "NO UPWARD IMPORTS",
+        "condition": "Lower layers never import upper layers; services depend on repository interfaces, not concrete classes",
+        "citation": "Dependency Inversion Principle · fitness functions"
+       },
+       {
+        "id": "2.4",
+        "title": "SHARED OBJECTS MINIMAL",
+        "condition": "Shared DTO/objects between layers are listed; each carries only fields both layers read",
+        "citation": "Fowler Data Transfer Object"
+       },
+       {
+        "id": "2.5",
+        "title": "ONE DOCUMENT FOR THE LAYER RULES",
+        "condition": "One file for the whole app holds the layer rules; the types of a feature (DTO and repository contract) are code files in its back end feature folder, added just before that feature builds; layer rules repeated in a feature folder = 0",
+        "citation": "ISO/IEC/IEEE 12207"
+       },
+       {
+        "id": "2.6",
+        "title": "NO CIRCULAR IMPORTS",
+        "condition": "No import cycles between modules or layers",
+        "citation": "fitness functions · architecture rule checker"
+       },
+       {
+        "id": "2.7",
+        "title": "DOMAIN FREE OF FRAMEWORK",
+        "condition": "Service / domain code imports no web framework and no ORM",
+        "citation": "Cockburn Hexagonal Architecture · Clean Architecture"
+       },
+       {
+        "id": "2.8",
+        "title": "ALL DOORS THROUGH SERVICES",
+        "condition": "HTTP, workers, CLI and scheduled jobs call services — never repositories",
+        "citation": "OWASP ASVS 5.0 · Fowler Service Layer"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Pass 1 lock — layer map reviewed and locked",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Back-end lead and architecture reviewer walk the pass 1 records (layer pattern, layers in scope and the boundary rules in the layers document); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "3.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in contracts/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "3.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+       },
+       {
+        "id": "3.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ct2-lvl2",
+   "title": "Level 2 — Pass 2 — Detail decisions; controller, service & repository",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Write the layer-rules document from the locked pass 1 and the detail decisions, then tick each line.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Detail decisions — chosen after the outline is locked",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "DTO POLICY",
+        "condition": "Separate DTO at the controller boundary (default) or domain objects passed as-is — pick one, record it",
+        "citation": "Fowler Data Transfer Object"
+       },
+       {
+        "id": "4.2",
+        "title": "TEST SPLIT",
+        "condition": "Unit (service, mocked repo) + integration (repo, real DB) + controller tests — all three named as required",
+        "citation": "Test Pyramid (Fowler) · ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "4.3",
+        "title": "ERROR TRANSLATION RULE",
+        "condition": "Repository turns driver errors into persistence errors; service raises domain exceptions; one handler at the edge maps them to RFC 9457 problems",
+        "citation": "Fowler PoEAA · RFC 9457"
+       },
+       {
+        "id": "4.4",
+        "title": "VALIDATION SPLIT",
+        "condition": "Shape and syntax checked at the controller (schema); business rules in the service; integrity constraints in the database",
+        "citation": "OWASP Input Validation Cheat Sheet"
+       },
+       {
+        "id": "4.5",
+        "title": "TRANSACTION OWNER",
+        "condition": "The service owns the unit of work; repositories never commit",
+        "citation": "Fowler Unit of Work"
+       },
+       {
+        "id": "4.6",
+        "title": "AUTHORIZATION LOCATION",
+        "condition": "Object-level checks live in the service so every door (HTTP, worker, CLI) is covered",
+        "citation": "OWASP API1:2023 · OWASP ASVS 5.0"
+       },
+       {
+        "id": "4.7",
+        "title": "DEPENDENCY INJECTION",
+        "condition": "Dependencies wired in one composition root; layers receive interfaces, not concrete classes",
+        "citation": "Fowler Inversion of Control · Dependency Inversion Principle"
+       },
+       {
+        "id": "4.8",
+        "title": "TYPE CHECKING",
+        "condition": "Static type checker runs in strict mode on every layer signature with 0 errors (Example: Dart analyzer, the selected back-end type checker)",
+        "citation": "ISO/IEC 5055"
+       },
+       {
+        "id": "4.9",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Internal API type: ___” (Example: Controller–Service–Repository on the selected framework, DTO at boundary, architecture rule checker guard, RFC 9457 at edge)",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Controller",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "CONTROLLER JOB ONLY",
+        "condition": "Controller only: extract request, validate input, delegate to service, build response",
+        "citation": "Fowler PoEAA · Clean Architecture"
+       },
+       {
+        "id": "5.2",
+        "title": "NO BUSINESS RULES",
+        "condition": "No business rule (if-conditions on domain state) inside any controller",
+        "citation": "Fowler PoEAA"
+       },
+       {
+        "id": "5.3",
+        "title": "NO DATABASE ACCESS",
+        "condition": "No SQL, ORM query or database call inside any controller",
+        "citation": "Fowler PoEAA layering"
+       },
+       {
+        "id": "5.4",
+        "title": "NO SIDE EFFECTS",
+        "condition": "No email, SMS, push or file-write side effects inside any controller",
+        "citation": "Fowler PoEAA"
+       },
+       {
+        "id": "5.5",
+        "title": "VALIDATED AT THE DOOR",
+        "condition": "Input validation happens at the controller boundary, before the service runs",
+        "citation": "OWASP Input Validation Cheat Sheet"
+       },
+       {
+        "id": "5.6",
+        "title": "NO HTTP OBJECTS DOWNWARD",
+        "condition": "No HTTP-specific objects (request/response) leak into the service layer",
+        "citation": "Clean Architecture dependency rule"
+       },
+       {
+        "id": "5.7",
+        "title": "ONE SERVICE CALL",
+        "condition": "Every controller method maps to exactly one service call",
+        "citation": "Fowler Service Layer"
+       },
+       {
+        "id": "5.8",
+        "title": "ERROR MAPPING DOCUMENTED",
+        "condition": "Exception to stable error-code mapping documented (domain exception to response code + shape)",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "5.9",
+        "title": "ONE GLOBAL ERROR HANDLER",
+        "condition": "Domain exceptions mapped in one place; unknown errors become a 500 problem with no internals",
+        "citation": "RFC 9457 · OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "5.10",
+        "title": "DTO MAPPING AT THE EDGE",
+        "condition": "Request DTO → service input and domain result → response DTO mapped in the controller layer only",
+        "citation": "Fowler Data Transfer Object"
+       },
+       {
+        "id": "5.11",
+        "title": "CALLER PASSED AS VALUE",
+        "condition": "The authenticated caller is passed to the service as a plain value, not the request object",
+        "citation": "OWASP ASVS 5.0"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Service",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "RULES LIVE HERE",
+        "condition": "Service holds the business rules — rules live nowhere else",
+        "citation": "Fowler Service Layer"
+       },
+       {
+        "id": "6.2",
+        "title": "NO HTTP IMPORTS",
+        "condition": "No HTTP import or request/response type inside any service module",
+        "citation": "Clean Architecture dependency rule"
+       },
+       {
+        "id": "6.3",
+        "title": "NO SQL",
+        "condition": "No SQL string or query builder call inside any service module",
+        "citation": "Fowler Repository"
+       },
+       {
+        "id": "6.4",
+        "title": "UNIT-TESTABLE",
+        "condition": "Service is unit-testable with the repository mocked — no server, no database",
+        "citation": "Test Pyramid (Fowler)"
+       },
+       {
+        "id": "6.5",
+        "title": "ONE RESPONSIBILITY",
+        "condition": "Each service has one clear responsibility (one domain area)",
+        "citation": "SOLID single responsibility"
+       },
+       {
+        "id": "6.6",
+        "title": "NO HTTP FORMATTING",
+        "condition": "Service does not format HTTP status codes or API response envelopes",
+        "citation": "Clean Architecture"
+       },
+       {
+        "id": "6.7",
+        "title": "TRANSACTIONS COORDINATED",
+        "condition": "Transactions that span multiple repository calls are coordinated in the service",
+        "citation": "Fowler Unit of Work"
+       },
+       {
+        "id": "6.8",
+        "title": "METHOD CONTRACT WRITTEN",
+        "condition": "Each public service method lists inputs, output, errors raised, transaction, side effects and auth rule",
+        "citation": "Design by Contract (Meyer) · IEEE 1016"
+       },
+       {
+        "id": "6.9",
+        "title": "DOMAIN EXCEPTIONS CATALOG",
+        "condition": "Named exceptions (NotFound, Conflict, Forbidden, ValidationFailed, RuleViolated) each mapped to one problem type",
+        "citation": "RFC 9457 · Fowler PoEAA"
+       },
+       {
+        "id": "6.10",
+        "title": "NOT-FOUND RULE",
+        "condition": "get… raises NotFound; find… returns empty — one rule for the whole code base",
+        "citation": "Fowler Special Case"
+       },
+       {
+        "id": "6.11",
+        "title": "NO CROSS-DOMAIN REPOSITORY",
+        "condition": "A service calls another service, never another domain's repository",
+        "citation": "DDD aggregates (Evans)"
+       },
+       {
+        "id": "6.12",
+        "title": "SIDE EFFECTS AFTER COMMIT",
+        "condition": "Emails, events and pushes fire after commit or through an outbox — never before",
+        "citation": "microservices.io Transactional Outbox"
+       },
+       {
+        "id": "6.13",
+        "title": "CLOCK AND IDS INJECTED",
+        "condition": "Time and ID generators injected so results are repeatable in tests",
+        "citation": "xUnit Test Patterns (Meszaros)"
+       },
+       {
+        "id": "6.14",
+        "title": "IDEMPOTENT COMMANDS",
+        "condition": "A retried command with the same key does not repeat its effect",
+        "citation": "IETF Idempotency-Key draft"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Repository",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ONLY DATABASE DOOR",
+        "condition": "Repository is the only module that talks to the database",
+        "citation": "Fowler Repository"
+       },
+       {
+        "id": "7.2",
+        "title": "NO HTTP KNOWLEDGE",
+        "condition": "No HTTP knowledge inside any repository",
+        "citation": "Clean Architecture"
+       },
+       {
+        "id": "7.3",
+        "title": "RETURNS DOMAIN OBJECTS",
+        "condition": "Repository returns domain objects, not raw transport or ORM dump objects",
+        "citation": "Fowler Repository · Data Mapper"
+       },
+       {
+        "id": "7.4",
+        "title": "NO BUSINESS RULES",
+        "condition": "No business rules inside repository methods — only data access",
+        "citation": "Fowler Repository"
+       },
+       {
+        "id": "7.5",
+        "title": "TABLES LISTED",
+        "condition": "All tables/collections used are listed with their migrations",
+        "citation": "IEEE 828"
+       },
+       {
+        "id": "7.6",
+        "title": "NAMED BY INTENT",
+        "condition": "Query methods are named by what they fetch, not by SQL verbs",
+        "citation": "DDD ubiquitous language"
+       },
+       {
+        "id": "7.7",
+        "title": "NO SECOND DATA PATH",
+        "condition": "No second data path to the database exists outside repositories (workers included)",
+        "citation": "Fowler Repository · OWASP ASVS 5.0"
+       },
+       {
+        "id": "7.8",
+        "title": "INTERFACE PER REPOSITORY",
+        "condition": "The service depends on the repository interface; the implementation lives in infrastructure",
+        "citation": "Dependency Inversion Principle"
+       },
+       {
+        "id": "7.9",
+        "title": "DRIVER ERRORS TRANSLATED",
+        "condition": "Unique violation → Conflict, foreign-key violation → ValidationFailed, timeout → Unavailable — raw driver errors never escape",
+        "citation": "Fowler PoEAA · selected framework docs"
+       },
+       {
+        "id": "7.10",
+        "title": "NO COMMIT INSIDE",
+        "condition": "Repository never commits or opens its own transaction",
+        "citation": "Fowler Unit of Work"
+       },
+       {
+        "id": "7.11",
+        "title": "BOUNDED QUERIES",
+        "condition": "List methods take a limit / cursor with a maximum — no unbounded fetch-all",
+        "citation": "OWASP API4:2023 · Use The Index, Luke"
+       },
+       {
+        "id": "7.12",
+        "title": "FULLY LOADED RESULTS",
+        "condition": "Returned objects need no open session — no lazy loading after return",
+        "citation": "Fowler Lazy Load · selected data-access library docs"
+       },
+       {
+        "id": "7.13",
+        "title": "OWNER / TENANT FILTER",
+        "condition": "Every query on owned data is scoped by owner or tenant",
+        "citation": "OWASP API1:2023 · AWS SaaS Lens"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ct2-lvl3",
+   "title": "Level 3 — Pass 2 — Enforcement & tests",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "The guard and the tests are the contract's enforcement.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Boundaries — enforcement and cross-cutting rules",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "GUARD JOB NAMED",
+        "condition": "Boundary guard tool from decision 1.4 is named with the CI job that will run it",
+        "citation": "fitness functions · architecture rule checker"
+       },
+       {
+        "id": "8.2",
+        "title": "GUARD FAILS THE BUILD",
+        "condition": "The guard fails the build on any skip-layer violation",
+        "citation": "Fitness functions (Building Evolutionary Architectures)"
+       },
+       {
+        "id": "8.3",
+        "title": "WORKER RULE FOLLOWED",
+        "condition": "Background workers follow the worker rule chosen at decision 1.5",
+        "citation": "Fowler PoEAA"
+       },
+       {
+        "id": "8.4",
+        "title": "TRACE CONTEXT CARRIED",
+        "condition": "Trace context (W3C traceparent) is carried across Controller, Service and Repository calls without being dropped",
+        "citation": "W3C Trace Context · OpenTelemetry"
+       },
+       {
+        "id": "8.5",
+        "title": "LOGGED ONCE",
+        "condition": "Errors logged once at the edge with the trace ID — not at every layer",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "8.6",
+        "title": "ASYNC END TO END",
+        "condition": "Async handlers call async code all the way down; no blocking database calls inside them",
+        "citation": "selected language and framework docs"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Test plan",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "SERVICE UNIT TESTS PLANNED",
+        "condition": "Service unit tests planned with HTTP and database both mocked",
+        "citation": "Test Pyramid (Fowler)"
+       },
+       {
+        "id": "9.2",
+        "title": "CONTROLLER TESTS PLANNED",
+        "condition": "Controller tests planned to cover valid input, invalid input and error mapping",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "9.3",
+        "title": "REPOSITORY TESTS PLANNED",
+        "condition": "Repository tests planned against a real (or in-memory) database, isolated per run",
+        "citation": "ISO/IEC/IEEE 29119 · Testcontainers"
+       },
+       {
+        "id": "9.4",
+        "title": "GUARD ON EVERY BRANCH",
+        "condition": "Boundary guard job defined to run in CI on every branch — runs in the build phase",
+        "citation": "fitness functions · architecture rule checker"
+       },
+       {
+        "id": "9.5",
+        "title": "NO SHORTCUT TESTS",
+        "condition": "No test reaches across layers to fake a shortcut (no controller test calling the database)",
+        "citation": "xUnit Test Patterns (Meszaros)"
+       },
+       {
+        "id": "9.6",
+        "title": "COVERAGE RULE",
+        "condition": "Coverage rule set: every service method has at least one test",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "9.7",
+        "title": "ARCHITECTURE TESTS",
+        "condition": "Layer rules written as automated tests that fail CI on any violation (Example: import-linter contracts, ArchUnit rules)",
+        "citation": "fitness functions · architecture rule checker"
+       },
+       {
+        "id": "9.8",
+        "title": "ERROR MAPPING TESTS PLANNED",
+        "condition": "Planned: each domain exception produces its problem type and status code",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "9.9",
+        "title": "ROLLBACK TEST PLANNED",
+        "condition": "Planned: a failure in the middle of a service call leaves no partial write",
+        "citation": "ISO/IEC 25010 integrity"
+       },
+       {
+        "id": "9.10",
+        "title": "DTO MAPPING TESTS PLANNED",
+        "condition": "Request and response mapping tests planned both ways",
+        "citation": "xUnit Test Patterns (Meszaros)"
+       },
+       {
+        "id": "9.11",
+        "title": "TYPE CHECK CONFIGURED",
+        "condition": "Strict type-check settings chosen and set to run in CI — runs in the build phase",
+        "citation": "ISO/IEC 5055 · selected type checker docs"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ct2-lvl4",
+   "title": "Level 4 — Safeguards & freeze",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Tick each error line only after checking it is not present.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Safeguards — every rule holds",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "BUSINESS RULES AND QUERIES LIVE BELOW THE CONTROLLER",
+        "condition": "Every business rule sits in a service and every query in a repository; the architecture test fails the build when a controller imports a repository or data-access module",
+        "citation": "Fowler PoEAA"
+       },
+       {
+        "id": "10.2",
+        "title": "EVERY SERVICE METHOD ADDS A RULE OR IS A LISTED CRUD EXCEPTION",
+        "condition": "Every service method applies a rule, check or coordination step, or is on the CRUD exception list chosen in the outline decisions; the review ticks each method, and fails on a forwarding method outside the list",
+        "citation": "Fowler Anemic Domain Model"
+       },
+       {
+        "id": "10.3",
+        "title": "EVERY SERVICE OWNS ONE DOMAIN AREA",
+        "condition": "Every service owns exactly 1 domain area; the architecture test fails the build when a service imports modules of 2 domain areas",
+        "citation": "SOLID single responsibility"
+       },
+       {
+        "id": "10.4",
+        "title": "REPOSITORIES RETURN DOMAIN OBJECTS",
+        "condition": "Every repository method returns domain objects; the architecture test fails the build when a repository returns a data-access session or query type",
+        "citation": "Fowler Repository"
+       },
+       {
+        "id": "10.5",
+        "title": "EVERY CAUGHT ERROR IS HANDLED OR RAISED AGAIN",
+        "condition": "Every catch block maps, handles or raises the error again; the static-analysis rule fails the build on an empty catch block, and the error-path test forces the error of each catch block and expects a catalog error, a raised error or the handled outcome named in the method contract",
+        "citation": "OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "10.6",
+        "title": "CLIENTS RECEIVE CATALOG ERRORS ONLY",
+        "condition": "Every error response comes from the error catalog; the error-mapping test forces a driver error and expects the catalog error",
+        "citation": "OWASP API8:2023"
+       },
+       {
+        "id": "10.7",
+        "title": "TRANSACTIONS OPEN IN THE SERVICE",
+        "condition": "Every transaction is opened and committed by the service; the architecture test fails the build when a controller calls the transaction interface",
+        "citation": "Fowler Unit of Work"
+       },
+       {
+        "id": "10.8",
+        "title": "EACH SERVICE READS ITS OWN DOMAIN'S REPOSITORIES",
+        "condition": "Every service reads other domains through their services; the architecture test fails the build on a cross-domain repository import",
+        "citation": "DDD aggregates (Evans)"
+       },
+       {
+        "id": "10.9",
+        "title": "LIST QUERIES LOAD RELATIONS IN A FIXED NUMBER OF QUERIES",
+        "condition": "Every list loads its relations in the same number of queries for 1 row as for 50 rows; the repository test counts the queries for both, and fails when the counts differ",
+        "citation": "Use The Index, Luke · selected data-access library docs"
+       },
+       {
+        "id": "10.10",
+        "title": "EACH ERROR IS LOGGED ONCE",
+        "condition": "Every error is logged once, at the global error handler; the logging test raises one error and finds exactly 1 log entry",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "10.11",
+        "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+        "condition": "Every detail item is dated after the pass 1 lock, and every layer map change after the lock links a change request; the review compares the dates with the lock date, and fails on an earlier date or a change without a request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "DECISION GROUPS ALL DECIDED",
+        "condition": "Every item in groups 1 and 4 ticked and the output line recorded",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "11.2",
+        "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
+        "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "11.3",
+        "title": "SIGNED THE SAME DOCUMENT",
+        "condition": "One version approved by the back-end lead and the architecture reviewer. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
