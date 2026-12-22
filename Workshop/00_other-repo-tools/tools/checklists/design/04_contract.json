@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.576",
+  "checklistVersion": "2.5.577",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Contract"
   },
   "source": "Architecture Map · Design › Contract",
-  "checkpointCount": 1029,
+  "checkpointCount": 1030,
   "subtabs": [
     {
       "order": 1,
@@ -4187,8 +4187,8 @@
                 {
                   "id": "4.9",
                   "title": "RETRY RULE",
-                  "condition": "Retry only errors that mean “not processed” and only idempotent calls; backoff + jitter, max attempts and a retry budget",
-                  "citation": "gRPC retry guide · Google SRE Handling Overload"
+                  "condition": "Retry only errors that mean “not processed” and only idempotent calls; backoff + jitter, ≤ 3 attempts per request and a retry ratio kept below 10 % of requests per client",
+                  "citation": "gRPC retry guide · Google SRE Handling Overload, deciding to retry"
                 },
                 {
                   "id": "4.10",
@@ -4313,8 +4313,8 @@
                 {
                   "id": "6.10",
                   "title": "IDEMPOTENT WRITES",
-                  "condition": "Every write carries an idempotency key or is naturally idempotent",
-                  "citation": "IETF Idempotency-Key draft · microservices.io Idempotent Consumer"
+                  "condition": "Every write carries an idempotency key or is naturally idempotent, and each key is unique and never reused with a different request body",
+                  "citation": "IETF Idempotency-Key header field draft §2.2 · microservices.io Idempotent Consumer"
                 },
                 {
                   "id": "6.11",
@@ -4753,8 +4753,8 @@
                 {
                   "id": "2.6",
                   "title": "OUTBOUND WEBHOOK ENTRIES",
-                  "condition": "Webhooks we send: event types, subscriber registration, signing secret per subscriber, retry schedule, auto-disable after a written number of failures in a row, with a message to the subscriber, Standard Webhooks headers",
-                  "citation": "Standard Webhooks spec"
+                  "condition": "Webhooks we send: event types, subscriber registration, a cryptographically random signing secret of 24–64 bytes per subscriber, retry schedule, auto-disable after a written number of failures in a row, with a message to the subscriber, Standard Webhooks headers",
+                  "citation": "Standard Webhooks spec, signature scheme"
                 },
                 {
                   "id": "2.7",
@@ -4910,14 +4910,14 @@
                 {
                   "id": "5.1",
                   "title": "ASYNCAPI DOCUMENT COMPLETE",
-                  "condition": "Servers, channels, operations (send / receive), messages and protocol bindings described; no undocumented channel in code",
-                  "citation": "AsyncAPI 3.0"
+                  "condition": "Servers, channels, operations (send / receive), messages and protocol bindings described; every channel in code is in the document, and every channel and operation in the document is implemented",
+                  "citation": "AsyncAPI 3.0, file structure"
                 },
                 {
                   "id": "5.2",
                   "title": "MESSAGE SIZE LIMIT",
-                  "condition": "Max payload size written; data above the limit sent by reference (claim check), not inline",
-                  "citation": "Enterprise Integration Patterns Claim Check"
+                  "condition": "Max payload size written: event envelopes ≤ 64 KB and webhook payloads ≤ 20 KB; data above the limit sent by reference (claim check), not inline",
+                  "citation": "CloudEvents 1.0 size limits · Standard Webhooks spec, payload size · Enterprise Integration Patterns Claim Check"
                 },
                 {
                   "id": "5.3",
@@ -4952,8 +4952,8 @@
                 {
                   "id": "6.4",
                   "title": "FIELD DETAIL",
-                  "condition": "Every payload field has type + required flag + description — no TBD",
-                  "citation": "JSON Schema 2020-12"
+                  "condition": "Every payload field has type + required flag + description, and every field added after the first schema version is optional or has a default value — no TBD",
+                  "citation": "JSON Schema 2020-12 · Confluent Schema Registry, backward compatibility"
                 },
                 {
                   "id": "6.5",
@@ -5117,6 +5117,12 @@
                   "title": "GRACEFUL SHUTDOWN",
                   "condition": "On deploy, in-flight messages finish or are returned to the queue — none lost",
                   "citation": "Twelve-Factor IX Disposability"
+                },
+                {
+                  "id": "7.18",
+                  "title": "WEBHOOK RESPONSE CODES",
+                  "condition": "The inbound webhook endpoint answers 401 with a generic body for a missing or wrong signature, 400 for a malformed payload, 200 only after the request is durably queued and 405 for a method other than POST; the webhook test sends each case and expects its code",
+                  "citation": "OWASP Webhook Security Cheat Sheet · Standard Webhooks spec"
                 }
               ]
             },
@@ -5344,8 +5350,8 @@
                 {
                   "id": "10.13",
                   "title": "WEBHOOKS ARE ANSWERED BEFORE THE WORK",
-                  "condition": "Every webhook handler stores and queues the request, then answers 2xx within 5 s; the timing test measures the answer time, and fails above 5 s",
-                  "citation": "Standard Webhooks spec"
+                  "condition": "Every webhook handler stores and queues the request, then answers 2xx within 5 s, inside the 15–30 s timeout senders use; the timing test measures the answer time, and fails above 5 s",
+                  "citation": "project limit · Standard Webhooks spec, request timeouts"
                 },
                 {
                   "id": "10.14",
@@ -5368,14 +5374,14 @@
                 {
                   "id": "10.17",
                   "title": "EVERY MESSAGE CARRIES THE REQUIRED ENVELOPE FIELDS",
-                  "condition": "Every message carries id, source, type, specversion and dataschema; the AsyncAPI lint fails the pull request on a message without one of them",
-                  "citation": "CloudEvents 1.0 id and dataschema · AsyncAPI 3.0"
+                  "condition": "Every message carries id, source, type, specversion and dataschema, with specversion = 1.0; the AsyncAPI lint fails the pull request on a message missing one of them or carrying another specversion",
+                  "citation": "CloudEvents 1.0 required attributes · AsyncAPI 3.0"
                 },
                 {
                   "id": "10.18",
                   "title": "OUTBOUND WEBHOOKS REACH ALLOWED ADDRESSES ONLY",
-                  "condition": "Every outbound webhook address is checked against the allow-list and private address ranges before each send; the test with a private address expects refusal",
-                  "citation": "OWASP API Security Top 10 2023 API7 · OWASP SSRF Prevention Cheat Sheet"
+                  "condition": "Every outbound webhook address is checked against the allow-list and private address ranges before each send, and the HTTP client connects only to the checked address; the test with a private address expects refusal, and so does the test with a host that resolves to a private address after the check",
+                  "citation": "OWASP API Security Top 10 2023 API7 · OWASP SSRF Prevention Cheat Sheet, DNS rebinding"
                 }
               ]
             },
@@ -5772,8 +5778,8 @@
                 {
                   "id": "7.3",
                   "title": "IDEMPOTENCY KEY",
-                  "condition": "Idempotency key on every write to the vendor — rule stated, dedupe store named",
-                  "citation": "IETF Idempotency-Key draft · Stripe idempotent requests"
+                  "condition": "An idempotency key on every write to the vendor, unique per write and never reused with a different request body — rule stated, dedupe store named",
+                  "citation": "IETF Idempotency-Key header field draft §2.2 · Stripe idempotent requests"
                 },
                 {
                   "id": "7.4",
@@ -5874,8 +5880,8 @@
                 {
                   "id": "8.3",
                   "title": "2XX WITHIN 5 S",
-                  "condition": "If webhooks exist: 2xx within 5 s then process on queue; failures to retry/DLQ",
-                  "citation": "Stripe webhook docs · Standard Webhooks spec"
+                  "condition": "If webhooks exist: 2xx within 5 s, inside the 15–30 s timeout senders use, then processing on a queue; failures go to retry or the dead-letter queue",
+                  "citation": "project limit · Stripe webhook docs · Standard Webhooks spec, request timeouts"
                 },
                 {
                   "id": "8.4",
