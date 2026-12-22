@@ -7,6 +7,9 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 WS = os.path.join(ROOT, "Workshop")
 DATA = os.path.join(WS, "00_checkpoints")
+CONVERTED = (
+    "05_design/04_contract",
+)
 START = "<!-- checkpoints:start -->"
 END = "<!-- checkpoints:end -->"
 KEEP = {"lt", "gt"}
@@ -246,7 +249,7 @@ def extract(scope):
         lines = lines[:s] + [START] + new + [END] + lines[e:]
         open(p, "w", encoding="utf-8").write("\n".join(lines))
         n += 1
-    print(f"extracted {n} pages from {scope}")
+    print(f"extracted {n} pages from {scope}; add {scope!r} to CONVERTED")
 
 
 def schema_check():
@@ -282,8 +285,22 @@ def marker_problems(p, lines):
     return [f"{rel}: checkpoint or level outside the markers, line {outside[0]}"] if outside else []
 
 
+def converted_problems():
+    out = []
+    for tab in CONVERTED:
+        for p in page_paths(tab):
+            if not os.path.exists(data_path(p)):
+                out.append(f"{os.path.relpath(p, ROOT)}: tab {tab} is converted but this page has no JSON")
+    for d, _, fs in os.walk(DATA):
+        for f in fs:
+            rel = os.path.relpath(os.path.join(d, f), DATA).replace(os.sep, "/")
+            if not any(rel.startswith(t + "/") for t in CONVERTED):
+                out.append(f"Workshop/00_checkpoints/{rel}: its tab is not in CONVERTED")
+    return out
+
+
 def build(scope, check_only=False):
-    bad, n = schema_check(), 0
+    bad, n = schema_check() + converted_problems(), 0
     if bad:
         for x in bad:
             print(x)
