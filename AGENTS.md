@@ -157,7 +157,7 @@ Workshop/10_maintenance/   (one folder per secondary tab · one file per subtab;
 ├── 09_service-review/         01_slo-reliability · 02_cost-use-health
 ├── 10_retirement/             01_retirement-plan · 02_decommission
 └── 11_maintenance-gate/       01_maintenance-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/maintenance/: one file per tab, 471 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/maintenance/: one file per tab, 472 checkpoints, built from the HTML)
 
 Workshop/06_implementation/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/           01_phase-map · 02_entry-inputs · 03_roles-standards · 04_outputs-done · 05_overview-gate
@@ -173,7 +173,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,874 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,875 checkpoints, built from the HTML)
 ```
 
 - `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | stage | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
@@ -401,5 +401,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Checks of the standard ways, round 2 (2026-12-21) | ✅ v2.5.562 | Kimi Code and OpenCode confirmed the fixes of v2.5.561; 9 wordings made exact; 0 removed or renumbered | v2.5.562 |
 | Contract flow chart (user request 2026-12-22) | ✅ v2.5.563 | Contract Overview chart 1 redrawn top to bottom in 8 levels: shared rules → nodes → arrows → data on each arrow → risks → one contract per provider → kind of talk → outline, lock, detail → version → Contract Lock → build, verification, monitoring; each box names its page and checkpoint IDs; 0 removed or renumbered | v2.5.563 |
 | Contract gaps closed (user request 2026-12-22) | ✅ v2.5.564 | 3 checkpoints added at the end of existing groups (real-data limits, dataset delivery, vendor field mapping); 2 conflicting state lists made one; chart: dataset branch + profiling step; 0 removed or renumbered | v2.5.564 |
+| Contract tab charts and dataset follow-through (user request 2026-12-22) | ✅ v2.5.565 | 1 chart on the Contract Overview (2 example charts removed); 10 page charts redrawn top to bottom from the page groups; Contract Lock 1.4 stale gate numbers removed; 3 checkpoints reworded for dataset deliveries; 2 added (Contract Verification 9.23, Contract Monitoring 2.10); 0 removed or renumbered | v2.5.565 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (111 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
