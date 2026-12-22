@@ -1,0 +1,685 @@
+{
+ "page": "05_design/05_database/04_select.html",
+ "layout": "flat",
+ "items": [
+  {
+   "html": [
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">1 · Entry — what must be signed before Select starts</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "1.1",
+     "title": "INPUTS PASS 1 LOCKED",
+     "condition": "The Inputs pass 1 lock (Path A or Path B) is signed before pass 1 starts, so scope, entity candidates and data owners come from a fixed version",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.2",
+     "title": "REQUIREMENTS COVERAGE PASS 1 LOCKED",
+     "condition": "The Requirements Coverage pass 1 lock is signed before pass 1 starts, so every convention serves a listed data requirement",
+     "citation": "ISO/IEC/IEEE 29148 §6.5 · IEEE 828-2012 baselines"
+    },
+    {
+     "id": "1.3",
+     "title": "OPEN QUESTIONS FOR CONVENTIONS CLOSED",
+     "condition": "Every open question in the Inputs log that changes a naming, key, money, time or tenancy rule has a decision with date and decider; such open questions = 0",
+     "citation": "ISO/IEC/IEEE 29148 · IEEE 1028-2008 entry criteria"
+    },
+    {
+     "id": "1.4",
+     "title": "CONCEPTUAL GATE SIGNED BEFORE PASS 2",
+     "condition": "Pass 2 (engine-bound conventions) starts only after the Conceptual gate is signed, so the engine is chosen against the full entity model, the workload and the NFR targets",
+     "citation": "IEEE 1028-2008 entry criteria · Connolly & Begg, Database Systems, physical design"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 2 — Pass 1 — Modelling conventions (naming, ERD rules, model-wide policies) → before Conceptual</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;\">",
+    "<div class=\"pill\" style=\"background:#7C5CFC;color:#fff;\">2 · Naming — what convention is locked?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "2.1",
+     "title": "CASE LOCKED",
+     "condition": "Case locked: lowercase snake_case for tables, columns, indexes, constraints — no camelCase in the DB layer",
+     "citation": "ISO/IEC 11179-5 · sqlstyle.guide — community"
+    },
+    {
+     "id": "2.2",
+     "title": "FULL WORDS LOCKED",
+     "condition": "Words locked: full words only — customer_id not cust_id; transaction_amount not tx_amt",
+     "citation": "ISO/IEC 11179-5"
+    },
+    {
+     "id": "2.3",
+     "title": "TABLE PLURALITY LOCKED",
+     "condition": "Table plurality locked: plural (users, orders) OR singular — one choice, never mixed",
+     "citation": "sqlstyle.guide — community"
+    },
+    {
+     "id": "2.4",
+     "title": "PK COLUMN NAME LOCKED",
+     "condition": "Primary key column name locked: always id on every table",
+     "citation": "sqlstyle.guide — community"
+    },
+    {
+     "id": "2.5",
+     "title": "FK COLUMN NAME LOCKED",
+     "condition": "Foreign key name locked: {referenced_table}_id — user_id, not userId or uid",
+     "citation": "sqlstyle.guide — community"
+    },
+    {
+     "id": "2.6",
+     "title": "ROLE-PREFIXED FKs",
+     "condition": "Two FKs to the same table: role prefix locked — shipping_address_id and billing_address_id",
+     "citation": "ISO/IEC 11179-5"
+    },
+    {
+     "id": "2.7",
+     "title": "TIMESTAMP NAMES LOCKED",
+     "condition": "Timestamps locked: created_at, updated_at, deleted_at — no createdAt, create_time, or bare timestamp",
+     "citation": "sqlstyle.guide — community"
+    },
+    {
+     "id": "2.8",
+     "title": "BOOLEAN NAMES LOCKED",
+     "condition": "Booleans locked: is_ or has_ prefix — is_active, has_verified_email; never bare active or verified",
+     "citation": "sqlstyle.guide — community"
+    },
+    {
+     "id": "2.9",
+     "title": "RESERVED WORDS BANNED",
+     "condition": "Reserved words banned: never name tables/columns name, order, group, type, value, key — rename or prefix",
+     "citation": "selected engine docs — SQL key words · ISO/IEC 9075"
+    },
+    {
+     "id": "2.10",
+     "title": "MONEY COLUMNS LOCKED",
+     "condition": "Money columns locked: integer minor units with the unit in the name (amount_cents) plus an ISO 4217 currency_code column; numeric(p,s) only for rates and FX with the scale written — one style, never a bare amount",
+     "citation": "ISO 4217 · engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+    },
+    {
+     "id": "2.11",
+     "title": "NO TYPE IN NAMES",
+     "condition": "No type encoding in names: never user_id_int or email_text — type lives in the schema, not the name",
+     "citation": "ISO/IEC 11179-5"
+    },
+    {
+     "id": "2.12",
+     "title": "CONSTRAINT + INDEX NAMES LOCKED",
+     "condition": "Index and constraint names locked: idx_users_email, fk_orders_user_id, pk_users, uq_users_email, chk_* — never auto-generated names",
+     "citation": "sqlstyle.guide — community · GitLab database guidelines"
+    },
+    {
+     "id": "2.13",
+     "title": "SAME CONCEPT, SAME NAME",
+     "condition": "Cross-table consistency rule: same concept = same column name everywhere (status never means two things)",
+     "citation": "ISO/IEC 11179-5:2015 naming principles"
+    },
+    {
+     "id": "2.14",
+     "title": "IDENTIFIER LENGTH LIMIT",
+     "condition": "Every name fits the selected engine’s identifier limit (Example: PostgreSQL 63 bytes, MySQL 64 characters, SQL Server 128 characters) with ≥ 4 characters left for idx_ / fk_ prefixes; long names shortened by the abbreviation list, never cut silently",
+     "citation": "selected engine docs — identifiers"
+    },
+    {
+     "id": "2.15",
+     "title": "NAMING RULE SOURCE NAMED",
+     "condition": "The naming rule cites the guide it follows — ISO/IEC 11179-5 naming principles and a named SQL style guide (e.g. sqlstyle.guide) — so new people apply the same rule",
+     "citation": "ISO/IEC 11179-5 · sqlstyle.guide — community"
+    },
+    {
+     "id": "2.16",
+     "title": "APPROVED ABBREVIATIONS LIST",
+     "condition": "The only allowed short forms (id, url, ip, utc …) are listed once; anything not on the list is spelled in full",
+     "citation": "ISO/IEC 11179-5 · DAMA-DMBOK2 naming standards"
+    },
+    {
+     "id": "2.17",
+     "title": "SCHEMA (NAMESPACE) NAMES LOCKED",
+     "condition": "Schema names and their purpose fixed (e.g. app, audit, ref); no objects in the default public schema without a written reason",
+     "citation": "selected engine docs — schemas · CIS Benchmark for the selected engine"
+    },
+    {
+     "id": "2.18",
+     "title": "CODE VALUE STYLE LOCKED",
+     "condition": "Stored status / type codes are stable lowercase snake values (pending, shipped), never display labels; labels live in the app or a lookup table",
+     "citation": "DAMA-DMBOK2 reference data"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;\">",
+    "<div class=\"pill\" style=\"background:#7C5CFC;color:#fff;\">3 · ERD conventions (DrawDB) — how is every diagram drawn?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "3.1",
+     "title": "DRAWDB IS THE ONLY ERD TOOL",
+     "condition": "One DrawDB project per database and per level (Conceptual, Logical, Physical); no other diagram tool holds the model",
+     "citation": "DAMA-DMBOK2 model repository · project tool choice"
+    },
+    {
+     "id": "3.2",
+     "title": "DATABASE TYPE MATCHES THE LEVEL",
+     "condition": "The Physical DrawDB diagram is created with the database set to the engine from 9.1 (Example: PostgreSQL) so types and SQL export match the engine; the Conceptual and Logical diagrams use Generic so no engine type enters them",
+     "citation": "DrawDB docs · DAMA-DMBOK2 logical model, independent of technology"
+    },
+    {
+     "id": "3.3",
+     "title": "CROW'S FOOT NOTATION",
+     "condition": "Crow's foot with cardinality and optionality on both ends of every line; one notation in every diagram",
+     "citation": "crow's foot / Barker ER · Redgate ER guidance — community"
+    },
+    {
+     "id": "3.4",
+     "title": "SUBJECT AREAS + COLOUR MAP",
+     "condition": "Each subject area is a DrawDB area; Logical and Physical add 1 System area that holds only app-owned system: tables; every table header uses its area colour; the colour map is written once",
+     "citation": "Redgate / Vertabelo subject areas — community"
+    },
+    {
+     "id": "3.5",
+     "title": "LEGEND NOTE",
+     "condition": "Every diagram has a DrawDB note explaining colours, line styles, notation and version",
+     "citation": "DAMA-DMBOK2 model documentation"
+    },
+    {
+     "id": "3.6",
+     "title": "CONTRAST IN BOTH THEMES",
+     "condition": "Relationship lines and table borders reach 3:1 against the canvas and text 4.5:1, in light and dark theme; colour is never the only cue",
+     "citation": "WCAG 2.2 SC 1.4.1, 1.4.3, 1.4.11"
+    },
+    {
+     "id": "3.7",
+     "title": "TITLE + VERSION FORMAT",
+     "condition": "Diagram title = “database · level · vMAJOR.MINOR.PATCH · date”, the same version as the schema baseline",
+     "citation": "SemVer 2.0.0 · IEEE 828"
+    },
+    {
+     "id": "3.8",
+     "title": "LAYOUT RULES",
+     "condition": "No overlapping tables; parent above or left of child; central table in the middle of its area; no relationship line crosses a table; above 30 tables, split into area views",
+     "citation": "Redgate / Vertabelo layout tips — community"
+    },
+    {
+     "id": "3.9",
+     "title": "EXPORT SET + FILE NAMES",
+     "condition": "For each level: DrawDB JSON (source), SVG (review — the only image format) and, for Physical, SQL — saved under design/db/erd/ with fixed names",
+     "citation": "DrawDB docs · IEEE 828 configuration identification"
+    },
+    {
+     "id": "3.10",
+     "title": "JSON SAVED AFTER EVERY SESSION",
+     "condition": "DrawDB keeps diagrams in the browser (IndexedDB); the JSON is exported and committed after each working session so clearing the browser loses nothing",
+     "citation": "DrawDB docs — how it works"
+    },
+    {
+     "id": "3.11",
+     "title": "SQL ROUND-TRIP RULE",
+     "condition": "DrawDB SQL export and import are used to check the design only; the export is never shipped as a migration — Liquibase stays the only migrator (4.4)",
+     "citation": "Liquibase · project tool choice"
+    },
+    {
+     "id": "3.12",
+     "title": "KNOWN IMPORT / EXPORT GAPS CHECKED",
+     "condition": "After any DrawDB SQL import or export, enum types, time zone-aware timestamp columns and numeric precision / scale are checked by hand — reported DrawDB issues drop or misparse them",
+     "citation": "drawDB GitHub issues #546, #232"
+    },
+    {
+     "id": "3.13",
+     "title": "DIAGRAM SYNC RULE",
+     "condition": "Every accepted change at any stage — review fix, Logical or Physical change, migration, verification fix or post-lock change request — is first made in the DrawDB diagram of every affected level, re-exported (JSON, SVG, SQL) and committed in the same change, with the diagram version bumped",
+     "citation": "IEEE 828 change control · DAMA-DMBOK2 model management"
+    },
+    {
+     "id": "3.14",
+     "title": "LEVEL MAP CONNECTS THE THREE DIAGRAMS",
+     "condition": "<code>design/db/erd/README.md</code> lists the conceptual, logical and physical DrawDB files with one shared version, and a map of each entity → its logical table(s) → its physical table; the same names are used in all three (a plural table name counts as the same name as its singular entity), so a change is traced across levels without a separate master diagram",
+     "citation": "IEEE 828-2012 configuration identification · DAMA-DMBOK2 model management · ISO/IEC/IEEE 42010:2022 correspondences"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #4F5BD5;background:#EEF0FD;\">",
+    "<div class=\"pill\" style=\"background:#4F5BD5;color:#fff;\">4 · Model-wide policies</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "4.1",
+     "title": "PK TYPE DEFAULT LOCKED",
+     "condition": "PK type default locked: bigint identity · UUID v7 · natural — one style for the project; never mix across tables",
+     "citation": "RFC 9562 · selected engine docs — identity columns"
+    },
+    {
+     "id": "4.2",
+     "title": "SOFT-DELETE POLICY LOCKED",
+     "condition": "Soft-delete default locked: deleted_at + unique-ignores-deleted, OR hard delete — one policy; per-table exceptions named later in Logical",
+     "citation": "GDPR Art. 17 · selected engine docs — partial indexes"
+    },
+    {
+     "id": "4.3",
+     "title": "DENORMALISATION RULE",
+     "condition": "Denormalization rule locked: normalize by default (3NF); denorm only on measured need with written reason",
+     "citation": "Codd normal forms · DAMA-DMBOK2"
+    },
+    {
+     "id": "4.4",
+     "title": "MIGRATIONS-ONLY CHANGE RULE",
+     "condition": "Change rule locked: schema changes ship only as versioned migration files — no hand DDL in shared or prod environments",
+     "citation": "Fowler & Sadalage, Evolutionary Database Design — community · IEEE 828"
+    },
+    {
+     "id": "4.5",
+     "title": "TENANCY MODEL LOCKED",
+     "condition": "Single-tenant, pooled (tenant_id + row-level security), bridge (schema per tenant) or silo (database per tenant) — one model with reason",
+     "citation": "AWS SaaS Lens — tenant isolation · selected engine docs — row-level security"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">5 · Pass 1 lock — modelling conventions locked</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "5.1",
+     "title": "PASS 1 WALKTHROUGH HELD",
+     "condition": "Developer and database owner walk the pass 1 records (naming rules, abbreviation list, ERD conventions and model-wide policies in the conventions record); every finding is recorded and open findings = 0",
+     "citation": "IEEE 1028-2008 walkthrough"
+    },
+    {
+     "id": "5.2",
+     "title": "PASS 1 LOCKED",
+     "condition": "A lock record in design/db/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+     "citation": "IEEE 828-2012 baselines · EIA-649C"
+    },
+    {
+     "id": "5.3",
+     "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+     "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+     "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+    },
+    {
+     "id": "5.4",
+     "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+     "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+     "citation": "IEEE 828-2012 change control"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 3 — Pass 2 — Engine-bound conventions (time, text, types, engine) → before Logical pass 2</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">6 · Time zone — how is time stored?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "6.1",
+     "title": "UTC LOCK",
+     "condition": "UTC lock: every timestamp column stores UTC — created_at, updated_at, deleted_at, event times. No exceptions",
+     "citation": "ISO 8601 · selected engine docs — date/time types"
+    },
+    {
+     "id": "6.2",
+     "title": "TIME TYPE LOCKED",
+     "condition": "Type lock: native datetime with timezone (TIMESTAMPTZ or UTC-aware DATETIME) — not plain text, not bare epoch unless ORM forces it",
+     "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+    },
+    {
+     "id": "6.3",
+     "title": "LOCAL TIME FOR DISPLAY ONLY",
+     "condition": "Display-only local: front end converts UTC to user local time — DB never stores local wall time, except future local-time events, which keep the local time with an IANA time-zone ID",
+     "citation": "ISO 8601 · W3C i18n"
+    },
+    {
+     "id": "6.4",
+     "title": "NO DST IN DATABASE",
+     "condition": "No DST in database: local times shift twice a year and break duration math — UTC does not",
+     "citation": "IANA tz database"
+    },
+    {
+     "id": "6.5",
+     "title": "UTC SHARED REFERENCE",
+     "condition": "Multi-user rule: UTC is the shared reference so timestamps from all zones stay comparable",
+     "citation": "ISO 8601"
+    },
+    {
+     "id": "6.6",
+     "title": "DATE-ONLY VALUES AS DATE",
+     "condition": "Calendar facts with no time of day (birth date, due date) stored as DATE, not as a UTC timestamp, so they never shift a day across zones",
+     "citation": "ISO 8601 · selected engine docs — date/time types"
+    },
+    {
+     "id": "6.7",
+     "title": "FUTURE LOCAL-TIME EVENTS",
+     "condition": "Future appointments that must stay at a local wall time store the local time plus an IANA time-zone ID, because zone rules can change before the date",
+     "citation": "IANA tz database · engine community practice"
+    },
+    {
+     "id": "6.8",
+     "title": "TIME PRECISION LOCKED",
+     "condition": "One precision for stored times (e.g. microseconds) used by both app and database, so round-trips compare equal",
+     "citation": "SQL:2011 · selected engine docs"
+    },
+    {
+     "id": "6.9",
+     "title": "ISO 8601 AT BOUNDARIES",
+     "condition": "Times leaving or entering the database as text (APIs, CSV, logs) use ISO 8601 / RFC 3339 with an offset or Z",
+     "citation": "ISO 8601 · RFC 3339"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">7 · Character encoding — what encoding is locked?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "7.1",
+     "title": "UTF-8 AT CREATE",
+     "condition": "Full 4-byte UTF-8 set at create (Example: UTF8 on PostgreSQL, utf8mb4 on MySQL) — any other encoding risks data loss; cannot change without rebuild",
+     "citation": "selected engine docs — character set support"
+    },
+    {
+     "id": "7.2",
+     "title": "COLLATION LOCKED",
+     "condition": "Collation locked with encoding: e.g. en_US.UTF-8 or C.UTF-8 — mismatch causes sort/compare bugs",
+     "citation": "selected engine docs — collation support"
+    },
+    {
+     "id": "7.3",
+     "title": "CONNECTION ENCODING UTF-8",
+     "condition": "Connection encoding UTF-8: client/ORM declares UTF-8 (client_encoding) so the boundary does not corrupt text",
+     "citation": "selected engine docs — client encoding"
+    },
+    {
+     "id": "7.4",
+     "title": "ENCODING WRITTEN DOWN",
+     "condition": "Write encoding + collation into the schema plan doc so migrations and DBAs create tables the same way",
+     "citation": "IEEE 828 configuration identification"
+    },
+    {
+     "id": "7.5",
+     "title": "COLLATION PROVIDER PINNED",
+     "condition": "Collation provider chosen at database creation — ICU or builtin, not an unpinned OS library — and its version recorded; OS upgrades that change collation trigger a reindex plan",
+     "citation": "selected engine docs — collation support · selected engine docs — locale data changes"
+    },
+    {
+     "id": "7.6",
+     "title": "CASE-INSENSITIVE MATCH RULE",
+     "condition": "One method locked for values compared without case (email, username): unique index on lower(value) or a case-insensitive collation or type (Example: citext or a non-deterministic ICU collation on PostgreSQL)",
+     "citation": "selected engine docs — collation"
+    },
+    {
+     "id": "7.7",
+     "title": "UNICODE NORMALISATION FORM",
+     "condition": "Text is normalised to one form (NFC) before storage or comparison, so visually equal strings are equal",
+     "citation": "Unicode UAX #15"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">8 · Data types & values — which type defaults are locked?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "8.1",
+     "title": "TEXT TYPE RULE",
+     "condition": "Text stored as text (or varchar without a guessed length) with a CHECK for real limits; char(n) banned",
+     "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+    },
+    {
+     "id": "8.2",
+     "title": "MONEY TYPE RULE",
+     "condition": "Money stored as bigint minor units (2.10) with an ISO 4217 currency code column; numeric(p,s) only where fractions of a minor unit are needed (rates, FX); float and the engine money type banned",
+     "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”) · ISO 4217"
+    },
+    {
+     "id": "8.3",
+     "title": "IDENTITY OVER SERIAL",
+     "condition": "Auto-numbered keys use the SQL-standard GENERATED … AS IDENTITY, not an engine-specific auto-number shortcut (Example: serial on PostgreSQL)",
+     "citation": "SQL:2003 identity columns · engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+    },
+    {
+     "id": "8.4",
+     "title": "UUID VERSION LOCKED",
+     "condition": "If UUID keys are chosen in 4.1, UUIDv7 is the default for index locality; random v4 only for unguessable external tokens",
+     "citation": "RFC 9562"
+    },
+    {
+     "id": "8.5",
+     "title": "NOT NULL BY DEFAULT",
+     "condition": "Columns are NOT NULL unless a business reason for “unknown” is written; booleans are NOT NULL with a default — no three-state flags",
+     "citation": "DAMA-DMBOK2 data quality · ISO/IEC 25012 completeness"
+    },
+    {
+     "id": "8.6",
+     "title": "ENUM STRATEGY LOCKED",
+     "condition": "One way to store fixed value lists: lookup table, CHECK constraint or native enum — chosen once with the reason",
+     "citation": "selected engine docs — enumerated types · DAMA-DMBOK2 reference data"
+    },
+    {
+     "id": "8.7",
+     "title": "JSON USE RULE",
+     "condition": "The engine’s binary JSON type (Example: jsonb on PostgreSQL) is used only for parts whose keys differ per row; any field that is filtered, joined or constrained gets a real column",
+     "citation": "selected engine docs — JSON types"
+    },
+    {
+     "id": "8.8",
+     "title": "FLOAT USE RULE",
+     "condition": "Floating point only for measured scientific values; never for money, counts or IDs",
+     "citation": "IEEE 754 · selected engine docs — numeric types"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;\">",
+    "<div class=\"pill\" style=\"background:#BF6C0D;color:#fff;\">9 · Global locks — what is decided once for every table?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "9.1",
+     "title": "ENGINE LOCKED",
+     "condition": "Engine locked: chosen DBMS (e.g. PostgreSQL) written down, or explicit “pending” with owner and date",
+     "citation": "ISO/IEC/IEEE 42010 decisions"
+    },
+    {
+     "id": "9.2",
+     "title": "ENGINE VERSION + SUPPORT WINDOW",
+     "condition": "Engine major version locked with its end-of-support date; upgrade owner named before that date",
+     "citation": "selected engine versioning policy (Example: PostgreSQL 5 years per major)"
+    },
+    {
+     "id": "9.3",
+     "title": "ENGINE DECISION RECORD",
+     "condition": "Engine, key type and tenancy choices kept as decision records with options compared, criteria and reason",
+     "citation": "ISO/IEC/IEEE 42010 · ISO/IEC/IEEE 12207 decision management · ADR — community"
+    },
+    {
+     "id": "9.4",
+     "title": "ON-DEVICE STORE LOCKED",
+     "condition": "For the Flutter app: on-device store selected against offline-sync, encryption-at-rest and schema-migration criteria (Example: drift, sqflite, Isar) or explicit “none”; same naming and UTC rules apply on the device",
+     "citation": "Android offline-first guidance"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 4 — Common errors</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">10 · Common errors — what goes wrong in Select</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "10.1",
+     "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+     "condition": "A pass 2 (detail) item on this subtab is dated before its signed pass 1 lock record in design/db/locks/, or a pass 1 decision changed after the lock without a change request; occurrences = 0",
+     "citation": "IEEE 828-2012 baselines · Stage-Gate"
+    },
+    {
+     "id": "10.2",
+     "title": "ENGINE CHOSEN BEFORE THE NEEDS",
+     "condition": "The engine is named before the Conceptual gate, the Inputs workload and volumes and the NFR targets are signed; occurrences = 0",
+     "citation": "Connolly & Begg, Database Systems, physical design · ISO/IEC 25010:2023"
+    },
+    {
+     "id": "10.3",
+     "title": "ENGINE FEATURES IN PASS 1 RULES",
+     "condition": "A pass 1 modelling convention depends on an engine type name or engine function; such rules = 0 until pass 2",
+     "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X model levels"
+    },
+    {
+     "id": "10.4",
+     "title": "TWO STYLES IN ONE SCHEMA",
+     "condition": "Objects created after the lock use a second naming, key or time style (Example: camelCase next to snake_case, 2 key types); mixed-style objects = 0",
+     "citation": "ISO/IEC 11179-5:2015 naming principles"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 5 — Output & lock</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">11 · Output & lock</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "11.1",
+     "title": "NO BLANK CONVENTION",
+     "condition": "Every Select line has a written value or explicit default — no blank convention",
+     "citation": "IEEE 1028 entry criteria"
+    },
+    {
+     "id": "11.2",
+     "title": "CONVENTIONS IN ONE PLACE",
+     "condition": "Conventions recorded in one file, <code>design/db/conventions.json</code> — engine, naming, time, encoding, global locks together",
+     "citation": "DAMA-DMBOK2 metadata management"
+    },
+    {
+     "id": "11.3",
+     "title": "OWNER SIGN-OFF",
+     "condition": "Owner signed with date. After this: Conceptual follows the lock; changes = new version of Select",
+     "citation": "IEEE 828 configuration baseline"
+    },
+    {
+     "id": "11.4",
+     "title": "CONVENTIONS ENFORCED IN CI",
+     "condition": "A linter checks names and types on every migration (Example: SQLFluff rules + Squawk), so the lock is enforced, not only written",
+     "citation": "selected SQL linter docs (Example: SQLFluff) · migration linter docs (Example: Squawk)"
+    },
+    {
+     "id": "11.5",
+     "title": "SELECT REVIEW HELD",
+     "condition": "The locked conventions were reviewed by the owner and one engineer; findings logged and closed before sign-off",
+     "citation": "IEEE 1028 · ISO/IEC 20246"
+    },
+    {
+     "id": "11.6",
+     "title": "INDEPENDENT REVIEWERS, ONE BRIEF",
+     "condition": "At least 2 reviewers who did not write the Select records each receive the same written brief (scope, files, version, questions to answer) and review separately; their findings are merged into 1 list and 1 fix round is run before the gate; reviews with fewer than 2 independent reviewers = 0",
+     "citation": "IEEE 1028-2008 technical review · ISO/IEC 20246:2017"
+    },
+    {
+     "id": "11.7",
+     "title": "EVERY FINDING DISPOSITIONED",
+     "condition": "Each review finding on the Select records is marked fixed, rejected with a written reason, or deferred with its target subtab; findings without a disposition = 0, and fixes are re-checked once before the gate",
+     "citation": "IEEE 1028-2008 review outputs · IEEE 828-2012"
+    },
+    {
+     "id": "11.8",
+     "title": "RULINGS SWEPT THROUGH EVERY RECORD",
+     "condition": "After each decision or ruling, the Select records are searched for older text that contradicts it; contradictions found at the gate = 0",
+     "citation": "ISO/IEC/IEEE 42010:2022 consistency · IEEE 828-2012 change impact"
+    },
+    {
+     "id": "11.9",
+     "title": "UPSTREAM CHANGES BY CHANGE REQUEST",
+     "condition": "A Select finding that changes an Inputs or requirement record is raised as a change request: the upstream record gets a new version and its gate is re-ticked before Select work continues; silent upstream edits = 0",
+     "citation": "IEEE 828-2012 change control · Stage-Gate"
+    },
+    {
+     "id": "11.10",
+     "title": "HAND-OVER LIST FOR LATER SUBTABS",
+     "condition": "Items decided in Select but built or proved later (lint rules for Migrations, checks for Verification) are listed in design/db/conventions.json with their target subtab; items dropped without a target = 0",
+     "citation": "IEEE 828-2012 configuration items"
+    },
+    {
+     "id": "11.11",
+     "title": "GATE",
+     "condition": "Gate: groups 1–10 and 11.1–11.10 ticked → Logical pass 1 opens (Conceptual opened at the pass 1 lock 5.2); ON DELETE and key detail stay in Logical, money/index/audit columns in Physical, migration procedure in Migrations, proof in Verification. Last ID in this subtab",
+     "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>"
+   ]
+  }
+ ]
+}

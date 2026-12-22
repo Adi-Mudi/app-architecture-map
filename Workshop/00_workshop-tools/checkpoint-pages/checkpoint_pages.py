@@ -8,6 +8,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 WS = os.path.join(ROOT, "Workshop")
 DATA = os.path.join(WS, "00_checkpoints")
 CONVERTED = (
+    "05_design/05_database",
     "05_design/03_front-end",
     "05_design/02_system-architecture",
     "05_design/01_overview",
@@ -84,7 +85,7 @@ def region_bounds(lines):
         return s + 1, e, True
     first = next((i for i, l in enumerate(lines) if l.strip().startswith('<div class="level-box"')), None)
     if first is None:
-        return None
+        return flat_bounds(lines)
     i, last = first, first
     while i < len(lines):
         if not lines[i].strip().startswith('<div class="level-box"'):
@@ -101,6 +102,89 @@ def region_bounds(lines):
         while i < len(lines) and not lines[i].strip():
             i += 1
     return first, last, False
+
+
+def flat_bounds(lines):
+    st = [l.strip() for l in lines]
+    sec = next((i for i, l in enumerate(st) if l.startswith("<section")), None)
+    end = next((i for i in range(len(st) - 1, -1, -1) if st[i] == "</section>"), None)
+    if sec is None or end is None:
+        return None
+    k = next((i for i in range(sec, end) if st[i] == "<!-- flowcharts:end -->"), sec) + 1
+    blocks = []
+    while k < end:
+        if not st[k]:
+            k += 1
+            continue
+        d, j = 0, k
+        while True:
+            d += depth_of(lines[j])
+            j += 1
+            if d <= 0 or j >= end:
+                break
+        blocks.append((k, j, any(NUMBERED_RX.search(x) for x in lines[k:j])))
+        k = j
+    hit = [b for b in blocks if b[2]]
+    if not hit:
+        return None
+    return hit[0][0], hit[-1][1], False
+
+
+def parse_checkpoint(line):
+    lm = LI_RX.match(line.strip())
+    if not lm:
+        return None
+    cid, title, sub = lm.group(1), dec(lm.group(3)), dec(lm.group(4))
+    sp = split_sub(sub)
+    c = {"id": cid, "title": title, "condition": sp[0], "citation": sp[1]} if sp else {"id": cid, "title": title, "text": sub}
+    if lm.group(2) == "·":
+        c["separator"] = "·"
+    if lm.group(5) is not None:
+        c["where"] = dec(lm.group(5))
+    return c
+
+
+def render_checkpoint(c):
+    if "html" in c:
+        return enc(c["html"])
+    sub = c["text"] if "text" in c else f'{c["condition"]} ({c["citation"]}).'
+    where = f'<div class="check-where">{enc(c["where"])}</div>' if "where" in c else ""
+    return f'<li><div class="check-icon"></div><div class="check-label"><strong>{c["id"]} {c.get("separator", "&middot;")} {enc(c["title"])}</strong><div class="sub">{enc(sub)}</div></div>{where}</li>'
+
+
+def parse_flat(region):
+    items = []
+    for line in region:
+        c = parse_checkpoint(line)
+        if c:
+            if not items or "checkpoints" not in items[-1]:
+                items.append({"checkpoints": []})
+            items[-1]["checkpoints"].append(c)
+        else:
+            if not items or "html" not in items[-1]:
+                items.append({"html": []})
+            items[-1]["html"].append(dec(line.strip()))
+    return items
+
+
+def render_flat(items):
+    out = []
+    for it in items:
+        if "html" in it:
+            out.extend(enc(x) for x in it["html"])
+        else:
+            out.extend(render_checkpoint(c) for c in it["checkpoints"])
+    return out
+
+
+def render_doc(d):
+    return render_flat(d["items"]) if "items" in d else render(d["levels"])
+
+
+def checkpoint_lists(d):
+    if "items" in d:
+        return [it["checkpoints"] for it in d["items"] if "checkpoints" in it]
+    return [it["group"]["checkpoints"] for lv in d["levels"] for it in lv["items"] if "group" in it]
 
 
 def parse_card(block):
@@ -124,21 +208,7 @@ def parse_card(block):
         g["before"] = [dec(x.strip()) for x in before]
     cps = []
     for it in items:
-        lm = LI_RX.match(it.strip())
-        if not lm:
-            cps.append({"html": dec(it.strip())})
-            continue
-        cid, title, sub = lm.group(1), dec(lm.group(3)), dec(lm.group(4))
-        sp = split_sub(sub)
-        if sp:
-            c = {"id": cid, "title": title, "condition": sp[0], "citation": sp[1]}
-        else:
-            c = {"id": cid, "title": title, "text": sub}
-        if lm.group(2) == "·":
-            c["separator"] = "·"
-        if lm.group(5) is not None:
-            c["where"] = dec(lm.group(5))
-        cps.append(c)
+        cps.append(parse_checkpoint(it) or {"html": dec(it.strip())})
     g["checkpoints"] = cps
     if after:
         g["after"] = [dec(x.strip()) for x in after]
@@ -201,13 +271,7 @@ def render(levels):
             out.append(f'<div class="pill" style="background:{g["color"]};color:#fff;">{enc(g["title"])}</div>')
             out.extend(enc(x) for x in g.get("before", []))
             out.append(UL)
-            for c in g["checkpoints"]:
-                if "html" in c:
-                    out.append(enc(c["html"]))
-                    continue
-                sub = c["text"] if "text" in c else f'{c["condition"]} ({c["citation"]}).'
-                where = f'<div class="check-where">{enc(c["where"])}</div>' if "where" in c else ""
-                out.append(f'<li><div class="check-icon"></div><div class="check-label"><strong>{c["id"]} {c.get("separator", "&middot;")} {enc(c["title"])}</strong><div class="sub">{enc(sub)}</div></div>{where}</li>')
+            out.extend(render_checkpoint(c) for c in g["checkpoints"])
             out.append("</ul>")
             out.extend(enc(x) for x in g.get("after", []))
             out.append("</div>")
@@ -233,8 +297,14 @@ def extract(scope):
             continue
         s, e, _ = b
         region = [l for l in lines[s:e] if l.strip()]
+        if not any(l.strip().startswith('<div class="level-box"') for l in lines):
+            items = parse_flat(region)
+            new = render_flat(items)
+            doc = {"page": "", "layout": "flat", "items": items}
+        else:
+            doc = None
         levels, k = [], 0
-        while k < len(region):
+        while doc is None and k < len(region):
             d, j = 0, k
             while True:
                 d += depth_of(region[j])
@@ -246,14 +316,17 @@ def extract(scope):
                 sys.exit(f"cannot read level at {os.path.relpath(p, ROOT)} line {k}: {region[k][:120]}")
             levels.append(lv)
             k = j
-        new = render(levels)
+        if doc is None:
+            doc = {"page": "", "levels": levels}
+            new = render(levels)
         if norm(region) != norm(new):
             sys.exit(f"text differs after rebuild: {os.path.relpath(p, ROOT)}")
         dp = data_path(p)
         os.makedirs(os.path.dirname(dp), exist_ok=True)
         rel = os.path.relpath(p, WS).replace(os.sep, "/")
         with open(dp, "w", encoding="utf-8") as f:
-            json.dump({"page": rel, "levels": levels}, f, ensure_ascii=False, indent=1)
+            doc["page"] = rel
+            json.dump(dict(sorted(doc.items(), key=lambda kv: ["page", "layout", "levels", "items"].index(kv[0]))), f, ensure_ascii=False, indent=1)
             f.write("\n")
         lines = lines[:s] + [START] + new + [END] + lines[e:]
         open(p, "w", encoding="utf-8").write("\n".join(lines))
@@ -330,7 +403,7 @@ def build(scope, check_only=False):
             continue
         b = region_bounds(lines)
         s, e, _ = b
-        new = render(d["levels"])
+        new = render_doc(d)
         if lines[s:e] != new:
             if check_only:
                 bad.append(os.path.relpath(p, ROOT) + " differs from its JSON")
