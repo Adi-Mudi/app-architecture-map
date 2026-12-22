@@ -1,0 +1,690 @@
+# Contract learning: Diva's lessons on contracts, kept only in this folder.
+# Diva (22 Dec 2026, voice): "create separate HTML. Backend should be YML format and front end is HTML", "Create separate
+# folder and everything for this", "keep it in the root itself", "do not touch any existing document", and "I need totally
+# two flowchart. First is first learning ... Second flowchart will be where I need to start."
+# This file is the one source. render.py turns it into index.html in this folder: python3 contract_learning/render.py
+# Each step: Diva's words (name), the technical name under it (tech), one line of detail, and a source link where a
+# standard says it. Shapes follow ISO 5807 practice: start and end, steps, and a diamond for a choice; the flow runs top to bottom.
+title: Contract learning
+colours:   # one colour per idea, the same in both charts; light and dark values as the site's flowchart colours
+  start_end: 'light-dark(#555b66,#a3a9b6)'
+  talk: 'light-dark(#8e44ad,#d2a8ff)'      # level 0, one part talks to another; step 1, list every arrow
+  ask: 'light-dark(#1f5fd6,#79b8ff)'       # ask and answer
+  notify: 'light-dark(#d35400,#ffa657)'    # notification
+  dataset: 'light-dark(#2e7d32,#7ee787)'   # dataset
+  parts: 'light-dark(#00796b,#4dd0c4)'     # level 2, the four parts; steps 3 to 6
+  testing: 'light-dark(#c2185b,#f48fb1)'   # level 3, testing; step 7
+  choice: 'light-dark(#6f42c1,#d2a8ff)'    # the diamond that chooses the type
+  unit: 'light-dark(#3949ab,#9fa8da)'      # execution: what one contract covers
+  release: 'light-dark(#9a7400,#ffd54f)'   # execution: version it
+  company: 'light-dark(#c62828,#ff8a80)'   # execution: next level, contracts across the company
+started: '2026-12-22'
+conventions:
+- text: ISO 5807 is the standard for flowchart symbols and conventions.
+  source: https://www.iso.org/standard/11955.html
+- text: Flow top to bottom, keep each chart to one page, add a key.
+  source: https://nulab.com/learn/design-and-ux/keep-it-simple-follow-flowchart-rules-for-better-diagrams
+- text: Every diagram has a title, a key and a short description on each box.
+  source: https://c4model.com/diagrams/notation
+types_source: https://docs.oracle.com/cd/E82085_01/140/enterprise_integration/Index.html   # "three main integration styles"
+# Diva 22 Dec: "at least five to six top most industrial using types". Only standards whose own page was read are listed,
+# each with its link. No ranking is claimed: they are "widely used", and the main one per type is marked.
+standards:
+  ask: &std_ask
+  - name: OpenAPI
+    main: true
+    note: an interface to HTTP APIs
+    source: https://spec.openapis.org/oas/latest.html
+  - name: gRPC with Protocol Buffers
+    note: a client calls a method on a server
+    source: https://grpc.io/docs/what-is-grpc/introduction/
+  - name: GraphQL
+    note: a query language; the service's types are its schema
+    source: https://spec.graphql.org/October2021/
+  - name: RAML
+    note: describes APIs in a simple syntax
+    source: https://raml.org/
+  - name: WSDL 2.0
+    note: W3C, an XML language for describing web services
+    source: https://www.w3.org/TR/wsdl20/
+  notify: &std_notify
+  - name: AsyncAPI
+    main: true
+    note: describes message-driven APIs
+    source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+  - name: CloudEvents
+    note: describes event data in a common way
+    source: https://cloudevents.io/
+  - name: Apache Avro
+    note: a data serialization system that relies on schemas
+    source: https://avro.apache.org/docs/
+  - name: Protocol Buffers
+    note: serializes structured data, any language
+    source: https://protobuf.dev/overview/
+  - name: JSON Schema
+    note: checks on each value, such as minimum
+    source: https://json-schema.org/draft/2020-12/json-schema-validation
+  - name: Schema Registry (Confluent)
+    note: keeps and checks the schemas of topic messages
+    source: https://docs.confluent.io/platform/current/schema-registry/index.html
+  dataset: &std_dataset
+  - name: ODCS
+    main: true
+    note: agreement between a data producer and its consumers
+    source: https://bitol.io/odcs/
+  - name: Data Contract Specification
+    note: older format; it now points to ODCS
+    source: https://github.com/datacontract/datacontract-specification
+  - name: dbt model contracts
+    note: guarantees the columns and types of a dataset
+    source: https://docs.getdbt.com/docs/mesh/govern/model-contracts
+  - name: Apache Avro
+    note: data files that carry their schema
+    source: https://avro.apache.org/docs/
+  - name: Apache Parquet
+    note: a column-oriented data file format
+    source: https://parquet.apache.org/
+# Level 2 for the chosen type, in order: ask and answer (OpenAPI), notification (AsyncAPI), dataset (ODCS).
+parts:
+  who: &who
+  - tech: 'OpenAPI: info.contact'
+    detail: Names who to contact for the API. Producer and consumer are not separate fields.
+    source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+  - tech: 'AsyncAPI: operation action send or receive'
+    detail: send marks the producer, receive marks the consumer; info.contact names who to contact.
+    source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+  - tech: 'ODCS: team (roles: producer, consumer, owner)'
+    detail: The producer sends, consumers get it (can be many), the owner is responsible. One producer and one owner.
+    source: https://bitol-io.github.io/open-data-contract-standard/v3.2.0/team/
+  what: &what
+  - tech: 'OpenAPI: Schema Object'
+    detail: The input and output data types of each request and answer.
+    source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+  - tech: 'AsyncAPI: message payload'
+    detail: The shape of each message, written as a schema.
+    source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+  - tech: 'ODCS: schema'
+    detail: Each field's name, its type (text, number, date and time) and whether it must be there.
+    source: https://bitol-io.github.io/open-data-contract-standard/v3.2.0/schema/
+  when: &when
+  - tech: 'OpenAPI: no built-in section'
+    detail: OpenAPI has no part for how often or how late. Extra details can be added with x- fields.
+    source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+  - tech: 'AsyncAPI: no built-in section'
+    detail: AsyncAPI has no part for how often or how late. Extra details can be added with x- fields.
+    source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+  - tech: 'ODCS: service-level agreement'
+    detail: How often the data comes (frequency) and how late it may be (latency).
+    source: https://bitol-io.github.io/open-data-contract-standard/v3.2.0/service-level-agreement/
+  rules: &rules
+  - tech: 'OpenAPI: checks inside the schema (JSON Schema)'
+    detail: Field checks such as minimum or required. No part for wider quality rules; add them with x- fields.
+    source: https://json-schema.org/draft/2020-12/json-schema-validation
+  - tech: 'AsyncAPI: checks inside the schema (JSON Schema)'
+    detail: Field checks such as minimum or required. No part for wider quality rules; add them with x- fields.
+    source: https://json-schema.org/draft/2020-12/json-schema-validation
+  - tech: 'ODCS: data quality'
+    detail: Each value must make sense, for example above zero, not empty, no duplicate rows.
+    source: https://bitol-io.github.io/open-data-contract-standard/v3.2.0/data-quality/
+charts:
+- id: learning
+  # Diva 22 Dec: "we need to synchronize everything first." This chart explains what each idea is, in the same levels,
+  # colours and order as Flowchart 2 (which says what to do), in its own words, not copied.
+  title: 'Flowchart 1. Learning: what a contract is'
+  keywords: true
+  intro: What each idea means, in the same levels and colours as Flowchart 2.
+  start: Start learning
+  end: Ready to write a contract
+  groups:
+  - label: Level 0
+    levels: [Level 0]
+    name: Who talks, and what they send
+    tech: Nodes, arrows and datasets
+    colour: talk
+  - label: Level 1
+    levels: [Level 1]
+    name: What one contract covers
+    tech: The size of one contract
+    colour: unit
+  - label: Level 2
+    levels: [Level 2]
+    name: The three types
+    tech: Integration styles
+    colour: choice
+  - label: Level 3
+    levels: [Level 3]
+    name: The parts of a contract
+    tech: Where each part lives in the chosen type's standard
+    colour: parts
+  - label: Level 4
+    levels: [Level 4]
+    name: Versions
+    tech: How a contract changes safely
+    colour: release
+  - label: Level 5
+    levels: [Level 5]
+    name: Sign-off, testing and running
+    tech: Contract testing and monitoring
+    colour: testing
+  - label: Level 6
+    levels: [Level 6]
+    name: 'Next level: contracts across the company'
+    tech: What changes when there are many contracts
+    colour: company
+  nodes:
+  - level: Level 0, part 1
+    name: One part talks to another
+    tech: Producer → interface → consumer
+    detail: The talk is the interface. The contract is the written agreement about it, saying what is sent, its shape and how often.
+    source: https://bitol.io/odcs/
+  - level: Level 0, part 2
+    name: Node
+    tech: A part that sends or receives data
+    detail: Each node has a name, a type and a short description of what it does.
+    source: https://c4model.com/diagrams/notation
+  - level: Level 0, part 3
+    name: Arrow
+    tech: From node → to node, in one direction
+    detail: The from node is the producer and the to node is the consumer. An arrow id is a label set in this method, not by a standard, so a contract can point back to its arrow.
+    source: [https://c4model.com/diagrams/notation, https://bitol.io/odcs/]
+  - level: Level 0, part 4
+    name: A dataset
+    tech: One kind of data, the same fields every time
+    detail: One arrow can carry several datasets. Each kind of data is handled on its own.
+    source: https://developer.android.com/topic/architecture/data-layer
+  - level: Level 1
+    decision: How much does one contract hold?
+    switch: unit
+    branches:
+    - name: One dataset
+      colour: unit
+      tech: The usual case
+      detail: The contract describes a single dataset.
+      source: https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products
+    - name: A group of datasets
+      colour: unit
+      tech: All sent by one producer
+      detail: They share the contract's one producer and one version number.
+      source: [https://bitol.io/odcs/, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/schema.md, https://docs.cloud.google.com/dataplex/docs/create-data-products]
+  - level: Level 2
+    decision: Which of the three types?
+    branches:
+    - name: Ask and answer
+      tech: Request-response (OpenAPI)
+      detail: One part asks and waits; the other answers.
+      source: https://spec.openapis.org/oas/latest.html
+      standards: *std_ask
+    - name: Notification
+      tech: Event-driven (AsyncAPI)
+      detail: A part sends a message the moment something happens; nobody asks.
+      source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+      standards: *std_notify
+    - name: Dataset
+      tech: Data contract (ODCS)
+      detail: A whole set of data is delivered and saved.
+      source: https://bitol.io/odcs/
+      standards: *std_dataset
+  - level: Level 3, part 1
+    name: Who
+    by_type: *who
+  - level: Level 3, part 2
+    name: Single source of truth
+    tech: The owner of a dataset
+    detail: The one place that owns the data. Only it changes the data; everyone else reads it.
+    source: https://developer.android.com/topic/architecture
+  - level: Level 3, part 3
+    name: What
+    by_type: *what
+  - level: Level 3, part 4
+    name: Meaning
+    tech: A description on each field
+    detail: Says what a field stands for, not only its type.
+    source: https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products
+  - level: Level 3, part 5
+    name: Shared definition
+    tech: One meaning reused in many places
+    detail: A field points to one shared description, for example a glossary entry, so the meaning is written once.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/schema.md, https://github.com/datacontract/datacontract-specification]
+  - level: Level 3, part 6
+    name: Mapping
+    tech: The source's shape vs the contract's shape
+    detail: Outside data arrives in its own shape and is turned into the contract's shape before it is used.
+    source: [https://developer.android.com/topic/architecture/data-layer, https://developer.apple.com/documentation/foundation/using-json-with-custom-types]
+  - level: Level 3, part 7
+    name: Profiling
+    tech: Measuring the real data
+    detail: Looking at real values first shows which limits are realistic.
+    source: https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products
+  - level: Level 3, part 8
+    name: When
+    by_type: *when
+  - level: Level 3, part 9
+    name: Rules
+    by_type: *rules
+  - level: Level 3, part 10
+    name: Validation on arrival
+    tech: Refusing bad data
+    detail: Data that does not match its schema is refused where it comes in.
+    source: https://docs.cloud.google.com/pubsub/docs/schemas
+  - level: Level 3, part 11
+    name: Access
+    tech: Who may read a dataset
+    detail: Read rights are given to named groups.
+    source: https://docs.cloud.google.com/dataplex/docs/create-data-products
+  - level: Level 3, part 12
+    name: Environment
+    tech: 'One stage of the data: dev, test or prod'
+    detail: ODCS lists each one under servers, with its own location and technology.
+    source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/infrastructure-servers.md
+  - level: Level 3, part 13
+    name: Contract file check
+    tech: Linting against the standard's schema
+    detail: A tool reads the contract file and reports anything that breaks the standard's rules.
+    source: [https://github.com/datacontract/datacontract-cli, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/examples/README.md]
+  - level: Level 4, part 1
+    name: Version field
+    by_type:
+    - tech: 'OpenAPI: info.version'
+      detail: Required. The version of this contract file.
+      source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+    - tech: 'AsyncAPI: info.version'
+      detail: Required. The version of this application's API.
+      source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+    - tech: 'ODCS: version'
+      detail: Required. The current version of the data contract.
+      source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md
+  - level: Level 4, part 2
+    name: Version history
+    tech: The contract file kept in git
+    detail: Every past version of the file is kept.
+    source: https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products
+  - level: Level 4, part 3
+    name: Version number
+    tech: Semantic versioning, or major only
+    detail: MAJOR.MINOR.PATCH shows how big a change is. Google APIs show only the major number (v1).
+    source: [https://github.com/semver/semver/blob/master/semver.md, https://google.aip.dev/185]
+  - level: Level 4, part 4
+    name: Changelog
+    tech: The list of changes between versions
+    detail: Shows what was added, removed or changed from one version to the next.
+    source: https://github.com/datacontract/datacontract-cli
+  - level: Level 4, part 5
+    name: Breaking change
+    tech: A change that consumers cannot absorb
+    detail: Removing, renaming or changing the type of a field. It needs a new major version.
+    source: https://google.aip.dev/180
+  - level: Level 4, part 6
+    name: Migration plan
+    tech: Moving data from one version to the next
+    detail: Lists each version and how data moves between them.
+    source: https://developer.apple.com/documentation/swiftdata/schemamigrationplan
+  - level: Level 5, part 1
+    name: Sign-off
+    by_type:
+    - tech: 'Not part of OpenAPI'
+      detail: The owner's agreement is kept outside the file, or in x- fields.
+      source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+    - tech: 'Not part of AsyncAPI'
+      detail: The owner's agreement is kept outside the file, or in x- fields.
+      source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+    - tech: 'ODCS: status'
+      detail: Values such as proposed, draft, active, deprecated, retired; active once the owner agrees.
+      source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md
+  - level: Level 5, part 2
+    name: What the test checks
+    tech: Contract testing
+    detail: Data or code output against the contract (fields, schedule, rules). Pass or fail; a fail stops bad data.
+    source: https://docs.pact.io/pact_broker/can_i_deploy
+  - level: Level 5, part 3
+    name: Who writes the rules first
+    tech: Producer-driven or consumer-driven
+    detail: The producer writes them, or each consumer says what it needs and the producer is tested against all of them.
+    source: https://docs.pact.io/
+  - level: Level 5, part 4
+    name: When the test runs
+    tech: Before every change goes in
+    detail: Each change is tested before it is merged; a fail blocks it. The tests can run in a CI pipeline.
+    source: [https://docs.pact.io/pact_broker/can_i_deploy, https://github.com/datacontract/datacontract-cli]
+  - level: Level 5, part 5
+    name: Monitoring
+    tech: Watching the live data
+    detail: Rules keep running on live data, and alerts flag drift or missed targets.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/data-quality.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+  - level: Level 5, part 6
+    name: A failed check
+    tech: Block before merge, alert while live
+    detail: ODCS can also record how serious a failed rule is and what it costs.
+    source: [https://docs.pact.io/pact_broker/can_i_deploy, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/data-quality.md]
+  - level: Level 6, part 1
+    name: Catalogue
+    tech: One index, next to the contract files
+    detail: One row per contract (name, owner, version, status, consumers, file place). One per company.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://docs.cloud.google.com/dataplex/docs/about-search]
+  - level: Level 6, part 2
+    name: Data product
+    tech: Related datasets with one owner and one access list
+    detail: A bundle that is published, owned and shared as one.
+    source: https://docs.cloud.google.com/dataplex/docs/create-data-products
+  - level: Level 6, part 3
+    name: Lineage
+    tech: The path of the data
+    detail: Where data starts, how it changes and where it goes.
+    source: https://docs.cloud.google.com/dataplex/docs/about-data-lineage
+  - level: Level 6, part 4
+    name: Consumer-driven tests
+    tech: Tests written from what each consumer uses
+    detail: Only the parts a consumer really uses get tested against the producer.
+    source: https://docs.pact.io/
+  - level: Level 6, part 5
+    name: Stability level
+    tech: Alpha, beta, stable
+    detail: How much a contract may still change. Stable is supported for the whole major version.
+    source: https://google.aip.dev/181
+  - level: Level 6, part 6
+    name: Support channel
+    tech: 'ODCS: support'
+    detail: Where consumers ask for help with the contract.
+    source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/support-communication-channels.md
+  - level: Level 6, part 7
+    name: Retirement
+    tech: Deprecated, then retired
+    detail: Consumers get reasonable advance warning before an old contract is switched off.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://google.aip.dev/181]
+  - level: Level 6, part 8
+    name: Pricing
+    tech: 'ODCS: pricing'
+    detail: Used only when a customer is billed for the data.
+    source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/pricing.md
+- id: start
+  # Diva 22 Dec: "two individual separate flowchart ... One for learning and another one for the execution. That means the
+  # practical way." Then: "arrow, then data set, then everything will come", and "update the second flowchart". She does not
+  # want the word table here: a dataset is one kind of data with the same fields every time; any database table comes later.
+  # Checked against ODCS, Google (Cloud docs, AIPs, Android) and Apple developer docs, with links on every step.
+  title: 'Flowchart 2. Execution: the practical way'
+  keywords: true              # Diva 22 Dec: "this keyword should be highlighted in different color"
+  intro: For one arrow at a time, then one dataset at a time.
+  start: Architecture is done
+  end: Contract ready for this dataset, go to the next dataset, then the next arrow
+  footnote_sources: [https://github.com/datacontract/datacontract-cli, https://cli.datacontract.com/commands]
+  footnote: >-
+    Each loop changes one choice only. The type moves on each loop (ask and answer, notification, dataset); after all
+    three, the contract choice switches between one dataset and a group, and the types run back the other way.
+    Any database table for a dataset is built later, from its contract.
+    The node, arrow and dataset lists are planning files in this method; the community keeps the producer and consumers
+    inside each contract and builds the index automatically from the contract files.
+  groups:                       # Diva 22 Dec: the contract-cover choice (now step 4) gets its own outer box
+  - label: Level 0
+    levels: [Step 1, Step 2, Step 3]
+    name: Find the datasets
+    tech: Nodes, then arrows, then the datasets on each arrow
+    colour: talk
+  - label: Level 1
+    levels: [Step 4]
+    name: Decide what one contract covers
+    tech: One dataset, or a group from one producer
+    colour: unit
+  - label: Level 2
+    levels: [Step 5]
+    name: Pick the type
+    tech: Then use that type's main standard
+    colour: choice
+  - label: Level 3
+    levels: [Step 6, Step 7, Step 8, Step 9, Step 10, Step 11, Step 12, Step 13, Step 14, Step 15, Step 16]
+    name: Write the contract
+    tech: For one dataset or group, in the chosen standard
+    colour: parts
+  - label: Level 4
+    levels: [Step 17, Step 18, Step 19, Step 20]
+    name: Version it
+    tech: Git, version number, breaking changes
+    colour: release
+  - label: Level 5
+    levels: [Step 21, Step 22, Step 23, Step 24]
+    name: Sign off, test and run
+    tech: Owner, tests, live data, failures
+    colour: testing
+  - label: Level 6              # Diva 22 Dec: "what is the next level? ... add all the details first. Then we will discuss one by one"
+    levels: [Step 25, Step 26, Step 27, Step 28, Step 29, Step 30, Step 31, Step 32]
+    name: 'Next level: run contracts across the company'
+    tech: Once there are many contracts and many teams
+    colour: company
+  nodes:
+  - level: Step 1
+    name: List every node
+    tech: Each part that sends or receives data
+    detail: Write each node's name, its type and one line on what it does.
+    source: https://c4model.com/diagrams/notation
+  - level: Step 2
+    name: List every arrow
+    tech: From node (producer) → to node (consumer), plus an arrow id
+    detail: One row per arrow, one direction each, labelled with what it carries. The id is set in this method, not by a standard, so each contract can point back to its arrow.
+    source: [https://c4model.com/diagrams/notation, https://bitol.io/odcs/]
+  - level: Step 3
+    name: List the datasets on each arrow
+    tech: One dataset = one kind of data, same fields every time
+    detail: One arrow can carry many datasets. Each kind of data is handled on its own.
+    source: https://developer.android.com/topic/architecture/data-layer
+  - level: Step 4
+    decision: What does one contract cover?
+    switch: unit                # Diva 22 Dec: "two kind of data animation ... whether I need to go with a group or single"
+    branches:
+    - name: One dataset, one contract
+      colour: unit
+      tech: The default
+      detail: Start here. Google sets contracts per data asset.
+      source: https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products
+    - name: Group of datasets, one contract
+      colour: unit
+      tech: Only if all come from the same single producer
+      detail: One contract has one producer and one version, so the whole group shares them. ODCS and Google allow groups.
+      source: [https://bitol.io/odcs/, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/schema.md, https://docs.cloud.google.com/dataplex/docs/create-data-products]
+  - level: Step 5
+    decision: Pick the type of this dataset
+    branches:
+    - name: Ask and answer
+      tech: Use OpenAPI
+      detail: When one part asks and waits for the answer.
+      source: https://spec.openapis.org/oas/latest.html
+    - name: Notification
+      tech: Use AsyncAPI
+      detail: When a message goes out the moment something happens.
+      source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+    - name: Dataset
+      tech: Use ODCS
+      detail: When a whole set of data is delivered and saved.
+      source: https://bitol.io/odcs/
+  - level: Step 6
+    name: Name the roles and the one owner
+    by_type:
+    - tech: 'Fill info.contact'
+      detail: No field for producer and consumer; write them in x- fields. Name one owner as the single source of truth.
+      source: [https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md, https://developer.android.com/topic/architecture]
+    - tech: 'Set the operation action'
+      detail: send in the producer's file, receive in each consumer's. Name one owner as the single source of truth.
+      source: [https://www.asyncapi.com/docs/reference/specification/v3.0.0, https://developer.android.com/topic/architecture]
+    - tech: 'Fill team'
+      detail: One producer, its consumers and one owner. The owner's copy is the single source of truth.
+      source: [https://bitol-io.github.io/open-data-contract-standard/v3.2.0/team/, https://developer.android.com/topic/architecture]
+  - level: Step 7
+    name: Write the fields and what each one means
+    by_type:
+    - tech: 'Write a Schema Object for the request and the answer'
+      detail: Each field's name, type, whether it is required, and a description of what it means.
+      source: [https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Write the message payload'
+      detail: Each field's name, type, whether it is required, and a description of what it means.
+      source: [https://www.asyncapi.com/docs/reference/specification/v3.0.0, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Fill schema'
+      detail: Each field's name, type, whether it is required, and a description of what it means.
+      source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/schema.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+  - level: Step 8
+    name: Link shared definitions
+    tech: One definition, used by many contracts
+    detail: When a field means the same thing in many contracts, point to one shared definition or glossary entry instead of writing it again.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/schema.md, https://github.com/datacontract/datacontract-specification]
+  - level: Step 9
+    name: Map each source into the contract
+    tech: Source format → contract format
+    detail: Outside data comes in many shapes. Write how each source's own fields turn into the contract's fields.
+    source: [https://developer.android.com/topic/architecture/data-layer, https://developer.apple.com/documentation/foundation/using-json-with-custom-types]
+  - level: Step 10
+    name: Measure the real data first
+    tech: Data profiling
+    detail: Look at real samples before you set any limit, then set the limits from what you see.
+    source: https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products
+  - level: Step 11
+    name: Set the schedule
+    by_type:
+    - tech: 'No place in OpenAPI'
+      detail: Write how often and how late in x- fields.
+      source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+    - tech: 'No place in AsyncAPI'
+      detail: Write how often and how late in x- fields.
+      source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+    - tech: 'Fill the service-level agreement'
+      detail: frequency for how often, latency for how late.
+      source: https://bitol-io.github.io/open-data-contract-standard/v3.2.0/service-level-agreement/
+  - level: Step 12
+    name: Set the rules
+    by_type:
+    - tech: 'Add checks to each field in the schema'
+      detail: Such as minimum or required. No place for wider quality rules; use x- fields.
+      source: https://json-schema.org/draft/2020-12/json-schema-validation
+    - tech: 'Add checks to each field in the payload schema'
+      detail: Such as minimum or required. No place for wider quality rules; use x- fields.
+      source: https://json-schema.org/draft/2020-12/json-schema-validation
+    - tech: 'Fill data quality'
+      detail: The checks each value must pass.
+      source: https://bitol-io.github.io/open-data-contract-standard/v3.2.0/data-quality/
+  - level: Step 13
+    name: Reject bad data at the door
+    tech: Validate on arrival
+    detail: Data that does not match the contract is not let in.
+    source: https://docs.cloud.google.com/pubsub/docs/schemas
+  - level: Step 14
+    name: Set who may read it
+    tech: Access per dataset
+    detail: Give read access to named groups, dataset by dataset.
+    source: https://docs.cloud.google.com/dataplex/docs/create-data-products
+  - level: Step 15
+    name: List the environments
+    tech: 'Where the dataset lives: dev, test, prod'
+    detail: Add one servers entry per environment, each with its own location and technology.
+    source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/infrastructure-servers.md
+  - level: Step 16
+    name: Check the contract file
+    tech: Lint it against the standard's schema
+    detail: Run the check on the file itself before anyone uses it, and fix every error it reports.
+    source: [https://github.com/datacontract/datacontract-cli, https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/examples/README.md]
+  - level: Step 17
+    name: Keep it in git and give it a version
+    by_type:
+    - tech: 'Fill info.version, commit the file to git'
+      detail: info.version is required in OpenAPI. Git keeps every version of the file.
+      source: [https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Fill info.version, commit the file to git'
+      detail: info.version is required in AsyncAPI. Git keeps every version of the file.
+      source: [https://www.asyncapi.com/docs/reference/specification/v3.0.0, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Fill version, commit the file to git'
+      detail: version is required in ODCS. Git keeps every version of the file.
+      source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+  - level: Step 18
+    name: Pick the version number
+    tech: 'MAJOR.MINOR.PATCH, or major only (v1)'
+    detail: Semantic versioning uses three numbers. Google APIs use the major number only.
+    source: [https://github.com/semver/semver/blob/master/semver.md, https://google.aip.dev/185]
+  - level: Step 19
+    name: Write the changelog
+    tech: What changed since the last version
+    detail: List each change between two versions. A tool can list it by comparing the two files.
+    source: https://github.com/datacontract/datacontract-cli
+  - level: Step 20
+    name: Name breaking changes and plan the move
+    tech: Breaking change → new major version + migration plan
+    detail: Removing, renaming or changing a field's type breaks consumers. Plan how data moves to the new version.
+    source: [https://google.aip.dev/180, https://developer.apple.com/documentation/swiftdata/schemamigrationplan]
+  - level: Step 21
+    name: Get the owner's sign-off
+    by_type:
+    - tech: 'No place in OpenAPI'
+      detail: Keep the sign-off outside the file, or write it in x- fields.
+      source: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md
+    - tech: 'No place in AsyncAPI'
+      detail: Keep the sign-off outside the file, or write it in x- fields.
+      source: https://www.asyncapi.com/docs/reference/specification/v3.0.0
+    - tech: 'Set status'
+      detail: For example from draft to active once the owner agrees.
+      source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md
+  - level: Step 22
+    name: Set up the tests
+    tech: Contract test on every change
+    detail: Run it before each change goes in. A failed test blocks the change. It can run in a CI pipeline.
+    source: [https://docs.pact.io/pact_broker/can_i_deploy, https://github.com/datacontract/datacontract-cli]
+  - level: Step 23
+    name: Watch the live data
+    by_type:
+    - tech: 'No place in OpenAPI'
+      detail: Set up monitoring and alerts outside the standard.
+      source: [https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.1.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'No place in AsyncAPI'
+      detail: Set up monitoring and alerts outside the standard.
+      source: [https://www.asyncapi.com/docs/reference/specification/v3.0.0, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Fill schedule and scheduler on the quality rules'
+      detail: The rules then run on a timetable; alerts flag drift and missed targets.
+      source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/data-quality.md, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+  - level: Step 24
+    name: Decide what happens when a check fails
+    by_type:
+    - tech: 'Before merge: the change is blocked'
+      detail: The contract test answers no (exit code 1). While live, an alert goes out.
+      source: [https://docs.pact.io/pact_broker/can_i_deploy, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Before merge: the change is blocked'
+      detail: The contract test answers no (exit code 1). While live, an alert goes out.
+      source: [https://docs.pact.io/pact_broker/can_i_deploy, https://cloud.google.com/blog/products/data-analytics/vmo2-uses-data-contracts-to-build-scalable-ai-and-data-products]
+    - tech: 'Fill severity and businessImpact on each rule'
+      detail: How serious a failed rule is and what it costs. Before merge, a failed test still blocks the change.
+      source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/data-quality.md, https://docs.pact.io/pact_broker/can_i_deploy]
+  - level: Step 25
+    name: Register it in a central catalogue
+    tech: 'One index, outside the contracts, one row per contract'
+    detail: >-
+      Each dataset keeps its own contract file, so 100 contracts = 100 files + 1 index. Each row copies the
+      contract's name, owner, version, status and consumers, plus where its file sits. A folder of contract files
+      plus this index is a simple catalogue. One per company; every project adds its contracts to it. Big
+      companies use a search tool for the same idea, like Google's Dataplex.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://docs.cloud.google.com/dataplex/docs/about-search]
+  - level: Step 26
+    name: Group contracts into data products
+    tech: A data product = related datasets, one owner, one access list
+    detail: Google's Dataplex keeps a data product with its assets, owner and approver, access groups and contract.
+    source: https://docs.cloud.google.com/dataplex/docs/create-data-products
+  - level: Step 27
+    name: Trace the lineage
+    tech: Where each dataset comes from and where it goes
+    detail: Track where data starts, how it changes and where it moves, so a change can be traced to everyone it touches.
+    source: https://docs.cloud.google.com/dataplex/docs/about-data-lineage
+  - level: Step 28
+    name: Let each consumer add its own tests
+    tech: Consumer-driven contract testing
+    detail: Each consumer's tests say what it really uses; only those parts get tested against the producer.
+    source: https://docs.pact.io/
+  - level: Step 29
+    name: Mark how stable it is
+    tech: Alpha, beta or stable
+    detail: Alpha changes fast, beta is near done, stable is supported for the whole major version.
+    source: https://google.aip.dev/181
+  - level: Step 30
+    name: Give consumers a support channel
+    tech: 'ODCS: support'
+    detail: Where consumers go for help with the contract, for example a chat channel.
+    source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/support-communication-channels.md
+  - level: Step 31
+    name: Retire old contracts with warning
+    tech: Deprecated, then retired, after a notice period
+    detail: Mark the status deprecated, give consumers reasonable advance warning, then retire it.
+    source: [https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/fundamentals.md, https://google.aip.dev/181]
+  - level: Step 32
+    name: Set a price, if you charge for the data
+    tech: 'ODCS: pricing'
+    detail: Only when you bill a customer for using the data.
+    source: https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/pricing.md
