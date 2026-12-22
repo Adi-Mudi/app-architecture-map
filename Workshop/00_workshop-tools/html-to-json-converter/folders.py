@@ -141,7 +141,7 @@ def read_tab(path):
         note = re.search(r'<p class="muted"[^>]*>(.*?)</p>', lv)
         L = {"level": int(m.group(1)), "title": _txt(m.group(2)), "confirm": _txt(note.group(1)) if note else "", "groups": []}
         for gp in re.split(r'<div class="pill"', lv)[1:]:
-            gm = re.search(r'>([0-9]+) &middot; (.*?)</div>', gp)
+            gm = re.search(r'>([0-9]+) (?:&middot;|·) (.*?)</div>', gp)
             G = {"group": int(gm.group(1)), "title": _txt(gm.group(2)), "checkpoints": []}
             for cid, ctitle, csub in re.findall(r'<strong>([0-9]+\.[0-9]+) &middot; (.*?)</strong><div class="sub">(.*?)</div></div></li>', gp, re.S):
                 cond, cite = _split(_txt(csub))
