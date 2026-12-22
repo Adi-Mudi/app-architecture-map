@@ -8,6 +8,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 WS = os.path.join(ROOT, "Workshop")
 DATA = os.path.join(WS, "00_checkpoints")
 CONVERTED = (
+    "01_overview/01_overall-flow",
     "03_agents/09_agents-lock",
     "03_agents/08_agents-per-phase",
     "03_agents/07_mistakes-guards",
@@ -451,7 +452,7 @@ def converted_problems():
     out = []
     for tab in CONVERTED:
         for p in page_paths(tab):
-            if not os.path.exists(data_path(p)):
+            if not os.path.exists(data_path(p)) and NUMBERED_RX.search(open(p, encoding="utf-8").read()):
                 out.append(f"{os.path.relpath(p, ROOT)}: tab {tab} is converted but this page has no JSON")
     for d, _, fs in os.walk(DATA):
         for f in fs:
