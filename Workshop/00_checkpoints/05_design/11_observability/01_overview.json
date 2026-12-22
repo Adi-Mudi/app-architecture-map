@@ -1,0 +1,657 @@
+{
+ "page": "05_design/11_observability/01_overview.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ovo-lvl1",
+   "title": "Level 1 — Purpose, scope & principles",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Read once; everything else in this tab builds on it.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Purpose & scope",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "WHAT OBSERVABILITY MEANS",
+        "condition": "The system can explain its own behaviour from the outside: new questions are answered from telemetry without shipping new code",
+        "citation": "CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "1.2",
+        "title": "OBSERVABILITY VS MONITORING",
+        "condition": "Monitoring watches failures we predicted; observability also lets us investigate ones we did not — both are designed here",
+        "citation": "Google SRE book Ch.6 · CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "1.3",
+        "title": "QUESTIONS IT MUST ANSWER",
+        "condition": "The design starts from the questions the team must answer: is a user hurt, where, since which release, for which tenant or platform; every signal exists to answer one of them",
+        "citation": "Observability Engineering (Majors et al.) · CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "1.4",
+        "title": "LOGS — WHAT HAPPENED, IN WORDS",
+        "condition": "Structured entries for events and errors. Logs answer “why did this specific request fail?”",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "1.5",
+        "title": "METRICS — HOW MUCH, HOW FAST, HOW OFTEN",
+        "condition": "Aggregated numbers over time. Metrics answer “is it broken right now, and is it getting worse?”",
+        "citation": "OpenTelemetry Metrics"
+       },
+       {
+        "id": "1.6",
+        "title": "TRACES — ONE REQUEST’S PATH THROUGH THE SYSTEM",
+        "condition": "A trace follows a single user request across front end, services and database. Traces answer “where exactly did the time go?”",
+        "citation": "W3C Trace Context · OpenTelemetry Traces"
+       },
+       {
+        "id": "1.7",
+        "title": "PROFILES OPTIONAL",
+        "condition": "Continuous profiling decided per service (on / off, with reason); the OpenTelemetry profiles signal is still alpha, so it stays optional",
+        "citation": "OpenTelemetry status page"
+       },
+       {
+        "id": "1.8",
+        "title": "SIGNALS CORRELATED",
+        "condition": "Every signal carries trace_id / span_id and the same resource attributes so one can jump from a metric to a trace to its logs",
+        "citation": "OpenTelemetry spec · CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "1.9",
+        "title": "TELEMETRY CONSUMERS",
+        "condition": "Everyone who reads telemetry is listed with the view they need: developers, on-call, support, product, security / SOC and auditors",
+        "citation": "CNCF TAG Observability whitepaper · ISO/IEC 20000-1"
+       },
+       {
+        "id": "1.10",
+        "title": "SCOPE LISTED",
+        "condition": "Everything observed is listed: API, workers, cron, web front end, Android app, database, queues, third parties, pipelines",
+        "citation": "ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "1.11",
+        "title": "DESIGN-ONLY BOUNDARY",
+        "condition": "This tab designs signals, SLOs, alerts and runbooks; wiring happens in Implementation; go-live checks, drills and reviews run in Maintenance → Monitor Setup and Monitoring",
+        "citation": "ISO/IEC/IEEE 12207"
+       },
+       {
+        "id": "1.12",
+        "title": "SUBTAB ORDER",
+        "condition": "Overview → Inputs → Standards & Pipeline → Logs & Events → Metrics & Traces → Client & UX → SLOs & Alerting → Response → Platform & Cost → Lock",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 12207"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Design principles",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "USER-CENTRIC FIRST",
+        "condition": "Health is measured as close to the user as possible (edge, browser, app) before internal components",
+        "citation": "Google SRE book Ch.6 · Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "2.2",
+        "title": "SIGNAL FITS THE QUESTION",
+        "condition": "Metrics for trends and alerts, traces for path and latency, logs for detail, events for business steps; no signal duplicated without a reason",
+        "citation": "CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "2.3",
+        "title": "OPEN STANDARDS IN CODE",
+        "condition": "Application code talks only to the OpenTelemetry API; the backend vendor is chosen in Collector configuration, never in code",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "2.4",
+        "title": "CONTEXT EVERYWHERE",
+        "condition": "Every unit of work runs inside a trace context, including background jobs, cron runs and message consumers",
+        "citation": "W3C Trace Context · OpenTelemetry spec"
+       },
+       {
+        "id": "2.5",
+        "title": "INSTRUMENTATION IN DEFINITION OF DONE",
+        "condition": "A feature counts as done only when its planned spans, metrics, logs and SLI events exist",
+        "citation": "Observability Engineering (Majors et al.) · DORA monitoring and observability capability"
+       },
+       {
+        "id": "2.6",
+        "title": "TELEMETRY IS A CONTRACT",
+        "condition": "Names, attributes and units form a published schema; renames and removals follow change control like an API",
+        "citation": "OpenTelemetry semantic conventions stability policy"
+       },
+       {
+        "id": "2.7",
+        "title": "SAMPLE, DON’T GO BLIND",
+        "condition": "Volume is cut by sampling and aggregation, never by switching a signal off for a whole service",
+        "citation": "OpenTelemetry sampling"
+       },
+       {
+        "id": "2.8",
+        "title": "SECURE AND PRIVATE BY DEFAULT",
+        "condition": "Least-privilege access to telemetry; redaction at the source and again in the pipeline",
+        "citation": "ISO/IEC 27001 A.8.15 · GDPR Art. 25"
+       },
+       {
+        "id": "2.9",
+        "title": "COST-AWARE",
+        "condition": "Every signal has an owner and a cost line; value per byte is reviewed",
+        "citation": "FinOps Framework"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ovo-lvl2",
+   "title": "Level 2 — Outputs & formats",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Formats are fixed once; every subtab writes into them.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Output files",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "FORMAT",
+        "condition": "telemetry-plan (signals per feature) · semconv (names and attributes) · slo/*.yaml (OpenSLO) · alerts/*.yaml (alert rules) · dashboards/*.json · runbooks/* · collector.yaml (pipeline design) · obs-lock-record",
+        "citation": "OpenSLO · OpenTelemetry Collector docs"
+       },
+       {
+        "id": "3.2",
+        "title": "COUNT & NAMING",
+        "condition": "One telemetry plan for the app; one SLO file per service; one runbook per alert; lowercase kebab-case names",
+        "citation": "IEEE 828"
+       },
+       {
+        "id": "3.3",
+        "title": "LOCATION",
+        "condition": "observability/ folder at the repo root, owners set in CODEOWNERS",
+        "citation": "IEEE 828 · GitHub CODEOWNERS"
+       },
+       {
+        "id": "3.4",
+        "title": "VERSIONED",
+        "condition": "Every file versioned and changed through review like code",
+        "citation": "IEEE 828 · SemVer 2.0.0"
+       },
+       {
+        "id": "3.5",
+        "title": "AS CODE",
+        "condition": "SLOs, alerts and dashboards are defined as code, never only clicked together in a UI",
+        "citation": "Thoughtworks Radar SLIs and SLOs as code · OpenSLO"
+       },
+       {
+        "id": "3.6",
+        "title": "TELEMETRY REGISTRY",
+        "condition": "One registry file lists every app.* attribute, metric and event with type, unit, stability and owner",
+        "citation": "OpenTelemetry semantic conventions registry format (Weaver)"
+       },
+       {
+        "id": "3.7",
+        "title": "INPUTS REGISTER",
+        "condition": "inputs lists every input with source, version, owner and status",
+        "citation": "ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "3.8",
+        "title": "ERROR BUDGET POLICY FILE",
+        "condition": "error-budget-policy states what happens when the budget is spent; signed by product and engineering",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "3.9",
+        "title": "ADR FOLDER",
+        "condition": "observability/adr/NNNN-title.json, one record per tool, sampling, retention or backend decision",
+        "citation": "ADR (Nygard) · ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "3.10",
+        "title": "TEMPLATES FIXED",
+        "condition": "Runbook template (alert, impact, checks, actions, escalation, rollback) and postmortem template fixed before use",
+        "citation": "Google SRE book Ch.15 · PagerDuty Incident Response"
+       },
+       {
+        "id": "3.11",
+        "title": "OBSERVABILITY FILES AT THE ROOT",
+        "condition": "<code>observability/</code> holds inputs, telemetry plan, <code>semconv</code>, <code>slo/</code>, error budget policy, <code>alerts/</code>, <code>dashboards/</code>, <code>runbooks/</code>, <code>collector.yaml</code>, <code>adr/</code> and the lock record",
+        "citation": "OpenTelemetry · Google SRE Workbook"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Standards & formats baseline",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "OPENTELEMETRY BASELINE",
+        "condition": "Vendor-neutral OpenTelemetry API, SDK and OTLP are the instrumentation standard",
+        "citation": "OpenTelemetry spec · CNCF graduated project"
+       },
+       {
+        "id": "4.2",
+        "title": "W3C TRACE CONTEXT",
+        "condition": "traceparent / tracestate is the only context propagation format",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "4.3",
+        "title": "SEMANTIC CONVENTIONS",
+        "condition": "Attribute and metric names follow OpenTelemetry semantic conventions; local names only where none exists",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "4.4",
+        "title": "GOLDEN SIGNALS",
+        "condition": "Latency, traffic, errors and saturation for every user-facing service",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "4.5",
+        "title": "RED AND USE",
+        "condition": "RED (rate, errors, duration) for request-driven services; USE (utilisation, saturation, errors) for resources",
+        "citation": "RED method (Wilkie) · USE method (Gregg)"
+       },
+       {
+        "id": "4.6",
+        "title": "SLO-BASED ALERTING",
+        "condition": "Pages come from SLO burn rate, not raw resource thresholds",
+        "citation": "Google SRE Workbook Ch.5 Alerting on SLOs"
+       },
+       {
+        "id": "4.7",
+        "title": "SECURITY LOGGING BASELINE",
+        "condition": "Security events logged per OWASP vocabulary and ISO/IEC 27001 logging control",
+        "citation": "OWASP Logging Cheat Sheet · ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "4.8",
+        "title": "PRIVACY BY DEFAULT",
+        "condition": "No secrets, tokens or raw personal data in any signal",
+        "citation": "GDPR Art. 25 · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "4.9",
+        "title": "WIRE FORMAT",
+        "condition": "OTLP (protobuf over gRPC or HTTP) is the only export format from the app",
+        "citation": "OTLP specification"
+       },
+       {
+        "id": "4.10",
+        "title": "LOG RECORD SHAPE",
+        "condition": "Logs follow the OpenTelemetry Logs Data Model fields (timestamp, severity, body, attributes, trace_id, span_id, resource); JSON lines when written to stdout",
+        "citation": "OpenTelemetry Logs Data Model · Twelve-Factor XI"
+       },
+       {
+        "id": "4.11",
+        "title": "METRIC FORMAT",
+        "condition": "OpenTelemetry instruments with UCUM units; Prometheus / OpenMetrics naming wherever metrics are scraped",
+        "citation": "OpenTelemetry Metrics · OpenMetrics"
+       },
+       {
+        "id": "4.12",
+        "title": "SLO FORMAT",
+        "condition": "SLOs and SLIs written as OpenSLO YAML (or an equivalent declarative format)",
+        "citation": "OpenSLO"
+       },
+       {
+        "id": "4.13",
+        "title": "TIME & SEVERITY",
+        "condition": "UTC RFC 3339 timestamps; severity uses OpenTelemetry SeverityNumber, mapped to RFC 5424 levels",
+        "citation": "RFC 3339 · RFC 5424 · OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "4.14",
+        "title": "STABILITY LEVELS RESPECTED",
+        "condition": "Only stable signals and conventions feed SLOs and alerts; development-status ones (e.g. profiles, GenAI) stay optional",
+        "citation": "OpenTelemetry specification status"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ovo-lvl3",
+   "title": "Level 3 — Errors, roles & management",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Frozen once for all subtabs.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Error-handling model",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "ONE ERROR DEFINITION",
+        "condition": "An operation is in error when it failed for the user (5xx, timeout, wrong result); handled, expected outcomes are not errors",
+        "citation": "OpenTelemetry semconv — Recording errors · Google SRE book Ch.4"
+       },
+       {
+        "id": "5.2",
+        "title": "SPAN STATUS RULE",
+        "condition": "Span status left unset on success and set to Error on failure; the status description only when it adds non-sensitive detail",
+        "citation": "OpenTelemetry semconv — Recording errors"
+       },
+       {
+        "id": "5.3",
+        "title": "ERROR.TYPE ATTRIBUTE",
+        "condition": "Failed operations carry error.type with a predictable, low-cardinality value (exception class, status code or contract error code); successes omit it",
+        "citation": "OpenTelemetry semantic conventions error registry"
+       },
+       {
+        "id": "5.4",
+        "title": "EXCEPTION RECORDED ONCE",
+        "condition": "Exception type, message and stack recorded once, where the error is handled, never re-logged at every layer",
+        "citation": "OpenTelemetry exception semconv · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "5.5",
+        "title": "CALLER VS SERVER ERRORS",
+        "condition": "One written rule per API says which status codes count as bad events; caller mistakes (validation, not found) are recorded but do not burn availability",
+        "citation": "OpenTelemetry HTTP semconv · Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "5.6",
+        "title": "CONTRACT ERROR CODES REUSED",
+        "condition": "Telemetry uses the error codes of the Contract error catalog, so a user report, a log line and a trace share one code",
+        "citation": "RFC 9457 · OpenAPI 3.1"
+       },
+       {
+        "id": "5.7",
+        "title": "ERROR REFERENCE FOR USERS",
+        "condition": "User-facing errors show a reference (trace id) that support can search; no internals shown",
+        "citation": "OWASP Error Handling Cheat Sheet · W3C Trace Context"
+       },
+       {
+        "id": "5.8",
+        "title": "SILENT FAILURES COUNTED",
+        "condition": "Retries, fallbacks, dead-lettered messages and degraded responses emit a metric even when the user saw success",
+        "citation": "Google SRE book Ch.6 · Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "5.9",
+        "title": "CLIENT ERRORS CAPTURED",
+        "condition": "Web script errors, Android crashes and ANRs and failed network calls are reported with app version and a trace link",
+        "citation": "Firebase Crashlytics · Android vitals"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Roles & decisions",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "OBSERVABILITY OWNER",
+        "condition": "One named owner for the standards, the platform and this lock",
+        "citation": "ISO/IEC 20000-1"
+       },
+       {
+        "id": "6.2",
+        "title": "SERVICE OWNERS",
+        "condition": "Each service team owns its signals, SLOs, alerts and runbooks (you build it, you run it)",
+        "citation": "Google SRE book · Team Topologies"
+       },
+       {
+        "id": "6.3",
+        "title": "PLATFORM TEAM",
+        "condition": "One team owns the Collector, backend and shared dashboards as a product for the service teams",
+        "citation": "Team Topologies · CNCF Platforms whitepaper"
+       },
+       {
+        "id": "6.4",
+        "title": "PRODUCT OWNS TARGETS",
+        "condition": "SLO targets agreed jointly by product and engineering, not set by engineering alone",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "6.5",
+        "title": "REVIEWERS",
+        "condition": "SRE / ops lead, security reviewer and product owner review SLOs and alert policy",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "6.6",
+        "title": "PRIVACY SIGN-OFF",
+        "condition": "Privacy / data-protection lead approves which personal data may appear in any signal",
+        "citation": "GDPR Art. 25, 35 · ISO/IEC 27001 A.5.34"
+       },
+       {
+        "id": "6.7",
+        "title": "RACI RECORDED",
+        "condition": "For each output file: who decides, who builds, who reviews, who is informed",
+        "citation": "ISO/IEC 20000-1 roles and responsibilities"
+       },
+       {
+        "id": "6.8",
+        "title": "DECISIONS AS ADRS",
+        "condition": "Tool, sampling, retention and backend choices recorded as ADRs with options and reason",
+        "citation": "ISO/IEC/IEEE 42010 · ADR (Nygard)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Management & maturity",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "MATURITY BASELINE",
+        "condition": "Current observability maturity assessed (reactive / proactive / predictive) and the target level for this release chosen",
+        "citation": "AWS Observability maturity model · Grafana observability maturity model"
+       },
+       {
+        "id": "7.2",
+        "title": "MONITORING & EVENT PRACTICE",
+        "condition": "Event types defined (informational, warning, exception) and how each is handled",
+        "citation": "ITIL 4 Monitoring and event management · ISO/IEC 20000-1"
+       },
+       {
+        "id": "7.3",
+        "title": "SECURITY MONITORING SPLIT",
+        "condition": "Which events go to security monitoring (SIEM) and which to operations, and who watches each",
+        "citation": "ISO/IEC 27001 A.8.16 · NIST SP 800-92r1 draft"
+       },
+       {
+        "id": "7.4",
+        "title": "REVIEW CADENCE PLANNED",
+        "condition": "Cadence for SLO, alert and cost reviews decided here; the reviews run in Maintenance",
+        "citation": "Google SRE Workbook · FinOps Framework"
+       },
+       {
+        "id": "7.5",
+        "title": "CHANGE CONTROL",
+        "condition": "Changes to standards, SLOs or alerts go through review and produce a new baseline",
+        "citation": "IEEE 828 · ITIL 4 Change enablement"
+       },
+       {
+        "id": "7.6",
+        "title": "SUCCESS MEASURES",
+        "condition": "Observability itself judged by time to detect, time to restore, alert precision and share of critical journeys with SLOs",
+        "citation": "DORA · Google SRE book"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ovo-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Common observability errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "LOGS ONLY",
+        "condition": "No metrics or traces; every question becomes a slow log search",
+        "citation": "CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "8.2",
+        "title": "NO CORRELATION",
+        "condition": "Logs, metrics and traces cannot be joined on one ID",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "8.3",
+        "title": "VENDOR LOCK-IN",
+        "condition": "Proprietary agents in application code make the backend impossible to change",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "8.4",
+        "title": "ALERT ON EVERYTHING",
+        "condition": "CPU and disk thresholds page people at night with no user impact",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "8.5",
+        "title": "NO SLO",
+        "condition": "Nobody can say what “healthy” means in numbers",
+        "citation": "Google SRE book Ch.4"
+       },
+       {
+        "id": "8.6",
+        "title": "PII IN TELEMETRY",
+        "condition": "Personal data and tokens copied into logs and traces",
+        "citation": "GDPR Art. 5 · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "8.7",
+        "title": "UNBOUNDED CARDINALITY",
+        "condition": "User IDs as metric labels melt the metrics store",
+        "citation": "OpenTelemetry Metrics"
+       },
+       {
+        "id": "8.8",
+        "title": "ADDED AFTER THE FIRST OUTAGE",
+        "condition": "Instrumentation designed only after an incident",
+        "citation": "Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "8.9",
+        "title": "DASHBOARD SPRAWL",
+        "condition": "Dozens of dashboards and none trusted",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "8.10",
+        "title": "NO OWNER",
+        "condition": "Alerts and dashboards without an owning team",
+        "citation": "ISO/IEC 20000-1"
+       },
+       {
+        "id": "8.11",
+        "title": "TOOL BEFORE QUESTIONS",
+        "condition": "A backend bought before anyone decided which questions it must answer",
+        "citation": "Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "8.12",
+        "title": "200 MEANS SUCCESS",
+        "condition": "Wrong, empty or stale results counted as good events",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "8.13",
+        "title": "EVERY 4XX AN ERROR",
+        "condition": "Caller mistakes inflate the error rate and page on-call",
+        "citation": "OpenTelemetry HTTP semconv"
+       },
+       {
+        "id": "8.14",
+        "title": "SAME EXCEPTION LOGGED EVERYWHERE",
+        "condition": "One failure produces a log line in every layer it passes",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "8.15",
+        "title": "HIGH-CARDINALITY ERROR.TYPE",
+        "condition": "Exception messages with IDs or values used as error.type",
+        "citation": "OpenTelemetry semantic conventions error registry"
+       },
+       {
+        "id": "8.16",
+        "title": "SWALLOWED ERRORS",
+        "condition": "Catch blocks hide failures and leave no signal",
+        "citation": "OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "8.17",
+        "title": "DEPENDENCY FAILURES EXCLUDED",
+        "condition": "Third-party failures removed from SLIs while users still fail",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "8.18",
+        "title": "BACKGROUND WORK INVISIBLE",
+        "condition": "Jobs, cron runs and message consumers have no traces or metrics",
+        "citation": "OpenTelemetry spec"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Overview gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "REGISTER APPLIED",
+        "condition": "Every Observability checkpoint names its standard; the standards come from register O1–O32 below",
+        "citation": "ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "9.2",
+        "title": "SHARED RULES SIGNED",
+        "condition": "Groups 1–8 ticked; signed by SRE / ops lead, back-end lead and security reviewer with date",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "9.3",
+        "title": "GATE",
+        "condition": "Overview complete → open Inputs",
+        "citation": "IEEE 1028 entry criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

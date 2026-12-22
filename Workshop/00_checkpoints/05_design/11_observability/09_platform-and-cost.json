@@ -1,0 +1,485 @@
+{
+ "page": "05_design/11_observability/09_platform-and-cost.html",
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "opl-lvl1",
+   "title": "Level 1 — Platform decisions",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided first.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Mandatory decisions",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "BACKEND CHOICE",
+        "condition": "Storage and query backend chosen per signal (self-hosted or SaaS) with reason",
+        "citation": "ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "1.2",
+        "title": "BUILD VS BUY",
+        "condition": "Self-hosted and SaaS compared on cost, skills, operating load, residency and scale; result kept as an ADR",
+        "citation": "ISO/IEC/IEEE 42010 · ADR (Nygard)"
+       },
+       {
+        "id": "1.3",
+        "title": "NATIVE OTLP INGEST",
+        "condition": "Each chosen store accepts OTLP directly or through the Collector without proprietary agents",
+        "citation": "OpenTelemetry spec"
+       },
+       {
+        "id": "1.4",
+        "title": "QUERY LANGUAGES",
+        "condition": "Query languages per signal named (e.g. PromQL, LogQL, TraceQL, SQL); dashboards and alerts written in them",
+        "citation": "CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "1.5",
+        "title": "OPEN-STANDARD EXIT",
+        "condition": "OTLP-based pipeline so the backend can be replaced without code changes",
+        "citation": "OpenTelemetry spec · ISO/IEC 19941"
+       },
+       {
+        "id": "1.6",
+        "title": "EXIT PLAN",
+        "condition": "Export format, notice period, data return and switching costs written; switching charges limited by law (direct cost now, none from 12 January 2027 in the EU)",
+        "citation": "EU Data Act Ch. VI (switching) · ISO/IEC 19941"
+       },
+       {
+        "id": "1.7",
+        "title": "VENDOR DUE DILIGENCE",
+        "condition": "SaaS vendor checked: ISO/IEC 27001 or SOC 2 report, data processing agreement, sub-processors, breach notice terms",
+        "citation": "ISO/IEC 27001 A.5.19–A.5.21 · GDPR Art. 28"
+       },
+       {
+        "id": "1.8",
+        "title": "HOSTING AND REGION",
+        "condition": "Where telemetry is stored and how residency rules are met",
+        "citation": "GDPR Ch. V"
+       },
+       {
+        "id": "1.9",
+        "title": "PRODUCTION SEPARATE",
+        "condition": "Production telemetry in its own tenant, project or account, apart from non-production",
+        "citation": "ISO/IEC 27001 A.8.31"
+       },
+       {
+        "id": "1.10",
+        "title": "ACCESS MODEL",
+        "condition": "Single sign-on, roles per team, least privilege",
+        "citation": "ISO/IEC 27001 A.5.15 · ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "1.11",
+        "title": "COST BUDGET",
+        "condition": "Monthly ceiling per signal with a named owner",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "1.12",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Backend ___, region ___, budget ___”",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "opl-lvl2",
+   "title": "Level 2 — Cost & access",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "The bill and the access list are designed, not discovered.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Cost & volume",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "COST DRIVERS KNOWN",
+        "condition": "Pricing drivers listed per store: ingest GB, indexed volume, active series, retention, query scans, users or hosts",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "2.2",
+        "title": "VOLUME ESTIMATE",
+        "condition": "Expected events per second, metric series and GB per day per signal",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "2.3",
+        "title": "RETENTION TIERS",
+        "condition": "Hot, warm and cold durations per signal",
+        "citation": "NIST SP 800-92r1 draft · FinOps Framework"
+       },
+       {
+        "id": "2.4",
+        "title": "SAMPLING FOR COST",
+        "condition": "Tail sampling keeps errors and slow traces; span-derived metrics computed before sampling",
+        "citation": "OpenTelemetry tail sampling"
+       },
+       {
+        "id": "2.5",
+        "title": "CARDINALITY LIMITS ENFORCED",
+        "condition": "Limits set in SDK and Collector; new high-cardinality labels raise a warning",
+        "citation": "OpenTelemetry SDK cardinality limits"
+       },
+       {
+        "id": "2.6",
+        "title": "VOLUME CONTROLS",
+        "condition": "Per-service ingest limits in the Collector; debug data dropped at the source in production",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "2.7",
+        "title": "LOGS TO METRICS",
+        "condition": "Log lines above 1,000 per minute that are only counted become metrics instead of stored lines",
+        "citation": "OpenTelemetry Collector docs connectors · FinOps Framework"
+       },
+       {
+        "id": "2.8",
+        "title": "COST ALLOCATION",
+        "condition": "Telemetry cost visible per team and service",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "2.9",
+        "title": "UNIT COST",
+        "condition": "Telemetry cost per request or per active user and its share of infrastructure cost tracked against a written target",
+        "citation": "FinOps Framework unit economics"
+       },
+       {
+        "id": "2.10",
+        "title": "COST DATA FORMAT",
+        "condition": "Observability billing data exported in FOCUS so it joins cloud and SaaS spend",
+        "citation": "FinOps FOCUS 1.2+"
+       },
+       {
+        "id": "2.11",
+        "title": "BUDGET ALERTS",
+        "condition": "Forecast and alerts at set shares of the budget (e.g. 50%, 80%, 100%) to the budget owner",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "2.12",
+        "title": "COMMITMENTS KNOWN",
+        "condition": "Contract commitments, overage prices and true-up dates recorded",
+        "citation": "FinOps FOCUS 1.3 commitments · FinOps Framework"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Access & security",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "ROLE MATRIX",
+        "condition": "Roles (viewer, editor, admin, security, auditor) per team written as a matrix",
+        "citation": "ISO/IEC 27001 A.5.15 · A.5.18"
+       },
+       {
+        "id": "3.2",
+        "title": "SSO AND MFA",
+        "condition": "Single sign-on with multi-factor authentication; no shared accounts",
+        "citation": "ISO/IEC 27001 A.8.5"
+       },
+       {
+        "id": "3.3",
+        "title": "SENSITIVE VIEWS RESTRICTED",
+        "condition": "Audit, security and personal-data views limited to named roles; their use is logged",
+        "citation": "ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "3.4",
+        "title": "KEYS SEPARATED",
+        "condition": "Ingest and query keys separate, least-privilege, kept in a secret store and rotated",
+        "citation": "OWASP Secrets Management Cheat Sheet · ISO/IEC 27001 A.5.17"
+       },
+       {
+        "id": "3.5",
+        "title": "ENCRYPTED AT REST",
+        "condition": "Telemetry stores encrypted at rest; transport already TLS",
+        "citation": "ISO/IEC 27001 A.8.24"
+       },
+       {
+        "id": "3.6",
+        "title": "PLATFORM AUDIT LOG",
+        "condition": "Changes to alerts, dashboards, retention and access are themselves logged",
+        "citation": "ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "3.7",
+        "title": "ACCESS REVIEW",
+        "condition": "Access reviewed on a fixed cadence and removed on role change",
+        "citation": "ISO/IEC 27001 A.5.18"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "opl-lvl3",
+   "title": "Level 3 — Reliability & governance",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Monitoring must keep working when production does not.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Platform reliability",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PIPELINE REDUNDANCY",
+        "condition": "Collector gateway redundant; buffering on backend failure",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "4.2",
+        "title": "MONITORING ITSELF MONITORED",
+        "condition": "An independent watchdog proves alerting itself works (dead-man's switch)",
+        "citation": "Google SRE book · Prometheus Watchdog"
+       },
+       {
+        "id": "4.3",
+        "title": "TELEMETRY LOSS BUDGET",
+        "condition": "Accepted data-drop rate written and watched",
+        "citation": "OpenTelemetry Collector docs"
+       },
+       {
+        "id": "4.4",
+        "title": "PLATFORM SLOS",
+        "condition": "The platform has its own SLOs: ingest delay, query availability, alert delivery time",
+        "citation": "Google SRE Workbook · Google SRE book"
+       },
+       {
+        "id": "4.5",
+        "title": "SEPARATE FAILURE DOMAIN",
+        "condition": "Monitoring does not share a failure domain (cluster, region, account) with what it monitors",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "4.6",
+        "title": "DEGRADED MODE",
+        "condition": "What still works when the backend is down is written: local buffers, a second alert path",
+        "citation": "OpenTelemetry Collector docs · Google SRE book"
+       },
+       {
+        "id": "4.7",
+        "title": "CONFIG RESTORABLE",
+        "condition": "Dashboards, alerts and SLOs restorable from the repo after loss of the backend",
+        "citation": "ISO/IEC 27001 A.8.13 · IEEE 828"
+       },
+       {
+        "id": "4.8",
+        "title": "CAPACITY PLAN",
+        "condition": "Storage growth and query load planned for self-hosted stores",
+        "citation": "ISO/IEC 20000-1 capacity management"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Governance",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "TELEMETRY SCHEMA VERSIONED",
+        "condition": "Attribute and metric changes go through change control; renames announced",
+        "citation": "OpenTelemetry schema files · IEEE 828"
+       },
+       {
+        "id": "5.2",
+        "title": "REGISTRY CHECK IN CI",
+        "condition": "Telemetry registry validated and diffed against the baseline on every change (e.g. Weaver registry check)",
+        "citation": "OpenTelemetry Weaver"
+       },
+       {
+        "id": "5.3",
+        "title": "LIVE CHECK PLANNED",
+        "condition": "Emitted telemetry validated against the registry during tests",
+        "citation": "OpenTelemetry Weaver live-check"
+       },
+       {
+        "id": "5.4",
+        "title": "SEMCONV UPGRADE PLAN",
+        "condition": "Semantic-conventions upgrades planned with schema URL and migration of dashboards and alerts",
+        "citation": "OpenTelemetry schema files · OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "5.5",
+        "title": "DEPRECATION NOTICE",
+        "condition": "Removing or renaming a metric or attribute announced with a notice period; affected dashboards and alerts listed",
+        "citation": "OpenTelemetry semantic conventions stability · IEEE 828"
+       },
+       {
+        "id": "5.6",
+        "title": "OWNER LABEL EVERYWHERE",
+        "condition": "Every metric, dashboard and alert carries a team owner label",
+        "citation": "ISO/IEC 20000-1"
+       },
+       {
+        "id": "5.7",
+        "title": "PLATFORM AS PRODUCT",
+        "condition": "Platform team publishes a roadmap and support terms for service teams",
+        "citation": "Team Topologies · CNCF Platforms whitepaper"
+       },
+       {
+        "id": "5.8",
+        "title": "REVIEW CADENCE",
+        "condition": "Standards, budgets and SLOs reviewed on a fixed cadence (e.g. quarterly)",
+        "citation": "ISO/IEC 20000-1"
+       },
+       {
+        "id": "5.9",
+        "title": "MATURITY TARGET",
+        "condition": "Current and target observability maturity written",
+        "citation": "Grafana observability maturity model · CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "5.10",
+        "title": "AI FEATURE TELEMETRY",
+        "condition": "If the app uses AI models: GenAI conventions piloted and prompts never logged with personal data",
+        "citation": "OpenTelemetry semantic conventions GenAI (development)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "opl-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common platform errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "SURPRISE BILL",
+        "condition": "Ingest cost found on the invoice",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "6.2",
+        "title": "TOOL SPRAWL",
+        "condition": "Five tools, none complete",
+        "citation": "CNCF TAG Observability whitepaper"
+       },
+       {
+        "id": "6.3",
+        "title": "EVERYONE ADMIN",
+        "condition": "Anyone can delete dashboards or read all logs",
+        "citation": "ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "6.4",
+        "title": "NO WATCHDOG",
+        "condition": "Alerting silently broken for weeks",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "6.5",
+        "title": "RETENTION FOREVER",
+        "condition": "Cost and privacy risk grow without limit",
+        "citation": "GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "6.6",
+        "title": "NO EXIT PLAN",
+        "condition": "Leaving the vendor means rewriting every dashboard and losing history",
+        "citation": "EU Data Act Ch. VI (switching)"
+       },
+       {
+        "id": "6.7",
+        "title": "SHARED FATE",
+        "condition": "Monitoring runs in the same cluster that fails",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "6.8",
+        "title": "QUERY KEY IN THE CLIENT",
+        "condition": "A key that can read telemetry shipped inside the web or Android app",
+        "citation": "OWASP Secrets Management Cheat Sheet"
+       },
+       {
+        "id": "6.9",
+        "title": "PRODUCTION AND TEST MIXED",
+        "condition": "Test noise in production dashboards and alerts",
+        "citation": "ISO/IEC 27001 A.8.31"
+       },
+       {
+        "id": "6.10",
+        "title": "SILENT SCHEMA DRIFT",
+        "condition": "A renamed metric breaks dashboards and alerts without warning",
+        "citation": "OpenTelemetry Weaver"
+       },
+       {
+        "id": "6.11",
+        "title": "COST WITHOUT OWNER",
+        "condition": "Spend grows and nobody is accountable",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "6.12",
+        "title": "ACCESS NEVER REVIEWED",
+        "condition": "Leavers keep access to logs",
+        "citation": "ISO/IEC 27001 A.5.18"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LEVEL 1 ALL DECIDED",
+        "condition": "Items 1.1–1.12 ticked",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 2–6 ticked; no unchecked item remains",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.3",
+        "title": "SIGNED",
+        "condition": "Observability owner and finance / product owner signed one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
