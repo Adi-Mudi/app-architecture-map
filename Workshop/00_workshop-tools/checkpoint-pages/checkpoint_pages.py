@@ -8,6 +8,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 WS = os.path.join(ROOT, "Workshop")
 DATA = os.path.join(WS, "00_checkpoints")
 CONVERTED = (
+    "07_testing/01_overview",
     "06_implementation/13_build-gate",
     "06_implementation/12_contract-verification",
     "06_implementation/11_secure-build",
