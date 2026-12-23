@@ -1,0 +1,589 @@
+{
+ "page": "06_implementation/03_foundation/05_pipeline-environments.json",
+ "title": "App Architecture Map — Implementation · Foundation · Pipeline &amp; Environments",
+ "before": [
+  "",
+  "<section id=\"im-foundation-pipeline-environments\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Foundation — Pipeline &amp; Environments</h1>",
+  "  <p class=\"lead\">The delivery path every change takes from the first commit: CI stages, delivery to staging, environments defined as code, secrets, and the production gate.</p>",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-foundation-pipeline-environments-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What the pipeline is built from</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-foundation-pipeline-environments-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Plan &amp; order</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How the delivery path is planned</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-foundation-pipeline-environments-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Continuous integration</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Stages on every push</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-foundation-pipeline-environments-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Delivery and environments</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Staging, production, secrets</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-foundation-pipeline-environments-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Pipeline errors, then the gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "im-foundation-pipeline-environments-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "DATABASE FOUNDATION EXIT TICKED",
+        "condition": "Database Foundation subtab closed",
+        "citation": "Stage-Gate"
+       },
+       {
+        "id": "1.2",
+        "title": "DEPLOYMENT DESIGN LOCK SIGNED",
+        "condition": "Environments, rollout and recovery design are tagged",
+        "citation": "IEEE 828 · Deployment Design lock"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "im-foundation-pipeline-environments-lvl2",
+   "title": "Level 2 — Plan & order",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm the plan records this.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Pipeline plan",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "PIPELINE AS CODE",
+        "condition": "Every pipeline is defined in files in the repository; no job is configured only in a web console",
+        "citation": "NIST SP 800-204D · OpenGitOps"
+       },
+       {
+        "id": "2.2",
+        "title": "DELIVERY PATH ORDER FIXED",
+        "condition": "Pull request CI → merge CI → artifact registry → staging deploy → production deploy, each stage consuming the previous stage's artifact",
+        "citation": "Continuous Delivery (Humble & Farley)"
+       },
+       {
+        "id": "2.3",
+        "title": "TRIGGERS WRITTEN",
+        "condition": "Which events run which pipeline (pull request, merge to main, version tag, schedule) is listed in the pipeline README",
+        "citation": "DORA continuous integration"
+       },
+       {
+        "id": "2.4",
+        "title": "PIPELINE OWNER NAMED",
+        "condition": "One owner maintains the pipelines and approves changes to them",
+        "citation": "ISO/IEC 27001:2022 A.8.32 · CODEOWNERS"
+       },
+       {
+        "id": "2.5",
+        "title": "FIVE WORKFLOWS CREATED BY STAGE",
+        "condition": "Master file check exists from the first record, code check and security check from the first code commit, weekly check at the Foundation lock, release before the first release; a stage gate fails when a workflow due by then is missing or does not block errors; one not yet due is recorded as not due",
+        "citation": "NIST SSDF PO.3 · Stage-Gate"
+       },
+       {
+        "id": "2.6",
+        "title": "CODE CHECK WORKFLOW",
+        "condition": "On every pull request it runs format, lint, type check, all tests and the Android and web builds; 1 failure fails the run",
+        "citation": "DORA continuous integration capability"
+       },
+       {
+        "id": "2.7",
+        "title": "SECURITY CHECK WORKFLOW",
+        "condition": "On every pull request it scans for secrets, vulnerable packages and unsafe code; a secret or a finding of CVSS 7.0 or more, or one listed in CISA KEV, fails the run",
+        "citation": "NIST SSDF PW.7 · OWASP Top 10 CI/CD Security Risks"
+       },
+       {
+        "id": "2.8",
+        "title": "WEEKLY CHECK WORKFLOW",
+        "condition": "It runs on a schedule every 7 days on the main branch: new vulnerabilities, outdated packages and the slow test suites; each finding opens an issue with an owner",
+        "citation": "NIST SSDF RV.1 · OpenSSF Scorecard"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "im-foundation-pipeline-environments-lvl3",
+   "title": "Level 3 — Continuous integration",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm the stage runs in CI.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · CI stages",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "CI RUNS ON THE FIRST COMMIT",
+        "condition": "The pipeline ran on the scaffold commit and every commit after",
+        "citation": "DORA continuous integration"
+       },
+       {
+        "id": "3.2",
+        "title": "STAGE ORDER FIXED",
+        "condition": "Install → format and lint → type check → unit tests → build → contract checks → security scans → integration tests",
+        "citation": "Continuous Delivery (Humble & Farley) · NIST SSDF PW.7"
+       },
+       {
+        "id": "3.3",
+        "title": "PRE-MERGE PIPELINE ≤ 10 MINUTES",
+        "condition": "The required checks on a pull request finish in ≤ 10 minutes",
+        "citation": "DORA continuous integration"
+       },
+       {
+        "id": "3.4",
+        "title": "SECURITY SCANS IN CI",
+        "condition": "Secret scan, dependency scan, SAST and licence check run on every pull request",
+        "citation": "NIST SSDF PW.8 · PS.1"
+       },
+       {
+        "id": "3.5",
+        "title": "FLUTTER BUILDS PER FLAVOUR",
+        "condition": "CI builds the web and Android artifacts for the staging flavour on every merge to main",
+        "citation": "Flutter flavors · DORA"
+       },
+       {
+        "id": "3.6",
+        "title": "ARTIFACTS BUILT ONCE",
+        "condition": "The artifact deployed to staging is the same artifact promoted to production",
+        "citation": "Continuous Delivery · SLSA v1.2"
+       },
+       {
+        "id": "3.7",
+        "title": "THIRD-PARTY ACTIONS PINNED BY SHA",
+        "condition": "Every external CI action or image is referenced by full commit SHA or digest",
+        "citation": "OpenSSF Scorecard Pinned-Dependencies · SLSA v1.2"
+       },
+       {
+        "id": "3.8",
+        "title": "LEAST-PRIVILEGE JOB TOKENS",
+        "condition": "CI job tokens default to read-only; write scopes are granted per job and listed",
+        "citation": "OpenSSF Scorecard Token-Permissions · NIST SP 800-204D"
+       },
+       {
+        "id": "3.9",
+        "title": "EPHEMERAL RUNNERS",
+        "condition": "Each job runs on a fresh runner destroyed after the job",
+        "citation": "SLSA v1.2 Build L3"
+       },
+       {
+        "id": "3.10",
+        "title": "CACHE KEYED ON LOCK FILES",
+        "condition": "Dependency caches are keyed on the lock file hash so a lock change rebuilds the cache",
+        "citation": "NIST SSDF PS.3 · DORA continuous integration"
+       },
+       {
+        "id": "3.11",
+        "title": "TEST REPORTS KEPT",
+        "condition": "Test results and coverage reports are uploaded for every run and kept for ≥ 90 days",
+        "citation": "ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "3.12",
+        "title": "PROVENANCE, SBOM AND SIGNATURE",
+        "condition": "Each release artifact gets build provenance, an SBOM and a signature verified before deploy",
+        "citation": "SLSA v1.2 · Sigstore · NIST SSDF PS.2"
+       },
+       {
+        "id": "3.13",
+        "title": "IMAGE SCAN BEFORE PUSH",
+        "condition": "Container images are scanned and a CVSS ≥ 7.0 or CISA KEV-listed finding blocks the push unless waived with an end date",
+        "citation": "NIST SP 800-190 · NIST SSDF RV.1"
+       },
+       {
+        "id": "3.14",
+        "title": "MASTER FILES VALIDATED ON EVERY PULL REQUEST",
+        "condition": "The pipeline validates every file in <code>master-index.json</code> against its schema; 1 validation error fails the pull request",
+        "citation": "JSON Schema 2020-12"
+       },
+       {
+        "id": "3.15",
+        "title": "REPEATED NAMES REJECTED",
+        "condition": "A JSON object that holds the same name twice fails the pull request",
+        "citation": "RFC 8259 §4 · RFC 7493 §2.3"
+       },
+       {
+        "id": "3.16",
+        "title": "RECORD IDS UNIQUE AND LINKS RESOLVED",
+        "condition": "Record IDs used twice = 0 and links to an ID that does not exist = 0 across all master files",
+        "citation": "ISO/IEC/IEEE 29148 traceability"
+       },
+       {
+        "id": "3.17",
+        "title": "BUILT FILES MATCH THEIR MASTER",
+        "condition": "The pipeline rebuilds every built file listed in <code>master-index.json</code> and fails on any difference from the committed file",
+        "citation": "IEEE 828-2012 configuration audit"
+       },
+       {
+        "id": "3.18",
+        "title": "EACH MASTER CHECK PROVEN",
+        "condition": "Each master file check has 1 planted wrong record that makes it fail, kept as a test",
+        "citation": "ISO/IEC/IEEE 29119-4"
+       },
+       {
+        "id": "3.19",
+        "title": "ONE DUPLICATE REPORT ON EVERY PULL REQUEST",
+        "condition": "1 report covers features, requirements, contracts, nodes, arrows, icons, components, shared code, text keys, test cases and documents; an identical pair, or a pair at 80 % or more text similarity, without an approved exception issue fails the pull request; code is not in this 80 % rule, the copy checker decides each copy on the pull request; a record type missing from the report fails it too",
+        "citation": "IEEE 828-2012 · CWE-1041"
+       },
+       {
+        "id": "3.20",
+        "title": "ARROW CHECK FAILS THE PULL REQUEST",
+        "condition": "From the first arrow on, the script fails for: an arrow without ID, from node, to node or what passes; an end missing from <code>nodes.json</code>; an arrow in a diagram and not in <code>arrows.json</code>, or the reverse; 1 finding blocks the merge",
+        "citation": "ISO/IEC/IEEE 42010:2022 correspondences · NIST SSDF PO.3"
+       },
+       {
+        "id": "3.21",
+        "title": "CONTRACT CHECK FAILS THE PULL REQUEST",
+        "condition": "The script fails for: an arrow whose contract ID is not a parent in <code>contracts/catalog.json</code>; a parent without an arrow (internal layers and components excepted); a parent with 2 or more providers; a sub-contract without an existing parent; an arrow whose from or to node is not the provider or a consumer of its contract; 1 finding blocks the merge",
+        "citation": "Open Data Contract Standard (ODCS) · ISO/IEC/IEEE 42010:2022 correspondences"
+       },
+       {
+        "id": "3.22",
+        "title": "HAND-KEPT COPY FAILS THE PULL REQUEST",
+        "condition": "The script searches every page and data file for the name of a master record beside its ID; a file that holds one and is neither the master, a built file in <code>master-index.json</code> nor compared by a script fails the pull request",
+        "citation": "IEEE 828-2012 configuration audit · CWE-1041"
+       },
+       {
+        "id": "3.23",
+        "title": "CENTRAL FILE MISSING FAILS THE PULL REQUEST",
+        "condition": "The script fails when 1 of the record types named in the Folders Overview has no master file in <code>master-index.json</code> and no notUsed reason, or when a master file has no check",
+        "citation": "IEEE 828-2012 configuration identification · NIST SSDF PO.3"
+       },
+       {
+        "id": "3.24",
+        "title": "ALL FINDINGS SHOWN IN ONE RUN",
+        "condition": "Every master file check runs to its end; each finding names the file, the record ID and the broken rule; runs that stop at the first finding = 0",
+        "citation": "DORA continuous integration · SARIF 2.1.0"
+       },
+       {
+        "id": "3.25",
+        "title": "KNOWN GAP HAS AN END DATE",
+        "condition": "A finding that is allowed for now is 1 record with reason, owner and end date, at most 30 days ahead; the check fails again on the day after the end date; allowed findings without an end date = 0",
+        "citation": "EIA-649C request for variance"
+       },
+       {
+        "id": "3.26",
+        "title": "END-OF-LIFE CHECK FAILS THE PULL REQUEST",
+        "condition": "From the first deprecated item on, the script fails for: a deprecation marker in code or in a contract that is not in <code>docs/planning/end-of-life.json</code>; a listed item without end date, removal version or owner; an item still present in its removal version; a removal date that differs between the contract and the list; 1 finding blocks the merge",
+        "citation": "RFC 9745 · RFC 8594 · NIST SSDF PO.3"
+       },
+       {
+        "id": "3.27",
+        "title": "RETENTION CHECK FAILS THE PULL REQUEST",
+        "condition": "From the first stored personal or log data on, the script fails for: a table, log stream, topic or file store without a data class; a data class missing from <code>design/db/governance/retention-and-erasure.json</code>; a configured period longer than the listed one; a data class without a deletion job; 1 finding blocks the merge",
+        "citation": "GDPR Art. 5(1)(e) · NIST SSDF PO.3"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "im-foundation-pipeline-environments-lvl4",
+   "title": "Level 4 — Delivery and environments",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Environments",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ENVIRONMENTS DEFINED AS CODE",
+        "condition": "Staging and production infrastructure and configuration are in version control and applied by the pipeline",
+        "citation": "OpenGitOps · NIST SP 800-128"
+       },
+       {
+        "id": "4.2",
+        "title": "STAGING MATCHES PRODUCTION IN KIND",
+        "condition": "Staging runs the same engine version, runtime and deploy steps as production",
+        "citation": "Twelve-Factor X"
+       },
+       {
+        "id": "4.3",
+        "title": "SECRETS IN A SECRETS STORE",
+        "condition": "Pipeline and environment secrets live in a secrets store; CI uses short-lived OIDC credentials",
+        "citation": "NIST SSDF PS.1 · SLSA v1.2"
+       },
+       {
+        "id": "4.4",
+        "title": "ENVIRONMENTS SEPARATED",
+        "condition": "Development, staging and production use separate accounts or projects and separate credentials",
+        "citation": "ISO/IEC 27001:2022 A.8.31"
+       },
+       {
+        "id": "4.5",
+        "title": "IMMUTABLE ARTIFACT REGISTRY",
+        "condition": "Released artifacts and images live in a registry where tags cannot be overwritten; retention is written in days",
+        "citation": "SLSA v1.2 · IEEE 828"
+       },
+       {
+        "id": "4.6",
+        "title": "PREVIEW ENVIRONMENT DECISION",
+        "condition": "Whether each pull request gets a temporary environment is recorded; if yes, it is destroyed within 24 hours of merge or close; a daily job deletes older ones and reports them",
+        "citation": "DORA · FinOps Framework"
+       },
+       {
+        "id": "4.7",
+        "title": "STAGING DATA SYNTHETIC OR MASKED",
+        "condition": "Staging holds synthetic data or data masked by a tested script; no raw production personal data",
+        "citation": "ISO/IEC 27001:2022 A.8.33 · GDPR Art. 25"
+       },
+       {
+        "id": "4.8",
+        "title": "TLS CERTIFICATES AUTOMATED",
+        "condition": "Certificates are issued and renewed automatically and an alert fires 14 days before any expiry",
+        "citation": "RFC 8555 (ACME) · Google SRE"
+       },
+       {
+        "id": "4.9",
+        "title": "PRODUCTION ACCESS LEAST PRIVILEGE",
+        "condition": "Nobody has standing write access to production; break-glass access is logged and reviewed within 1 working day",
+        "citation": "ISO/IEC 27001:2022 A.8.2 · A.5.18"
+       },
+       {
+        "id": "4.10",
+        "title": "COST TAGS PER ENVIRONMENT",
+        "condition": "Every cloud resource carries environment and owner tags so cost is reported per environment; a policy check fails a change that creates a resource without them",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "4.11",
+        "title": "CLOCK SYNCHRONISATION",
+        "condition": "All hosts and containers sync time to an approved time source; drift above 1 second alerts",
+        "citation": "ISO/IEC 27001:2022 A.8.17"
+       },
+       {
+        "id": "4.12",
+        "title": "DOMAINS AND DNS AS CODE",
+        "condition": "Domains are registered to the organisation, DNS records are in version control and CAA records restrict certificate issuers",
+        "citation": "ISO/IEC 27001:2022 A.8.9 · RFC 8659 (CAA)"
+       },
+       {
+        "id": "4.13",
+        "title": "EMAIL AUTHENTICATION",
+        "condition": "If the system sends email, SPF, DKIM and DMARC (policy quarantine or reject) are set for the sending domain",
+        "citation": "RFC 7208 · RFC 6376 · RFC 7489"
+       },
+       {
+        "id": "4.14",
+        "title": "STAGING NOT INDEXED",
+        "condition": "Staging and preview environments send X-Robots-Tag: noindex and require a login",
+        "citation": "ISO/IEC 27001:2022 A.8.31"
+       },
+       {
+        "id": "4.15",
+        "title": "VENDOR SANDBOX ACCOUNTS",
+        "condition": "Each integration in the Integration Design has a sandbox or test account per non-production environment",
+        "citation": "Integration Design lock · ISO/IEC 27001:2022 A.8.31"
+       },
+       {
+        "id": "4.16",
+        "title": "SECRET ROTATION TESTED",
+        "condition": "One secret per type (database, API key, signing key) was rotated in staging with no downtime; date recorded",
+        "citation": "NIST SP 800-57 · OWASP Secrets Management CS"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Deployment",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "EVERY MERGE DEPLOYS TO STAGING",
+        "condition": "A merge to main deploys to staging automatically and runs smoke tests",
+        "citation": "DORA deployment automation"
+       },
+       {
+        "id": "5.2",
+        "title": "PRODUCTION GATE",
+        "condition": "Production deploys require the green staging run plus approval by a person other than the author",
+        "citation": "ISO/IEC 27001:2022 A.8.32 · A.5.3"
+       },
+       {
+        "id": "5.3",
+        "title": "ROLLBACK TESTED ONCE",
+        "condition": "A rollback of the skeleton release to the previous version was run on staging and timed",
+        "citation": "Google SRE · Deployment Design lock"
+       },
+       {
+        "id": "5.4",
+        "title": "ANDROID INTERNAL TRACK",
+        "condition": "The Android build uploads to the Google Play internal testing track from the pipeline",
+        "citation": "Google Play Console tracks"
+       },
+       {
+        "id": "5.5",
+        "title": "MIGRATION STEP BEFORE APP DEPLOY",
+        "condition": "The pipeline runs Liquibase update (with the reviewed update-sql) before the new app version starts",
+        "citation": "Liquibase · Deployment Design lock"
+       },
+       {
+        "id": "5.6",
+        "title": "ROLLOUT STRATEGY IMPLEMENTED",
+        "condition": "The rolling, blue-green or canary strategy chosen in Deployment Design runs for the skeleton release",
+        "citation": "Deployment Design lock · Google SRE Workbook (canarying)"
+       },
+       {
+        "id": "5.7",
+        "title": "SMOKE TEST WITH AUTOMATIC ROLLBACK",
+        "condition": "Post-deploy smoke tests run within 5 minutes and a failure triggers automatic rollback",
+        "citation": "Google SRE · DORA deployment automation"
+       },
+       {
+        "id": "5.8",
+        "title": "DEPLOY MARKERS SENT",
+        "condition": "Each deploy sends a marker with version and commit to the observability platform",
+        "citation": "Observability Design lock"
+       },
+       {
+        "id": "5.9",
+        "title": "DORA METRICS COLLECTED FROM THE PIPELINE",
+        "condition": "Deployment frequency, lead time, change failure rate, failed deployment recovery time and rework rate are calculated from pipeline and incident data",
+        "citation": "DORA metrics"
+       },
+       {
+        "id": "5.10",
+        "title": "RELEASE NOTES GENERATED",
+        "condition": "Release notes are generated from Conventional Commit messages for each version tag",
+        "citation": "Conventional Commits 1.0.0 · Keep a Changelog"
+       },
+       {
+        "id": "5.11",
+        "title": "ANDROID TRACK PROMOTION PATH",
+        "condition": "Internal → closed testing → production staged rollout is configured, with the first production stage ≤ 10%",
+        "citation": "Google Play staged rollouts"
+       },
+       {
+        "id": "5.12",
+        "title": "FREEZE RULES WRITTEN",
+        "condition": "Dates or conditions when production deploys stop (Example: error budget spent) are written",
+        "citation": "Google SRE Workbook (error budget policy) · ITIL 4 change enablement"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "im-foundation-pipeline-environments-lvl5",
+   "title": "Level 5 — Common errors & exit",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each common-error line = confirm this error is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common pipeline errors",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "MANUAL DEPLOY",
+        "condition": "A deploy run from a laptop",
+        "citation": "SLSA v1.2 · DORA"
+       },
+       {
+        "id": "6.2",
+        "title": "REBUILT FOR PRODUCTION",
+        "condition": "Production gets a different build than the one tested on staging",
+        "citation": "Continuous Delivery"
+       },
+       {
+        "id": "6.3",
+        "title": "LONG-LIVED CI SECRETS",
+        "condition": "Static cloud keys stored in CI settings",
+        "citation": "NIST SSDF PS.1"
+       },
+       {
+        "id": "6.4",
+        "title": "UNPINNED ACTION",
+        "condition": "A pipeline step that pulls an external action by a moving tag",
+        "citation": "OpenSSF Scorecard Pinned-Dependencies"
+       },
+       {
+        "id": "6.5",
+        "title": "TESTS SKIPPED TO GO GREEN",
+        "condition": "A failing test disabled or skipped to unblock a merge without an issue and date",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "6.6",
+        "title": "SECRET PRINTED IN LOGS",
+        "condition": "A secret visible in pipeline output",
+        "citation": "NIST SSDF PS.1 · CWE-532"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Pipeline exit",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 1–6 ticked or marked N/A with a reason",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "EXIT TICKS",
+        "condition": "Pipeline delivers to staging; Quality & Observability Baseline may start",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: DORA (continuous integration, deployment automation, trunk-based development) · Continuous Delivery (Humble &amp; Farley) · NIST SSDF PO.3 · PO.5 · PS.1 · PW.7 · PW.8 · SLSA v1.2 Build track · Twelve-Factor V · X · ISO/IEC 27001:2022 A.8.31 · A.8.32 · OpenGitOps · Deployment Design lock · SLSA v1.2 Build L2–L3 · Sigstore · OpenSSF Scorecard (Pinned-Dependencies, Token-Permissions) · NIST SP 800-204D · ACME (RFC 8555) · Google Play staged rollouts · DORA metrics · Conventional Commits · FinOps Framework</p>",
+  "</section>",
+  ""
+ ]
+}

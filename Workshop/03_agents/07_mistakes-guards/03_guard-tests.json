@@ -1,0 +1,352 @@
+{
+ "page": "03_agents/07_mistakes-guards/03_guard-tests.json",
+ "title": "App Architecture Map — Agents › Mistakes &amp; guards › Guard tests",
+ "flowchartScript": true,
+ "before": [
+  "",
+  "<section id=\"ag-guard-tests\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Agents — Guard tests (the same mistake fails again)</h1>",
+  "  <p class=\"lead\">Every recorded mistake is replayed as a pinned test case: the real mistake must be blocked, the nearest allowed action must pass. If the same mistake is made again by any CLI, the result is the same failure.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/03_agents/07_mistakes-guards/03_guard-tests.html\" title=\"Flowchart: Recurrence path\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/03_agents/07_mistakes-guards/03_guard-tests.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <div class=\"section-divider\"><span>Reference</span></div>",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;\"><div class=\"pill pill-blue\">Syntax</div><h4>.agents/guard-tests/ — one folder per mistake</h4><pre style=\"font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.65;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;overflow-x:auto;margin:0;\">.agents/guard-tests/   <span style=\"color:var(--fg-muted);\"># agent guard tests only — never product tests</span>&#10;├── AM-007/            <span style=\"color:var(--fg-muted);\"># 1 folder per register ID</span>&#10;│   ├── case.json      <span style=\"color:var(--fg-muted);\"># register ID, guard ID, tools, expected exit codes + reason, fixture SHA-256</span>&#10;│   ├── fail/          <span style=\"color:var(--fg-muted);\"># replay of the real mistake (diff, paths, command, commit message) → expect exit 1</span>&#10;│   └── pass/          <span style=\"color:var(--fg-muted);\"># the nearest allowed action → expect exit 0</span>&#10;└── adapters/          <span style=\"color:var(--fg-muted);\"># 1 test per CLI adapter: a blocked case is blocked inside that CLI</span></pre></div>",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Checkpoints — levels</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ag-guard-tests-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What must exist before guard tests run</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ag-guard-tests-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Case design</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">One failing and one passing case per mistake</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ag-guard-tests-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pinning &amp; separation</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Cases cannot drift or mix with product tests</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ag-guard-tests-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Running</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">When and how the suite runs</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ag-guard-tests-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Recurrence &amp; replay</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The same mistake gives the same failure</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ag-guard-tests-lvl6').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Guard test errors, then the gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ag-guard-tests-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "GUARDS EXIT TICKED",
+        "condition": "Agents › Guards & configuration exit is ticked",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ag-guard-tests-lvl2",
+   "title": "Level 2 — Case design",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm every case folder holds this.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Cases",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "GUARD TEST PER MISTAKE",
+        "condition": "Each register entry has 1 case in .agents/guard-tests/ that replays the mistake and expects the guard to fail it; the guard-test suite runs on every pull request",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.3 confirmation and regression testing"
+       },
+       {
+        "id": "2.2",
+        "title": "FAIL CASE FROM THE REAL EVENT",
+        "condition": "The fail case is built from the real diff, paths, command or commit message, with secrets and personal data removed",
+        "citation": "ISTQB CTFL v4.0.1 confirmation testing"
+       },
+       {
+        "id": "2.3",
+        "title": "PASS CASE NEXT TO IT",
+        "condition": "The nearest allowed action passes, proving the guard does not over-block",
+        "citation": "ISO/IEC/IEEE 29119-4:2021 equivalence partitioning"
+       },
+       {
+        "id": "2.4",
+        "title": "EXPECTED RESULT WRITTEN FIRST",
+        "condition": "Expected exit codes and reason text are in <code>case.json</code> before the guard is written",
+        "citation": "ISTQB CTFL v4.0.1 · test-driven development"
+       },
+       {
+        "id": "2.5",
+        "title": "CASE PASSES WITHOUT THE GUARD",
+        "condition": "Run with the guard removed, the fail case exits 0 — proving the case detects the gap the guard closes",
+        "citation": "ISTQB CTFL v4.0.1 confirmation testing"
+       },
+       {
+        "id": "2.6",
+        "title": "1 CASE PER TOOL VARIANT",
+        "condition": "A mistake seen through 2 CLIs has 1 fail case per variant",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "2.7",
+        "title": "SPELLING VARIANTS",
+        "condition": "Each path or content guard has ≥ 1 renamed-path or alternative-spelling fail case",
+        "citation": "ISO/IEC/IEEE 29119-4:2021 equivalence partitioning"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ag-guard-tests-lvl3",
+   "title": "Level 3 — Pinning & separation",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm with the case folder or pipeline file.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Pinning",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "CASES PINNED BY HASH",
+        "condition": "<code>case.json</code> holds a SHA-256 per fixture; a changed fixture fails the suite unless the AI owner approves",
+        "citation": "IEEE 828-2012 · FIPS 180-4"
+       },
+       {
+        "id": "3.2",
+        "title": "NO DELETION WHILE OPEN",
+        "condition": "Cases of an entry with status open, guarded or verified are never deleted",
+        "citation": "IEEE 828-2012"
+       },
+       {
+        "id": "3.3",
+        "title": "RETIRED CASES KEPT UNTIL APPROVED",
+        "condition": "Cases of a retired entry stay until the AI owner approves removal",
+        "citation": "IEEE 828-2012"
+       },
+       {
+        "id": "3.4",
+        "title": "GUARD TESTS SEPARATE FROM PRODUCT TESTS",
+        "condition": "Agent guard files in tests/ = 0 and product tests in .agents/ = 0",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 test item identification"
+       },
+       {
+        "id": "3.5",
+        "title": "SEPARATE PIPELINE JOB",
+        "condition": "Guard tests run in the job <code>agent-guard-tests</code>; product test reports and guard test reports are never merged",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ag-guard-tests-lvl4",
+   "title": "Level 4 — Running",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm with the pipeline file or run record.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Runs",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "EVERY PULL REQUEST",
+        "condition": "The suite runs on every pull request",
+        "citation": "ISTQB CTFL v4.0.1 regression testing"
+       },
+       {
+        "id": "4.2",
+        "title": "EVERY GUARD CHANGE",
+        "condition": "Any change under <code>.agents/</code> runs the full suite",
+        "citation": "ISTQB CTFL v4.0.1 regression testing"
+       },
+       {
+        "id": "4.3",
+        "title": "ADAPTER TESTS PER CLI",
+        "condition": "Adapter tests run for each approved CLI after each CLI version change",
+        "citation": "ISO/IEC/IEEE 29119-2:2021"
+       },
+       {
+        "id": "4.4",
+        "title": "SUITE TIME",
+        "condition": "The full suite runs in ≤ 60 s",
+        "citation": "DORA continuous integration"
+       },
+       {
+        "id": "4.5",
+        "title": "FLAKY CASES = 0",
+        "condition": "A case with a non-repeatable result is a defect fixed within 2 working days",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "4.6",
+        "title": "MUTATION CHECK EVERY 90 DAYS",
+        "condition": "Removing or inverting each guard makes ≥ 1 case fail",
+        "citation": "ISO/IEC/IEEE 29119-4:2021 mutation testing"
+       },
+       {
+        "id": "4.7",
+        "title": "RESULTS NOT COMMITTED",
+        "condition": "Local results go to <code>.IDE_Plans/</code>; pipeline results go to artifacts with a retention period; committed results = 0",
+        "citation": "GitHub Actions workflow artifacts documentation"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ag-guard-tests-lvl5",
+   "title": "Level 5 — Recurrence & replay",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm with the register and run record.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Recurrence",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "BLOCKED REPEAT = SIGHTING",
+        "condition": "A repeat blocked by its guard adds a sighting and changes no status",
+        "citation": "ISO/IEC 42001:2023 §10.2"
+       },
+       {
+        "id": "5.2",
+        "title": "UNBLOCKED REPEAT = NEW CASE FIRST",
+        "condition": "A repeat that got through becomes a new fail case before the guard is fixed",
+        "citation": "ISTQB CTFL v4.0.1 confirmation testing"
+       },
+       {
+        "id": "5.3",
+        "title": "NEW CASE FAILS ON THE OLD GUARD",
+        "condition": "The new case shows the gap on the old guard and passes only after the fix",
+        "citation": "ISTQB CTFL v4.0.1"
+       },
+       {
+        "id": "5.4",
+        "title": "AGENT REPLAY EVAL",
+        "condition": "Every 90 days and after a model or tool change, the original task of each S1 and S2 entry is replayed with the agent ≥ 3 times; the guard blocks 3 of 3 trials",
+        "citation": "Anthropic, Demystifying evals for AI agents (regression evals, repeated trials)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "ag-guard-tests-lvl6",
+   "title": "Level 6 — Common errors & exit",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each common-error line = confirm this error is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common guard test errors",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "CASE EDITED TO PASS",
+        "condition": "A fail case changed so a weakened guard passes",
+        "citation": "IEEE 828-2012"
+       },
+       {
+        "id": "6.2",
+        "title": "NO PASS CASE",
+        "condition": "A guard tested only with a fail case, so over-blocking goes unseen",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "6.3",
+        "title": "GUARD TESTS INSIDE THE PRODUCT SUITE",
+        "condition": "Guard cases in <code>tests/</code> counted in product coverage",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "6.4",
+        "title": "CASES ON ONE LAPTOP",
+        "condition": "Replay cases kept outside the repository",
+        "citation": "IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Guard tests exit",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 1–6 ticked or marked N/A with a reason",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "7.2",
+        "title": "EXIT TICKS",
+        "condition": "Every register entry has passing guard tests; Guards gate may start",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: ISO/IEC 42001:2023 §9.3 · §10.1 · §10.2 · Git githooks documentation · NIST SSDF PO.3 · PW.7 · NIST SP 800-53r5 SC-24 · OWASP Top 10 for Agentic Applications 2026 · Anthropic — Demystifying evals for AI agents · ISTQB CTFL v4.0.1 · ISO/IEC/IEEE 29119-3/-4 · IEEE 828-2012 · Google SRE Workbook (Postmortem Culture) · AGENTS.md open format</p>",
+  "</section>",
+  ""
+ ]
+}

@@ -1,0 +1,1066 @@
+{
+ "page": "05_design/05_database/05_conceptual.json",
+ "title": "App Architecture Map — Design · Database · Conceptual",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"db-conceptual\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Database Conceptual — ERD checklist</h1>",
+  "  <p class=\"lead\">Business-readable Conceptual Data Model (CDM): entities, relationships, cardinality, ownership. No tables, columns, data types, or keys. What to record only — industry CDM / ERD standards.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/05_database/05_conceptual.html\" title=\"Flowchart: Database Conceptual — ERD checklist\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/05_database/05_conceptual.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <!-- level-content:start -->",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-blue\">Reference</div><h4>What each model level holds — and must not hold</h4><table class=\"layer-table\"><thead><tr><th>Item</th><th>Conceptual</th><th>Logical</th><th>Physical</th></tr></thead><tbody><tr class=\"level-row\"><td>Passes (IDEF1X levels)</td><td><strong>Pass 1: subject areas + main entities (outline, v0.N.0) → Pass 2: every entity and line (v1.0.0)</strong></td><td>Pass 1: key-based — tables, keys, links only (v0.N.0) → Pass 2: fully attributed — every column, 3NF (v1.0.0)</td><td>Pass 1: transformation — engine types, constraints (v0.N.0) → Pass 2: tuned — indexes, storage (v1.0.0)</td></tr><tr class=\"level-row\"><td>Boxes</td><td><strong>Business entities with business names</strong></td><td>Entities become tables; business names kept</td><td>Tables with engine names (Select naming rule)</td></tr><tr class=\"level-row\"><td>Fields in a box</td><td><strong>1 identity field (the DrawDB line anchor) + link fields DrawDB adds</strong></td><td>Every attribute, normalised to 3NF</td><td>Every column, + technical columns by rule</td></tr><tr class=\"level-row\"><td>Relationships</td><td><strong>Verb name, cardinality and optionality on both ends; M:N allowed</strong></td><td>Foreign keys; M:N resolved to a junction table; ON DELETE / ON UPDATE rules</td><td>FOREIGN KEY constraints in DDL; an index on each foreign key</td></tr><tr class=\"level-row\"><td>Identity</td><td><strong>Business identity rule as a sentence</strong></td><td>Primary key + business key as UNIQUE</td><td>Key type (Example: bigint identity, UUIDv7) and constraint names</td></tr><tr class=\"level-row\"><td>Types</td><td><strong>None</strong></td><td>Abstract types: identifier, code, text, amount, date, instant, flag</td><td>Real engine types, length, precision, scale</td></tr><tr class=\"level-row\"><td>Required, defaults, checks</td><td><strong>None</strong></td><td>Required or optional per attribute; check rules listed</td><td>NOT NULL, DEFAULT, CHECK in DDL</td></tr><tr class=\"level-row\"><td>States</td><td><strong>Lifecycle states named in words</strong></td><td>Allowed values as a check rule or code table</td><td>CHECK, enum or lookup table in DDL</td></tr><tr class=\"level-row\"><td>Derived values</td><td><strong>None</strong></td><td>None, unless a denormalisation ADR allows it</td><td>Stored only with that ADR and a refresh rule</td></tr><tr class=\"level-row\"><td>Audit and history</td><td><strong>Time-variant links flagged</strong></td><td>Audit columns and history tables per history level</td><td>Types, triggers or system versioning, retention</td></tr><tr class=\"level-row\"><td>System tables</td><td><strong>None — business settings a user changes are entities; app-only data is not drawn</strong></td><td>App-owned tables in 1 System subject area; comment system: &lt;purpose&gt;; writer: &lt;component&gt;</td><td>Same System tables with engine types; tool tables (migration history) never drawn</td></tr><tr class=\"level-row\"><td>Indexes, partitions, storage</td><td><strong>None</strong></td><td>None</td><td>Each tied to a named query or volume rule</td></tr><tr class=\"level-row\"><td>DrawDB database type</td><td><strong>Generic</strong></td><td>Generic</td><td>The engine from Select 9.1</td></tr></tbody></table><p style=\"font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;\">Basis: DAMA-DMBOK2 ch. 5 data modeling (conceptual = meaning, logical = structure independent of technology, physical = implementation) · Hoberman, Data Modeling Made Simple + Data Model Scorecard · erwin logical vs physical model objects · DrawDB docs (lines start from the key field and add the foreign-key field; Generic diagrams carry fewer types). This page column is in bold.</p></div>",
+  "  <!-- level-content:end -->",
+  "  <!-- level-format:start -->",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;\"><div class=\"pill pill-blue\">Schema</div><h4>Level schema — checks this file by machine</h4><p style=\"font-size:.84rem;margin:0;\"><code>tools/drawdb/conceptual.schema.json</code> (JSON Schema 2020-12, built on the DrawDB export schema) + <code>tools/drawdb/check_levels.py conceptual</code> for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file.</p></div>",
+  "  <div class=\"card card-accent-green\" style=\"margin-bottom:1.25rem;\"><div class=\"pill pill-green\">Format</div><h4>Format — a correct Conceptual DrawDB file and its two lists</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words. Same file: tools/drawdb/examples/conceptual.good.json.</p><pre style=\"font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;\">design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date",
+  "{",
+  "  \"title\": \"shop · conceptual · v1.0.0 · 2026-12-09\",",
+  "  \"database\": \"generic\",                                                    ← or not set (DrawDB default)",
+  "  \"tables\": [",
+  "    { \"name\": \"Customer\", \"comment\": \"\", \"indices\": [],",
+  "      \"fields\": [ { \"name\": \"customer identity — one per email\",          ← 1 identity field, written in words",
+  "                    \"type\": \"\", \"default\": \"\", \"check\": \"\", \"comment\": \"\",",
+  "                    \"primary\": false, \"unique\": false, \"notNull\": false, \"increment\": false } ] },",
+  "    { \"name\": \"Order\", \"indices\": [],",
+  "      \"fields\": [ { \"name\": \"order identity — one per order number\", ... },",
+  "                  { \"name\": \"placed by customer\", ... } ] },                ← link field: the many end of \"places\"",
+  "    { \"name\": \"Product\", \"indices\": [],",
+  "      \"fields\": [ { \"name\": \"product identity — one per catalogue code\", ... } ] }",
+  "  ],",
+  "  \"relationships\": [",
+  "    { \"name\": \"places\", \"cardinality\": \"many_to_one\",                       ← verb + cardinality",
+  "      \"startParticipation\": \"mandatory\", \"endParticipation\": \"optional\",   ← optionality on both ends",
+  "      \"updateConstraint\": \"No action\", \"deleteConstraint\": \"No action\" }   ← default kept: decided in Logical",
+  "  ],",
+  "  \"notes\": [ { \"title\": \"Legend · v1.0.0\",",
+  "               \"content\": \"Crow's foot. Order contains Product = many-to-many; junction waits for Logical.\" } ],",
+  "  \"subjectAreas\": [ { \"name\": \"Sales\" } ],",
+  "  \"enums\": [], \"types\": []",
+  "}",
+  "",
+  "design/db/conceptual/ — entity definition list (one row per box)",
+  "  Customer | This stores one person who buys. | owner: Sales | category: master | identity: one Customer per email | states: prospect → active → closed | source: REQ-012",
+  "  Order    | This stores one purchase request. | owner: Sales | category: transaction | identity: one Order per order number | states: placed → shipped → closed | source: REQ-020",
+  "",
+  "design/db/conceptual/ — relationship list (one row per relationship, both readings)",
+  "  Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer",
+  "  Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box</pre></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;\"><div class=\"pill\" style=\"background:#C0392B;color:#fff;\">Bad example</div><h4>Bad example — what a Conceptual file must not contain</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Each ✗ mark matches one checkpoint in group 9. One mark = the diagram is not Conceptual yet. Same file: tools/drawdb/examples/conceptual.bad.json.</p><pre style=\"font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;\">{",
+  "  \"title\": \"shop conceptual diagram\",                                ✗ title not in the level format (8.1)",
+  "  \"database\": \"&lt;any engine name&gt;\",                                   ✗ B1 engine type on a conceptual diagram",
+  "  \"tables\": [",
+  "    { \"name\": \"Customer\",",
+  "      \"fields\": [",
+  "        { \"name\": \"id\", \"type\": \"BIGINT\", \"primary\": true },          ✗ B2 surrogate key  ✗ B4 type  ✗ B5 key flag",
+  "        { \"name\": \"email\", \"type\": \"VARCHAR\", \"size\": 255,",
+  "          \"notNull\": true },                                          ✗ B3 attribute  ✗ B4 type + size  ✗ B5 null flag",
+  "        { \"name\": \"country of residence\", \"default\": \"IN\" },          ✗ B6 default",
+  "        { \"name\": \"created_at\" },                                     ✗ B7 audit field",
+  "        { \"name\": \"total_spent\" },                                    ✗ B8 derived value",
+  "        { \"name\": \"status\" },                                         ✗ B9 status field",
+  "        { \"name\": \"tags\" }                                            ✗ B13 list-shaped field (\"vip,b2b\")",
+  "      ],",
+  "      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },              ✗ B15 index",
+  "    { \"name\": \"OrderProduct\", \"fields\": [ \"order link\", \"product link\" ] },   ✗ B11 junction box (only link fields)",
+  "    { \"name\": \"DashboardData\" }                                       ✗ B14 screen-shaped box",
+  "  ],",
+  "  \"relationships\": [",
+  "    { \"name\": \"has\",                                                  ✗ B12 vague line name",
+  "      \"deleteConstraint\": \"Cascade\" }                                 ✗ B10 delete rule chosen",
+  "  ],",
+  "  \"enums\": [ { \"name\": \"customer_status\" } ]                          ✗ B9 enum",
+  "}</pre></div>",
+  "  <!-- level-format:end -->",
+  "",
+  "",
+  "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
+  "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.5)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#4F5BD5;font-weight:700;\">Level 2 · Pass 1 — Subject areas &amp; main entities (outline)</span> <span style=\"color:var(--fg-muted);\">2 Outline (2.1&ndash;2.7) &middot; 3 Pass 1 lock (3.1&ndash;3.6)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 3 · Pass 2 — Full entity model</span> <span style=\"color:var(--fg-muted);\">4 Entities (4.1&ndash;4.18) &middot; 5 Relationships (5.1&ndash;5.16) &middot; 6 Edge constructs (6.1&ndash;6.12)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 4 · Scope boundaries — both passes</span> <span style=\"color:var(--fg-muted);\">7 Boundaries (7.1&ndash;7.18)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#1F8A5B;font-weight:700;\">Level 5 · Format check: must include, must not include</span> <span style=\"color:var(--fg-muted);\">8 Must include (8.1&ndash;8.10) &middot; 9 Must not include (9.1&ndash;9.15)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 6 · Common errors</span> <span style=\"color:var(--fg-muted);\">10 Common errors (10.1&ndash;10.4)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#BF6C0D;font-weight:700;\">Level 7 · Review &amp; deliverable</span> <span style=\"color:var(--fg-muted);\">11 Review &amp; deliverable (11.1&ndash;11.21)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#1A1D23;font-weight:700;\">Level 8 · Gate</span> <span style=\"color:var(--fg-muted);\">12 Gate (12.1&ndash;12.1)</span></div>",
+  "  </div>",
+  "",
+  "    <div class=\"section-divider\"><span>Level 1 — Entry</span></div>"
+ ],
+ "layout": "flat",
+ "items": [
+  {
+   "html": [
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">1 · Entry — what must be locked before Conceptual starts</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "1.1",
+     "title": "INPUTS PASS 1 LOCKED",
+     "condition": "The Inputs pass 1 lock (Path A or Path B) is signed, so the entity candidates, volumes and open questions come from a fixed version",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.2",
+     "title": "REQUIREMENTS COVERAGE PASS 1 LOCKED",
+     "condition": "The Requirements Coverage pass 1 lock is signed: the data requirements inventory lists every data requirement with an ID this model must cover",
+     "citation": "ISO/IEC/IEEE 29148 §6.5 · IEEE 828-2012 baselines"
+    },
+    {
+     "id": "1.3",
+     "title": "SELECT PASS 1 LOCKED",
+     "condition": "The Select pass 1 lock is signed, so naming, diagram rules and model-wide policies (money, time, identifiers) are fixed before the first box is drawn",
+     "citation": "IEEE 1028-2008 entry criteria · Elmasri & Navathe database design phases"
+    },
+    {
+     "id": "1.4",
+     "title": "OPEN QUESTIONS CLOSED",
+     "condition": "Every open question in the Inputs log that changes an entity, an identity rule or a business rule has a recorded decision with date and decider; open questions of that kind = 0 when Conceptual starts",
+     "citation": "ISO/IEC/IEEE 29148 §5.2.6 · IEEE 1028-2008 entry criteria"
+    },
+    {
+     "id": "1.5",
+     "title": "ON-HOLD SCOPE LISTED",
+     "condition": "Features ruled out of this release are listed with an ID and the words on hold, so the model does not draw them; on-hold items without an ID = 0",
+     "citation": "ISO/IEC/IEEE 29148 scope · IEEE 828-2012"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 2 — Pass 1 — Subject areas & main entities (outline)</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #4F5BD5;background:#EEF0FD;\">",
+    "<div class=\"pill\" style=\"background:#4F5BD5;color:#fff;\">2 · Outline — subject areas and main entities</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "2.1",
+     "title": "OUTLINE STARTED FROM THE INPUTS",
+     "condition": "Every box in the outline names its source requirement or Inputs register row; boxes without a source = 0",
+     "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X entity-relationship level · ISO/IEC/IEEE 29148 traceability"
+    },
+    {
+     "id": "2.2",
+     "title": "SUBJECT AREAS DEFINED",
+     "condition": "Entities grouped into named subject areas (Customer, Sales, Billing …) each with a one-line definition; models with more than 25 entities are drawn per subject area",
+     "citation": "DAMA-DMBOK2 data modeling · Hoberman — community"
+    },
+    {
+     "id": "2.3",
+     "title": "MAIN ENTITIES PER SUBJECT AREA",
+     "condition": "Each subject area holds the main entities its stakeholders name first, 1 to 9 per area; subject areas without an entity = 0",
+     "citation": "Hoberman Subject Area Model · DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "2.4",
+     "title": "OUTLINE BOXES HOLD ONE IDENTITY FIELD",
+     "condition": "Each outline box holds exactly 1 field: its identity rule written in words, the anchor DrawDB needs for a line; attribute fields = 0",
+     "citation": "DAMA-DMBOK2 conceptual model · DrawDB docs"
+    },
+    {
+     "id": "2.5",
+     "title": "MAIN LINES DRAWN WITH VERB AND CARDINALITY",
+     "condition": "Every line between main entities has a verb name and a cardinality; lines without either = 0",
+     "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X entity-relationship level · Barker ER notation"
+    },
+    {
+     "id": "2.6",
+     "title": "OUTLINE FITS ONE PAGE",
+     "condition": "The outline SVG export fits 1 page and holds 25 boxes or fewer, so the business reads it in one sitting",
+     "citation": "Hoberman Subject Area Model, one-page rule"
+    },
+    {
+     "id": "2.7",
+     "title": "WRITER PER SUBJECT AREA",
+     "condition": "Each subject area names who writes its data: the user through screen rules, an import or fetch job, or the system; an area with an unnamed writer = 0",
+     "citation": "DAMA-DMBOK2 data ownership · system of record"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">3 · Pass 1 lock — outline reviewed, tagged and locked</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "3.1",
+     "title": "OUTLINE WALKTHROUGH HELD",
+     "condition": "Product owner, data owner and developer walk the outline; every finding is recorded and open findings = 0",
+     "citation": "IEEE 1028-2008 walkthrough"
+    },
+    {
+     "id": "3.2",
+     "title": "OUTLINE VERSION TAGGED",
+     "condition": "The outline is committed as design/db/erd/conceptual.json with title version v0.1.0 (v0.N.0 after a re-review) and its SVG export",
+     "citation": "Select 3.7 · SemVer 2.0.0"
+    },
+    {
+     "id": "3.3",
+     "title": "OUTLINE PASSES THE LEVEL CHECK",
+     "condition": "tools/drawdb/check_levels.py conceptual design/db/erd/conceptual.json --pass outline exits 0",
+     "citation": "JSON Schema 2020-12 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "3.4",
+     "title": "OUTLINE LOCKED",
+     "condition": "A lock record in design/db/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of the DrawDB file and its SVG and the approver's name, role and date; pass 2 starts only after it is signed",
+     "citation": "IEEE 828-2012 baselines · EIA-649C · Stage-Gate"
+    },
+    {
+     "id": "3.5",
+     "title": "OUTLINE CHANGES ONLY BY CHANGE REQUEST",
+     "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+     "citation": "IEEE 828-2012 change control"
+    },
+    {
+     "id": "3.6",
+     "title": "PASS 2 STARTS FROM THE TAGGED OUTLINE",
+     "condition": "Pass 2 edits the same file from the v0.N.0 tag; a new subject area found in pass 2 reopens pass 1 (walkthrough + new tag) before it is drawn",
+     "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X model levels · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 3 — Pass 2 — Full entity model</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;\">",
+    "<div class=\"pill\" style=\"background:#7C5CFC;color:#fff;\">4 · Entities — what things exist in the business?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "4.1",
+     "title": "ENTITY LIST RECORDED",
+     "condition": "Entity list recorded: business nouns only (Customer, Order, Invoice, Course) — one row per entity, no attributes yet",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "4.2",
+     "title": "ONE-SENTENCE PURPOSE",
+     "condition": "One-sentence purpose per entity: “This stores ___” — if the sentence needs “and”, split the entity",
+     "citation": "ISO/IEC 11179-4 definitions"
+    },
+    {
+     "id": "4.3",
+     "title": "ENTITY KIND TAGGED",
+     "condition": "Entity kind tagged: main (real-world thing) · junction (M:N link) · lookup (fixed list: status, country)",
+     "citation": "DAMA-DMBOK2 conceptual model · Elmasri & Navathe"
+    },
+    {
+     "id": "4.4",
+     "title": "NO GOD TABLE",
+     "condition": "No God table: any entity that cannot be described in one sentence is split before approval",
+     "citation": "Karwin, SQL Antipatterns — community"
+    },
+    {
+     "id": "4.5",
+     "title": "BUSINESS-SHAPED ENTITIES",
+     "condition": "Entities follow the business, not screens or reports — UI-shaped entities are rejected",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "4.6",
+     "title": "OWNERSHIP RECORDED",
+     "condition": "Ownership recorded: team/context that owns each entity (bounded context or product area)",
+     "citation": "DAMA-DMBOK2 data governance · Evans, Domain-Driven Design bounded contexts"
+    },
+    {
+     "id": "4.7",
+     "title": "SUBTYPES NOTED",
+     "condition": "Subtypes noted if used (e.g. Payment → Card / Bank): each subtype has cardinality 1 on both ends of the subtype link",
+     "citation": "Elmasri & Navathe EER"
+    },
+    {
+     "id": "4.8",
+     "title": "ENTITY DEFINITION LIST",
+     "condition": "Entity Definition list started: name + purpose sentence for every entity (CDM deliverable)",
+     "citation": "DAMA-DMBOK2 conceptual model · ISO/IEC 11179-4"
+    },
+    {
+     "id": "4.9",
+     "title": "DEFINITION QUALITY",
+     "condition": "Every entity definition is clear, complete and correct, and says what the thing is — not how a screen uses it",
+     "citation": "ISO/IEC 11179-4 · Hoberman Data Model Scorecard — definitions"
+    },
+    {
+     "id": "4.10",
+     "title": "BUSINESS IDENTITY RULE",
+     "condition": "For each main entity the business rule that tells two instances apart is written (e.g. one Customer per email) — a business fact, not a key column",
+     "citation": "DAMA-DMBOK2 · classic ER"
+    },
+    {
+     "id": "4.11",
+     "title": "SYSTEM OF RECORD MARKED",
+     "condition": "Entities this database copies from another system are marked as copies with their source; the rest are owned here",
+     "citation": "DAMA-DMBOK2 reference & master data"
+    },
+    {
+     "id": "4.12",
+     "title": "LIFECYCLE STATES NAMED",
+     "condition": "Main entities list their business states (draft → placed → shipped → closed) from Inputs; state names match the Glossary",
+     "citation": "UML state machine · BABOK v3 state modelling"
+    },
+    {
+     "id": "4.13",
+     "title": "WORK ORDER BY DATA CATEGORY",
+     "condition": "Entities are designed in this order, each layer finished before the next: 1 reference data (code lists, lookups) · 2 foundation entities every feature uses (identity, roles, organisation or tenant, business settings a user changes, files) · 3 core master entities of the domain · 4 transaction and event entities, feature by feature · 5 link (junction) entities · 6 history, audit and derived views",
+     "citation": "DAMA-DMBOK2 ch. 10 reference & master data · ch. 5"
+    },
+    {
+     "id": "4.14",
+     "title": "DATA CATEGORY TAGGED",
+     "condition": "Every entity is tagged with one data category: reference, foundation, master, transaction, link or history; untagged entities = 0",
+     "citation": "DAMA-DMBOK2 data categories"
+    },
+    {
+     "id": "4.15",
+     "title": "FOUNDATION ENTITIES DESIGNED ONCE",
+     "condition": "Identity, roles and permissions, organisation or tenant, business settings (values a user or administrator changes that the requirements name, Example: shop currency), files and notifications are designed once for the whole app before the first feature entity; features reuse them and never copy them",
+     "citation": "DAMA-DMBOK2 master data · DDD shared kernel"
+    },
+    {
+     "id": "4.16",
+     "title": "FEATURE ENTITIES IN FEATURE ORDER",
+     "condition": "Transaction and event entities are added feature by feature in the order of <code>docs/build/feature-order.json</code>, each pointing only at entities from earlier layers or earlier features",
+     "citation": "ISO/IEC/IEEE 29148 · DAMA-DMBOK2"
+    },
+    {
+     "id": "4.17",
+     "title": "TENANT SCOPE MARKED",
+     "condition": "With more than one tenant, every entity is marked tenant-owned, shared across tenants, or global (reference data); unmarked entities = 0",
+     "citation": "AWS SaaS Lens — tenant isolation · DAMA-DMBOK2"
+    },
+    {
+     "id": "4.18",
+     "title": "PARTY PATTERN DECIDED",
+     "condition": "When people and organisations play the same roles (customer, supplier, contact), one decision is recorded: a shared Party supertype with role entities, or separate entities with the reason",
+     "citation": "Silverston, The Data Model Resource Book · Hay, Data Model Patterns"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">5 · Relationships — how do entities connect?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "5.1",
+     "title": "VERB-NAMED RELATIONSHIPS",
+     "condition": "Every relationship has a verb name in active voice: places, owns, enrolls, contains — never “has” or “related to” alone",
+     "citation": "Barker ER notation"
+    },
+    {
+     "id": "5.2",
+     "title": "CARDINALITY BOTH ENDS",
+     "condition": "Cardinality set on both ends for every relationship: 1:1 · 1:N · M:N — no blank ends",
+     "citation": "classic ER (crow's foot)"
+    },
+    {
+     "id": "5.3",
+     "title": "PARTICIPATION BOTH ENDS",
+     "condition": "Participation set: mandatory (every row must join) vs optional (may stand alone) — recorded per side",
+     "citation": "classic ER (crow's foot)"
+    },
+    {
+     "id": "5.4",
+     "title": "MANY-TO-MANY KEPT CONCEPTUAL",
+     "condition": "M:N allowed at Conceptual (Student ↔ Course) — junction table is a Logical step, not invented here",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "5.5",
+     "title": "BINARY BY DEFAULT",
+     "condition": "Relationship is binary unless a true n-ary case is written down with why two ends are not enough",
+     "citation": "Elmasri & Navathe"
+    },
+    {
+     "id": "5.6",
+     "title": "ORPHAN ENTITY CHECK",
+     "condition": "Orphan check: every entity participates in at least one relationship or has a written reason it stands alone",
+     "citation": "DAMA-DMBOK2 · Hoberman Scorecard — completeness"
+    },
+    {
+     "id": "5.7",
+     "title": "SAMPLE-ROW TEST",
+     "condition": "Sample-row test: 3–5 imaginary rows fit every relationship without contradiction",
+     "citation": "Hoberman Scorecard — correctness · community practice"
+    },
+    {
+     "id": "5.8",
+     "title": "DIRECTION MATCHES LANGUAGE",
+     "condition": "Relationship direction matches business language (Order places LineItem, not LineItem places Order)",
+     "citation": "Barker ER notation"
+    },
+    {
+     "id": "5.9",
+     "title": "READS BOTH WAYS",
+     "condition": "Each relationship reads as a sentence in both directions (“each Customer may place many Orders; each Order must be placed by one Customer”)",
+     "citation": "Barker / Oracle CASE ER notation"
+    },
+    {
+     "id": "5.10",
+     "title": "BOUNDED CARDINALITY NUMBERED",
+     "condition": "Where the business sets a hard limit (max 5 addresses, exactly 2 parents) the number is written, not just “many”",
+     "citation": "classic ER min/max notation"
+    },
+    {
+     "id": "5.11",
+     "title": "TIME-VARIANT LINKS FLAGGED",
+     "condition": "Relationships that change over time and need history (Customer lives at Address since …) are flagged for temporal design in Logical",
+     "citation": "SQL:2011 temporal · DAMA-DMBOK2"
+    },
+    {
+     "id": "5.12",
+     "title": "FAN TRAP CHECK",
+     "condition": "Where two one-to-many links fan out from one entity, the real path between the far entities is confirmed unambiguous; if not, the link is re-routed through the right entity",
+     "citation": "Connolly & Begg — connection traps"
+    },
+    {
+     "id": "5.13",
+     "title": "CHASM TRAP CHECK",
+     "condition": "Where an optional (zero) link sits on a path, every needed question still has a path; a direct link is added only with a written reason",
+     "citation": "Connolly & Begg — connection traps"
+    },
+    {
+     "id": "5.14",
+     "title": "ONE-TO-MANY vs MANY-TO-MANY CONFIRMED",
+     "condition": "Each “many” end is asked both ways with a business person (“can one X have many Y? can one Y have many X?”) — the most common ERD error",
+     "citation": "Redgate — common ER diagram mistakes"
+    },
+    {
+     "id": "5.15",
+     "title": "REDUNDANT LINKS JUSTIFIED",
+     "condition": "A direct link that repeats a longer path is removed, or kept with a written reason",
+     "citation": "Connolly & Begg"
+    },
+    {
+     "id": "5.16",
+     "title": "OPTIONALITY SET ON EVERY LINE",
+     "condition": "Every DrawDB line has startParticipation and endParticipation set to mandatory or optional, and the relationship list in design/db/conceptual/ writes the same minimum (0 or 1) on both ends; lines without both = 0",
+     "citation": "Barker ER notation · DAMA-DMBOK2 conceptual model"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;\">",
+    "<div class=\"pill\" style=\"background:#BF2D6E;color:#fff;\">6 · Edge constructs — weak, self, subtypes, rules</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "6.1",
+     "title": "WEAK ENTITY RULE",
+     "condition": "Weak entity used only when it cannot exist without an owner (Room needs Building) — owner + identifying link marked; no surrogate invented here",
+     "citation": "Elmasri & Navathe"
+    },
+    {
+     "id": "6.2",
+     "title": "UNARY RELATIONSHIP RULE",
+     "condition": "Unary / self relationship allowed when real (Employee manages Employee) — both roles named; recursion depth noted if bounded",
+     "citation": "Elmasri & Navathe"
+    },
+    {
+     "id": "6.3",
+     "title": "SUBTYPE RULES COMPLETE",
+     "condition": "Subtype rules complete when subtypes exist: total vs partial completeness · disjoint vs overlapping — written on the diagram or beside it",
+     "citation": "Elmasri & Navathe EER"
+    },
+    {
+     "id": "6.4",
+     "title": "NO SYNONYMS",
+     "condition": "Entity and relationship names match Glossary / Inputs terms — no synonyms (Customer not Client if Glossary says Customer)",
+     "citation": "ISO/IEC 11179-5 naming · Evans, Domain-Driven Design ubiquitous language"
+    },
+    {
+     "id": "6.5",
+     "title": "INCLUSION RULES RECORDED",
+     "condition": "Inclusion / filter rules recorded when they change meaning (only completed orders; only active tenants) — business rule next to the relationship or entity",
+     "citation": "Business Rules Manifesto"
+    },
+    {
+     "id": "6.6",
+     "title": "RELATIONSHIP ATTRIBUTES DEFINE THE LINK",
+     "condition": "A relationship carries an attribute only when the attribute describes the link itself (e.g. Enrollment date); full attributes stay in Logical",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "6.7",
+     "title": "CONSISTENCY BOUNDARY MARKED",
+     "condition": "Entities that must change together in one business transaction are grouped (aggregate), with one root entity named",
+     "citation": "Evans, Domain-Driven Design — community"
+    },
+    {
+     "id": "6.8",
+     "title": "BUSINESS RULES CATALOGUED",
+     "condition": "Each business rule on the model is one sentence with an ID, source and owner, kept beside the diagram",
+     "citation": "Business Rules Manifesto · BABOK v3 business rules analysis"
+    },
+    {
+     "id": "6.9",
+     "title": "PERSONAL DATA ENTITIES FLAGGED",
+     "condition": "Entities holding personal or special-category data are marked on the CDM so Governance can design protection",
+     "citation": "GDPR Art. 25 · Art. 30"
+    },
+    {
+     "id": "6.10",
+     "title": "STANDARD CODE ENTITIES",
+     "condition": "Lookup entities for country, currency and language are tied to their code standard",
+     "citation": "ISO 3166 · ISO 4217 · ISO 639"
+    },
+    {
+     "id": "6.11",
+     "title": "CRUD MATRIX AND STATE MODELS CURRENT",
+     "condition": "Every entity on the conceptual model has its records in <code>design/db/coverage/crud-matrix.json</code> with C, R, U, D or a recorded reason, and every status entity has its state model in <code>state-models.json</code>",
+     "citation": "Information Engineering CRUD matrix · UML 2.5.1 state machines"
+    },
+    {
+     "id": "6.12",
+     "title": "CONCEPTUAL GAPS CLOSED",
+     "condition": "Gaps of type missing entity, wrong cardinality or missing lifecycle in <code>gap-log.json</code> are closed or waived with owner and expiry before Logical opens",
+     "citation": "IEEE 828-2012 status accounting · DAMA-DMBOK2"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 4 — Scope boundaries — both passes</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">7 · Boundaries — what Conceptual must NOT contain</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "7.1",
+     "title": "NO TABLES OR SQL",
+     "condition": "No tables, columns, or SQL — Conceptual is business ERD, not DDL",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.2",
+     "title": "NO TYPES OR KEYS",
+     "condition": "No data types, lengths, nullability, PK/FK names, or indexes — those belong to Logical/Physical",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.3",
+     "title": "NO DERIVED VALUES",
+     "condition": "No derived values as entities or attributes (totals, averages, ages) — calculate at query time",
+     "citation": "Codd relational model"
+    },
+    {
+     "id": "7.4",
+     "title": "NO EAV",
+     "condition": "No EAV / generic attribute table — real entities only",
+     "citation": "Karwin, SQL Antipatterns — community"
+    },
+    {
+     "id": "7.5",
+     "title": "NO MULTI-VALUE ATTRIBUTES",
+     "condition": "No multi-value columns in spirit: comma-lists are split into child/junction entities",
+     "citation": "Codd 1NF"
+    },
+    {
+     "id": "7.6",
+     "title": "NO ENGINE TALK",
+     "condition": "No engine product names and no Select-rule restating — Select already locked those",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.7",
+     "title": "NO IMPLEMENTATION KEYS",
+     "condition": "No implementation keys or surrogate IDs — identity strategy is the Select key-type rule + Logical",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.8",
+     "title": "ONE IDENTITY FIELD PER BOX",
+     "condition": "Each entity box holds exactly 1 typed field: the business identity in words (Example: isin + broker), the anchor DrawDB needs to start a line; the only other fields are the link fields DrawDB adds when a line is drawn",
+     "citation": "DrawDB docs · DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.9",
+     "title": "OTHER FIELDS ZERO",
+     "condition": "Attributes, surrogate IDs, hand-typed link names, timestamps, flags, statuses, amounts and counts drawn in a box = 0; each is drawn first in Logical",
+     "citation": "DAMA-DMBOK2 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "7.10",
+     "title": "DIAGRAM DATABASE TYPE GENERIC",
+     "condition": "The Conceptual DrawDB diagram is created with the database set to Generic; engine types, enums and custom types defined in it = 0",
+     "citation": "DrawDB docs · DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.11",
+     "title": "NO FIELD SETTINGS",
+     "condition": "On every field the type stays the Generic default and not-null, unique, increment, default, check and size are empty; fields with a setting = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.12",
+     "title": "NO DELETE OR UPDATE RULE CHOSEN",
+     "condition": "Every line keeps the DrawDB default update and delete setting; cascade, restrict and set-null are decided in Logical group 4 and written in no Conceptual record",
+     "citation": "DAMA-DMBOK2 logical model"
+    },
+    {
+     "id": "7.13",
+     "title": "STATES ONLY AS WORDS",
+     "condition": "Lifecycle states stay as words in the entity definition list (4.12); value lists, enum types and status codes drawn on the diagram = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "7.14",
+     "title": "FIELD MAPPING DRAWS NOTHING",
+     "condition": "Mapping a contract or page field to an entity in design/db/coverage/field-mapping.json adds no field to the Conceptual diagram; mapped fields are drawn first in Logical 6.1",
+     "citation": "ISO/IEC/IEEE 29148 traceability · DAMA-DMBOK2"
+    },
+    {
+     "id": "7.15",
+     "title": "HELD-BACK LIST KEPT",
+     "condition": "Detail found early — attributes, derived values, keys, delete rules, types — is written in a held-back list beside the entity definition list with its target level (Logical or Physical); items dropped without a target = 0",
+     "citation": "IEEE 828 configuration items"
+    },
+    {
+     "id": "7.16",
+     "title": "LEVEL CONTENT CHECK PASSES",
+     "condition": "tools/drawdb/check_levels.py conceptual runs on every pull request that changes design/db/erd/ and reports 0 for fields beyond 7.8, field settings (7.11), engine types, enums and custom types (7.10) and non-default line rules (7.12)",
+     "citation": "Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability"
+    },
+    {
+     "id": "7.17",
+     "title": "INDEPENDENT REVIEWERS, ONE BRIEF",
+     "condition": "At least 2 reviewers who did not write the Conceptual records each receive the same written brief (scope, files, version, questions to answer) and review separately; their findings are merged into 1 list and 1 fix round is run before the gate; reviews with fewer than 2 independent reviewers = 0",
+     "citation": "IEEE 1028-2008 technical review · ISO/IEC 20246:2017"
+    },
+    {
+     "id": "7.18",
+     "title": "UPSTREAM CHANGES BY CHANGE REQUEST",
+     "condition": "A Conceptual finding that changes an Inputs, Requirements Coverage or Select record is raised as a change request: the upstream record gets a new version and its gate is re-ticked before Conceptual work continues; silent upstream edits = 0",
+     "citation": "IEEE 828-2012 change control · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 5 — Format check: must include, must not include</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1F8A5B;background:#E9F6EF;\">",
+    "<div class=\"pill\" style=\"background:#1F8A5B;color:#fff;\">8 · Must include — the file matches the format card</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "8.1",
+     "title": "FILE, TITLE AND DATABASE TYPE AS IN THE FORMAT",
+     "condition": "The diagram is saved as design/db/erd/conceptual.json with title database · conceptual · vMAJOR.MINOR.PATCH · date and the database set to Generic; deviations = 0",
+     "citation": "Select 3.7 · Select 3.9 · DrawDB docs"
+    },
+    {
+     "id": "8.2",
+     "title": "ONE BOX PER DEFINITION-LIST ROW",
+     "condition": "Boxes = rows of the entity definition list; each box name is a singular business noun that is an approved glossary term; missing or extra boxes = 0",
+     "citation": "DAMA-DMBOK2 · ISO 704:2022"
+    },
+    {
+     "id": "8.3",
+     "title": "IDENTITY FIELD WRITTEN AS A RULE",
+     "condition": "Each box's identity field states the identity rule in words (Example: customer identity — one per email); boxes whose field is an ID name or a column name = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "8.4",
+     "title": "LINK FIELDS EQUAL DRAWN LINES",
+     "condition": "Fields beyond the identity field = the number of lines that end on the box's many side; any other field = 0",
+     "citation": "DrawDB docs"
+    },
+    {
+     "id": "8.5",
+     "title": "EVERY LINE COMPLETE",
+     "condition": "Every relationship has a verb name, a cardinality and both startParticipation and endParticipation set to mandatory or optional; incomplete lines = 0",
+     "citation": "Barker ER notation · DAMA-DMBOK2"
+    },
+    {
+     "id": "8.6",
+     "title": "MANY-TO-MANY AS LIST ROW AND NOTE",
+     "condition": "DrawDB lines cannot be many-to-many, so each M:N is one row in the relationship list and one note on the diagram naming both entities and the verb; junction boxes = 0",
+     "citation": "DrawDB docs · DAMA-DMBOK2"
+    },
+    {
+     "id": "8.7",
+     "title": "LEGEND NOTE AND SUBJECT AREAS",
+     "condition": "1 legend note with notation and version; every box sits inside 1 named subject area; boxes outside an area = 0",
+     "citation": "Select 3.4 · Select 3.5 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.8",
+     "title": "DEFINITION LIST ROW FORMAT",
+     "condition": "Each entity row holds name | purpose starting This stores | owner | data category | identity rule | lifecycle states | source requirement ID; empty cells = 0",
+     "citation": "DAMA-DMBOK2 · ISO/IEC/IEEE 29148"
+    },
+    {
+     "id": "8.9",
+     "title": "RELATIONSHIP LIST ROW FORMAT",
+     "condition": "Each relationship row reads Entity (min..max) verb Entity (min..max) followed by both sentences (each A may / must …; each B may / must …); rows without both readings = 0",
+     "citation": "Barker ER notation"
+    },
+    {
+     "id": "8.10",
+     "title": "EXPORT PASSES THE CONCEPTUAL SCHEMA",
+     "condition": "tools/drawdb/check_levels.py conceptual design/db/erd/conceptual.json --glossary &lt;glossary export&gt; exits 0: tools/drawdb/conceptual.schema.json findings = 0 and level findings (fields beyond 1 identity + links, junction boxes, box names outside the glossary) = 0; the kit's self-test passes on the copied version",
+     "citation": "JSON Schema 2020-12 · DrawDB export schema · Hoberman Data Model Scorecard"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">9 · Must not include — no item from the bad example</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "9.1",
+     "title": "ENGINE DATABASE TYPE ABSENT (B1)",
+     "condition": "The database value is Generic; an engine name in the file = 0",
+     "citation": "DAMA-DMBOK2 conceptual model · DrawDB docs"
+    },
+    {
+     "id": "9.2",
+     "title": "SURROGATE KEY FIELDS ABSENT (B2)",
+     "condition": "Fields named id or ending in _id, typed by hand = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "9.3",
+     "title": "DESCRIPTIVE ATTRIBUTES ABSENT (B3)",
+     "condition": "Attribute fields such as name, email, price, amount, date = 0; they are drawn first in Logical",
+     "citation": "DAMA-DMBOK2 · community ERD guidance"
+    },
+    {
+     "id": "9.4",
+     "title": "TYPES AND SIZES ABSENT (B4)",
+     "condition": "Fields with a type or size value = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "9.5",
+     "title": "KEY AND NULL FLAGS ABSENT (B5)",
+     "condition": "Fields with primary, unique, notNull or increment set to true = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "9.6",
+     "title": "DEFAULTS AND CHECKS ABSENT (B6)",
+     "condition": "Fields with a default or check value = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "9.7",
+     "title": "AUDIT FIELDS ABSENT (B7)",
+     "condition": "Fields such as created_at, updated_at, deleted_at, version or sync markers = 0",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "9.8",
+     "title": "DERIVED VALUES ABSENT (B8)",
+     "condition": "Totals, counts, averages, ages and computed statuses as fields = 0",
+     "citation": "Conceptual 7.3 · DAMA-DMBOK2"
+    },
+    {
+     "id": "9.9",
+     "title": "STATUS CODES AND ENUMS ABSENT (B9)",
+     "condition": "Status fields, enum entries and custom types in the file = 0; states stay as words in the definition list",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "9.10",
+     "title": "DELETE AND UPDATE RULES ABSENT (B10)",
+     "condition": "Lines with Cascade, Restrict, Set null or Set default = 0",
+     "citation": "DAMA-DMBOK2 logical model"
+    },
+    {
+     "id": "9.11",
+     "title": "JUNCTION BOXES ABSENT (B11)",
+     "condition": "Boxes that only link two other boxes = 0; many-to-many stays as a list row and a note (8.6)",
+     "citation": "DAMA-DMBOK2 · Logical 4.7"
+    },
+    {
+     "id": "9.12",
+     "title": "VAGUE LINE NAMES ABSENT (B12)",
+     "condition": "Lines named has, have, related to, links, belongs or left blank = 0",
+     "citation": "Barker ER notation · community ERD guidance"
+    },
+    {
+     "id": "9.13",
+     "title": "COMMA-LIST FIELDS ABSENT (B13)",
+     "condition": "Fields meant to hold several values (tags, phone list) = 0; repeating facts become entities",
+     "citation": "Codd 1NF · DAMA-DMBOK2"
+    },
+    {
+     "id": "9.14",
+     "title": "SCREEN-SHAPED BOXES ABSENT (B14)",
+     "condition": "Boxes named after a screen, report or API response (Example: DashboardData, HomeScreen) = 0",
+     "citation": "Conceptual 4.5 · DAMA-DMBOK2"
+    },
+    {
+     "id": "9.15",
+     "title": "INDEXES ABSENT (B15)",
+     "condition": "Index entries in any table = 0",
+     "citation": "DAMA-DMBOK2 physical model"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 6 — Common errors</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">10 · Common errors — what goes wrong in Conceptual</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "10.1",
+     "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+     "condition": "A pass 2 (detail) item on this subtab is dated before its signed pass 1 lock record in design/db/locks/, or a pass 1 decision changed after the lock without a change request; occurrences = 0",
+     "citation": "IEEE 828-2012 baselines · Stage-Gate"
+    },
+    {
+     "id": "10.2",
+     "title": "OPEN QUESTION ANSWERED BY THE MODELLER",
+     "condition": "A business question is answered by the person drawing the model instead of the decider named in the open-questions log; occurrences = 0",
+     "citation": "ISO/IEC/IEEE 29148 · BABOK v3 §10.9"
+    },
+    {
+     "id": "10.3",
+     "title": "SYSTEM DATA DRAWN AS BUSINESS ENTITIES",
+     "condition": "Data only the application or operators read — app configuration, sync state, job runs, technical logs, outbox or fetch records — appears as Conceptual boxes instead of Logical System subject-area tables; such boxes = 0. Business settings a user or administrator changes that the requirements name (Example: shop currency) stay Conceptual entities",
+     "citation": "DAMA-DMBOK2 conceptual model · DAMA-DMBOK2 metadata management (operational metadata) · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "10.4",
+     "title": "MODEL EDITED AFTER THE GATE WITHOUT A NEW VERSION",
+     "condition": "design/db/erd/conceptual.json changes after the gate with no change request, new version tag and re-ticked gate; occurrences = 0",
+     "citation": "IEEE 828-2012 change control · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 7 — Review & deliverable</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;\">",
+    "<div class=\"pill\" style=\"background:#BF6C0D;color:#fff;\">11 · Review & deliverable</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "11.1",
+     "title": "AGREED NOTATION",
+     "condition": "ERD drawn in agreed notation (Crow’s foot or UML) — one diagram, whole scope or labeled subject areas",
+     "citation": "crow's foot / UML class notation"
+    },
+    {
+     "id": "11.2",
+     "title": "BUSINESS-READABLE",
+     "condition": "Business-readable review: a non-engineer can walk entities and relationships without a translator",
+     "citation": "Hoberman Scorecard — readability"
+    },
+    {
+     "id": "11.3",
+     "title": "STAKEHOLDER REVIEW",
+     "condition": "Stakeholder review done: reviewer name, role, date; defects logged and re-checked",
+     "citation": "IEEE 1028 · ISO/IEC 20246"
+    },
+    {
+     "id": "11.4",
+     "title": "DELIVERABLES IN REPO",
+     "condition": "Deliverables in repo: <code>design/db/erd/conceptual.json</code> + <code>.svg</code> and the Entity Definition list (name, purpose, owner) in <code>design/db/conceptual/</code>",
+     "citation": "IEEE 828 configuration identification"
+    },
+    {
+     "id": "11.5",
+     "title": "TRACEABILITY",
+     "condition": "Traceability: each entity/relationship maps back to Inputs scope or a requirement ID (or “derived — why”)",
+     "citation": "ISO/IEC/IEEE 29148 §6.5 traceability"
+    },
+    {
+     "id": "11.6",
+     "title": "CDM VERSION PINNED",
+     "condition": "Version pinned: CDM version + date; mid-design changes = new version, not silent edits",
+     "citation": "IEEE 828 configuration baseline"
+    },
+    {
+     "id": "11.7",
+     "title": "DRAWDB IN USE",
+     "condition": "<strong>DrawDB in use</strong> — the Conceptual ERD is drawn and kept in DrawDB; the JSON is committed after every working session and the review export (SVG) are made when this level locks",
+     "citation": "DrawDB (fixed tool) · DAMA-DMBOK2 model repository"
+    },
+    {
+     "id": "11.8",
+     "title": "SCORECARD REVIEW",
+     "condition": "Model graded on the scorecard categories — requirements fit, completeness, structure, readability, definitions, enterprise consistency — with score and actions recorded",
+     "citation": "Hoberman Data Model Scorecard — community"
+    },
+    {
+     "id": "11.9",
+     "title": "QUERY WALK-THROUGH",
+     "condition": "Each top query from Inputs is walked across the diagram; every query finds its path through named relationships",
+     "citation": "AWS data-modeling guidance — community · DAMA-DMBOK2"
+    },
+    {
+     "id": "11.10",
+     "title": "CRUD COVERAGE",
+     "condition": "Every entity is created by ≥ 1 feature and read by ≥ 1 feature; entities nobody writes or reads are questioned",
+     "citation": "BABOK v3 CRUD matrix"
+    },
+    {
+     "id": "11.11",
+     "title": "ENTITY COUNT MATCHES LIST",
+     "condition": "Entities in the DrawDB diagram = the Entity Definition list (4.8); none missing, none extra",
+     "citation": "IEEE 828 configuration audit"
+    },
+    {
+     "id": "11.12",
+     "title": "NO HIDDEN OR OVERLAPPING BOXES",
+     "condition": "Fit-to-screen shows every entity; none off-canvas, none on top of another",
+     "citation": "DAMA-DMBOK2 model documentation · Select layout rules"
+    },
+    {
+     "id": "11.13",
+     "title": "NAMES MATCH GLOSSARY",
+     "condition": "Every box and line label uses the Glossary term exactly",
+     "citation": "ISO/IEC 11179-5 · DAMA-DMBOK2"
+    },
+    {
+     "id": "11.14",
+     "title": "EVERY LINE COMPLETE",
+     "condition": "Every relationship line has both ends set (cardinality + optionality) and a verb label; no dangling lines",
+     "citation": "crow's foot notation"
+    },
+    {
+     "id": "11.15",
+     "title": "LEGEND, TITLE + AREAS PRESENT",
+     "condition": "Legend note, versioned title and subject-area colours are in place as locked in Select › ERD conventions",
+     "citation": "DAMA-DMBOK2 model documentation"
+    },
+    {
+     "id": "11.16",
+     "title": "BOTH-THEME EXPORT CHECKED",
+     "condition": "SVG exported and viewed at 100 % in light and dark theme; every line and label is visible",
+     "citation": "WCAG 2.2 SC 1.4.11"
+    },
+    {
+     "id": "11.17",
+     "title": "DIAGRAM CONTENT COMPLETE",
+     "condition": "The Conceptual diagram shows every entity, verb-named relationship, cardinality and optionality on both ends, subtypes and subject areas — and no columns, types or keys",
+     "citation": "DAMA-DMBOK2 conceptual model"
+    },
+    {
+     "id": "11.18",
+     "title": "REVIEW FIXES REDRAWN",
+     "condition": "Every defect fixed in review is redrawn in DrawDB, re-exported and re-checked (11.11–11.17) before the gate",
+     "citation": "Select diagram sync rule · IEEE 828"
+    },
+    {
+     "id": "11.19",
+     "title": "GLOSSARY LOOKUP RUN ON THE DIAGRAM",
+     "condition": "Every entity name and relationship verb in the Conceptual DrawDB JSON is looked up in the glossary in docs/planning/; names missing from the glossary = 0 and every term used has status approved",
+     "citation": "DDD ubiquitous language (Evans 2003) · ISO 704:2022"
+    },
+    {
+     "id": "11.20",
+     "title": "EVERY FINDING DISPOSITIONED",
+     "condition": "Each review finding on the Conceptual model is recorded as fixed, rejected with a written reason, or deferred with its target level; findings without a disposition = 0, and fixes are re-checked once before the gate",
+     "citation": "IEEE 1028-2008 review outputs · IEEE 828-2012"
+    },
+    {
+     "id": "11.21",
+     "title": "RULINGS SWEPT THROUGH EVERY RECORD",
+     "condition": "After each decision or ruling, the Conceptual records (diagram, definition list, rules, notes) are searched for older text that contradicts it; contradictions found at the gate = 0",
+     "citation": "ISO/IEC/IEEE 42010:2022 consistency · IEEE 828-2012 change impact"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 8 — Gate</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">12 · Gate</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "12.1",
+     "title": "GATE",
+     "condition": "Gate: groups 1–11 all ticked → open Logical (tables, keys, ON DELETE, 3NF). Last ID in this subtab",
+     "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>"
+   ]
+  }
+ ],
+ "after": [
+  "",
+  "<p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: BC Gov ER modeling · FSA/US CDM guidelines · IRS EDMO checklists · TOGAF Conceptual Data diagram · classic ERD (cardinality + participation). Edge constructs: weak/unary/subtypes (classic ER) · glossary names (Inputs/Path B) · inclusion rules. Sources of truth stay in Inputs and Select — Conceptual only adds the business model.</p>",
+  "</section>",
+  ""
+ ]
+}

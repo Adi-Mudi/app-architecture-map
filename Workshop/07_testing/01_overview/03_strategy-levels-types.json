@@ -1,0 +1,557 @@
+{
+ "page": "07_testing/01_overview/03_strategy-levels-types.json",
+ "title": "App Architecture Map — Testing · Overview · Strategy, levels &amp; types",
+ "before": [
+  "",
+  "<section id=\"ts-overview-strategy-levels-types\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Overview — Strategy, levels &amp; types</h1>",
+  "  <p class=\"lead\">The test strategy for the release: test levels (component, integration, system, acceptance), test types mapped to ISO/IEC 25010 qualities, the pyramid and the testing quadrants — and how failures, flaky tests and false results are handled.</p>",
+  "  <div class=\"section-divider\"><span>Reference</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;overflow-x:auto;\"><table class=\"layer-table\"><thead><tr><th>Test level</th><th>What is tested</th><th>Owner phase</th><th>Example evidence</th></tr></thead><tbody><tr><td>Component (unit, widget)</td><td>1 function, class or widget in isolation</td><td>Implementation</td><td>JUnit XML from the pipeline</td></tr><tr><td>Component integration</td><td>2 or more components, real database or framework wiring</td><td>Implementation</td><td>integration suite results</td></tr><tr><td>System</td><td>the whole integrated build against the requirements</td><td>Testing</td><td>system test report</td></tr><tr><td>System integration</td><td>the build with real or sandboxed external systems</td><td>Testing</td><td>integration test report</td></tr><tr><td>Acceptance</td><td>fitness for users, operations, contracts and regulations</td><td>Testing (with product owner and users)</td><td>UAT sign-off</td></tr></tbody></table></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;overflow-x:auto;\"><table class=\"layer-table\"><thead><tr><th>Quadrant (Marick · Crispin &amp; Gregory)</th><th>Purpose</th><th>Examples</th></tr></thead><tbody><tr><td>Q1 technology-facing, supports the team</td><td>guide development</td><td>unit, component tests</td></tr><tr><td>Q2 business-facing, supports the team</td><td>guide development</td><td>functional, story, example tests</td></tr><tr><td>Q3 business-facing, critiques the product</td><td>find what was missed</td><td>exploratory, usability, UAT</td></tr><tr><td>Q4 technology-facing, critiques the product</td><td>measure quality characteristics</td><td>performance, security, reliability, accessibility tools</td></tr></tbody></table></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;overflow-x:auto;\"><table class=\"layer-table\"><thead><tr><th>ISO/IEC 25010:2023 characteristic</th><th>Test type in this phase</th></tr></thead><tbody><tr><td>Functional suitability</td><td>functional system and end-to-end tests</td></tr><tr><td>Performance efficiency</td><td>load, stress, soak, capacity tests</td></tr><tr><td>Compatibility</td><td>device, browser, co-existence and interoperability tests</td></tr><tr><td>Interaction capability</td><td>usability and accessibility tests</td></tr><tr><td>Reliability</td><td>recovery, failover, chaos and availability tests</td></tr><tr><td>Security</td><td>static, dynamic, mobile and penetration tests</td></tr><tr><td>Maintainability</td><td>static analysis results, regression suite health</td></tr><tr><td>Flexibility</td><td>installation, upgrade and adaptability tests</td></tr><tr><td>Safety</td><td>hazard-based tests when the product has safety requirements</td></tr></tbody></table></div>",
+  "  <div class=\"section-divider\"><span>Reference — original content (moved word for word)</span></div>",
+  "  <div class=\"section-divider\"><span>Testing &amp; Logging (moved intro)</span></div>",
+  "  <p class=\"lead\">The implementation stage of testing and logging: how to build, automate and run tests, and how to instrument your app with logging. Test cases are written at spec time in the Documentation tab; this tab covers everything that happens while you build.</p>",
+  "    <div style=\"display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;\">",
+  "      <span style=\"font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--test-accent);color:#fff;padding:.2rem .6rem;border-radius:6px;\">Universal</span>",
+  "      <span style=\"font-size:.8rem;color:var(--fg-muted);font-weight:600;\">Applies to every layer — front end, contract, database, back end</span>",
+  "    </div>",
+  "  <p class=\"muted\" style=\"margin-bottom:1rem;\">The folder layout for this area is in the <strong>Folders</strong> tab.</p>",
+  "  <div class=\"section-divider\"><span>Testing</span></div>",
+  "  <div class=\"card\">",
+  "    <h3 style=\"margin-top:0;color:var(--test-accent);\">The Test Pyramid</h3>",
+  "    <p>The test pyramid describes how to allocate your testing effort. The most tests are at the bottom (fast, cheap, isolated) and the fewest at the top (slow, expensive, end-to-end). Inverting the pyramid — many slow tests and few unit tests — is one of the most common mistakes in software projects.</p>",
+  "",
+  "    <!-- Visual pyramid -->",
+  "    <div style=\"display:flex;flex-direction:column;align-items:center;gap:0;margin:1.5rem 0 1rem;font-family:'Space Grotesk',sans-serif;\">",
+  "      <div style=\"background:var(--test-accent);color:#fff;border-radius:6px 6px 0 0;padding:.6rem 1.2rem;text-align:center;width:min(220px,100%);font-size:.82rem;font-weight:700;\">E2E Tests<br><span style=\"font-weight:400;font-size:.74rem;opacity:.85;\">fewest — whole app flows</span></div>",
+  "      <div style=\"background:var(--test-accent);opacity:.8;color:#fff;padding:.6rem 1.2rem;text-align:center;width:min(300px,100%);font-size:.82rem;font-weight:700;\">Integration Tests<br><span style=\"font-weight:400;font-size:.74rem;opacity:.85;\">moderate — across boundaries</span></div>",
+  "      <div style=\"background:var(--test-accent-soft);color:var(--test-accent);border-radius:0 0 6px 6px;padding:.6rem 1.2rem;text-align:center;width:min(400px,100%);font-size:.82rem;font-weight:700;\">Unit Tests<br><span style=\"font-weight:400;font-size:.74rem;opacity:.85;\">most — one function, one concern</span></div>",
+  "    </div>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Checkpoints — levels</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-overview-strategy-levels-types-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Strategy</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">One written release test strategy</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-overview-strategy-levels-types-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Levels</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Every test level planned, with its owner</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-overview-strategy-levels-types-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Types</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Every quality characteristic has a test type</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-overview-strategy-levels-types-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Balance &amp; automation</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How effort is spread and where tests run</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-overview-strategy-levels-types-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Error handling</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How test failures, flakiness and false results are handled</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-overview-strategy-levels-types-lvl6').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Mistakes checked, then sign-off</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ts-overview-strategy-levels-types-lvl1",
+   "title": "Level 1 — Strategy",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm in the release test plan.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY SIGNED",
+        "condition": "The Entry & inputs readiness record is signed for this release",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.2",
+        "title": "PROJECT TEST PLAN USED AS SOURCE",
+        "condition": "The release strategy states which parts come from the project test plan and which are release-specific",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 test plan"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Strategy content",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TEST APPROACH PER LEVEL",
+        "condition": "Each test level has its objective, test basis, owner, environment and entry / exit criteria written",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · ISTQB CTFL v4.0.1 §2.2"
+       },
+       {
+        "id": "2.2",
+        "title": "RISK-BASED PRIORITY",
+        "condition": "Every product risk has a level (likelihood × impact) and the test depth for each level is defined (Example: high risk = boundary + negative + exploratory)",
+        "citation": "ISO/IEC/IEEE 29119-1:2022 risk-based testing · ISTQB CTFL v4.0.1 §5.2"
+       },
+       {
+        "id": "2.3",
+        "title": "TEST DESIGN TECHNIQUES NAMED",
+        "condition": "The techniques per test basis are named (equivalence partitioning, boundary values, decision tables, state transitions, use cases, exploratory)",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "2.4",
+        "title": "COMPLETION CRITERIA WITH NUMBERS",
+        "condition": "Completion criteria are numbers (Example: 100 % of critical journeys passed · requirement coverage 100 % · open Critical defects = 0 · open Major defects without a signed risk acceptance = 0)",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · ISTQB CTFL v4.0.1 §5.1.3"
+       },
+       {
+        "id": "2.5",
+        "title": "SCHEDULE AND EFFORT ESTIMATED",
+        "condition": "The test plan states the number of test cycles, their dates and the effort in person-days per test level, with the estimation method named",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 test plan · ISTQB CTFL v4.0.1 §5.1.4"
+       },
+       {
+        "id": "2.6",
+        "title": "PROJECT RISKS LISTED",
+        "condition": "Project risks to testing (environment, people, tools, supplier, schedule) are listed with owner and mitigation, separate from product risks",
+        "citation": "ISTQB CTFL v4.0.1 §5.2 · ISO/IEC/IEEE 29119-3:2021"
+       },
+       {
+        "id": "2.7",
+        "title": "APPROACH TYPES NAMED",
+        "condition": "The strategy names its mix of approaches: risk-based, model-based, checklist, standard-compliant, regression-averse and reactive (exploratory)",
+        "citation": "ISTQB CTFL 2018 §5.2.2 · ISO/IEC/IEEE 29119-1:2022"
+       },
+       {
+        "id": "2.8",
+        "title": "STATIC TESTING PLANNED",
+        "condition": "Reviews of requirements, design and test cases are planned with type and reviewers",
+        "citation": "ISO/IEC 20246:2017 · ISTQB CTFL v4.0.1 ch. 3"
+       },
+       {
+        "id": "2.9",
+        "title": "INDEPENDENCE LEVEL CHOSEN",
+        "condition": "The independence level per test level is written (author, peer, separate tester, separate team, external)",
+        "citation": "ISTQB CTFL v4.0.1 §1.5.3 · IEEE 1012-2024"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ts-overview-strategy-levels-types-lvl2",
+   "title": "Level 2 — Levels",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm against the level table above.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Component and integration",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "COMPONENT EVIDENCE CONSUMED",
+        "condition": "Component test results of the release build are read from the pipeline with pass rate 100 %",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.1"
+       },
+       {
+        "id": "3.2",
+        "title": "COMPONENT INTEGRATION EVIDENCE CONSUMED",
+        "condition": "Component integration results (database, framework, messaging) of the release build pass 100 %",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.1"
+       },
+       {
+        "id": "3.3",
+        "title": "SYSTEM INTEGRATION PLANNED",
+        "condition": "Every external system in the integration catalog has ≥ 1 system integration test against its sandbox or a recorded fixture",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.1 · ISO/IEC/IEEE 29119-2:2021"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · System and acceptance",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "SYSTEM TESTS COVER EVERY REQUIREMENT",
+        "condition": "Every functional requirement in scope has ≥ 1 system test traced to it",
+        "citation": "ISO/IEC/IEEE 29148:2018 · ISTQB CTFL v4.0.1 §2.2.1"
+       },
+       {
+        "id": "4.2",
+        "title": "ACCEPTANCE TYPES CHOSEN",
+        "condition": "User, operational, contractual and regulatory acceptance are each marked planned or not applicable with a reason",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.1 acceptance testing"
+       },
+       {
+        "id": "4.3",
+        "title": "BETA OR PRE-RELEASE TRACK DECIDED",
+        "condition": "Use of the store testing tracks or a web beta is decided and recorded",
+        "citation": "Google Play testing tracks · ISTQB CTFL v4.0.1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ts-overview-strategy-levels-types-lvl3",
+   "title": "Level 3 — Types",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm against the ISO/IEC 25010 table above.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Functional and structural",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "FUNCTIONAL TYPES PLANNED",
+        "condition": "Functional tests cover completeness, correctness and appropriateness of every feature in scope",
+        "citation": "ISO/IEC 25010:2023 functional suitability"
+       },
+       {
+        "id": "5.2",
+        "title": "BLACK-BOX, WHITE-BOX AND EXPERIENCE-BASED MIX",
+        "condition": "The plan states where each technique family is used; exploratory sessions are time-boxed with a charter",
+        "citation": "ISTQB CTFL v4.0.1 §4 · ISO/IEC/IEEE 29119-4:2021"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Non-functional",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "EVERY QUALITY CHARACTERISTIC MAPPED",
+        "condition": "Each of the 9 ISO/IEC 25010:2023 characteristics has a planned test type or a written not-applicable reason",
+        "citation": "ISO/IEC 25010:2023"
+       },
+       {
+        "id": "6.2",
+        "title": "2023 MODEL USED",
+        "condition": "The mapping uses the 9 ISO/IEC 25010:2023 characteristics, including safety, interaction capability and flexibility",
+        "citation": "ISO/IEC 25010:2023"
+       },
+       {
+        "id": "6.3",
+        "title": "NON-FUNCTIONAL TARGETS TRACED",
+        "condition": "Every performance, reliability, accessibility and security test names the NFR ID and target value it checks",
+        "citation": "ISO/IEC/IEEE 29148:2018 · ISO/IEC 25023:2016"
+       },
+       {
+        "id": "6.4",
+        "title": "SECURITY TESTING SCOPED",
+        "condition": "Static, dependency, dynamic, mobile and penetration testing are each planned or marked not applicable",
+        "citation": "OWASP WSTG v4.2 · OWASP MASTG · NIST SP 800-115"
+       },
+       {
+        "id": "6.5",
+        "title": "ACCESSIBILITY TESTING SCOPED",
+        "condition": "Automated checks and manual checks against WCAG 2.2 AA are planned for every main journey",
+        "citation": "WCAG 2.2 · W3C WCAG-EM 1.0 · EN 301 549"
+       },
+       {
+        "id": "6.6",
+        "title": "MOBILE TEST AREAS SCOPED",
+        "condition": "Installability, interrupts, connectivity, device hardware and permissions are named as Android test areas",
+        "citation": "ISTQB CT-MAT v1.0 ch. 2"
+       },
+       {
+        "id": "6.7",
+        "title": "AI FEATURES TESTED",
+        "condition": "When the app has AI features, the strategy names evaluation, bias, robustness and prompt-injection tests",
+        "citation": "ISTQB CT-AI · ISO/IEC TR 29119-11:2020 · OWASP LLM Top 10 2025"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Change-related",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "CONFIRMATION TESTING DEFINED",
+        "condition": "Every fixed defect is re-tested on the build that contains the fix before it is closed",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.3"
+       },
+       {
+        "id": "7.2",
+        "title": "REGRESSION SCOPE DEFINED",
+        "condition": "The regression suite and its selection rule (full or risk-based by changed area) are named for each build",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.3 · ISO/IEC/IEEE 29119-2:2021"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ts-overview-strategy-levels-types-lvl4",
+   "title": "Level 4 — Balance & automation",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm in the strategy and the pipeline.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Pyramid and quadrants",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "PYRAMID SHAPE KEPT",
+        "condition": "Automated tests are many (≥ 70 %) unit, fewer (about 20 %) integration and few (≤ 10 %) end-to-end, counted per release",
+        "citation": "Google Testing Blog 70/20/10 · Fowler Practical Test Pyramid"
+       },
+       {
+        "id": "8.2",
+        "title": "ALL 4 QUADRANTS COVERED",
+        "condition": "The plan lists ≥ 1 activity in each of the 4 testing quadrants",
+        "citation": "Crispin & Gregory, Agile Testing · Marick quadrants"
+       },
+       {
+        "id": "8.3",
+        "title": "TEST SIZE LIMITS SET",
+        "condition": "Each automated test is classed “small” (1 process), “medium” (1 machine) or “large” (2 or more machines) with a time limit per class",
+        "citation": "Software Engineering at Google (2020) test sizes"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Automation and pipeline",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "SUITES MAPPED TO PIPELINE STAGES",
+        "condition": "Each suite has its trigger: every commit, every pull request, nightly, every release candidate",
+        "citation": "DORA 2025 continuous testing · ISO/IEC/IEEE 29119-2:2021"
+       },
+       {
+        "id": "9.2",
+        "title": "AUTOMATION ARCHITECTURE DEFINED",
+        "condition": "The test automation layers (test definition, execution, adaptation to Android and web) are defined once",
+        "citation": "ISTQB CTAL-TAE v2.0"
+       },
+       {
+        "id": "9.3",
+        "title": "AI-ASSISTED TESTING RULES",
+        "condition": "AI-generated test cases and test code are reviewed like human code; prompts hold 0 personal data; deleted or weakened assertions are blocked",
+        "citation": "ISTQB CT-GenAI v1.1 · OWASP Secure Coding with AI Cheat Sheet"
+       },
+       {
+        "id": "9.4",
+        "title": "PULL REQUEST FEEDBACK TIME",
+        "condition": "The pull request test stage finishes in ≤ 10 minutes; slower suites run nightly or per release candidate",
+        "citation": "DORA 2025 continuous testing"
+       },
+       {
+        "id": "9.5",
+        "title": "MANUAL TESTS CHOSEN ON PURPOSE",
+        "condition": "Each manual test has a written reason (exploratory, usability, one-off, not automatable)",
+        "citation": "ISTQB CTFL v4.0.1 §1.4 · Crispin & Gregory"
+       },
+       {
+        "id": "9.6",
+        "title": "SHIFT-LEFT AND SHIFT-RIGHT NAMED",
+        "condition": "Checks done early (reviews, static analysis, contract tests) and after release (synthetic monitoring, canary) are listed so they are not duplicated here",
+        "citation": "ISTQB CTFL v4.0.1 §2.1.5 · Google SRE Workbook"
+       },
+       {
+        "id": "9.7",
+        "title": "PRODUCTION TEST SAFETY RULE",
+        "condition": "Tests allowed in production are listed with marked accounts and no real payments",
+        "citation": "Microsoft shift-right testing"
+       },
+       {
+        "id": "9.8",
+        "title": "TESTABILITY NEEDS RAISED",
+        "condition": "Testability gaps found while planning are raised as Implementation tasks with owners",
+        "citation": "ISO/IEC 25010:2023 testability"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ts-overview-strategy-levels-types-lvl5",
+   "title": "Level 5 — Error handling",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm the rule is written in the strategy.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Failures and flakiness",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "SEVERITY AND PRIORITY SCALES DEFINED",
+        "condition": "Severity (impact: “Critical”, “Major”, “Minor”, “Cosmetic”, each with a written definition) and priority (fix order) are 2 separate fields with written definitions",
+        "citation": "IEEE 1044-2009 · ISTQB CTFL v4.0.1 §5.5"
+       },
+       {
+        "id": "10.2",
+        "title": "EVERY FAILURE CLASSIFIED",
+        "condition": "Each failed test is classified as product defect, test defect, environment problem or data problem before it is closed",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 incident report · IEEE 1044-2009"
+       },
+       {
+        "id": "10.3",
+        "title": "FLAKY TEST POLICY",
+        "condition": "A test that passes and fails on the same build is quarantined within 1 working day, owned, and fixed or deleted within 5 working days",
+        "citation": "Google Testing Blog (flaky tests) · DORA 2025"
+       },
+       {
+        "id": "10.4",
+        "title": "RETRIES DO NOT HIDE FAILURES",
+        "condition": "Automatic retries are ≤ 1 per test, and every retried pass is reported as flaky, not as passed",
+        "citation": "Google Testing Blog (flaky tests)"
+       },
+       {
+        "id": "10.5",
+        "title": "FLAKY RATE MEASURED",
+        "condition": "The share of flaky runs is reported per release with a target of ≤ 1 %",
+        "citation": "DORA 2025 · ISO/IEC/IEEE 29119-2:2021 test monitoring"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Oracles and false results",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "TEST ORACLE NAMED",
+        "condition": "Each test case names where its expected result comes from (requirement, contract, NFR target, previous version)",
+        "citation": "ISO/IEC/IEEE 29119-1:2022 test oracle"
+       },
+       {
+        "id": "11.2",
+        "title": "FALSE POSITIVES TRIAGED",
+        "condition": "Scanner and automated-check findings are triaged as true or false within 5 working days; suppressions carry a reason and an expiry date",
+        "citation": "OWASP DevSecOps Guideline · NIST SP 800-115"
+       },
+       {
+        "id": "11.3",
+        "title": "TEST CODE REVIEWED",
+        "condition": "Test code goes through the same pull request review as product code",
+        "citation": "ISO/IEC 20246:2017 · ISTQB CTFL v4.0.1 §3.2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "ts-overview-strategy-levels-types-lvl6",
+   "title": "Level 6 — Common errors & exit",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm 0 occurrences, then sign.",
+   "items": [
+    {
+     "group": {
+      "title": "12 · Common strategy errors",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "12.1",
+        "title": "ICE-CREAM-CONE SUITE",
+        "condition": "Releases where end-to-end tests outnumber unit tests = 0",
+        "citation": "Fowler Practical Test Pyramid"
+       },
+       {
+        "id": "12.2",
+        "title": "HAPPY PATH ONLY",
+        "condition": "Features with system tests and no negative or boundary case = 0",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "12.3",
+        "title": "QUALITY CHARACTERISTICS FORGOTTEN",
+        "condition": "ISO/IEC 25010 characteristics with neither a test type nor a not-applicable reason = 0",
+        "citation": "ISO/IEC 25010:2023"
+       },
+       {
+        "id": "12.4",
+        "title": "COVERAGE PERCENT AS THE GOAL",
+        "condition": "Completion criteria based only on code-coverage percentage = 0; requirement and risk coverage are also stated",
+        "citation": "ISTQB CTFL v4.0.1 §5.3 · ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "12.5",
+        "title": "FLAKY TESTS IGNORED",
+        "condition": "Quarantined tests older than 5 working days without an owner = 0",
+        "citation": "Google Testing Blog (flaky tests)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "13 · Strategy exit",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "13.1",
+        "title": "STRATEGY APPROVED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the test manager and the product owner approve the release test strategy with date and version",
+        "citation": "ISO/IEC/IEEE 29119-2:2021 · IEEE 1028-2008"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: ISO/IEC/IEEE 29119-1:2022 · 29119-2:2021 · 29119-3:2021 · 29119-4:2021 · ISTQB CTFL v4.0.1 · ISO/IEC 25010:2023 · ISO/IEC 25023:2016 · ISO/IEC/IEEE 29148:2018 · IEEE 1012-2024 · IEEE 1044-2009 · IEEE 1028-2008 · ISO/IEC 20246:2017 · OWASP WSTG v4.2 · OWASP MASTG · OWASP DevSecOps Guideline · NIST SP 800-115 · WCAG 2.2 · W3C WCAG-EM 1.0 · EN 301 549 · Google Play testing tracks · DORA 2025 · Google SRE Workbook · Software Engineering at Google (2020) · Google Testing Blog · Fowler Practical Test Pyramid · Crispin &amp; Gregory, Agile Testing</p>",
+  "</section>",
+  ""
+ ]
+}

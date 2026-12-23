@@ -59,18 +59,17 @@ SCHEMA_NO_LINKS = no_links(SCHEMA_DEF)
 if __name__ == "__main__":
     WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     ROOT = os.path.dirname(WS)
-    shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
-    pages = []
-    for m in re.finditer(r'path: "(Workshop/[^"]+\.html)"|dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', shell):
-        if m.group(1): pages.append(m.group(1)); continue
-        for e in json.loads(m.group(3)):
-            if len(e) == 3: pages += [os.path.join(m.group(2), e[0], f) for f, _ in e[2]]
-            else: pages.append(os.path.join(m.group(2), e[0]))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
+    from pages import html_of, menu, tab_pages
+    m = menu()
+    pages = [p["path"] for p in m["primary"]]
+    for p in m["primary"]:
+        for t in m["tabs"][p["id"]]: pages += [x for x, _ in tab_pages(t)]
     seen = []; cards = []
     for p in pages:
         if p in seen: continue
         seen.append(p)
-        cards += parse(open(os.path.join(ROOT, p), encoding="utf-8").read(), p)
+        cards += parse(html_of(p), p)
     order = {"map": 0, "phase": 1, "tab": 2}
     cards.sort(key=lambda c: order[c["scope"]])  # stable: shell order inside each scope
     for c in cards:
