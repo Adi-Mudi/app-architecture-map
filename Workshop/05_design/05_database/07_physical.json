@@ -1,0 +1,1158 @@
+{
+ "page": "05_design/05_database/07_physical.json",
+ "title": "App Architecture Map — Design · Database · Physical",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"db-physical\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Database Physical — engine and indexes checklist</h1>",
+  "  <p class=\"lead\">Commit Logical to a real engine: concrete types, constraints in DDL, indexes for named queries only, scale notes. Migration <em>process</em> lives in the next tab — not here. What to record only.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/05_database/07_physical.html\" title=\"Flowchart: Database Physical — engine and indexes checklist\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/05_database/07_physical.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <!-- level-content:start -->",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-blue\">Reference</div><h4>What each model level holds — and must not hold</h4><table class=\"layer-table\"><thead><tr><th>Item</th><th>Conceptual</th><th>Logical</th><th>Physical</th></tr></thead><tbody><tr class=\"level-row\"><td>Passes (IDEF1X levels)</td><td><strong>Pass 1: subject areas + main entities (outline, v0.N.0) → Pass 2: every entity and line (v1.0.0)</strong></td><td>Pass 1: key-based — tables, keys, links only (v0.N.0) → Pass 2: fully attributed — every column, 3NF (v1.0.0)</td><td>Pass 1: transformation — engine types, constraints (v0.N.0) → Pass 2: tuned — indexes, storage (v1.0.0)</td></tr><tr class=\"level-row\"><td>Boxes</td><td>Business entities with business names</td><td>Entities become tables; business names kept</td><td><strong>Tables with engine names (Select naming rule)</strong></td></tr><tr class=\"level-row\"><td>Fields in a box</td><td>1 identity field (the DrawDB line anchor) + link fields DrawDB adds</td><td>Every attribute, normalised to 3NF</td><td><strong>Every column, + technical columns by rule</strong></td></tr><tr class=\"level-row\"><td>Relationships</td><td>Verb name, cardinality and optionality on both ends; M:N allowed</td><td>Foreign keys; M:N resolved to a junction table; ON DELETE / ON UPDATE rules</td><td><strong>FOREIGN KEY constraints in DDL; an index on each foreign key</strong></td></tr><tr class=\"level-row\"><td>Identity</td><td>Business identity rule as a sentence</td><td>Primary key + business key as UNIQUE</td><td><strong>Key type (Example: bigint identity, UUIDv7) and constraint names</strong></td></tr><tr class=\"level-row\"><td>Types</td><td>None</td><td>Abstract types: identifier, code, text, amount, date, instant, flag</td><td><strong>Real engine types, length, precision, scale</strong></td></tr><tr class=\"level-row\"><td>Required, defaults, checks</td><td>None</td><td>Required or optional per attribute; check rules listed</td><td><strong>NOT NULL, DEFAULT, CHECK in DDL</strong></td></tr><tr class=\"level-row\"><td>States</td><td>Lifecycle states named in words</td><td>Allowed values as a check rule or code table</td><td><strong>CHECK, enum or lookup table in DDL</strong></td></tr><tr class=\"level-row\"><td>Derived values</td><td>None</td><td>None, unless a denormalisation ADR allows it</td><td><strong>Stored only with that ADR and a refresh rule</strong></td></tr><tr class=\"level-row\"><td>Audit and history</td><td>Time-variant links flagged</td><td>Audit columns and history tables per history level</td><td><strong>Types, triggers or system versioning, retention</strong></td></tr><tr class=\"level-row\"><td>System tables</td><td>None — business settings a user changes are entities; app-only data is not drawn</td><td>App-owned tables in 1 System subject area; comment system: &lt;purpose&gt;; writer: &lt;component&gt;</td><td><strong>Same System tables with engine types; tool tables (migration history) never drawn</strong></td></tr><tr class=\"level-row\"><td>Indexes, partitions, storage</td><td>None</td><td>None</td><td><strong>Each tied to a named query or volume rule</strong></td></tr><tr class=\"level-row\"><td>DrawDB database type</td><td>Generic</td><td>Generic</td><td><strong>The engine from Select 9.1</strong></td></tr></tbody></table><p style=\"font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;\">Basis: DAMA-DMBOK2 ch. 5 data modeling (conceptual = meaning, logical = structure independent of technology, physical = implementation) · Hoberman, Data Modeling Made Simple + Data Model Scorecard · erwin logical vs physical model objects · DrawDB docs (lines start from the key field and add the foreign-key field; Generic diagrams carry fewer types). This page column is in bold.</p></div>",
+  "  <!-- level-content:end -->",
+  "  <!-- level-format:start -->",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;\"><div class=\"pill pill-blue\">Schema</div><h4>Level schema — checks this file by machine</h4><p style=\"font-size:.84rem;margin:0;\"><code>tools/drawdb/physical.schema.json</code> (JSON Schema 2020-12, built on the DrawDB export schema) + <code>tools/drawdb/check_levels.py physical</code> for what a schema cannot see. Every finding carries the B mark of the bad example below. Engine-neutral: every DrawDB engine is accepted; the engine is read from the file.</p></div>",
+  "  <div class=\"card card-accent-green\" style=\"margin-bottom:1.25rem;\"><div class=\"pill pill-green\">Format</div><h4>Format — a correct Physical DrawDB file and its index list row</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Generic example (shop), engine-neutral: the kit holds the same file built for every DrawDB engine (tools/drawdb/examples/physical.good.&lt;engine&gt;.json).</p><pre style=\"font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;\">design/db/erd/physical.json              DrawDB export · database: the engine from Select 9.1 · copied from the locked Logical",
+  "{",
+  "  \"title\": \"shop · physical · v1.0.0 · 2026-12-09\",",
+  "  \"database\": \"&lt;engine from Select 9.1&gt;\",                            ← any DrawDB engine name; never generic",
+  "  \"tables\": [",
+  "    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [                 ← comments kept from Logical",
+  "        { \"name\": \"customer_id\", \"type\": \"&lt;identifier type&gt;\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },",
+  "        { \"name\": \"email\", \"type\": \"&lt;text type&gt;\", \"notNull\": true, \"comment\": \"domain: text\" } ],",
+  "      \"indices\": [ { \"name\": \"uq_customer_email\", \"fields\": [\"email\"], \"unique\": true } ] },",
+  "    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"fields\": [",
+  "        { \"name\": \"customer_id\", \"type\": \"&lt;identifier type&gt;\", \"notNull\": true, \"comment\": \"domain: identifier\" },",
+  "        { \"name\": \"placed_at\", \"type\": \"&lt;instant type&gt;\", \"notNull\": true, \"comment\": \"domain: instant\" } ],",
+  "      \"indices\": [ { \"name\": \"ix_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed",
+  "    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"fields\": [",
+  "        { \"name\": \"unit_price_minor\", \"type\": \"&lt;amount type&gt;\", \"notNull\": true, \"check\": \"unit_price_minor &gt;= 0\", \"comment\": \"domain: amount\" } ] }",
+  "  ],",
+  "  \"relationships\": [",
+  "    { \"name\": \"fk_sales_order_customer\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" }",
+  "  ]",
+  "}",
+  "&lt;… type&gt; = a type from the engine's column in the \"Engine types per domain\" table below (tools/drawdb/engine-types.json).",
+  "",
+  "design/db/physical/ — index list row (one per index)",
+  "  name | table | columns | query it serves | unique | partial condition",
+  "  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —</pre></div>",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-blue\">Reference</div><h4>Engine types per domain — every DrawDB engine, none chosen</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Physical types allowed for each Logical domain, per DrawDB engine name (from DrawDB source type lists). Use the column of the engine locked in Select 9.1. Machine copy: <code>tools/drawdb/engine-types.json</code>.</p><table class=\"layer-table engine-types\"><thead><tr><th>Domain</th><th>mysql</th><th>postgresql</th><th>sqlite</th><th>transactsql</th><th>oraclesql</th><th>mariadb</th></tr></thead><tbody><tr class=\"level-row\"><td><strong>identifier</strong> — surrogate or business key value</td><td>BIGINT · INTEGER · BINARY · CHAR</td><td>BIGINT · INTEGER · UUID</td><td>INTEGER · TEXT · BLOB</td><td>BIGINT · INTEGER · UNIQUEIDENTIFIER</td><td>NUMBER · INTEGER · RAW</td><td>BIGINT · INTEGER · UUID · BINARY · CHAR</td></tr><tr class=\"level-row\"><td><strong>code</strong> — short coded value from a fixed list (status, currency code)</td><td>VARCHAR · CHAR</td><td>TEXT · VARCHAR · CHAR</td><td>TEXT · VARCHAR</td><td>NVARCHAR · VARCHAR · NCHAR · CHAR</td><td>VARCHAR2 · NVARCHAR2 · CHAR</td><td>VARCHAR · CHAR</td></tr><tr class=\"level-row\"><td><strong>text</strong> — free text</td><td>VARCHAR · TEXT</td><td>TEXT · VARCHAR</td><td>TEXT · VARCHAR</td><td>NVARCHAR · VARCHAR</td><td>VARCHAR2 · NVARCHAR2 · CLOB</td><td>VARCHAR · TEXT</td></tr><tr class=\"level-row\"><td><strong>amount</strong> — money in integer minor units (ISO 4217 exponent) — exact, never binary float</td><td>BIGINT · INTEGER · DECIMAL · NUMERIC</td><td>BIGINT · INTEGER · NUMERIC · DECIMAL</td><td>INTEGER</td><td>BIGINT · INTEGER · DECIMAL · NUMERIC</td><td>NUMBER · INTEGER</td><td>BIGINT · INTEGER · DECIMAL · NUMERIC</td></tr><tr class=\"level-row\"><td><strong>decimal</strong> — exact decimal such as a rate or percentage — never binary float</td><td>DECIMAL · NUMERIC</td><td>NUMERIC · DECIMAL</td><td>TEXT · INTEGER</td><td>DECIMAL · NUMERIC</td><td>NUMBER</td><td>DECIMAL · NUMERIC</td></tr><tr class=\"level-row\"><td><strong>count</strong> — whole number</td><td>TINYINT · SMALLINT · MEDIUMINT · INTEGER · BIGINT</td><td>SMALLINT · INTEGER · BIGINT</td><td>INTEGER</td><td>TINYINT · SMALLINT · INTEGER · BIGINT</td><td>NUMBER · INTEGER</td><td>TINYINT · SMALLINT · MEDIUMINT · INTEGER · BIGINT</td></tr><tr class=\"level-row\"><td><strong>date</strong> — calendar date without time (ISO 8601 date)</td><td>DATE</td><td>DATE</td><td>DATE · TEXT</td><td>DATE</td><td>DATE</td><td>DATE</td></tr><tr class=\"level-row\"><td><strong>instant</strong> — point in time stored in UTC with zone handling (ISO 8601 / RFC 3339)</td><td>TIMESTAMP · DATETIME</td><td>TIMESTAMPTZ</td><td>DATETIME · TIMESTAMP · INTEGER</td><td>DATETIMEOFFSET</td><td>TIMESTAMP</td><td>TIMESTAMP · DATETIME</td></tr><tr class=\"level-row\"><td><strong>boolean</strong> — true / false</td><td>BOOLEAN</td><td>BOOLEAN</td><td>BOOLEAN · INTEGER</td><td>BIT</td><td>BOOLEAN · NUMBER</td><td>BOOLEAN</td></tr><tr class=\"level-row\"><td><strong>binary</strong> — bytes (files, hashes)</td><td>VARBINARY · BLOB</td><td>BYTEA</td><td>BLOB</td><td>VARBINARY</td><td>BLOB · RAW</td><td>VARBINARY · BLOB</td></tr><tr class=\"level-row\"><td><strong>document</strong> — JSON document — only where Select 8.7 (JSON use rule) allows it</td><td>JSON</td><td>JSONB · JSON</td><td>TEXT</td><td>JSON · NVARCHAR</td><td>JSON</td><td>JSON</td></tr></tbody></table><p style=\"font-size:.8rem;color:var(--fg-muted);margin:.6rem 0 0;\">mysql: TIMESTAMP is stored in UTC; DATETIME has no zone and is allowed only with the Select UTC lock. sqlite: No native date or zone type: date stored as ISO 8601 text or DATE affinity; instant stored in UTC (DATETIME text or INTEGER epoch) per the Select UTC lock; decimal stored as exact text or scaled INTEGER — REAL never. oraclesql: DrawDB lists TIMESTAMP only: an instant column is stored in UTC per the Select UTC lock. mariadb: TIMESTAMP is stored in UTC; DATETIME has no zone and is allowed only with the Select UTC lock.</p></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;\"><div class=\"pill\" style=\"background:#C0392B;color:#fff;\">Bad example</div><h4>Bad example — what a Physical file must not contain</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Each ✗ mark matches one checkpoint in group 9. Same file: tools/drawdb/examples/physical.bad.json.</p><pre style=\"font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;\">{",
+  "  \"database\": \"generic\",                                        ✗ B1 Generic left on the physical diagram",
+  "  \"tables\": [",
+  "    { \"name\": \"order\",                                          ✗ B13 reserved word as a name",
+  "      \"fields\": [",
+  "        { \"name\": \"id\", \"type\": \"\" },                           ✗ B1 empty type",
+  "        { \"name\": \"total\", \"type\": \"FLOAT\",",
+  "          \"comment\": \"domain: amount\" },                        ✗ B2 binary float for money",
+  "        { \"name\": \"note\", \"type\": \"VARCHAR\", \"size\": 255 },     ✗ B3 size by habit",
+  "        { \"name\": \"placed_at\", \"type\": \"TIME\",",
+  "          \"comment\": \"domain: instant\" },                       ✗ B4 type not allowed for an instant on this engine",
+  "        { \"name\": \"ship_date\", \"type\": \"TEXT\",",
+  "          \"comment\": \"domain: date\" },                          ✗ B12 date stored as text (where the engine has a date type)",
+  "        { \"name\": \"customer_id\", \"notNull\": false },            ✗ B6 foreign key with no index  ✗ B9 required in Logical, nullable here",
+  "        { \"name\": \"extra\", \"type\": \"JSON\",",
+  "          \"comment\": \"domain: text\" },                          ✗ B14 JSON for a non-document field",
+  "        { \"name\": \"promo_code\" } ],                             ✗ B11 column not in Logical",
+  "      \"indices\": [ { \"name\": \"idx1\", \"fields\": [\"note\"] } ] },  ✗ B7 index with no named query  ✗ B8 name outside the rule",
+  "    { \"name\": \"customer\", \"fields\": [ { \"name\": \"customer_id\", \"type\": \"CHAR\" } ] },   ✗ B5 key types mixed (CHAR here, BIGINT elsewhere)",
+  "    { \"name\": \"order_history\", \"comment\": \"history: Order\" },",
+  "    { \"name\": \"databasechangelog\" }                             ✗ B15 tool table drawn by hand",
+  "  ],",
+  "  \"relationships\": [",
+  "    { \"name\": \"\", ... },                                        ✗ B8 constraint without a name",
+  "    { \"name\": \"fk_order_history_order\",",
+  "      \"deleteConstraint\": \"Cascade\" }                           ✗ B10 cascade wipes history",
+  "  ]",
+  "}</pre></div>",
+  "  <!-- level-format:end -->",
+  "",
+  "",
+  "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
+  "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.6)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Transformation (engine types, constraints)</span> <span style=\"color:var(--fg-muted);\">2 Engine &amp; real types (2.1&ndash;2.23) &middot; 3 Constraints in DDL (3.1&ndash;3.15) &middot; 4 Pass 1 lock (4.1&ndash;4.8)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 3 · Pass 2 — Tuned (indexes, scale, storage)</span> <span style=\"color:var(--fg-muted);\">5 Indexes (5.1&ndash;5.16) &middot; 6 Scale &amp; concurrency (6.1&ndash;6.12)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 4 · Validation against real use</span> <span style=\"color:var(--fg-muted);\">7 Validation against real use (7.1&ndash;7.6)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#1F8A5B;font-weight:700;\">Level 5 · Format check: must include, must not include</span> <span style=\"color:var(--fg-muted);\">8 Must include (8.1&ndash;8.10) &middot; 9 Must not include (9.1&ndash;9.15)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 6 · Common errors</span> <span style=\"color:var(--fg-muted);\">10 Common errors (10.1&ndash;10.4)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#BF2D6E;font-weight:700;\">Level 7 · Output &amp; review</span> <span style=\"color:var(--fg-muted);\">11 Output &amp; review (11.1&ndash;11.26)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#1A1D23;font-weight:700;\">Level 8 · Gate</span> <span style=\"color:var(--fg-muted);\">12 Gate (12.1&ndash;12.1)</span></div>",
+  "  </div>",
+  "",
+  "    <div class=\"section-divider\"><span>Level 1 — Entry</span></div>"
+ ],
+ "layout": "flat",
+ "items": [
+  {
+   "html": [
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">1 · Entry — what must be signed before Physical starts</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "1.1",
+     "title": "LOGICAL GATE SIGNED",
+     "condition": "The Logical gate is signed and design/db/erd/logical.json is tagged at its fully attributed version; Physical starts from a copy of that tag",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.2",
+     "title": "ENGINE AND VERSION LOCKED",
+     "condition": "The Select engine lock names the engine and its major version, so every type in this pass comes from that engine's type list",
+     "citation": "IEEE 1028-2008 entry criteria · selected engine's documentation"
+    },
+    {
+     "id": "1.3",
+     "title": "TOP TRANSACTIONS AND VOLUMES AT HAND",
+     "condition": "The Inputs top-query list with frequency per hour at peak and the 12-month row volume per entity are signed and linked from design/db/physical/",
+     "citation": "Connolly & Begg, Database Systems, physical design Step 4.1 analyse transactions"
+    },
+    {
+     "id": "1.4",
+     "title": "LATENCY TARGETS AT HAND",
+     "condition": "Each top query has a p95 latency target in the non-functional requirements; a query without a target = 0",
+     "citation": "ISO/IEC 25010:2023 time behaviour · ISO/IEC/IEEE 29148"
+    },
+    {
+     "id": "1.5",
+     "title": "LOGICAL HELD-BACK ITEMS PLACED",
+     "condition": "Every item on the Logical held-back list for Physical is placed in this model or recorded with a reason; items left unplaced = 0",
+     "citation": "IEEE 828-2012 configuration items · Connolly & Begg, Database Systems, physical design Step 3"
+    },
+    {
+     "id": "1.6",
+     "title": "OPEN QUESTIONS CLOSED",
+     "condition": "Every open question in the Inputs, Conceptual and Logical logs that changes an engine type, a constraint, an index, a storage setting or a concurrency choice has a recorded decision with date and decider; open questions of that kind = 0 when Physical starts",
+     "citation": "ISO/IEC/IEEE 29148 §5.2.6 · IEEE 1028-2008 entry criteria"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 2 — Pass 1 — Transformation (engine types, constraints)</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;\">",
+    "<div class=\"pill\" style=\"background:#7C5CFC;color:#fff;\">2 · Engine & real types — what does every column become?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "2.1",
+     "title": "ENGINE APPLIED",
+     "condition": "Engine applied: the Select engine choice (e.g. PostgreSQL) is the target — all types below match that engine",
+     "citation": "selected engine docs"
+    },
+    {
+     "id": "2.2",
+     "title": "IDENTIFIER TYPE CONCRETE",
+     "condition": "Identifier type concrete: BIGINT identity · UUID/UUIDv7 · natural key — per the Select key-type rule, same style everywhere",
+     "citation": "RFC 9562 · selected engine docs — identity columns"
+    },
+    {
+     "id": "2.3",
+     "title": "TEXT TYPE CONCRETE",
+     "condition": "Text type concrete: TEXT, with a CHECK on length only where a real domain limit exists (Select text type rule) — no VARCHAR(255) habit, no CHAR(n)",
+     "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
+    },
+    {
+     "id": "2.4",
+     "title": "MONEY TYPE EXACT",
+     "condition": "Money columns (domain amount) use an exact type from the engine's amount column in the Engine types per domain table — integer minor units per the Select money rules, exact decimal only for rates (domain decimal); binary float and engine money types = 0",
+     "citation": "ISO 4217 · Karwin SQL Antipatterns, Rounding Errors"
+    },
+    {
+     "id": "2.5",
+     "title": "TIME TYPE WITH ZONE",
+     "condition": "Instant columns (domain instant) use a type from the engine's instant column in the Engine types per domain table; where the engine has no zone type the value is stored in UTC per the Select UTC lock; other types for instants = 0",
+     "citation": "ISO 8601 · RFC 3339"
+    },
+    {
+     "id": "2.6",
+     "title": "NO ABSTRACT LEFTOVERS",
+     "condition": "Boolean / code / amount abstract types from Logical mapped to real engine types — no abstract leftovers",
+     "citation": "selected engine docs — data types"
+    },
+    {
+     "id": "2.7",
+     "title": "AUDIT COLUMNS TYPED",
+     "condition": "Audit columns typed: created_at, updated_at (and deleted_at if soft-delete) — same time type as 2.5",
+     "citation": "ISO/IEC 27001:2022 A.8.15"
+    },
+    {
+     "id": "2.8",
+     "title": "PRECISION + SCALE RECORDED",
+     "condition": "Precision/scale recorded where it matters (NUMERIC(12,2), codes of fixed length) — written per column class",
+     "citation": "selected engine docs — numeric types"
+    },
+    {
+     "id": "2.9",
+     "title": "JSONB ONLY IF ALLOWED",
+     "condition": "JSON columns only if Logical allowed them — relational core first; an index on JSON content only for a named query (Example: GIN on jsonb for PostgreSQL)",
+     "citation": "selected engine docs — JSON types"
+    },
+    {
+     "id": "2.10",
+     "title": "ENGINE NAME LIMITS",
+     "condition": "Engine name limits checked: identifier length, reserved words, case folding — the Select reserved-word rule + DBMS rules",
+     "citation": "selected engine docs — identifiers"
+    },
+    {
+     "id": "2.11",
+     "title": "GENERATED COLUMNS CONTROLLED",
+     "condition": "Generated/computed columns only if Logical allowed them — stored vs virtual recorded; no silent derivations",
+     "citation": "selected engine docs — generated columns"
+    },
+    {
+     "id": "2.12",
+     "title": "SELECT TYPE RULES APPLIED",
+     "condition": "Select › Data types & values applied to every column: no char(n), no money type, no serial, no float for money, UUIDv7 if UUID",
+     "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”) · RFC 9562"
+    },
+    {
+     "id": "2.13",
+     "title": "CASE-INSENSITIVE COLUMNS MAPPED",
+     "condition": "Columns named in the Select case-insensitive match rule use the locked method (lower(value) unique index or a case-insensitive collation or type)",
+     "citation": "selected engine docs — collation"
+    },
+    {
+     "id": "2.14",
+     "title": "LARGE OBJECT RULE",
+     "condition": "Files and images over 1 MB are stored outside the table (object storage) with path, size and checksum in the row; text over 1 MB relies on the engine’s out-of-line storage (Example: TOAST on PostgreSQL) with a size cap written in characters",
+     "citation": "selected engine docs — large-value storage"
+    },
+    {
+     "id": "2.15",
+     "title": "KEY HEADROOM",
+     "condition": "Keys on growing tables are bigint or UUID, never int4 (overflow at about 2.1 billion)",
+     "citation": "selected engine docs — numeric types · GitLab database guidelines"
+    },
+    {
+     "id": "2.16",
+     "title": "INTEGERS NOT NUMERIC",
+     "condition": "Counts, quantities and IDs use integer / bigint, not numeric — numeric for whole numbers is a common, measurable slowdown",
+     "citation": "Percona database design best practices"
+    },
+    {
+     "id": "2.17",
+     "title": "DATE AND LOCAL-TIME TYPES APPLIED",
+     "condition": "Calendar dates use DATE; future local-time events store the local date-time plus the time zone ID column, as the Logical time kind and the Select time-zone rules require; zero-time timestamps used as dates = 0",
+     "citation": "selected engine docs — date/time types · IANA time zone database"
+    },
+    {
+     "id": "2.18",
+     "title": "DIAGRAM DATABASE TYPE = ENGINE",
+     "condition": "The Physical DrawDB diagram is created with the database set to the engine from Select 9.1, started from a copy of the locked Logical diagram",
+     "citation": "DrawDB docs"
+    },
+    {
+     "id": "2.19",
+     "title": "COLUMNS RECONCILED WITH LOGICAL",
+     "condition": "Physical columns = Logical attributes + technical columns listed by name with their rule (key, audit, version, tenant); unexplained differences in the level map (Select 3.14) = 0",
+     "citation": "DAMA-DMBOK2 · IEEE 828"
+    },
+    {
+     "id": "2.20",
+     "title": "PHYSICAL NAMES FROM GLOSSARY AND ABBREVIATION LIST",
+     "condition": "Table, column, constraint and index names = Logical names converted by the Select naming rule; abbreviations only from the approved abbreviation list in the glossary; unknown abbreviations = 0",
+     "citation": "ISO/IEC 11179-5:2015"
+    },
+    {
+     "id": "2.21",
+     "title": "LEVEL CONTENT CHECK PASSES",
+     "condition": "tools/drawdb/check_levels.py physical runs on every pull request that changes design/db/erd/ and reports 0 for Generic or empty types, columns without a nullability decision, foreign keys without a delete rule or an index, and indexes missing from the index list (11.2)",
+     "citation": "Hoberman Data Model Scorecard · ISO/IEC 25010:2023 testability"
+    },
+    {
+     "id": "2.22",
+     "title": "TYPE ENFORCEMENT ON",
+     "condition": "If the engine accepts values of the wrong type by default, its strict typing mode is switched on for every table (Example: SQLite STRICT tables); tables without it on such an engine = 0",
+     "citation": "selected engine's documentation · ISO/IEC 9075 data types"
+    },
+    {
+     "id": "2.23",
+     "title": "SCALED-INTEGER FACTOR RECORDED",
+     "condition": "A decimal value stored as a whole number records its factor in the column comment (Example: percent × 10,000, money in minor units); scaled columns without a factor = 0",
+     "citation": "ISO/IEC 9075 exact numeric · ISO 4217 minor units"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">3 · Constraints in DDL — do Logical rules survive?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "3.1",
+     "title": "PRIMARY KEYS IN DDL",
+     "condition": "PRIMARY KEY declared on every table in DDL — matches the Logical keys",
+     "citation": "ISO/IEC 9075"
+    },
+    {
+     "id": "3.2",
+     "title": "FOREIGN KEYS IN DDL",
+     "condition": "FOREIGN KEY constraints declared with ON DELETE + ON UPDATE from the Logical referential actions — not app-only",
+     "citation": "ISO/IEC 9075 referential actions"
+    },
+    {
+     "id": "3.3",
+     "title": "UNIQUE IN DDL",
+     "condition": "UNIQUE constraints declared (natural keys, emails) — distinct from PK",
+     "citation": "ISO/IEC 9075"
+    },
+    {
+     "id": "3.4",
+     "title": "CHECK IN DDL",
+     "condition": "CHECK constraints declared for domain rules from the Logical check rules (status set, amount ≥ 0)",
+     "citation": "ISO/IEC 9075 check constraints"
+    },
+    {
+     "id": "3.5",
+     "title": "NULLABILITY MATCHES LOGICAL",
+     "condition": "NOT NULL / NULLability matches the Logical nullability and FK optionality",
+     "citation": "Codd relational model"
+    },
+    {
+     "id": "3.6",
+     "title": "EXPLICIT CONSTRAINT NAMES",
+     "condition": "Constraint names explicit: pk_ / fk_ / uq_ / chk_ per the Select constraint and index naming rule — no auto-generated names",
+     "citation": "GitLab database guidelines"
+    },
+    {
+     "id": "3.7",
+     "title": "DEFAULTS MATCH LOGICAL",
+     "condition": "Defaults present only where the Logical defaults allowed them — same values in DDL",
+     "citation": "DAMA-DMBOK2 data quality"
+    },
+    {
+     "id": "3.8",
+     "title": "COMMENTS IN DDL",
+     "condition": "Table and column comments on non-obvious objects — purpose, valid values, owner (dictionary in DDL)",
+     "citation": "DAMA-DMBOK2 metadata · selected engine docs — COMMENT"
+    },
+    {
+     "id": "3.9",
+     "title": "NULLS IN UNIQUE RULES",
+     "condition": "Where a NULL must count only once in a unique rule, NULLS NOT DISTINCT is declared where the engine supports it (Example: PostgreSQL 15+) or a partial / filtered unique index is used",
+     "citation": "selected engine docs — unique indexes"
+    },
+    {
+     "id": "3.10",
+     "title": "EXCLUSION CONSTRAINTS",
+     "condition": "No-overlap rules from the Logical multi-row rules (bookings, validity periods) declared as exclusion constraints where the engine supports them (Example: EXCLUDE USING gist on PostgreSQL) or enforced by a locked check in the service where it does not",
+     "citation": "selected engine docs — exclusion constraints"
+    },
+    {
+     "id": "3.11",
+     "title": "DEFERRABLE WHERE MARKED",
+     "condition": "Constraints marked deferrable in Logical declared DEFERRABLE INITIALLY IMMEDIATE (or DEFERRED) with the reason; all others stay immediate",
+     "citation": "selected engine docs — SET CONSTRAINTS"
+    },
+    {
+     "id": "3.12",
+     "title": "ROW-LEVEL SECURITY FOR TENANTS",
+     "condition": "With pooled tenancy, RLS policies on every tenant table filter by tenant_id, and the app role cannot bypass them",
+     "citation": "selected engine docs — row security policies · OWASP Database Security CS"
+    },
+    {
+     "id": "3.13",
+     "title": "VIEWS DECLARED",
+     "condition": "Every view and materialised view is listed with its purpose, owner, the query it serves and, for materialised views, the refresh schedule and the staleness allowed in minutes",
+     "citation": "selected engine docs — views · DAMA-DMBOK2 metadata"
+    },
+    {
+     "id": "3.14",
+     "title": "DATABASE CODE LIMITED",
+     "condition": "Triggers and stored functions exist only for audit, history, updated_at and integrity rules the schema cannot express; each is listed with its purpose and test in <code>design/db/physical/</code>; business logic in the database needs an ADR",
+     "citation": "GitLab database guidelines · Karwin, SQL Antipatterns"
+    },
+    {
+     "id": "3.15",
+     "title": "INTEGRITY RULE MAP COMPLETE",
+     "condition": "Every rule in the Logical integrity-constraints check and every cross-row marker maps to a named DDL object (constraint, unique index, trigger) or to a recorded service transaction, with a test ID that tries to break it; unmapped rules = 0",
+     "citation": "Connolly & Begg, Database Systems, physical design Step 3.3 design general constraints · ISO/IEC/IEEE 29119-4"
+    },
+    {
+     "id": "3.16",
+     "title": "TIME RANGES CHECKED",
+     "condition": "Every pair of start and end columns has a CHECK start ≤ end, and the record states whether the end is included",
+     "citation": "ISO/IEC 9075 (SQL) · Snodgrass, Developing Time-Oriented Database Applications in SQL"
+    },
+    {
+     "id": "3.17",
+     "title": "AMOUNT SIGN CHECKED",
+     "condition": "Each amount and quantity column has a CHECK on its sign (Example: unit price ≥ 0); a negative value is allowed only in a column typed for it (Example: refund, adjustment)",
+     "citation": "ISO/IEC 9075 (SQL) · DAMA-DMBOK2, data quality"
+    },
+    {
+     "id": "3.18",
+     "title": "STATUS AND ITS TIMES AGREE",
+     "condition": "A row with a status and status time columns (Example: approved_at) has a CHECK that each time is set only when the status says so",
+     "citation": "ISO/IEC 9075 (SQL) · DAMA-DMBOK2, data quality"
+    },
+    {
+     "id": "3.19",
+     "title": "FILE ROWS HOLD STATUS AND A SERVER KEY",
+     "condition": "A file row stores a key made by the server, never a path from the user, the original name with unsafe characters removed apart, and a status (pending, scanned, passed, blocked, deleted); only files with status passed are served",
+     "citation": "OWASP File Upload Cheat Sheet · CWE-22"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">4 · Pass 1 lock — transformation file reviewed, tagged and locked</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "4.1",
+     "title": "TRANSFORMATION FILE HOLDS NO TUNING",
+     "condition": "Indexes named ix_, partial indexes and storage settings = 0; uq_ entries for unique constraints are allowed",
+     "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X transformation model"
+    },
+    {
+     "id": "4.2",
+     "title": "SQL EXPORT RUNS ON AN EMPTY DATABASE",
+     "condition": "The DrawDB SQL export of the transformation file runs on an empty database of the engine locked in Select 9.1 with 0 errors",
+     "citation": "ISO/IEC 9075 · selected engine's documentation"
+    },
+    {
+     "id": "4.3",
+     "title": "TRANSFORMATION WALKTHROUGH HELD",
+     "condition": "Developer and database owner walk every type, constraint and constraint name; open findings = 0",
+     "citation": "IEEE 1028-2008 walkthrough"
+    },
+    {
+     "id": "4.4",
+     "title": "TRANSFORMATION VERSION TAGGED",
+     "condition": "The transformation file is committed as design/db/erd/physical.json with title version v0.1.0 (v0.N.0 after a re-review) and its SVG export",
+     "citation": "Select 3.7 · SemVer 2.0.0"
+    },
+    {
+     "id": "4.5",
+     "title": "TRANSFORMATION FILE PASSES THE LEVEL CHECK",
+     "condition": "tools/drawdb/check_levels.py physical design/db/erd/physical.json --against design/db/erd/logical.json --pass outline exits 0",
+     "citation": "JSON Schema 2020-12 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "4.6",
+     "title": "TRANSFORMATION FILE LOCKED",
+     "condition": "A lock record in design/db/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of the DrawDB file and its SVG and the approver's name, role and date; pass 2 starts only after it is signed",
+     "citation": "IEEE 828-2012 baselines · EIA-649C · Stage-Gate"
+    },
+    {
+     "id": "4.7",
+     "title": "TRANSFORMATION FILE CHANGES ONLY BY CHANGE REQUEST",
+     "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+     "citation": "IEEE 828-2012 change control"
+    },
+    {
+     "id": "4.8",
+     "title": "PASS 2 STARTS FROM THE TAGGED TRANSFORMATION FILE",
+     "condition": "Pass 2 adds indexes and tuning to the same file from the v0.N.0 tag; a type or constraint change found in pass 2 reopens pass 1",
+     "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X DBMS model · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 3 — Pass 2 — Tuned (indexes, scale, storage)</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">5 · Indexes — what queries are they for?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "5.1",
+     "title": "FK COLUMNS INDEXED",
+     "condition": "Every FK column indexed, because most engines do not create it automatically (Example: PostgreSQL does not; MySQL InnoDB does) — join/delete path covered",
+     "citation": "selected engine docs — foreign keys"
+    },
+    {
+     "id": "5.2",
+     "title": "INDEX PER NAMED QUERY",
+     "condition": "Each index tied to a named query (WHERE / JOIN / ORDER BY from the Inputs top-query list) — no speculative indexes",
+     "citation": "Use The Index, Luke — community"
+    },
+    {
+     "id": "5.3",
+     "title": "COMPOSITE ORDER",
+     "condition": "Composite index column order: equality/selective columns first — written with the query it serves",
+     "citation": "Use The Index, Luke — community"
+    },
+    {
+     "id": "5.4",
+     "title": "NO REDUNDANT INDEXES",
+     "condition": "No redundant indexes: an index whose leading columns repeat a PK, UNIQUE or other index is removed",
+     "citation": "BC Gov rule"
+    },
+    {
+     "id": "5.5",
+     "title": "NO OVER-INDEXING",
+     "condition": "No over-indexing: minimum set for real queries; unused indexes listed for drop",
+     "citation": "Use The Index, Luke — community"
+    },
+    {
+     "id": "5.6",
+     "title": "PARTIAL UNIQUE ONLY FOR A NAMED RULE",
+     "condition": "Partial/conditional unique indexes only for a named business rule (e.g. one active row per customer) — reason recorded",
+     "citation": "selected engine docs — partial indexes"
+    },
+    {
+     "id": "5.7",
+     "title": "SPECIAL INDEXES FOR NAMED SEARCH",
+     "condition": "Full-text and other special indexes only for named search queries — language and options written (Example: GIN full-text index on PostgreSQL)",
+     "citation": "selected engine docs — full text search, GIN"
+    },
+    {
+     "id": "5.8",
+     "title": "INDEX DOCUMENTED",
+     "condition": "Index comment or doc line: name · table · columns · query it serves",
+     "citation": "DAMA-DMBOK2 metadata"
+    },
+    {
+     "id": "5.9",
+     "title": "LIVE INDEX BUILD NOTE",
+     "condition": "Live-system note recorded for every index on a table over 1 million rows: create index concurrently / offline window — ops plan, not DDL style",
+     "citation": "selected engine docs — online index build"
+    },
+    {
+     "id": "5.10",
+     "title": "INDEX TYPE MATCHES ACCESS",
+     "condition": "B-tree by default; any other index type only with its access pattern and reason written (Example: PostgreSQL — BRIN for append-only time columns of ≥ 10 million rows, GIN for jsonb / arrays / full text, GiST for ranges and geometry)",
+     "citation": "selected engine docs — index types"
+    },
+    {
+     "id": "5.11",
+     "title": "EXPRESSION INDEX MATCHES QUERY",
+     "condition": "Indexes on expressions (lower(email)) use exactly the expression the query uses",
+     "citation": "selected engine docs — indexes on expressions"
+    },
+    {
+     "id": "5.12",
+     "title": "COVERING COLUMNS ONLY FOR NAMED SCANS",
+     "condition": "INCLUDE columns added only for a named index-only scan; key columns only for filter and sort",
+     "citation": "Use The Index, Luke — community · selected engine docs"
+    },
+    {
+     "id": "5.13",
+     "title": "WRITE COST BUDGET",
+     "condition": "Tables written 100 times per second or more at the NFR peak have at most 5 indexes, or a written reason for more — every index slows each insert and update",
+     "citation": "Use The Index, Luke — community"
+    },
+    {
+     "id": "5.14",
+     "title": "INDEX USAGE CHECK PLANNED",
+     "condition": "The index-usage check is planned in design/db/physical/: after go-live, index use is read from the engine’s index statistics (Example: pg_stat_user_indexes on PostgreSQL); an index with 0 scans for 30 days is listed for drop",
+     "citation": "selected engine docs — cumulative statistics"
+    },
+    {
+     "id": "5.15",
+     "title": "SOFT-DELETE UNIQUE AS PARTIAL INDEX",
+     "condition": "If soft delete is used, unique rules apply to live rows only: UNIQUE index … WHERE deleted_at IS NULL",
+     "citation": "selected engine docs — partial indexes"
+    },
+    {
+     "id": "5.16",
+     "title": "INDEX DECISION LOG",
+     "condition": "Every candidate index is listed in <code>design/db/physical/</code> with the named query it serves, the decision added or rejected, and the p95 time in ms before and after on the test data; candidates without a decision or both timings = 0",
+     "citation": "Connolly & Begg Step 4.3 choose indexes · Use The Index, Luke"
+    },
+    {
+     "id": "5.17",
+     "title": "LINK TABLE INDEXED BOTH WAYS",
+     "condition": "A many-to-many link table read from both sides has an index on (a, b) and on (b, a)",
+     "citation": "Use The Index, Luke · selected engine’s documentation"
+    },
+    {
+     "id": "5.18",
+     "title": "LARGE LISTS PAGE BY KEY",
+     "condition": "A list on a table that can pass 10 000 rows pages by key with a unique sort order (keyset), never by an OFFSET over 1 000 rows; exact counts of such lists are not shown on every page",
+     "citation": "Use The Index, Luke, paging through results · Google AIP-158"
+    },
+    {
+     "id": "5.19",
+     "title": "SEARCH WITHOUT A LEADING WILDCARD",
+     "condition": "A text search on a table that can pass 10 000 rows uses a full-text or trigram index or a search service; LIKE with a leading % on such a table = 0, and the search term has a length limit and a statement time limit",
+     "citation": "Use The Index, Luke · OWASP API4:2023"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;\">",
+    "<div class=\"pill\" style=\"background:#BF6C0D;color:#fff;\">6 · Scale & concurrency — will it hold under load?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "6.1",
+     "title": "VOLUMETRICS APPLIED",
+     "condition": "Volumetrics applied: Inputs size and growth per entity → per-table size class: small (under 1 million rows at 12 months), large (1 million rows or more), archive candidate (rows older than the retention period)",
+     "citation": "DAMA-DMBOK2 · ISO/IEC 25010:2023 capacity"
+    },
+    {
+     "id": "6.2",
+     "title": "PARTITIONING DECIDED",
+     "condition": "Partitioning decided: needed or not — if yes, key (time/tenant) and boundary written; if no, reason = scale below threshold",
+     "citation": "selected engine docs — table partitioning"
+    },
+    {
+     "id": "6.3",
+     "title": "HOT / COLD PLAN",
+     "condition": "Retention/hot-cold noted if the Inputs retention record demands archive — maps to table split or partition, not silent deletes",
+     "citation": "GDPR Art. 5(1)(e) · selected engine docs — partitioning"
+    },
+    {
+     "id": "6.4",
+     "title": "OPTIMISTIC LOCKING DEFAULT",
+     "condition": "Concurrency default: optimistic locking via version column on updatable tables unless rejected with reason",
+     "citation": "Fowler, Patterns of Enterprise Application Architecture — community"
+    },
+    {
+     "id": "6.5",
+     "title": "PESSIMISTIC LOCK LIMITED",
+     "condition": "Pessimistic lock (SELECT FOR UPDATE) only for rows that 2 or more transactions update at the same time in a named flow (Example: stock count, seat booking) — always with a lock timeout of 5 s or less, each use listed",
+     "citation": "selected engine docs — explicit locking"
+    },
+    {
+     "id": "6.6",
+     "title": "WORKLOAD CLASS APPLIED",
+     "condition": "Read/write class from Select/Inputs noted (OLTP vs analytics) — index aggressiveness matches it",
+     "citation": "DAMA-DMBOK2 data storage & operations"
+    },
+    {
+     "id": "6.7",
+     "title": "SIZE ESTIMATES WRITTEN",
+     "condition": "Table and index size estimates written (rows × row-width class) — PDM is incomplete without sizes",
+     "citation": "ISO/IEC 25010 capacity · selected engine docs — disk usage"
+    },
+    {
+     "id": "6.8",
+     "title": "FILLFACTOR FOR UPDATE-HEAVY TABLES",
+     "condition": "Tables where 10% of rows or more are updated per day get a tested fillfactor (e.g. 90) so updates stay HOT; others keep the default",
+     "citation": "selected engine docs — storage parameters"
+    },
+    {
+     "id": "6.9",
+     "title": "AUTOVACUUM PER LARGE TABLE",
+     "condition": "Tables of ≥ 10 million rows or ≥ 10% rows changed per day have per-table maintenance and statistics thresholds written instead of global defaults (Example: autovacuum / analyze settings on PostgreSQL)",
+     "citation": "selected engine docs — routine maintenance"
+    },
+    {
+     "id": "6.10",
+     "title": "PARTITION KEY IN UNIQUE RULES",
+     "condition": "On partitioned tables the partition key is part of the PK and every UNIQUE constraint",
+     "citation": "selected engine docs — table partitioning limits"
+    },
+    {
+     "id": "6.11",
+     "title": "MOBILE SCHEMA MIRRORED",
+     "condition": "If an on-device store exists (Select on-device store lock), its tables follow the same names, types and UTC rule, and the schema JSON is exported",
+     "citation": "Android offline-first guidance"
+    },
+    {
+     "id": "6.12",
+     "title": "COLUMN ORDER FOR ALIGNMENT",
+     "condition": "On tables expected to exceed 10 million rows columns are ordered fixed-width 8 → 4 → 2 → 1 byte, then variable-length, to cut padding",
+     "citation": "GitLab database guidelines · selected engine docs — storage"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 4 — Validation against real use</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">7 · Validation against real use — the tuned schema meets its targets</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "7.1",
+     "title": "TRANSACTIONS ANALYSED",
+     "condition": "Each top transaction is recorded with its frequency at peak, the tables it reads and writes and the columns in its WHERE, JOIN and ORDER BY; every index in the index list points to 1 or more of these rows",
+     "citation": "Connolly & Begg, Database Systems, physical design Step 4.1 analyse transactions · Connolly & Begg, Database Systems, physical design Step 4.3 choose indexes"
+    },
+    {
+     "id": "7.2",
+     "title": "EXPLAIN CHECKED",
+     "condition": "EXPLAIN (ANALYZE) checked on representative queries — plan uses intended index or rewrite documented",
+     "citation": "selected engine docs — EXPLAIN"
+    },
+    {
+     "id": "7.3",
+     "title": "LOADED AT PLANNED VOLUME",
+     "condition": "A test database built from the SQL export is loaded with the 12-month row volume per table (synthetic data); every top query meets its p95 latency target at that volume",
+     "citation": "ISO/IEC 25010:2023 time behaviour · Connolly & Begg, Database Systems, physical design Step 4"
+    },
+    {
+     "id": "7.4",
+     "title": "CONTENDED FLOWS TESTED",
+     "condition": "Each flow named under pessimistic or optimistic locking is run with 2 or more concurrent sessions; lost updates = 0 and deadlocks = 0",
+     "citation": "ISO/IEC 9075 isolation levels · selected engine's documentation"
+    },
+    {
+     "id": "7.5",
+     "title": "PERFORMANCE BASELINE SAVED",
+     "condition": "EXPLAIN plans and timings for the top queries on realistic data are saved in <code>design/db/physical/</code> as the baseline for later checks",
+     "citation": "ISO/IEC 25010 performance efficiency · selected engine docs — EXPLAIN"
+    },
+    {
+     "id": "7.6",
+     "title": "VALIDATION RECORD KEPT",
+     "condition": "The results (query, plan, timing, volume, finding, fix) are kept in design/db/physical/ with the model version; every fix is made in the DrawDB diagram first and re-run; open findings = 0 at the gate",
+     "citation": "IEEE 1028-2008 · IEEE 828-2012"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 5 — Format check: must include, must not include</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1F8A5B;background:#E9F6EF;\">",
+    "<div class=\"pill\" style=\"background:#1F8A5B;color:#fff;\">8 · Must include — the file matches the format card</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "8.1",
+     "title": "FILE, TITLE AND DATABASE TYPE AS IN THE FORMAT",
+     "condition": "The diagram is saved as design/db/erd/physical.json with title database · physical · vMAJOR.MINOR.PATCH · date and the database set to the engine from Select 9.1; deviations = 0",
+     "citation": "Select 3.2 · Select 3.9 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.2",
+     "title": "ENGINE TYPE ON EVERY COLUMN",
+     "condition": "Every column has a real engine type with length, precision and scale where the domain sets them; empty or Generic types = 0",
+     "citation": "Physical 2.6 · Physical 11.15 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.3",
+     "title": "NOT NULL EQUALS LOGICAL REQUIRED",
+     "condition": "notNull is true exactly where the Logical dictionary says required yes; mismatches = 0",
+     "citation": "Logical 11.8 · DAMA-DMBOK2 physical model"
+    },
+    {
+     "id": "8.4",
+     "title": "EVERY CONSTRAINT AND INDEX NAMED BY RULE",
+     "condition": "Primary, foreign, unique, check and index names follow the Select pk_ / fk_ / uq_ / chk_ / ix_ rule; names outside the rule = 0",
+     "citation": "Physical 3.6 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.5",
+     "title": "EVERY FOREIGN KEY INDEXED",
+     "condition": "Each foreign-key column has an index entry in its table; unindexed foreign keys = 0",
+     "citation": "Physical 5.1 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.6",
+     "title": "EVERY INDEX IN THE INDEX LIST",
+     "condition": "Each index entry has a row in the index list naming the query it serves; indexes without a row = 0",
+     "citation": "Physical 5.2 · Physical 11.2 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.7",
+     "title": "DEFAULTS AND CHECKS IN ENGINE FORM",
+     "condition": "Every default and check in the diagram is valid engine SQL and appears in the Liquibase-built schema; mismatches = 0",
+     "citation": "Physical 3.4 · Physical 11.13 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.8",
+     "title": "COLUMNS RECONCILED WITH LOGICAL",
+     "condition": "Columns = Logical columns + technical columns named in the level map with their rule; unexplained columns = 0",
+     "citation": "Physical 2.19 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.9",
+     "title": "INDEX LIST ROW FORMAT",
+     "condition": "Each index row holds name | table | columns | query it serves | unique | partial condition; empty cells = 0",
+     "citation": "Physical 5.8 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "8.10",
+     "title": "EXPORT PASSES THE PHYSICAL SCHEMA",
+     "condition": "tools/drawdb/check_levels.py physical design/db/erd/physical.json --against design/db/erd/logical.json --technical &lt;technical columns from the level map&gt; exits 0: tools/drawdb/physical.schema.json findings = 0 (types from the engine's DrawDB list, names by rule, no reserved words) and level findings (type allowed for the domain on that engine per tools/drawdb/engine-types.json, foreign keys indexed, one key type, no cascade into history, columns = Logical + technical) = 0",
+     "citation": "JSON Schema 2020-12 · DrawDB export schema · ISO/IEC 9075 reserved words"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">9 · Must not include — no item from the bad example</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "9.1",
+     "title": "GENERIC OR EMPTY TYPES ABSENT (B1)",
+     "condition": "Database value Generic or columns with an empty type = 0",
+     "citation": "Physical 11.15 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.2",
+     "title": "BINARY FLOAT FOR MONEY ABSENT (B2)",
+     "condition": "Money columns typed FLOAT, REAL, DOUBLE or the engine money type = 0",
+     "citation": "Karwin SQL Antipatterns, Rounding Errors · Physical 2.4"
+    },
+    {
+     "id": "9.3",
+     "title": "HABIT SIZES ABSENT (B3)",
+     "condition": "Lengths with no domain rule behind them (Example: VARCHAR(255), CHAR(n)) = 0",
+     "citation": "Physical 2.3 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.4",
+     "title": "INSTANTS WITHOUT ZONE ABSENT (B4)",
+     "condition": "Points in time stored in a type without time zone handling = 0",
+     "citation": "Physical 2.5 · ISO 8601"
+    },
+    {
+     "id": "9.5",
+     "title": "MIXED KEY STYLES ABSENT (B5)",
+     "condition": "Key generation styles other than the one locked in Select = 0",
+     "citation": "Physical 2.2 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.6",
+     "title": "UNINDEXED FOREIGN KEYS ABSENT (B6)",
+     "condition": "Foreign-key columns without an index = 0",
+     "citation": "Physical 5.1 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.7",
+     "title": "INDEXES WITHOUT A NAMED QUERY ABSENT (B7)",
+     "condition": "Indexes not tied to a query in the index list = 0",
+     "citation": "Physical 5.2 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.8",
+     "title": "UNNAMED OR AUTO-NAMED CONSTRAINTS ABSENT (B8)",
+     "condition": "Constraints and indexes with empty or generated names (Example: idx1) = 0",
+     "citation": "Physical 3.6 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.9",
+     "title": "REQUIRED COLUMNS LEFT NULLABLE ABSENT (B9)",
+     "condition": "Columns required in Logical but nullable here = 0",
+     "citation": "Logical 11.8 · DAMA-DMBOK2 physical model"
+    },
+    {
+     "id": "9.10",
+     "title": "CASCADE ON HISTORY AND AUDIT ABSENT (B10)",
+     "condition": "Cascade delete into history, audit or ledger tables = 0",
+     "citation": "Physical 11.21 · ISO/IEC 27001:2022 A.8.15"
+    },
+    {
+     "id": "9.11",
+     "title": "COLUMNS NOT IN LOGICAL ABSENT (B11)",
+     "condition": "Columns with no Logical column and no technical rule = 0",
+     "citation": "Physical 2.19 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.12",
+     "title": "DATES AS TEXT ABSENT (B12)",
+     "condition": "Dates or instants stored in text columns = 0",
+     "citation": "Physical 2.17 · community SQL antipattern lists"
+    },
+    {
+     "id": "9.13",
+     "title": "RESERVED WORDS AS NAMES ABSENT (B13)",
+     "condition": "Table or column names that are reserved words of the engine (Example: order, user) = 0",
+     "citation": "Physical 2.10 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.14",
+     "title": "JSON FOR FILTERED FIELDS ABSENT (B14)",
+     "condition": "JSON columns holding fields that are filtered, joined or constrained = 0",
+     "citation": "Physical 2.9 · Select 8.7 · Hoberman Data Model Scorecard"
+    },
+    {
+     "id": "9.15",
+     "title": "TOOL TABLES DRAWN BY HAND ABSENT (B15)",
+     "condition": "Tables owned by a tool (Example: databasechangelog) in the diagram = 0",
+     "citation": "Physical 11.6 · Hoberman Data Model Scorecard"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 6 — Common errors</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">10 · Common errors — what goes wrong in Physical</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "10.1",
+     "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+     "condition": "A pass 2 (detail) item on this subtab is dated before its signed pass 1 lock record in design/db/locks/, or a pass 1 decision changed after the lock without a change request; occurrences = 0",
+     "citation": "IEEE 828-2012 baselines · Stage-Gate"
+    },
+    {
+     "id": "10.2",
+     "title": "CONSTRAINT DROPPED FOR SPEED",
+     "condition": "A Logical integrity rule enforced in the database is dropped or moved to the application for write speed without an ADR and a measured result; occurrences = 0",
+     "citation": "ISO/IEC 9075 constraints · Connolly & Begg, Database Systems, physical design Step 3"
+    },
+    {
+     "id": "10.3",
+     "title": "ENGINE DEFAULT ACCEPTED UNSEEN",
+     "condition": "An engine default that changes stored data (Example: silent text truncation, loose type affinity, case-insensitive collation) is not written in the physical record; occurrences = 0",
+     "citation": "selected engine docs"
+    },
+    {
+     "id": "10.4",
+     "title": "TUNED BEFORE MEASURED",
+     "condition": "An index, partition or denormalisation added in pass 2 has no transaction-analysis row or load result that needs it; such changes = 0",
+     "citation": "Connolly & Begg, Database Systems, physical design Step 4.3 · Use The Index, Luke"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 7 — Output & review</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;\">",
+    "<div class=\"pill\" style=\"background:#BF2D6E;color:#fff;\">11 · Output & review</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "11.1",
+     "title": "PDM DOCUMENTED",
+     "condition": "PDM / DDL-ready schema documented in <code>design/db/physical/</code>: tables with real types, constraints, index list — beside <code>design/db/erd/physical.json</code>",
+     "citation": "IEEE 828 configuration identification"
+    },
+    {
+     "id": "11.2",
+     "title": "INDEX LIST COMPLETE",
+     "condition": "Index list complete: name · table · columns · query reason · unique/partial — matches group 3",
+     "citation": "DAMA-DMBOK2 metadata"
+    },
+    {
+     "id": "11.3",
+     "title": "PDM CHECKLIST REVIEW",
+     "condition": "PDM checklist review done (FSA-style / project template): types, keys, indexes, constraints all non-blank",
+     "citation": "IEEE 1028"
+    },
+    {
+     "id": "11.4",
+     "title": "TRACEABILITY",
+     "condition": "Traceability: each table/column class ← Logical ← CDM — no silent type inventions",
+     "citation": "ISO/IEC/IEEE 29148 traceability"
+    },
+    {
+     "id": "11.5",
+     "title": "DBA REVIEW",
+     "condition": "Stakeholder / DBA review: name, role, date; defects re-checked",
+     "citation": "IEEE 1028 · ISO/IEC 20246"
+    },
+    {
+     "id": "11.6",
+     "title": "NO MIGRATION PROCESS HERE",
+     "condition": "No migration-tool process here (Liquibase changelog, history table) — that belongs to Migrations",
+     "citation": "ISO/IEC/IEEE 12207 process separation"
+    },
+    {
+     "id": "11.7",
+     "title": "PDM VERSION PINNED",
+     "condition": "Version pinned: PDM version + date; changes = new version",
+     "citation": "IEEE 828 configuration baseline"
+    },
+    {
+     "id": "11.8",
+     "title": "DDL MATCHES MODEL",
+     "condition": "DDL generated from the model is diffed against the PDM document and an empty database built from the changelog — zero differences",
+     "citation": "IEEE 828 · Liquibase diff"
+    },
+    {
+     "id": "11.9",
+     "title": "OBJECT OWNERSHIP + GRANTS",
+     "condition": "Each schema and table has a named owner role; no grants to PUBLIC; app roles get only the privileges they need",
+     "citation": "CIS Benchmark for the selected engine · OWASP Database Security CS"
+    },
+    {
+     "id": "11.10",
+     "title": "DATA DICTIONARY UPDATED",
+     "condition": "The dictionary shows the real engine type, constraints and indexes for every column",
+     "citation": "DAMA-DMBOK2 metadata · ISO/IEC 11179"
+    },
+    {
+     "id": "11.11",
+     "title": "DIAGRAM = DICTIONARY = DDL",
+     "condition": "The same tables and columns appear in the Physical DrawDB diagram, the dictionary and the Liquibase-built schema",
+     "citation": "IEEE 828 configuration audit"
+    },
+    {
+     "id": "11.12",
+     "title": "SQL EXPORT RUNS WITH 0 ERRORS",
+     "condition": "The DrawDB SQL export, made with the database type set to the selected engine, runs on an empty database with 0 errors",
+     "citation": "DrawDB docs"
+    },
+    {
+     "id": "11.13",
+     "title": "ROUND-TRIP DIFF EMPTY",
+     "condition": "Schema built from the DrawDB export vs schema built by Liquibase: diff empty, or every delta explained",
+     "citation": "schema-only dump diff, Example: pg_dump --schema-only · Liquibase diff"
+    },
+    {
+     "id": "11.14",
+     "title": "LIVE DDL RE-IMPORT CHECK",
+     "condition": "Importing the Liquibase-built DDL into a fresh DrawDB diagram shows the same tables, columns and FKs; enums, time zone-aware timestamps and numeric precision checked by hand",
+     "citation": "drawDB GitHub issues #546, #232"
+    },
+    {
+     "id": "11.15",
+     "title": "ENGINE TYPES IN THE DIAGRAM",
+     "condition": "Every column in the Physical diagram uses a real engine type (Example: PostgreSQL — bigint, text, timestamptz, numeric(p,s)); no generic leftovers",
+     "citation": "DrawDB docs · selected engine docs"
+    },
+    {
+     "id": "11.16",
+     "title": "NO HIDDEN TABLES + LEGEND + TITLE",
+     "condition": "Fit-to-screen shows every table; legend, versioned title and area colours present",
+     "citation": "DAMA-DMBOK2 model documentation · Select › ERD conventions"
+    },
+    {
+     "id": "11.17",
+     "title": "BOTH-THEME EXPORT CHECKED",
+     "condition": "SVG exported and viewed at 100 % in light and dark theme; every line, key marker and type visible",
+     "citation": "WCAG 2.2 SC 1.4.11"
+    },
+    {
+     "id": "11.18",
+     "title": "DIAGRAM CONTENT COMPLETE",
+     "condition": "The Physical diagram shows engine types, PK / FK / UNIQUE / CHECK, NOT NULL, defaults and the index list in each table's settings",
+     "citation": "DAMA-DMBOK2 physical model · DrawDB docs"
+    },
+    {
+     "id": "11.19",
+     "title": "FIXES REDRAWN + UPPER LEVELS SYNCED",
+     "condition": "Every Physical fix is made in the DrawDB diagram first; Logical and Conceptual diagrams are updated when the change reaches them; all re-exported and the round-trip (11.12–11.14) re-run",
+     "citation": "Select diagram sync rule · IEEE 828"
+    },
+    {
+     "id": "11.20",
+     "title": "TYPES MATCH THE INVENTORY",
+     "condition": "Each column’s physical type, length, precision, nullability and default equal its element record in <code>data-requirements-inventory.json</code>; mismatches = 0",
+     "citation": "ISO/IEC 11179-3 · ISO/IEC 9075"
+    },
+    {
+     "id": "11.21",
+     "title": "HISTORY AND AUDIT STORAGE DEFINED",
+     "condition": "History tables or system-versioned tables, the append-only security audit log and their retention jobs are defined for every entity whose history level requires them",
+     "citation": "SQL:2011 · ISO/IEC 27001:2022 A.8.15 · GDPR Art. 5(1)(e)"
+    },
+    {
+     "id": "11.22",
+     "title": "EVERY FINDING DISPOSITIONED",
+     "condition": "Each review finding on the Physical model is recorded as fixed, rejected with a written reason, or deferred with its target level; findings without a disposition = 0, and fixes are re-checked once before the gate",
+     "citation": "IEEE 1028-2008 review outputs · IEEE 828-2012"
+    },
+    {
+     "id": "11.23",
+     "title": "RULINGS SWEPT THROUGH EVERY RECORD",
+     "condition": "After each decision or ruling, the Physical records (diagram, definition list, rules, notes) are searched for older text that contradicts it; contradictions found at the gate = 0",
+     "citation": "ISO/IEC/IEEE 42010:2022 consistency · IEEE 828-2012 change impact"
+    },
+    {
+     "id": "11.24",
+     "title": "UPSTREAM CHANGES BY CHANGE REQUEST",
+     "condition": "A Physical finding that changes the Logical model is raised as a change request: the Logical file gets a new version, its gate is re-ticked, then Physical work continues; silent edits to the Logical model = 0",
+     "citation": "IEEE 828-2012 change control · Stage-Gate"
+    },
+    {
+     "id": "11.25",
+     "title": "INDEPENDENT REVIEWERS, ONE BRIEF",
+     "condition": "At least 2 reviewers who did not write the Physical records each receive the same written brief (scope, files, version, questions to answer) and review separately; their findings are merged into 1 list and 1 fix round is run before the gate; reviews with fewer than 2 independent reviewers = 0",
+     "citation": "IEEE 1028-2008 technical review · ISO/IEC 20246:2017"
+    },
+    {
+     "id": "11.26",
+     "title": "HAND-OVER LIST FOR LATER SUBTABS",
+     "condition": "Items decided in Physical but built or proved later (Governance & Security, Operations & Resilience, Migrations, Verification) are listed in design/db/physical/ with their target subtab; items dropped without a target = 0",
+     "citation": "IEEE 828-2012 configuration items"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 8 — Gate</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">12 · Gate</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "12.1",
+     "title": "GATE",
+     "condition": "Gate: groups 1–11 ticked → open Data Governance & Security (then Operations & Resilience, then Migrations). Last ID in this subtab",
+     "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>"
+   ]
+  }
+ ],
+ "after": [
+  "",
+  "<p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: IRS EDMO PDM · FSA 16-item PDM review · CMS Physical Data Design · BC Gov physical modeling (no redundant indexes) · academic indexing/partitioning · modern PG production (EXPLAIN, FK indexes, exact types). Change process: Migrations tab.</p>",
+  "</section>",
+  ""
+ ]
+}

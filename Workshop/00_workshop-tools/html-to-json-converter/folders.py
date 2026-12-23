@@ -4,6 +4,8 @@ Run:  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py 
 """
 import json, re, sys, os
 import html as _h, glob as _g
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
+from pages import html_of
 FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_folders"))
 OUT = os.path.join(os.path.dirname(FOLDERS), "00_other-repo-tools", "tools", "structure", "structure.json")  # copy-ready project kit
 
@@ -11,8 +13,8 @@ OUT = os.path.join(os.path.dirname(FOLDERS), "00_other-repo-tools", "tools", "st
 def _cell(x): return _h.unescape(re.sub(r"<[^>]+>", "", x)).strip()
 def read_entries():
     out = []
-    for page in sorted(_g.glob(os.path.join(FOLDERS, "[0-9][0-9]_*", "01_*.html"))):
-        t = open(page, encoding="utf-8").read(); stage = os.path.basename(os.path.dirname(page))[3:]
+    for page in sorted(_g.glob(os.path.join(FOLDERS, "[0-9][0-9]_*", "01_*.json"))):
+        t = html_of(page); stage = os.path.basename(os.path.dirname(page))[3:]
         table = re.search(r'<table class="layer-table" data-folders>(.*?)</table>', t, re.S); assert table, f"no folder list: {page}"
         found = re.findall(r'<tr data-entry="([^"]*)"><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', table.group(1))
         assert len(found) == table.group(1).count("<tr") - 1, f"unreadable row: {page}"
@@ -130,7 +132,7 @@ def _split(sub):
             if depth == 0: return t[:i].rstrip(), t[i+1:-1]
     return sub.strip(), ""
 def read_tab(path):
-    t = open(path, encoding="utf-8").read()
+    t = html_of(path)
     slug = os.path.basename(os.path.dirname(path))
     tab = {"order": int(slug[:2]), "stage": slug[3:], "page": "Workshop/02_folders/" + slug + "/" + os.path.basename(path),
            "title": _txt(re.search(r"<h1>(.*?)</h1>", t).group(1)), "lead": _txt(re.search(r'<p class="lead">(.*?)</p>', t, re.S).group(1)),
@@ -157,7 +159,7 @@ def read_tab(path):
     wo = _wo(t, tab["page"])
     if wo: tab["workOrder"] = wo
     return tab
-tabs = [read_tab(p) for p in sorted(_g.glob(os.path.join(PAGES, "[0-9][0-9]_*", "01_*.html")))]
+tabs = [read_tab(p) for p in sorted(_g.glob(os.path.join(PAGES, "[0-9][0-9]_*", "01_*.json")))]
 cps = [c for tb in tabs for L in tb["levels"] for G in L["groups"] for c in G["checkpoints"]]
 nocite = [(tb["stage"], c["id"]) for tb in tabs for L in tb["levels"] for G in L["groups"] for c in G["checkpoints"] if not c["citation"]]
 for tb in tabs:  # IDs strictly ascending in page order, gate last

@@ -1,0 +1,323 @@
+{
+ "page": "05_design/08_integration/03_per-integration.json",
+ "title": "App Architecture Map — Design · Integration Design · Per integration",
+ "before": [
+  "<section id=\"id-per\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Per integration</h1>",
+  "  <p class=\"lead\">One checklist per external connection: its contract, its failure behaviour, and how it is watched. <strong>Source of the list:</strong> the external interfaces come from Requirements · Interface (<code>docs/planning/interface-requirements.json</code>); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.</p>",
+  "",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"pill pill-blue\">Output Files</div>",
+  "    <h4>Output Files — what this subtab produces</h4>",
+  "    <ul class=\"check-list\" style=\"margin-top:.75rem;\">",
+  "      <li><div class=\"check-label\"><strong>Format</strong><div class=\"sub\"><code>&lt;provider&gt;</code> + OpenAPI or AsyncAPI file + fixtures.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Count &amp; naming</strong><div class=\"sub\">One set per seam, named after the provider.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Location</strong><div class=\"sub\"><code>design/integration/</code> in the repo next to the code; the locked set is tagged (e.g. <code>integration-v1.0.0</code>).</div></div></li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ix2-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Contract</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">One mini-contract per external connection.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ix2-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Failure handling</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What this seam does when the provider fails.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ix2-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Observability</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How this seam is watched.</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ix2-lvl1",
+   "title": "Level 1 — Contract",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Copy this checklist once per seam.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Contract",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Foundations gate passed; the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "PROTOCOL DOCUMENTED — ENDPOINT, METHOD, AUTH, HEADERS",
+        "condition": "The exact call this integration makes: URL, verb, required headers, payload, expected status codes — written like a mini-contract",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "1.3",
+        "title": "FIXTURES SAVED — REAL REQUEST/RESPONSE SAMPLES STORED",
+        "condition": "Saved payloads power offline tests and debugging. A provider change is detected by diffing fixtures, not by user reports",
+        "citation": "Pact consumer-driven contracts"
+       },
+       {
+        "id": "1.4",
+        "title": "PROVIDER VERSION PINNED + DEPRECATION WATCH",
+        "condition": "Which API version is used, and a subscribed watch (changelog/RSS/email) on deprecation notices with a calendar reminder to upgrade",
+        "citation": "RFC 8594 Sunset · RFC 9745 Deprecation"
+       },
+       {
+        "id": "1.5",
+        "title": "ERROR CONTRACT",
+        "condition": "Provider error codes and statuses map to stable internal error codes plus traceId — callers never parse raw provider errors",
+        "citation": "API contract checklist · RFC 9457"
+       },
+       {
+        "id": "1.6",
+        "title": "CONTRACT TESTS PLANNED FOR CI — BLOCK MERGE",
+        "condition": "OpenAPI diff or provider verification is planned to run on every PR; a breaking contract failure is defined to fail the build",
+        "citation": "Pact practice · contract testing"
+       },
+       {
+        "id": "1.7",
+        "title": "BREAKING-CHANGE POLICY",
+        "condition": "Classify breaking / potentially breaking / non-breaking; migration window and consumer notice required for majors",
+        "citation": "API versioning checklist · SemVer 2.0.0 · RFC 8594 Sunset · RFC 9745 Deprecation"
+       },
+       {
+        "id": "1.8",
+        "title": "PAGINATION / LIST SEMANTICS",
+        "condition": "Cursor or page rules, sort order, and max page size documented for every list endpoint",
+        "citation": "Google AIP-158 pagination"
+       },
+       {
+        "id": "1.9",
+        "title": "AUTH FLOW PER SEAM",
+        "condition": "Grant type, scopes, token lifetime and token cache rule for this provider written; least scope requested",
+        "citation": "OAuth 2.1 client credentials · RFC 8705 mTLS"
+       },
+       {
+        "id": "1.10",
+        "title": "DATA MAPPING TABLE",
+        "condition": "Each provider field mapped to the internal field with type, unit and transformation; unmapped fields named",
+        "citation": "Domain-Driven Design (anti-corruption layer)"
+       },
+       {
+        "id": "1.11",
+        "title": "PROVIDER LIMITS RECORDED",
+        "condition": "Rate limit, payload size, page size and daily quota of this provider written with the expected peak usage",
+        "citation": "IETF RateLimit headers draft · OWASP API Top 10 2023 API4"
+       },
+       {
+        "id": "1.12",
+        "title": "TERMS OF USE CHECKED",
+        "condition": "Allowed use, caching rules, attribution and data reuse limits from the provider terms recorded",
+        "citation": "EU DSM Directive 2019/790 Art. 4 · provider terms"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ix2-lvl2",
+   "title": "Level 2 — Failure handling",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Decided in design, never improvised in an incident.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Failure handling",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "DOWNTIME MODE DECIDED",
+        "condition": "If this provider is down for one hour: what does the user see? Stale data with a label, feature hidden, or hard error — chosen in design, not improvised at 2 a.m",
+        "citation": "Azure cloud design patterns graceful degradation"
+       },
+       {
+        "id": "2.2",
+        "title": "DEAD-LETTER PATH FOR FAILED WORK",
+        "condition": "Messages or jobs that keep failing land in a dead-letter queue/table with an operator view — never silently dropped",
+        "citation": "Enterprise Integration Patterns (Hohpe & Woolf) dead letter channel"
+       },
+       {
+        "id": "2.3",
+        "title": "429 + RETRY-AFTER PER PROVIDER",
+        "condition": "This integration honors provider Retry-After and concurrency limits — not only the global retry budget",
+        "citation": "RFC 9110 §10.2.3 · IETF RateLimit headers draft"
+       },
+       {
+        "id": "2.4",
+        "title": "UNCERTAIN WRITE RECONCILE",
+        "condition": "Timeout after send: reconcile with the same idempotency key or a ledger check — never blind retry",
+        "citation": "IETF Idempotency-Key draft-09 · microservices.io patterns"
+       },
+       {
+        "id": "2.5",
+        "title": "MULTI-STEP RUNTIME SEQUENCE & DRAIN",
+        "condition": "End-to-end call/callback/error flow documented; graceful shutdown drains in-flight integrations",
+        "citation": "arc42 §6 runtime"
+       },
+       {
+        "id": "2.6",
+        "title": "ERROR CLASSES MAPPED",
+        "condition": "Each provider error classed as retryable, not retryable, or unknown outcome, with the action for each",
+        "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter) · RFC 9457"
+       },
+       {
+        "id": "2.7",
+        "title": "TIMEOUT VALUES PER SEAM",
+        "condition": "Connect, read and total timeout values for this seam written from the provider's p99 latency, not defaults",
+        "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+       },
+       {
+        "id": "2.8",
+        "title": "COMPENSATION FOR MULTI-STEP WORK",
+        "condition": "Where one business action spans ≥ 2 calls, each step has a compensating action (saga)",
+        "citation": "microservices.io patterns saga"
+       },
+       {
+        "id": "2.9",
+        "title": "RECONCILIATION JOB",
+        "condition": "Daily comparison of internal records with the provider (payments, orders) is designed for seams where drift costs money",
+        "citation": "microservices.io patterns · Enterprise Integration Patterns (Hohpe & Woolf)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ix2-lvl3",
+   "title": "Level 3 — Observability",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Signals are designed here; dashboards go live in Maintenance.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Observability",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "OUTBOUND METRICS PER PROVIDER",
+        "condition": "Latency, error rate, retry count and quota usage graphed per integration — one row per provider on the dashboard",
+        "citation": "OpenTelemetry semantic conventions HTTP client metrics"
+       },
+       {
+        "id": "3.2",
+        "title": "CORRELATION ID ACROSS THE CALL",
+        "condition": "Your trace context travels in the outbound headers so provider-side logs join with yours during incidents",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "3.3",
+        "title": "WEBHOOK SIGNATURE VERIFICATION (WHEN RECEIVING)",
+        "condition": "Inbound callbacks verified against the provider secret before any processing (details in Webhooks & events)",
+        "citation": "Standard Webhooks spec · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "3.4",
+        "title": "DLQ DEPTH ALERT + SLI",
+        "condition": "Page when DLQ depth exceeds zero; track percent of messages processed without entering the DLQ",
+        "citation": "SRE · DLQ monitoring · Google SRE Workbook"
+       },
+       {
+        "id": "3.5",
+        "title": "PER-SEAM SLO",
+        "condition": "Internal SLO (or vendor SLA) for this connection stated",
+        "citation": "Google SRE Workbook"
+       },
+       {
+        "id": "3.6",
+        "title": "W3C TRACEPARENT ACROSS SYNC & ASYNC",
+        "condition": "traceparent (and request id) propagated on HTTP calls, queue messages, and webhook deliveries — one trace across seams",
+        "citation": "W3C · OTel"
+       },
+       {
+        "id": "3.7",
+        "title": "INTERNAL SLO + ERROR-BUDGET BURN-RATE ALERTS",
+        "condition": "Strict internal SLO separate from vendor SLA; multi-window burn-rate paging before the budget is gone",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "3.8",
+        "title": "DLQ INFLOW RATE + CONSUMER LAG SLI",
+        "condition": "Alert on DLQ inflow velocity and oldest-message age; async 202 poll caps; RFC 8594 Sunset headers on retiring versions",
+        "citation": "SRE · API governance · Google SRE Workbook · RFC 8594 Sunset · RFC 9745 Deprecation"
+       },
+       {
+        "id": "3.9",
+        "title": "ALERTING THRESHOLD",
+        "condition": "N consecutive failures or error-rate above X% pages someone",
+        "citation": "Google SRE Workbook"
+       },
+       {
+        "id": "3.10",
+        "title": "PROVIDER REQUEST ID LOGGED",
+        "condition": "Provider request or correlation ID recorded with each call so support tickets can quote it",
+        "citation": "OpenTelemetry semantic conventions"
+       },
+       {
+        "id": "3.11",
+        "title": "COST AND QUOTA SIGNAL",
+        "condition": "Usage against paid quota and monthly cost per provider is a planned metric with a budget alert",
+        "citation": "FinOps Framework"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Common errors & gate",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ERROR — DEFAULT TIMEOUTS",
+        "condition": "Library defaults (often infinite or 60 s) left in place",
+        "citation": "AWS Builders' Library (timeouts, retries, backoff with jitter)"
+       },
+       {
+        "id": "4.2",
+        "title": "ERROR — RAW PROVIDER ERRORS LEAKED",
+        "condition": "Provider messages shown to users or passed to callers unchanged",
+        "citation": "RFC 9457 · OWASP ASVS 5.0"
+       },
+       {
+        "id": "4.3",
+        "title": "ERROR — NO FIXTURES",
+        "condition": "Tests call the live sandbox only; a provider change is found by users",
+        "citation": "Pact consumer-driven contracts"
+       },
+       {
+        "id": "4.4",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING PER INTEGRATION",
+        "condition": "Last ID in this subtab. Every group above ticked for every seam; any missing item = not ready for Webhooks & events",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: OpenAPI 3.1, RFC 9457, RFC 8594/9745, Pact, IETF Idempotency-Key, Google SRE Workbook, OpenTelemetry, W3C Trace Context.</p>",
+  "</section>",
+  ""
+ ]
+}

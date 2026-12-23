@@ -1,0 +1,762 @@
+{
+ "page": "07_testing/10_regression-automation/02_pipeline-cicd-rules.json",
+ "title": "App Architecture Map — Testing · Regression &amp; Automation · Pipeline &amp; CI/CD rules",
+ "flowchartScript": true,
+ "before": [
+  "",
+  "<section id=\"ts-regression-automation-pipeline-cicd-rules\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Regression &amp; Automation — Pipeline &amp; CI/CD rules</h1>",
+  "  <p class=\"lead\">How tests run in the pipeline and the CI/CD rules that block a bad build.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/07_testing/10_regression-automation/02_pipeline-cicd-rules.html\" title=\"Flowchart: Pipeline stage order\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/07_testing/10_regression-automation/02_pipeline-cicd-rules.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <div class=\"section-divider\"><span>Reference</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;overflow-x:auto;\"><table class=\"layer-table\"><thead><tr><th>Run</th><th>Trigger</th><th>Blocks</th></tr></thead><tbody><tr><td>Pull request pipeline</td><td>every push to a pull request</td><td>the merge</td></tr><tr><td>Main pipeline</td><td>every merge to main</td><td>promotion to staging</td></tr><tr><td>Nightly full run</td><td>every 24 hours on main</td><td>the next release candidate</td></tr><tr><td>Release pipeline</td><td>release candidate tag</td><td>production approval</td></tr></tbody></table></div>",
+  "  <div class=\"section-divider\"><span>Reference — original content (moved word for word)</span></div>",
+  "<p class=\"muted\" style=\"font-size:.8rem;margin:.25rem 0 1rem;\">Moved word for word from the single Testing page (v2.5.400); kept as reference; its rules are the checkpoints below.</p>",
+  "  <div class=\"section-divider\"><span>Tests run automatically (moved)</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;\">",
+  "    <ul class=\"check-list\">",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Tests run automatically — continuous integration (CI)</strong>",
+  "          <div class=\"sub\">Every push to the repository triggers the full test suite automatically. No human manually runs tests before merging. If any test fails, the merge is blocked. This is the minimum definition of a working CI pipeline: it is not optional for any app that more than one person touches, or any app that ships to real users.",
+  "          <span style=\"display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;\">",
+  "            <span><strong>Green main</strong></span><span>The main branch must always pass all tests. If main is red, fixing it is the highest priority — above any new feature.</span>",
+  "            <span><strong>Test coverage</strong></span><span>Coverage tools show which lines are tested. Treat the number as a signal, not a target — 100% coverage with shallow assertions is worth less than 70% coverage with meaningful assertions.</span>",
+  "          </span></div>",
+  "        </div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "  <div class=\"section-divider\"><span>Front-End Testing (moved)</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;\">",
+  "    <ul class=\"check-list\">",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>FET.1 &middot; Static checks run on every commit — first, before tests</strong>",
+  "          <div class=\"sub\">Type checking and linting run as the first CI step, before the test runner starts. They catch errors in seconds, not minutes, and they never flake. If static checks fail, the test suite does not start. No commit merges with a type error or a lint error outstanding.</div>",
+  "        </div>",
+  "        <div class=\"check-where\">CI config</div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "  <div class=\"section-divider\"><span>CI/CD (moved page)</span></div>",
+  "  <p class=\"lead\">CI runs the checks on every pull request. CD ships a tested build to staging and, after approval, to production. The pipeline is code in the repository, built to the Test Plan and Deployment Plan.</p>",
+  "  <p class=\"muted\" style=\"margin-bottom:1rem;\">The folder layout for this area is in the <strong>Folders</strong> tab.</p>",
+  "  <div class=\"section-divider\"><span>CI/CD rules</span></div>",
+  "",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;\">",
+  "    <ul class=\"check-list\">",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.1 &middot; Every pull request runs the same checks</strong>",
+  "          <div class=\"sub\">Lint, format check, unit tests, and a build for each stage. A failing check blocks the merge.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.2 &middot; Checks are fast</strong>",
+  "          <div class=\"sub\">Keep the pull request pipeline to a few minutes. Slow suites run on a schedule.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.3 &middot; The pipeline is code in the repo</strong>",
+  "          <div class=\"sub\">Version-controlled and reviewed like any other change. No click-only setup.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.4 &middot; Migrations are checked in CI</strong>",
+  "          <div class=\"sub\">All migrations are applied to an empty database and the result is compared with the schema snapshot.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.5 &middot; The contract is checked in CI</strong>",
+  "          <div class=\"sub\">The contract files are linted, and back end responses are validated against them.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.6 &middot; Security scans run in CI</strong>",
+  "          <div class=\"sub\">A dependency vulnerability scan and a secrets scan.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.7 &middot; Staging deploys automatically, production on approval</strong>",
+  "          <div class=\"sub\">Merge to main goes to staging. Production needs a person to approve.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.8 &middot; Build once, promote</strong>",
+  "          <div class=\"sub\">The artifact tested on staging is the one released to production.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>CI.9 &middot; Pipeline secrets are never printed</strong>",
+  "          <div class=\"sub\">Secrets are stored as pipeline secrets and masked in logs.</div>",
+  "        </div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Checkpoints — levels</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What must exist before pipeline rules apply</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pull request rules</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What every pull request must pass</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Speed &amp; green main</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Fast feedback and a working main branch</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pipeline as code &amp; security</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The pipeline itself is controlled</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Promotion</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">From build to production</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl6').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Error handling</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Pipeline problems handled</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-regression-automation-pipeline-cicd-rules-lvl7').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 7</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Mistakes checked, then sign-off</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "CI TOOL RECORDED",
+        "condition": "The CI/CD tool was selected against criteria (pipeline as code, hosted or self-hosted runners, secrets handling, Android and web builds, merge gating) and recorded in an ADR",
+        "citation": "NIST SSDF PO.3 · MADR 4.0"
+       },
+       {
+        "id": "1.2",
+        "title": "DEPLOYMENT DESIGN LOCKED",
+        "condition": "The Deployment Design lock is signed, so environments and promotion rules are fixed",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "1.3",
+        "title": "PIPELINE OWNER NAMED",
+        "condition": "A named owner maintains the pipeline and its rules",
+        "citation": "ISO/IEC/IEEE 12207:2026 · DORA continuous integration capability"
+       },
+       {
+        "id": "1.4",
+        "title": "TRUNK-BASED BRANCHING",
+        "condition": "Branches live ≤ 1 working day before merging to main",
+        "citation": "DORA continuous integration capability · DORA trunk-based development capability"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl2",
+   "title": "Level 2 — Pull request rules",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm in the branch protection settings and the pipeline file.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Checks",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TIER SUITE ON EVERY PUSH",
+        "condition": "Every push triggers the automated test suite for its tier; no manual test run is the merge condition (original CI rule)",
+        "citation": "original Tests run automatically · Fowler, Continuous Integration"
+       },
+       {
+        "id": "2.2",
+        "title": "MERGE BLOCKED ON FAILURE",
+        "condition": "A failing required check blocks the merge (original CI rule, CI.1)",
+        "citation": "original CI.1 · DORA continuous integration capability"
+       },
+       {
+        "id": "2.3",
+        "title": "SAME CHECKS FOR EVERY PULL REQUEST",
+        "condition": "Lint, format check, unit tests and a build for each stage run on every pull request (original CI.1)",
+        "citation": "original CI.1 · NIST SSDF PW.7"
+       },
+       {
+        "id": "2.4",
+        "title": "STATIC CHECKS FIRST",
+        "condition": "Type checks and lint run as the first stage and the test stage starts only after they pass (original FET.1)",
+        "citation": "original FET.1 · ISO/IEC 5055:2021"
+       },
+       {
+        "id": "2.5",
+        "title": "NO MERGE WITH STATIC ERRORS",
+        "condition": "Merges with an open type error or lint error = 0 (original FET.1)",
+        "citation": "original FET.1"
+       },
+       {
+        "id": "2.6",
+        "title": "REQUIRED CHECKS ENFORCED",
+        "condition": "Required checks are set in branch protection and apply to administrators too",
+        "citation": "OpenSSF Scorecard Branch-Protection · SLSA v1.2 Source"
+       },
+       {
+        "id": "2.7",
+        "title": "TESTED AGAINST LATEST MAIN",
+        "condition": "Pull requests are tested against the latest main before merge (Example: a merge queue or required up-to-date branch)",
+        "citation": "DORA trunk-based development capability"
+       },
+       {
+        "id": "2.8",
+        "title": "MIGRATIONS CHECKED",
+        "condition": "All migrations apply to an empty database and the result equals the schema snapshot (original CI.4)",
+        "citation": "original CI.4 · Liquibase documentation"
+       },
+       {
+        "id": "2.9",
+        "title": "CONTRACT CHECKED",
+        "condition": "Contract files are linted and back-end responses are validated against them (original CI.5)",
+        "citation": "original CI.5 · OpenAPI 3.1"
+       },
+       {
+        "id": "2.10",
+        "title": "SECURITY SCANS IN CI",
+        "condition": "A dependency vulnerability scan and a secret scan run on every pull request (original CI.6)",
+        "citation": "original CI.6 · NIST SSDF PW.7 · OWASP Top 10:2025 A03"
+       },
+       {
+        "id": "2.11",
+        "title": "RESULTS IN THE PULL REQUEST",
+        "condition": "Test results, failures and coverage are reported on the pull request in a machine-read format (Example: JUnit XML)",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 test log · DORA test automation capability"
+       },
+       {
+        "id": "2.12",
+        "title": "CHECK NAMES STABLE",
+        "condition": "Required check names are fixed in the pipeline file so renaming a job cannot silently drop a required check",
+        "citation": "OpenSSF Scorecard Branch-Protection · SLSA v1.2 Source"
+       },
+       {
+        "id": "2.13",
+        "title": "TWO-PERSON REVIEW BEFORE MERGE",
+        "condition": "≥ 1 approval by someone other than the author is required in addition to the checks",
+        "citation": "OpenSSF Scorecard Code-Review · SLSA v1.2 Source"
+       },
+       {
+        "id": "2.14",
+        "title": "DEPENDENCY REVIEW",
+        "condition": "Pull requests that change dependencies run a dependency review that blocks known vulnerable or disallowed licences",
+        "citation": "OpenSSF S2C2F · NIST SSDF PW.4"
+       },
+       {
+        "id": "2.15",
+        "title": "ANDROID AND WEB BUILDS BOTH",
+        "condition": "Every pull request builds the Android release bundle and the web release build",
+        "citation": "Flutter build documentation · original CI.1"
+       },
+       {
+        "id": "2.16",
+        "title": "BUILD WARNINGS COUNTED",
+        "condition": "New compiler and analyser warnings fail the check",
+        "citation": "ISO/IEC 5055:2021 · Dart analyzer documentation"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Coverage as a signal",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "COVERAGE REPORTED",
+        "condition": "Line and branch coverage are reported on every pull request (original Test coverage)",
+        "citation": "original Test coverage · ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "3.2",
+        "title": "COVERAGE NOT THE ONLY TARGET",
+        "condition": "Coverage is read with assertion quality and mutation results; no gate uses coverage alone (original: a signal, not a target)",
+        "citation": "original Test coverage · Google Testing Blog (code coverage best practices)"
+       },
+       {
+        "id": "3.3",
+        "title": "NEW CODE COVERAGE FLOOR",
+        "condition": "Changed lines have coverage ≥ the floor in the test plan (Example: 80 %) or a reviewer-approved reason",
+        "citation": "Google Testing Blog (code coverage best practices)"
+       },
+       {
+        "id": "3.4",
+        "title": "COVERAGE GUIDELINE NUMBERS",
+        "condition": "The project coverage target is recorded with Google's guide: 60 % acceptable, 75 % commendable, 90 % exemplary; project-wide targets above 90 % are not required",
+        "citation": "Google Testing Blog, Code Coverage Best Practices (2020)"
+       },
+       {
+        "id": "3.5",
+        "title": "COVERAGE DROP REVIEWED",
+        "condition": "A pull request that lowers total coverage shows the drop and the uncovered changed lines to the reviewer",
+        "citation": "Google Testing Blog, Code Coverage Best Practices (2020)"
+       },
+       {
+        "id": "3.6",
+        "title": "GENERATED CODE EXCLUDED",
+        "condition": "Generated code is excluded from coverage by a listed rule",
+        "citation": "Google Testing Blog, Code Coverage Best Practices (2020)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl3",
+   "title": "Level 3 — Speed & green main",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in pipeline metrics.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Speed",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PULL REQUEST PIPELINE TIME",
+        "condition": "The pull request pipeline finishes in ≤ 10 minutes at p90 (original CI.2, defined here as ≤ 10 minutes)",
+        "citation": "original CI.2 · DORA continuous integration capability"
+       },
+       {
+        "id": "4.2",
+        "title": "SLOW SUITES SCHEDULED",
+        "condition": "Suites over the pull request budget run on the main branch or nightly schedule (original CI.2)",
+        "citation": "original CI.2 · AWS DevOps Guidance QA.FT.4"
+       },
+       {
+        "id": "4.3",
+        "title": "CACHES KEYED BY LOCK FILE",
+        "condition": "Dependency and build caches are keyed by lock file hash and never shared with untrusted pull requests",
+        "citation": "SLSA v1.2 Build · OWASP Top 10 CI/CD Security Risks CICD-SEC-9"
+       },
+       {
+        "id": "4.4",
+        "title": "STALE RUNS CANCELLED",
+        "condition": "A new push cancels the earlier run of the same pull request",
+        "citation": "DORA continuous integration capability"
+       },
+       {
+        "id": "4.5",
+        "title": "JOB TIMEOUTS SET",
+        "condition": "Every job has a timeout; a hung job fails instead of running without end",
+        "citation": "AWS DevOps Guidance · DORA continuous integration capability"
+       },
+       {
+        "id": "4.6",
+        "title": "BUILD UNDER 10 MINUTES",
+        "condition": "Build and unit tests finish within 10 minutes, the upper limit in DORA research",
+        "citation": "DORA continuous integration capability"
+       },
+       {
+        "id": "4.7",
+        "title": "QUEUE TIME MEASURED",
+        "condition": "Time waiting for a runner is reported apart from run time; p90 wait ≤ 5 minutes",
+        "citation": "DORA continuous integration capability · Google SRE"
+       },
+       {
+        "id": "4.8",
+        "title": "AFFECTED TESTS WHILE WORKING",
+        "condition": "1 command runs the tests mapped to the changed files; a changed file missing from the map runs the full suite; the full suite still runs before merge",
+        "citation": "DORA test automation capability"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Green main",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "MAIN ALWAYS GREEN",
+        "condition": "The main branch passes all tests (original Green main)",
+        "citation": "original Green main · Fowler, Continuous Integration"
+       },
+       {
+        "id": "5.2",
+        "title": "RED MAIN FIRST PRIORITY",
+        "condition": "When main is red, fixing it comes before any new feature (original Green main); merges to a red main = 0",
+        "citation": "original Green main · DORA continuous integration capability"
+       },
+       {
+        "id": "5.3",
+        "title": "REVERT WITHIN 60 MINUTES",
+        "condition": "A breaking change on main is reverted when it cannot be fixed within 10 minutes, and main passes again within 60 minutes of the failure",
+        "citation": "Fowler, Continuous Integration · Google Testing Blog"
+       },
+       {
+        "id": "5.4",
+        "title": "MAIN STATUS VISIBLE",
+        "condition": "Main branch status is shown to the team and a failure notifies the change author",
+        "citation": "Fowler, Continuous Integration"
+       },
+       {
+        "id": "5.5",
+        "title": "BROKEN BUILD TIME MEASURED",
+        "condition": "Time from main breaking to fix or revert is measured for every break",
+        "citation": "DORA continuous integration capability"
+       },
+       {
+        "id": "5.6",
+        "title": "FIX IN MINUTES OR REVERT",
+        "condition": "When a broken main cannot be fixed within 10 minutes, the breaking change is reverted",
+        "citation": "DORA continuous integration capability"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl4",
+   "title": "Level 4 — Pipeline as code & security",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm in the repository and the CI settings.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Pipeline as code",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "PIPELINE IN THE REPOSITORY",
+        "condition": "The pipeline is version-controlled and reviewed like any other change; click-only set-up = 0 (original CI.3)",
+        "citation": "original CI.3 · SLSA v1.2 Build"
+       },
+       {
+        "id": "6.2",
+        "title": "PIPELINE CHANGES REVIEWED",
+        "condition": "Changes to pipeline files need code-owner approval",
+        "citation": "OWASP Top 10 CI/CD Security Risks CICD-SEC-1 · OpenSSF Scorecard"
+       },
+       {
+        "id": "6.3",
+        "title": "ACTIONS PINNED",
+        "condition": "Third-party pipeline steps and runner images are pinned by commit hash or digest",
+        "citation": "OpenSSF Scorecard Pinned-Dependencies · OWASP Top 10 CI/CD Security Risks CICD-SEC-8"
+       },
+       {
+        "id": "6.4",
+        "title": "TOKENS LEAST PRIVILEGE",
+        "condition": "Pipeline tokens default to read-only; write rights are granted per job",
+        "citation": "OpenSSF Scorecard Token-Permissions · OWASP CICD-SEC-2"
+       },
+       {
+        "id": "6.5",
+        "title": "NO SECRETS FOR FORKED PULL REQUESTS",
+        "condition": "Pull requests from forks run without secrets or deploy rights",
+        "citation": "OWASP Top 10 CI/CD Security Risks CICD-SEC-4"
+       },
+       {
+        "id": "6.6",
+        "title": "EPHEMERAL RUNNERS",
+        "condition": "Build runners are fresh per job or reset after each job",
+        "citation": "SLSA v1.2 Build L3 · NIST SP 800-204D"
+       },
+       {
+        "id": "6.7",
+        "title": "PIPELINE LINTED",
+        "condition": "Pipeline files are linted and checked for script injection from untrusted input (Example: pull request titles)",
+        "citation": "OWASP Top 10 CI/CD Security Risks CICD-SEC-4 · OpenSSF Scorecard Dangerous-Workflow"
+       },
+       {
+        "id": "6.8",
+        "title": "PIPELINE AUDIT LOG",
+        "condition": "Changes to CI settings, secrets and branch protection are kept in an audit log",
+        "citation": "OWASP CICD-SEC-10 · ISO/IEC 27001:2022 A.8.15"
+       },
+       {
+        "id": "6.9",
+        "title": "SELF-HOSTED RUNNERS ISOLATED",
+        "condition": "Self-hosted runners, if used, never run public pull requests and are network-isolated",
+        "citation": "OWASP CICD-SEC-7 · NIST SP 800-204D"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Secrets",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "SECRETS STORED AS PIPELINE SECRETS",
+        "condition": "Secrets live in the pipeline secret store and are masked in logs (original CI.9)",
+        "citation": "original CI.9 · OWASP Secrets Management Cheat Sheet"
+       },
+       {
+        "id": "7.2",
+        "title": "SECRETS NEVER PRINTED",
+        "condition": "Logs with printed secrets = 0, checked by the secret scan on logs (original CI.9)",
+        "citation": "original CI.9 · OWASP CICD-SEC-6"
+       },
+       {
+        "id": "7.3",
+        "title": "SHORT-LIVED CLOUD CREDENTIALS",
+        "condition": "Deploy jobs use short-lived federated credentials instead of stored long-lived keys (Example: OIDC)",
+        "citation": "NIST SP 800-204D · OpenSSF Scorecard"
+       },
+       {
+        "id": "7.4",
+        "title": "SIGNING KEYS PROTECTED",
+        "condition": "Android signing keys are never on runners in plain form; upload keys stay in the secret store or a key service",
+        "citation": "Android app signing documentation · NIST SSDF PS.2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl5",
+   "title": "Level 5 — Promotion",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm in the release record.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Build once",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "BUILD ONCE, PROMOTE",
+        "condition": "The artifact tested on staging is the one released to production, identified by digest (original CI.8)",
+        "citation": "original CI.8 · SLSA v1.2 · Humble & Farley, Continuous Delivery"
+       },
+       {
+        "id": "8.2",
+        "title": "PROVENANCE ATTACHED",
+        "condition": "Each artifact has build provenance and an SBOM attached",
+        "citation": "SLSA v1.2 Build · NTIA SBOM minimum elements"
+       },
+       {
+        "id": "8.3",
+        "title": "STAGING AUTOMATIC",
+        "condition": "A merge to main deploys to staging automatically (original CI.7)",
+        "citation": "original CI.7 · DORA deployment automation capability"
+       },
+       {
+        "id": "8.4",
+        "title": "PRODUCTION ON APPROVAL",
+        "condition": "Production deploys need a named person's approval recorded in the pipeline (original CI.7)",
+        "citation": "original CI.7 · ISO/IEC 27001:2022 A.8.32"
+       },
+       {
+        "id": "8.5",
+        "title": "SMOKE AFTER DEPLOY",
+        "condition": "The smoke tier runs after each staging and production deploy and a failure triggers rollback",
+        "citation": "Google SRE Workbook · AWS Well-Architected OPS06-BP04"
+       },
+       {
+        "id": "8.6",
+        "title": "VERSION ON EVERY BUILD",
+        "condition": "Every build carries the SemVer version and build number, shown in the app",
+        "citation": "SemVer 2.0.0 · IEEE 828-2012"
+       },
+       {
+        "id": "8.7",
+        "title": "REPRODUCIBLE BUILD CHECK",
+        "condition": "Rebuilding a release tag gives the same artifact or the difference is recorded",
+        "citation": "Reproducible Builds project · SLSA v1.2"
+       },
+       {
+        "id": "8.8",
+        "title": "ARTIFACT SIGNED",
+        "condition": "Release artifacts are signed and the signature is verified before deploy",
+        "citation": "SLSA v1.2 · NIST SSDF PS.2"
+       },
+       {
+        "id": "8.9",
+        "title": "STORE TRACK BY PIPELINE",
+        "condition": "Android builds reach the internal test track through the pipeline only, never by manual upload",
+        "citation": "Google Play Developer API documentation · original CI.7"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl6",
+   "title": "Level 6 — Error handling",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm in the pipeline run log.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Failures",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "FAILURE CAUSE CLASSIFIED",
+        "condition": "Each failed run is marked code, test, infrastructure or flaky",
+        "citation": "IEEE 1044-2009 · GitLab flaky test handbook"
+       },
+       {
+        "id": "9.2",
+        "title": "INFRASTRUCTURE RETRY ONLY",
+        "condition": "Automatic retries apply only to infrastructure steps (download, runner start), at most 2 times",
+        "citation": "DORA continuous integration capability · Fowler, Eradicating Non-Determinism in Tests"
+       },
+       {
+        "id": "9.3",
+        "title": "PIPELINE OUTAGE PLAN",
+        "condition": "When the CI service is down, merges stop; no merge bypasses the checks",
+        "citation": "OWASP CICD-SEC-1 · ISO/IEC 27001:2022 A.8.32"
+       },
+       {
+        "id": "9.4",
+        "title": "RUN ARTIFACTS KEPT",
+        "condition": "Logs, test reports and screenshots of failed runs are kept for the period in the plan (Example: 30 days)",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · ISO/IEC 27001:2022 A.8.15"
+       },
+       {
+        "id": "9.5",
+        "title": "PIPELINE METRICS TRACKED",
+        "condition": "Pipeline time, failure rate and time to restore main are reported every month",
+        "citation": "DORA metrics · Google SRE"
+       },
+       {
+        "id": "9.6",
+        "title": "FAILURE NOTIFIES AUTHOR",
+        "condition": "A failed pipeline notifies the author and the pipeline owner within 5 minutes",
+        "citation": "Fowler, Continuous Integration"
+       },
+       {
+        "id": "9.7",
+        "title": "EVERY FAILURE SHOWN IN ONE RUN",
+        "condition": "Checks in the same stage all run even when one fails; the report lists each failure by name",
+        "citation": "Selected pipeline tool’s documentation"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 7",
+   "anchor": "ts-regression-automation-pipeline-cicd-rules-lvl7",
+   "title": "Level 7 — Common errors & exit",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm 0 occurrences, then sign.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Common pipeline errors",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "ADMIN BYPASS",
+        "condition": "Merges that bypassed required checks = 0",
+        "citation": "OpenSSF Scorecard Branch-Protection"
+       },
+       {
+        "id": "10.2",
+        "title": "REBUILT FOR PRODUCTION",
+        "condition": "Production artifacts rebuilt after testing = 0",
+        "citation": "original CI.8 · SLSA v1.2"
+       },
+       {
+        "id": "10.3",
+        "title": "RETRY UNTIL GREEN",
+        "condition": "Test jobs re-run until they pass without a flaky record = 0",
+        "citation": "Fowler, Eradicating Non-Determinism in Tests"
+       },
+       {
+        "id": "10.4",
+        "title": "UNPINNED PIPELINE STEPS",
+        "condition": "Third-party steps referenced by moving tag = 0",
+        "citation": "OpenSSF Scorecard Pinned-Dependencies"
+       },
+       {
+        "id": "10.5",
+        "title": "LONG-LIVED BRANCHES",
+        "condition": "Branches older than 1 working day without merge = 0",
+        "citation": "DORA continuous integration capability"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Pipeline exit",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "PIPELINE RULES SIGNED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the pipeline owner and test manager sign with date and release version",
+        "citation": "IEEE 1028-2008 · Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Original Testing page rules (Tests run automatically, Green main, Test coverage, FET.1, CI.1–CI.9) · Fowler, Continuous Integration · Humble &amp; Farley, Continuous Delivery · DORA continuous integration, trunk-based development, test automation and deployment automation capabilities · AWS DevOps Guidance QA.FT.4 · AWS Well-Architected OPS06-BP04 · OpenSSF Scorecard · OWASP Top 10 CI/CD Security Risks · OWASP Secrets Management Cheat Sheet · SLSA v1.2 · NIST SSDF · NIST SP 800-204D · NTIA SBOM minimum elements · ISO/IEC 27001:2022 · ISO/IEC 5055:2021 · ISO/IEC/IEEE 29119-3/-4:2021 · ISO/IEC/IEEE 12207:2026 · IEEE 1044-2009 · IEEE 828-2012 · IEEE 1028-2008 · Google Testing Blog · Google SRE Workbook · Android app signing documentation · Liquibase documentation · OpenAPI 3.1 · SemVer 2.0.0 · MADR 4.0 · Stage-Gate</p>",
+  "</section>",
+  ""
+ ]
+}

@@ -1,0 +1,564 @@
+{
+ "page": "05_design/03_front-end/09_architecture-and-data.json",
+ "title": "App Architecture Map — Design · Front End · Architecture &amp; Data",
+ "before": [
+  "<section id=\"fe-arch\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Architecture &amp; Data</h1>",
+  "  <p class=\"lead\">How the client app is built underneath the screens: state, API calls, secure storage and crash reporting (Flutter / Android app architecture guides · OWASP MASVS).</p>",
+  "",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"pill pill-blue\">Output Files</div>",
+  "    <h4>Output Files — what this design stage produces</h4>",
+  "    <ul class=\"check-list\" style=\"margin-top:.75rem;\">",
+  "      <li><div class=\"check-label\"><strong>Format</strong><div class=\"sub\">Document + layer diagram in the recorded tool.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Count &amp; naming</strong><div class=\"sub\">One <code>fe-architecture</code> (layers, state, API client, offline, storage, SDKs).</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Location</strong><div class=\"sub\"><code>design/frontend/</code> in the repo next to the code; the locked set is tagged (e.g. <code>fe-design-v1.0.0</code>).</div></div></li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('far-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Client structure</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How the app is layered underneath the screens.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('far-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Data &amp; network</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How the client talks to the back end and works offline.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('far-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Security &amp; privacy on device</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What the client stores, sends and protects.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('far-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Errors &amp; operations</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How failures are caught and how the app is configured.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('far-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; gate</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Known client architecture mistakes ruled out, then the gate.</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "far-lvl1",
+   "title": "Level 1 — Client structure",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "UI layer and data layer; data flows one way.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Layers",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "UI AND DATA LAYERS",
+        "condition": "UI layer (views + view models) and data layer (repositories + services) are separate; a domain layer of use-cases is added only for complex logic",
+        "citation": "Flutter app architecture guide · Android app architecture guide"
+       },
+       {
+        "id": "1.2",
+        "title": "VIEW MODEL PER SCREEN",
+        "condition": "Each screen has one view model holding its UI state and commands",
+        "citation": "Flutter app architecture guide MVVM"
+       },
+       {
+        "id": "1.3",
+        "title": "REPOSITORY AS SOURCE OF TRUTH",
+        "condition": "Each data type has one repository that owns it; screens never call services directly",
+        "citation": "Flutter app architecture guide · Android app architecture guide"
+       },
+       {
+        "id": "1.4",
+        "title": "UNIDIRECTIONAL DATA FLOW",
+        "condition": "State flows down to views, events flow up to view models",
+        "citation": "Android app architecture guide UDF"
+       },
+       {
+        "id": "1.5",
+        "title": "IMMUTABLE MODELS",
+        "condition": "UI state and data models are immutable",
+        "citation": "Flutter app architecture guide recommendations"
+       },
+       {
+        "id": "1.6",
+        "title": "DEPENDENCY INJECTION",
+        "condition": "Dependencies provided from one place so layers can be swapped in tests",
+        "citation": "Flutter app architecture guide recommendations"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · State management",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "LOCAL STATE STAYS LOCAL",
+        "condition": "State used by one component (dropdown open, text typed) stays inside it (Flutter: setState)",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "2.2",
+        "title": "APP-WIDE STATE LISTED",
+        "condition": "Shared state (signed-in user, caches, theme) is listed with its owner",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "2.3",
+        "title": "STATE TOOL CHOSEN",
+        "condition": "One tool holds app-wide state (Riverpod recommended; Provider or Bloc acceptable)",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "2.4",
+        "title": "STATE SURVIVES PROCESS DEATH",
+        "condition": "What is restored after the OS kills the app or the browser reloads the page is listed per form and saved; passwords, one-time codes, card numbers and card security codes are on the never-saved list",
+        "citation": "Android app architecture guide saved state · OWASP MASVS v2.1 MASVS-STORAGE-2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "far-lvl2",
+   "title": "Level 2 — Data & network",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "One API client; every failure handled once.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · API calls",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "API CLIENT TOOL NAMED",
+        "condition": "One HTTP client (the package chosen in the ADR) for base URL, headers, interceptors, timeouts and error parsing",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "3.2",
+        "title": "SHARED SETUP AND BASE ADDRESS",
+        "condition": "Create one client instance for the whole app. Write the server address once here (e.g. <code>https://api.myapp.com/v1</code>). Every request uses this instance — the address is never repeated inside a widget or page",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "3.3",
+        "title": "TOKEN HANDLING VIA INTERCEPTOR",
+        "condition": "An interceptor is a checkpoint every request passes through automatically. Put the auth token, logging, and retry logic here — not copy-pasted into every API call. The token is stamped on every request without you writing it each time",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "3.4",
+        "title": "TIMEOUTS",
+        "condition": "Set a connect timeout and a receive timeout. Slow requests fail fast instead of leaving the user staring at a spinner forever. A spinner that never resolves is a bug, not a loading state",
+        "citation": "Release It! timeouts"
+       },
+       {
+        "id": "3.5",
+        "title": "ERROR AND OFFLINE BEHAVIOUR",
+        "condition": "Decide once how the app handles network errors: clear offline message, retry button, never a blank screen. This links directly to the Error state in your checklist",
+        "citation": "Android offline-first guide"
+       },
+       {
+        "id": "3.6",
+        "title": "EXPIRED TOKEN HANDLING",
+        "condition": "When the login token expires, the interceptor refreshes it silently. Once the refresh succeeds, every pending request is retried with the new token. The user sees a brief delay — not a forced logout. When the refresh fails, the user is sent to sign-in, and returns to the same page with the typed text kept",
+        "citation": "OAuth 2.0 refresh tokens (RFC 6749 §6)"
+       },
+       {
+        "id": "3.7",
+        "title": "WHERE API CODE LIVES — THE FRONT-END REPOSITORY",
+        "condition": "Raw HTTP calls never appear inside widgets, pages, or state management. Every API domain (users, products, orders) has its own repository class that translates raw responses into typed objects or meaningful errors. This is the front end's version of the back-end repository layer",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "3.8",
+        "title": "GENERATED CLIENT",
+        "condition": "API models and calls generated from the OpenAPI contract, not hand-written",
+        "citation": "OpenAPI 3.1 generators"
+       },
+       {
+        "id": "3.9",
+        "title": "RETRY RULES",
+        "condition": "Only idempotent calls retry automatically, with backoff and jitter; writes carry an idempotency key",
+        "citation": "IETF Idempotency-Key draft · AWS Builders’ Library"
+       },
+       {
+        "id": "3.10",
+        "title": "ERROR PARSING",
+        "condition": "Problem Details responses parsed into one app error type mapped to messages",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "3.11",
+        "title": "MINIMUM APP VERSION",
+        "condition": "The app checks a minimum supported version and shows an update path",
+        "citation": "Android in-app updates · contract compatibility"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Offline & sync",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "OFFLINE SCOPE",
+        "condition": "Which features work offline is decided per feature",
+        "citation": "Android offline-first guide"
+       },
+       {
+        "id": "4.2",
+        "title": "LOCAL STORE",
+        "condition": "A local database is the source of truth for offline data (Example: drift, sqflite, Isar — selected for the Flutter app)",
+        "citation": "Android offline-first guide"
+       },
+       {
+        "id": "4.3",
+        "title": "WRITE QUEUE",
+        "condition": "Offline writes are queued, retried in background and replayed safely",
+        "citation": "Android offline-first guide · WorkManager"
+       },
+       {
+        "id": "4.4",
+        "title": "CONFLICT RULE",
+        "condition": "How conflicting edits are resolved (last-write-wins, merge, ask user) is written",
+        "citation": "Android offline-first guide"
+       },
+       {
+        "id": "4.5",
+        "title": "CACHE POLICY",
+        "condition": "What is cached, for how long, and how it is refreshed",
+        "citation": "RFC 9111"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "far-lvl3",
+   "title": "Level 3 — Security & privacy on device",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each rule names its MASVS control.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Secure storage",
+      "color": "#BF2D6E",
+      "before": [
+       "<p style=\"font-size:.84rem;color:var(--fg-muted);margin:.5rem 0 0;\">Decided once. Some data the app keeps on the device must be locked away, not left in plain files. The rule is set app-wide so every screen and every developer follows the same classification.</p>"
+      ],
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "CLASSIFY THE DATA",
+        "condition": "Decide what is sensitive and what is not, once, as a written rule. Sensitive means authentication tokens, API keys, session identifiers, and personal details. Harmless means UI preferences such as theme choice, last opened tab, or display settings. Everything stored by the app falls into one of these two categories",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE-1"
+       },
+       {
+        "id": "5.2",
+        "title": "WHERE EACH KIND GOES",
+        "condition": "Harmless preferences can live in ordinary device storage. Sensitive items go only in the device's secure vault — Keychain on iOS and EncryptedSharedPreferences on Android. Never in plain files, never in unencrypted shared preferences, and never in a database without encryption for sensitive columns",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE-1"
+       },
+       {
+        "id": "5.3",
+        "title": "WHAT NEVER GETS STORED AT ALL",
+        "condition": "Data the app does not need later is not stored. Raw passwords must never be stored — only the authenticated session token that replaces them. If the app does not need a piece of data later, do not save it. The fewer sensitive items stored, the smaller the risk",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE-2"
+       },
+       {
+        "id": "5.4",
+        "title": "LIFETIME AND CLEANUP",
+        "condition": "Every sensitive item stored has a defined expiry. On logout, all sensitive items in the secure vault are wiped immediately. When a session expires or is revoked, its data is cleared. Old or orphaned data does not accumulate on the device",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE-1"
+       },
+       {
+        "id": "5.5",
+        "title": "SCREEN AND COPY PROTECTION",
+        "condition": "Screens that show sensitive information are flagged to hide their content in the app-switcher preview on both platforms. Sensitive text fields disable copy, cut, and autocomplete on every field marked sensitive in the data classification. Sensitive values must never appear in logs, crash reports, or analytics events — this connects directly to Architecture & Data",
+        "citation": "OWASP MASVS v2.1 MASVS-PLATFORM-3"
+       },
+       {
+        "id": "5.6",
+        "title": "NO SECRETS IN THE APP",
+        "condition": "No API secrets or private keys shipped in the app binary or web bundle",
+        "citation": "OWASP MASVS v2.1 MASVS-CRYPTO-2"
+       },
+       {
+        "id": "5.7",
+        "title": "BACKUP EXCLUSION",
+        "condition": "Sensitive files are excluded from cloud and device backups",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE-2"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Authentication & network",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "NATIVE SIGN-IN",
+        "condition": "Native apps sign in through the system browser with PKCE, never an embedded web view",
+        "citation": "RFC 8252 + PKCE (RFC 7636)"
+       },
+       {
+        "id": "6.2",
+        "title": "WEB TOKENS",
+        "condition": "Browser apps keep tokens out of JavaScript storage (BFF with secure HttpOnly cookies)",
+        "citation": "IETF OAuth 2.0 for Browser-Based Apps (BFF)"
+       },
+       {
+        "id": "6.3",
+        "title": "TLS ONLY",
+        "condition": "No cleartext traffic (Android network security config, iOS ATS)",
+        "citation": "OWASP MASVS v2.1 MASVS-NETWORK-1"
+       },
+       {
+        "id": "6.4",
+        "title": "PINNING DECISION",
+        "condition": "Certificate pinning used or rejected with the reason recorded",
+        "citation": "OWASP MASVS v2.1 MASVS-NETWORK-2"
+       },
+       {
+        "id": "6.5",
+        "title": "WEB HARDENING",
+        "condition": "Content Security Policy, Trusted Types and subresource integrity planned for web",
+        "citation": "W3C CSP Level 3 · Trusted Types · OWASP ASVS 5.0"
+       },
+       {
+        "id": "6.6",
+        "title": "RESILIENCE DECISION",
+        "condition": "Obfuscation, integrity checks (Play Integrity / App Attest) and root-detection used or rejected with reason",
+        "citation": "OWASP MASVS v2.1 MASVS-RESILIENCE"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Privacy & SDKs",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "SDK INVENTORY",
+        "condition": "<code>design/frontend/sdk-inventory.json</code> is the only list of third-party SDKs: 1 record per SDK with purpose, data collected, licence and owner; the file passes <code>tools/master-files/sdk-inventory.schema.json</code> with 0 errors",
+        "citation": "Google Play Data safety · ISO/IEC 27001:2022 A.5.9"
+       },
+       {
+        "id": "7.2",
+        "title": "PRIVACY DECLARATIONS",
+        "condition": "Play Data safety form and Apple privacy manifest and labels match what the app collects",
+        "citation": "Google Play policy · App Store Review Guidelines"
+       },
+       {
+        "id": "7.3",
+        "title": "DATA MINIMISED",
+        "condition": "Only data the feature needs is collected and sent",
+        "citation": "OWASP MASVS v2.1 MASVS-PRIVACY-1 · GDPR Art. 5(1)(c)"
+       },
+       {
+        "id": "7.4",
+        "title": "USER CONTROL",
+        "condition": "Users can see, export and delete their data from the app",
+        "citation": "OWASP MASVS v2.1 MASVS-PRIVACY-4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "far-lvl4",
+   "title": "Level 4 — Errors & operations",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "One central catch; no personal data in reports.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Crash & error reporting",
+      "color": "#BF6C0D",
+      "before": [
+       "<p style=\"font-size:.84rem;color:var(--fg-muted);margin:.5rem 0 0;\">Decided once. When the app breaks on a user's device, you will not know unless the app tells you. This system captures failures automatically, in the background, without disturbing the user, so problems can be found and fixed.</p>"
+      ],
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "WHAT GETS CAPTURED",
+        "condition": "Crashes (the app closes unexpectedly), unhandled exceptions (unexpected errors that do not crash the app), and slow or failed network requests. Each event is recorded with what the user was doing at the time — the last 10 screens visited and the action taken — so the problem can be reproduced",
+        "citation": "Firebase Crashlytics · Sentry"
+       },
+       {
+        "id": "8.2",
+        "title": "ONE CENTRAL CATCH",
+        "condition": "Instead of handling surprises screen by screen, the app registers a single global error handler at startup that catches anything unhandled. The user sees a calm, friendly error screen — never a blank screen, never a raw error message. The event is reported silently in the background. This is a companion to the connection state handling in Architecture & Data",
+        "citation": "Flutter error handling (FlutterError.onError · PlatformDispatcher.onError)"
+       },
+       {
+        "id": "8.3",
+        "title": "PRIVACY IN REPORTS",
+        "condition": "Crash reports must never contain passwords, authentication tokens, personal details, or any data classified as sensitive in Architecture & Data. Before a report is sent, it is scrubbed. The reporting tool is configured with a list of keys and patterns to redact automatically",
+        "citation": "GDPR · OWASP MASVS v2.1 MASVS-STORAGE-2"
+       },
+       {
+        "id": "8.4",
+        "title": "CONTEXT PER REPORT",
+        "condition": "Each report automatically carries the app version, the device model, the OS version, and the last 10 navigation steps taken. This context is what makes a crash reproducible. Without it, a report is a stack trace with no way to recreate the conditions",
+        "citation": "OpenTelemetry resource attributes"
+       },
+       {
+        "id": "8.5",
+        "title": "ALERTS, TRIAGE, AND ENVIRONMENT",
+        "condition": "Decide which severities notify the team immediately and which are reviewed every working day. Reports are grouped by root cause so one widespread bug does not create thousands of separate alerts. Reporting is active in release builds and silent in debug builds, so development noise does not bury real production problems",
+        "citation": "ITIL 4 incident management"
+       },
+       {
+        "id": "8.6",
+        "title": "ERROR BOUNDARY UI",
+        "condition": "An unexpected error shows a friendly fallback screen with retry, not a blank or red screen",
+        "citation": "Flutter app architecture guide"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Configuration",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "ENVIRONMENTS",
+        "condition": "Dev, staging and production builds (flavors) with separate endpoints and keys",
+        "citation": "Twelve-Factor III"
+       },
+       {
+        "id": "9.2",
+        "title": "FEATURE FLAGS AND KILL SWITCH",
+        "condition": "Remote flags can switch off a broken feature without a release",
+        "citation": "Remote Config practice"
+       },
+       {
+        "id": "9.3",
+        "title": "PUSH NOTIFICATIONS",
+        "condition": "Push service, permission timing (Android 13+ runtime permission) and payload rules decided",
+        "citation": "FCM · APNs · Android 13 POST_NOTIFICATIONS"
+       },
+       {
+        "id": "9.4",
+        "title": "BACKGROUND WORK",
+        "condition": "Background tasks use the platform scheduler and respect battery limits",
+        "citation": "WorkManager · BGTaskScheduler"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "far-lvl5",
+   "title": "Level 5 — Common errors & gate",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Common architecture errors",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "API CALLS IN WIDGETS",
+        "condition": "Network code inside screens",
+        "citation": "Flutter app architecture guide"
+       },
+       {
+        "id": "10.2",
+        "title": "TOKENS IN PLAIN STORAGE",
+        "condition": "Tokens in shared preferences or localStorage",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE-1"
+       },
+       {
+        "id": "10.3",
+        "title": "EMBEDDED LOGIN WEB VIEW",
+        "condition": "Sign-in inside a web view",
+        "citation": "RFC 8252 + PKCE (RFC 7636)"
+       },
+       {
+        "id": "10.4",
+        "title": "RETRYING WRITES BLINDLY",
+        "condition": "Non-idempotent requests retried without a key",
+        "citation": "OWASP ASVS 5.0"
+       },
+       {
+        "id": "10.5",
+        "title": "PII IN CRASH REPORTS",
+        "condition": "Personal data in logs or crash reports",
+        "citation": "GDPR"
+       },
+       {
+        "id": "10.6",
+        "title": "UNDECLARED SDK DATA",
+        "condition": "An SDK collects data not declared in store forms",
+        "citation": "Google Play policy"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Architecture gate",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "ENTRY TICKS",
+        "condition": "Pages gate passed; the inputs this subtab needs are available and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "11.2",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING ARCHITECTURE & DATA",
+        "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Accessibility & Inclusion",
+        "citation": "IEEE 1028"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}

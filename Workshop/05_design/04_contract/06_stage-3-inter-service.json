@@ -1,0 +1,724 @@
+{
+ "page": "05_design/04_contract/06_stage-3-inter-service.json",
+ "title": "App Architecture Map — Design · Contract · 4 · Stage 3 · Inter-service",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"contract-t3\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Step 4 · Stage 3 — Inter-service Contract</h1>",
+  "  <p class=\"lead\">Only for apps split into separate services with separate teams or repos. If Stage 0 recorded Stage 3 = No, this tab is N/A. 4 levels: Pass 1 — Link map: who calls whom, in which style → Pass 2 — Detail decisions, link targets, content &amp; compatibility → Pass 2 — Tests, security &amp; diagnosis → safeguards &amp; freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. What to decide and what to check only — no how-to.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/04_contract/06_stage-3-inter-service.html\" title=\"Flowchart: Stage 3 — Inter-service Contract\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/04_contract/06_stage-3-inter-service.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct3-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Link map: who calls whom, in which style</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outline decisions · Link map · Pass 1 lock</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct3-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Detail decisions, link targets, content &amp; compatibility</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Detail decisions · Link · Contract content · Compatibility</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct3-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Tests, security &amp; diagnosis</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Test plan &amp; gate · Security &amp; diagnosis</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct3-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Safeguards &amp; freeze</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Common inter-service errors · Freeze gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ct3-lvl1",
+   "title": "Level 1 — Pass 1 — Link map: who calls whom, in which style",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Name every service-to-service link first. Lock the map before writing each link's contract.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Outline decisions — chosen before the outline is drawn",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "STAGE 3 GATE",
+        "condition": "<strong>First line, always.</strong> Stage 0 output includes Stage 3? Yes → continue. No → mark this tab N/A and stop — do not design Stage 3",
+        "citation": "Stage-Gate"
+       },
+       {
+        "id": "1.2",
+        "title": "LINK STYLE",
+        "condition": "Pick ONE: HTTP between services (default) / gRPC + protobuf / message queue. Selection parameters: latency need, payload size, sync vs async between the two services",
+        "citation": "Azure microservices guidance · gRPC docs"
+       },
+       {
+        "id": "1.3",
+        "title": "CONTRACT MODE",
+        "condition": "Pick ONE: provider spec (default — OpenAPI or .proto published by the owning team) / consumer-driven (Pact — only when consumers are known internal teams)",
+        "citation": "Consumer-driven contracts · Pact"
+       },
+       {
+        "id": "1.4",
+        "title": "CROSS-SERVICE DATA",
+        "condition": "Reads across services by API composition or a replicated read model; writes across services by saga + transactional outbox",
+        "citation": "microservices.io patterns"
+       },
+       {
+        "id": "1.5",
+        "title": "SERVICE DISCOVERY",
+        "condition": "Endpoints come from configuration or discovery — never hard-coded hosts",
+        "citation": "Twelve-Factor backing services · Kubernetes Services"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Link map — services, direction and dependencies",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "STAGE 0 QUOTED",
+        "condition": "Stage 0 output line includes Stage 3 — attached or quoted in the document header",
+        "citation": "Stage-Gate"
+       },
+       {
+        "id": "2.2",
+        "title": "BOTH SERVICES NAMED",
+        "condition": "Both services named with owning team and repo for each",
+        "citation": "Team Topologies · Google AIP-1"
+       },
+       {
+        "id": "2.3",
+        "title": "ONE LINK STYLE",
+        "condition": "Link style from decision 1.2 appears in the document — one style only",
+        "citation": "ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "2.4",
+        "title": "CALL DIRECTION",
+        "condition": "Direction of calls listed: who calls whom, for what",
+        "citation": "C4 model · ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "2.5",
+        "title": "DEPENDENCY MAP",
+        "condition": "Full call graph drawn; no cycles between services; maximum synchronous chain depth stated",
+        "citation": "Azure microservices guidance"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Pass 1 lock — link map reviewed and locked",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Consumer and provider team leads walk the pass 1 records (link style, contract mode and the dependency map); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "3.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in contracts/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "3.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+       },
+       {
+        "id": "3.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ct3-lvl2",
+   "title": "Level 2 — Pass 2 — Detail decisions, link targets, content & compatibility",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Write the inter-service document from the locked pass 1 and the detail decisions, then tick each line.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Detail decisions — chosen after the outline is locked",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "VERSIONING",
+        "condition": "Package or path version decided (example form: order.v1 / /v1). Field-tag rule recorded for protobuf: add only, never renumber, never reuse",
+        "citation": "Protocol Buffers guide · Google AIP-185"
+       },
+       {
+        "id": "4.2",
+        "title": "DEPLOY GATE",
+        "condition": "Pick ONE: automated broker gate (Pact Broker / equivalent — default when mode = consumer-driven) / manual checklist gate. Named in CI either way",
+        "citation": "Pact Broker can-i-deploy"
+       },
+       {
+        "id": "4.3",
+        "title": "MATCH RULE",
+        "condition": "Shape matchers only (field type + presence). Exact-value matchers banned — recorded as a rule in the document",
+        "citation": "Pact matching rules"
+       },
+       {
+        "id": "4.4",
+        "title": "TEST SPLIT",
+        "condition": "Both required and named: consumer test (what the caller needs) + provider verification (provider satisfies all consumers)",
+        "citation": "Pact · AWS DevOps Guidance QA.NT.7"
+       },
+       {
+        "id": "4.5",
+        "title": "SERVICE-TO-SERVICE AUTH MODE",
+        "condition": "Pick ONE: internal JWT (default for ≤ 5 services) / mTLS / service mesh — workload identity (SPIFFE) preferred when a mesh exists. Service identity must be provable on every call",
+        "citation": "NIST SP 800-204A · NIST SP 800-207"
+       },
+       {
+        "id": "4.6",
+        "title": "TRACE HEADER",
+        "condition": "Trace context decided: W3C traceparent / tracestate required on every hop (a correlation header only if mapped to it)",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "4.7",
+        "title": "ERROR MODEL",
+        "condition": "HTTP links use RFC 9457 problems; gRPC links use canonical status codes + google.rpc.Status details (ErrorInfo)",
+        "citation": "RFC 9457 · gRPC status codes · Google AIP-193"
+       },
+       {
+        "id": "4.8",
+        "title": "DEADLINE RULE",
+        "condition": "Every call carries a deadline; deadlines pass down the chain and only shrink",
+        "citation": "gRPC deadlines guide"
+       },
+       {
+        "id": "4.9",
+        "title": "RETRY RULE",
+        "condition": "Retry only errors that mean “not processed” and only idempotent calls; backoff + jitter, ≤ 3 attempts per request and a retry ratio kept below 10 % of requests per client",
+        "citation": "gRPC retry guide · Google SRE Handling Overload, deciding to retry"
+       },
+       {
+        "id": "4.10",
+        "title": "RESILIENCE PATTERNS",
+        "condition": "Circuit breaker, bulkhead and fallback chosen per link",
+        "citation": "Azure Circuit Breaker pattern · Nygard Release It!"
+       },
+       {
+        "id": "4.11",
+        "title": "PACT WORKFLOW",
+        "condition": "Pending and WIP pacts on; versions = git SHA + branch; record-deployment after each deploy",
+        "citation": "Pact docs (pending, WIP, Broker)"
+       },
+       {
+        "id": "4.12",
+        "title": "BI-DIRECTIONAL OPTION",
+        "condition": "When the provider publishes OpenAPI and consumers have pacts or mocks, a bi-directional comparison may replace provider replay",
+        "citation": "PactFlow bi-directional contract testing"
+       },
+       {
+        "id": "4.13",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Inter-service: ___, contract mode: ___, gate: ___, errors: ___, deadline: ___”",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Link — targets and failure behaviour",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "FAILURE BEHAVIOUR",
+        "condition": "Failure behavior recorded: timeout, retry, circuit behavior per link",
+        "citation": "Azure resiliency guidance"
+       },
+       {
+        "id": "5.2",
+        "title": "SLO PER LINK",
+        "condition": "Latency and availability target per link; the caller's budget covers it",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "5.3",
+        "title": "CAPACITY & QUOTA",
+        "condition": "Expected calls per second per consumer, and the limit the provider enforces",
+        "citation": "Google SRE Handling Overload · OWASP API4:2023"
+       },
+       {
+        "id": "5.4",
+        "title": "DEADLINE PER LINK",
+        "condition": "Timeout value per link written and shorter than the caller's own",
+        "citation": "gRPC deadlines guide"
+       },
+       {
+        "id": "5.5",
+        "title": "FALLBACK PER LINK",
+        "condition": "What the consumer does when the provider is down: cached value, degraded answer or fail fast",
+        "citation": "Nygard Release It! · Azure resiliency guidance"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Contract content",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "CONSUMER FIELDS LISTED",
+        "condition": "Every field the consumer reads is listed with type and required flag",
+        "citation": "Consumer-driven contracts"
+       },
+       {
+        "id": "6.2",
+        "title": "PROVIDER SPEC PUBLISHED",
+        "condition": "Provider publishes the spec file (OpenAPI / .proto / message schema) — path or repo location named",
+        "citation": "OpenAPI 3.1 · Protocol Buffers"
+       },
+       {
+        "id": "6.3",
+        "title": "MATCH RULE STATED",
+        "condition": "Match rule from 4.3 (shape only) is stated in the document",
+        "citation": "Pact matching rules"
+       },
+       {
+        "id": "6.4",
+        "title": "VERSION ON EVERY ARTIFACT",
+        "condition": "Version from 4.1 appears on every contract artifact",
+        "citation": "SemVer 2.0.0"
+       },
+       {
+        "id": "6.5",
+        "title": "ERROR AND EMPTY SHAPES",
+        "condition": "Error and empty-state shapes defined for the link (what consumer gets when provider fails)",
+        "citation": "RFC 9457 · gRPC status codes"
+       },
+       {
+        "id": "6.6",
+        "title": "NO SHARED DATABASE",
+        "condition": "No shared database — data moves only over the contract; both service databases are listed separately",
+        "citation": "microservices.io Database per Service"
+       },
+       {
+        "id": "6.7",
+        "title": "ONE DOCUMENT PER LINK",
+        "condition": "One document for the whole link; feature detail appended just before that feature builds; no new contract file per feature",
+        "citation": "ISO/IEC/IEEE 12207"
+       },
+       {
+        "id": "6.8",
+        "title": "ERROR CODES PER OPERATION",
+        "condition": "Each operation lists its errors (HTTP status + problem type, or gRPC status + reason)",
+        "citation": "RFC 9457 · Google AIP-193"
+       },
+       {
+        "id": "6.9",
+        "title": "RETRYABLE MARKED",
+        "condition": "Each error marked retryable or not",
+        "citation": "Google AIP-193 RetryInfo"
+       },
+       {
+        "id": "6.10",
+        "title": "IDEMPOTENT WRITES",
+        "condition": "Every write carries an idempotency key or is naturally idempotent, and each key is unique and never reused with a different request body",
+        "citation": "IETF Idempotency-Key header field draft §2.2 · microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "6.11",
+        "title": "NO SHARED MODEL LIBRARY",
+        "condition": "Each side generates or owns its types from the spec — no shared DTO package forcing lockstep releases",
+        "citation": "Newman Building Microservices"
+       },
+       {
+        "id": "6.12",
+        "title": "DOWNSTREAM ERRORS TRANSLATED",
+        "condition": "A consumer never forwards the provider's error body to its own clients — it maps it",
+        "citation": "RFC 9457 · OWASP API8:2023"
+       },
+       {
+        "id": "6.13",
+        "title": "BOUNDED LIST CALLS",
+        "condition": "List calls between services are paged and capped",
+        "citation": "Google AIP-158"
+       },
+       {
+        "id": "6.14",
+        "title": "USER CONTEXT PROPAGATION",
+        "condition": "When a call acts for a user, identity travels by token exchange or signed claims — never a plain user-id header",
+        "citation": "RFC 8693 · NIST SP 800-204"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Compatibility",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "BACKWARD COMPATIBLE",
+        "condition": "Backward-compat rule written: old consumer data still reads after provider change",
+        "citation": "Google AIP-180"
+       },
+       {
+        "id": "7.2",
+        "title": "FORWARD COMPATIBLE",
+        "condition": "Forward-compat rule written where consumers deploy slower than provider",
+        "citation": "Fowler Tolerant Reader"
+       },
+       {
+        "id": "7.3",
+        "title": "PROTOBUF FIELD RULE",
+        "condition": "Protobuf field rule recorded if gRPC: add-only, never renumber, never reuse tags",
+        "citation": "Protocol Buffers guide"
+       },
+       {
+        "id": "7.4",
+        "title": "BREAKING CHANGE DEFINED",
+        "condition": "Breaking-change definition written for this link",
+        "citation": "Google AIP-180"
+       },
+       {
+        "id": "7.5",
+        "title": "DEPRECATION WINDOW",
+        "condition": "Deprecation window written for the old version (min overlap stated)",
+        "citation": "Google AIP-185"
+       },
+       {
+        "id": "7.6",
+        "title": "N AND N-1 SUPPORTED",
+        "condition": "Provider serves the current and the previous contract version at the same time",
+        "citation": "Google AIP-185 · Pact can-i-deploy"
+       },
+       {
+        "id": "7.7",
+        "title": "EXPAND–CONTRACT",
+        "condition": "Breaking changes done as parallel change: add the new, move consumers, remove the old",
+        "citation": "Fowler Parallel Change"
+       },
+       {
+        "id": "7.8",
+        "title": "BREAKING DIFF IN CI",
+        "condition": "oasdiff or buf breaking (WIRE_JSON) blocks the merge",
+        "citation": "oasdiff · buf breaking"
+       },
+       {
+        "id": "7.9",
+        "title": "RESERVED NAMES AND NUMBERS",
+        "condition": "Deleted protobuf fields have their names and numbers reserved",
+        "citation": "Protocol Buffers guide"
+       },
+       {
+        "id": "7.10",
+        "title": "INDEPENDENT DEPLOY",
+        "condition": "Either side can deploy alone — a lockstep deploy means the contract failed",
+        "citation": "Newman Building Microservices · Pact can-i-deploy"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ct3-lvl3",
+   "title": "Level 3 — Pass 2 — Tests, security & diagnosis",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line is checked before freeze.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Test plan & gate",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "CONSUMER TEST PLANNED",
+        "condition": "Consumer test named with its CI job — runs in the build phase",
+        "citation": "Pact"
+       },
+       {
+        "id": "8.2",
+        "title": "PROVIDER VERIFICATION PLANNED",
+        "condition": "Provider verification step named in the provider pipeline — runs in the build phase",
+        "citation": "Pact"
+       },
+       {
+        "id": "8.3",
+        "title": "DEPLOY GATE DEFINED",
+        "condition": "Gate from 4.2 defined: can-i-deploy step or manual checklist step named",
+        "citation": "Pact Broker can-i-deploy"
+       },
+       {
+        "id": "8.4",
+        "title": "MESSAGE PACT PLANNED",
+        "condition": "Message pact or equivalent planned if link style = queue",
+        "citation": "Pact message pacts"
+       },
+       {
+        "id": "8.5",
+        "title": "CROSS-READ TEST PLANNED",
+        "condition": "Planned: v1 payload reads with v2 schema, and the reverse",
+        "citation": "Confluent / Apicurio compatibility"
+       },
+       {
+        "id": "8.6",
+        "title": "ISOLATED CONTRACT TESTS",
+        "condition": "No test depends on a live second service in unit/CI tier — contract tests run in isolation",
+        "citation": "Pact FAQ"
+       },
+       {
+        "id": "8.7",
+        "title": "PROVIDER STATES",
+        "condition": "Provider states named for every interaction",
+        "citation": "Pact provider states"
+       },
+       {
+        "id": "8.8",
+        "title": "PENDING & WIP ON",
+        "condition": "Pending and WIP pacts enabled so new expectations do not break the provider build",
+        "citation": "Pact pending · Pact WIP"
+       },
+       {
+        "id": "8.9",
+        "title": "VERIFY ON PACT CHANGE PLANNED",
+        "condition": "Broker webhook that triggers provider verification on pact change planned",
+        "citation": "Pact Broker webhooks"
+       },
+       {
+        "id": "8.10",
+        "title": "DEPLOYMENT RECORDING PLANNED",
+        "condition": "record-deployment and record-release steps planned in the pipeline",
+        "citation": "Pact Broker"
+       },
+       {
+        "id": "8.11",
+        "title": "FAILURE-MODE TESTS PLANNED",
+        "condition": "Timeout, 5xx, slow response and open-circuit tests planned for staging — runs in the build phase",
+        "citation": "Principles of Chaos Engineering · Nygard Release It!"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Security & diagnosis",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "CALLER IDENTITY VERIFIED",
+        "condition": "Every call proves which service is calling (auth mode from decision 4.5)",
+        "citation": "NIST SP 800-204A"
+       },
+       {
+        "id": "9.2",
+        "title": "TOKEN AUDIENCE AND SCOPE VALID",
+        "condition": "Token is intended for this service and carries the required scope. User context present only when the action is user-scoped",
+        "citation": "RFC 9700 · RFC 8725"
+       },
+       {
+        "id": "9.3",
+        "title": "TRACE ON EVERY HOP",
+        "condition": "Header from decision 4.6 present in request, response and log line of each service in the chain",
+        "citation": "W3C Trace Context · OpenTelemetry"
+       },
+       {
+        "id": "9.4",
+        "title": "CROSS-SERVICE WRITE POLICY RECORDED",
+        "condition": "No distributed transaction. Compensation / saga steps named for every write that spans both services",
+        "citation": "microservices.io Saga"
+       },
+       {
+        "id": "9.5",
+        "title": "NO LONG-LIVED SHARED SECRET",
+        "condition": "Service credential is short-lived and issued per identity — a static shared key between the two services is rejected",
+        "citation": "NIST SP 800-204"
+       },
+       {
+        "id": "9.6",
+        "title": "LEAST PRIVILEGE PER LINK",
+        "condition": "The provider allows each calling service only the operations it needs",
+        "citation": "NIST SP 800-204 · OWASP API5:2023"
+       },
+       {
+        "id": "9.7",
+        "title": "ENCRYPTED INSIDE TOO",
+        "condition": "TLS / mTLS used even inside the cluster",
+        "citation": "NIST SP 800-207 · NIST SP 800-204A"
+       },
+       {
+        "id": "9.8",
+        "title": "MINIMUM DATA SHARED",
+        "condition": "Only the fields the consumer needs cross the link",
+        "citation": "GDPR Art. 5(1)(c) · OWASP API3:2023"
+       },
+       {
+        "id": "9.9",
+        "title": "RED METRICS PER LINK DECLARED",
+        "condition": "Rate, errors and duration metrics and SLO alert thresholds declared per link — tracked in Maintenance",
+        "citation": "Google SRE · OpenTelemetry"
+       },
+       {
+        "id": "9.10",
+        "title": "FAILURES TRACEABLE",
+        "condition": "Every failure logged with trace ID, peer service and status code",
+        "citation": "OpenTelemetry semantic conventions"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ct3-lvl4",
+   "title": "Level 4 — Safeguards & freeze",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Tick each error line only after checking it is not present.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Safeguards — every rule holds",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "EVERY SERVICE DEPLOYS ON ITS OWN",
+        "condition": "Every service deploys without the others; the deploy gate (Example: Pact can-i-deploy) passes for each service alone",
+        "citation": "Fowler MonolithFirst · Newman Building Microservices"
+       },
+       {
+        "id": "10.2",
+        "title": "A USER REQUEST WAITS ON A CHAIN OF AT MOST 2 SYNCHRONOUS CALLS",
+        "condition": "Every user request waits on ≤ 2 synchronous service calls in a chain; the dependency map shows the chain length per request; the dependency map check fails on a chain longer than 2",
+        "citation": "Azure microservices guidance · project limit"
+       },
+       {
+        "id": "10.3",
+        "title": "EVERY CALL STOPS AT ITS DEADLINE",
+        "condition": "Every service call carries a deadline; the failure-mode test delays the provider beyond it and expects the caller to stop at the deadline",
+        "citation": "gRPC deadlines guide"
+       },
+       {
+        "id": "10.4",
+        "title": "RETRIES HAPPEN AT ONE LAYER",
+        "condition": "Every request path names the 1 layer that retries; the link map records that layer per link; the link map check fails on a link with 0 or more than 1 retrying layer",
+        "citation": "Google SRE Handling Overload"
+       },
+       {
+        "id": "10.5",
+        "title": "EACH TABLE HAS ONE OWNING SERVICE",
+        "condition": "Every table is read and written by 1 owning service, and other services call that service; the database permission check fails when a second service account holds read or write on the table",
+        "citation": "microservices.io Database per Service"
+       },
+       {
+        "id": "10.6",
+        "title": "SERVICES RELEASE WITHOUT A SHARED MODEL PACKAGE",
+        "condition": "Every service owns its own models; the dependency check fails the build when 2 services depend on one model package",
+        "citation": "Newman Building Microservices"
+       },
+       {
+        "id": "10.7",
+        "title": "CONSUMER TESTS CHECK USED FIELDS BY TYPE",
+        "condition": "Every consumer test asserts only the fields the consumer reads, matched by type; the review ticks each consumer test, and fails on an exact-value match or a field the consumer does not read",
+        "citation": "Pact best practices"
+       },
+       {
+        "id": "10.8",
+        "title": "EVERY CONSUMER CONTRACT HAS A PROVIDER VERIFICATION",
+        "condition": "Every published consumer contract has a provider verification result in the broker before deploy; the deploy gate fails without that result",
+        "citation": "Pact docs"
+       },
+       {
+        "id": "10.9",
+        "title": "EVERY MESSAGE LEAVES THROUGH AN OUTBOX",
+        "condition": "Every producer writes the data change and the outgoing message in one database transaction, and a relay publishes it; the review ticks each producer, and fails on a producer that publishes outside the transaction",
+        "citation": "microservices.io Transactional Outbox"
+       },
+       {
+        "id": "10.10",
+        "title": "SERVICE CREDENTIALS ARE SHORT-LIVED AND PER SERVICE",
+        "condition": "Every service has its own credential within its rotation period; the secret store check fails on a credential that is older or used by 2 services",
+        "citation": "NIST SP 800-204"
+       },
+       {
+        "id": "10.11",
+        "title": "DOWNSTREAM ERRORS ARE TRANSLATED",
+        "condition": "Every provider error is translated into the caller's own catalog error; the failure-mode test makes the provider fail and expects the caller's catalog error",
+        "citation": "OWASP API8:2023"
+       },
+       {
+        "id": "10.12",
+        "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+        "condition": "Every detail item is dated after the pass 1 lock, and every link map change after the lock links a change request; the review compares the dates with the lock date, and fails on an earlier date or a change without a request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "DECISION GROUPS ALL DECIDED",
+        "condition": "Every item in groups 1 and 4 ticked; 1.1 = Yes or tab marked N/A",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "11.2",
+        "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
+        "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "11.3",
+        "title": "BOTH OWNING TEAMS SIGNED THE SAME DOCUMENT",
+        "condition": "Consumer team + provider team approved one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}

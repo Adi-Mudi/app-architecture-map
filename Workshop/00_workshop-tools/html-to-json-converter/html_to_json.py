@@ -1,6 +1,6 @@
 """HTML to JSON converter for the Architecture Flow workshop.
 
-You edit only the HTML pages. This tool reads them and writes the same content as JSON:
+You edit only the page files (Workshop/<phase>/<tab>/<page>.json). This tool reads them and writes the copy-ready kit:
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/00_other-repo-tools/tools/structure/structure.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py drawdb         -> Workshop/00_other-repo-tools/tools/drawdb/ (level schemas, engine types, examples; runs the self-test)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py overview       -> Workshop/00_other-repo-tools/tools/checklists/overview/NN_<tab>.json
@@ -13,7 +13,7 @@ You edit only the HTML pages. This tool reads them and writes the same content a
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> Workshop/00_other-repo-tools/tools/work-order.json (where to start: every work-order card)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> Workshop/00_other-repo-tools/tools/implementation-flow-checklist.json (from the Implementation stage flowchart)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
-Each run stops with an error if the HTML and the JSON disagree (checkpoint count or folder tree).
+Each run stops with an error if a page and the kit disagree (checkpoint count or folder tree).
 """
 import os, sys, runpy
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,15 +21,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PHASES = {
     "folders":      ("folders.py",   {}),
     "drawdb":       ("../drawdb-level-schemas/build_drawdb_kit.py", {}),
-    "overview":     ("checklist.py", {"PHASE": "overview",     "PHASE_DIR": "01_overview",     "SHELL_VAR": "OVERVIEW_SECONDARY"}),
-    "agents":       ("checklist.py", {"PHASE": "agents",       "PHASE_DIR": "03_agents",       "SHELL_VAR": "AGENTS_SECONDARY"}),
-    "requirements": ("checklist.py", {"PHASE": "requirements", "PHASE_DIR": "04_requirements", "SHELL_VAR": "REQ_SECONDARY"}),
-    "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "05_design",       "SHELL_VAR": "DESIGN_SECONDARY"}),
-    "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "06_implementation", "SHELL_VAR": "IMPL_SECONDARY"}),
-    "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "07_testing",      "SHELL_VAR": "TEST_SECONDARY"}),
-    "review":       ("checklist.py", {"PHASE": "review",       "PHASE_DIR": "08_review",       "SHELL_VAR": "REVIEW_SECONDARY"}),
-    "release":      ("checklist.py", {"PHASE": "release",      "PHASE_DIR": "09_release",      "SHELL_VAR": "RELEASE_SECONDARY"}),
-    "maintenance":  ("checklist.py", {"PHASE": "maintenance",  "PHASE_DIR": "10_maintenance",  "SHELL_VAR": "MAINT_SECONDARY"}),
+    "overview":     ("checklist.py", {"PHASE": "overview",     "PHASE_DIR": "01_overview"}),
+    "agents":       ("checklist.py", {"PHASE": "agents",       "PHASE_DIR": "03_agents"}),
+    "requirements": ("checklist.py", {"PHASE": "requirements", "PHASE_DIR": "04_requirements"}),
+    "design":       ("checklist.py", {"PHASE": "design",       "PHASE_DIR": "05_design"}),
+    "implementation": ("checklist.py", {"PHASE": "implementation", "PHASE_DIR": "06_implementation"}),
+    "testing":      ("checklist.py", {"PHASE": "testing",      "PHASE_DIR": "07_testing"}),
+    "review":       ("checklist.py", {"PHASE": "review",       "PHASE_DIR": "08_review"}),
+    "release":      ("checklist.py", {"PHASE": "release",      "PHASE_DIR": "09_release"}),
+    "maintenance":  ("checklist.py", {"PHASE": "maintenance",  "PHASE_DIR": "10_maintenance"}),
     "workorder":    ("work_order.py", {}),
     "stage":        ("stage_checklist.py", {}),  # after implementation: reads its checkpoint text
 }

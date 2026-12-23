@@ -2,9 +2,9 @@
 Checklists hold checkpoints only: no links. work-order.json alone names the checklist file and subtab of each step, inside tools/."""
 import re
 def place(page):
-    """Workshop/06_implementation/02_stack/05_stack-lock.html -> ("checklists/implementation/02_stack.json", "05_stack-lock")"""
+    """Workshop/06_implementation/02_stack/05_stack-lock.json -> ("checklists/implementation/02_stack.json", "05_stack-lock")"""
     if not page: return "", ""
-    m = re.fullmatch(r"Workshop/\d+_([a-z-]+)/([^/]+)/(.+)\.html", page)
+    m = re.fullmatch(r"Workshop/\d+_([a-z-]+)/([^/]+)/(.+)\.json", page)
     assert m, f"not a map page: {page}"
     phase, tab, sub = m.groups()
     return ("structure/structure.json", tab) if phase == "folders" else (f"checklists/{phase}/{tab}.json", sub)

@@ -1,6 +1,6 @@
-"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.html -> Workshop/00_other-repo-tools/tools/checklists/<phase>/NN_<tab>.json (one file per tab).
-Tab and subtab names come from the shell (layout.html, DESIGN_SECONDARY). Content comes from the pages.
-Stops if any checkpoint in the HTML is missing from the JSON."""
+"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.json -> Workshop/00_other-repo-tools/tools/checklists/<phase>/NN_<tab>.json (one file per tab).
+Tab and subtab names come from menu.json. Content comes from the pages.
+Stops if any checkpoint of a page is missing from the JSON."""
 import os, re, json, html, collections, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from work_order import parse as parse_work_order, SCHEMA_NO_LINKS as WORK_ORDER_DEF
@@ -11,6 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from map_version import map_version
 from kit_ref import to_kit, SUBTAB
 from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE, MAX_ANSWER
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
+from pages import html_of, menu
 VERSION = map_version()  # root version.js
 
 INLINE = re.compile(r"</?(?:code|strong|em|b|i|span|a|kbd|sub|sup|mark|small)(?:\s[^>]*)?>", re.I)
@@ -31,13 +33,7 @@ def split_cite(sub):
             if d == 0: return t[:i].rstrip(), t[i+1:-1].strip()
     return sub.strip(), ""
 
-# shell: tab list + subtab labels
-shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
-block = shell[shell.index("var " + SHELL_VAR):]
-block = block[:block.index("];")]
-TABS = []
-for m in re.finditer(r'\{ id: "([^"]+)", label: "([^"]+)", dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', block):
-    TABS.append({"id": m.group(1), "label": m.group(2), "dir": m.group(3), "pages": json.loads(m.group(4))})
+TABS = [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": t["pages"]} for t in menu()["tabs"][PHASE]]
 
 LEVEL = re.compile(r'<div[^>]*class="section-divider"[^>]*>\s*<span[^>]*>((?:Level |[A-Z]+ L)([0-9]+) — (.*?))</span>', re.S)
 PILL = re.compile(r'<div class="pill"[^>]*>\s*([0-9]+) (?:&middot;|·) (.*?)</div>'
@@ -85,7 +81,7 @@ EXAMPLE_DEF = {"type": "object", "required": ["title", "lead", "text"], "additio
                    "marks": {"type": "array", "items": {"type": "string", "pattern": "^B[0-9]+$"}}}}
 
 def read_page(path, label, order):
-    t = open(path, encoding="utf-8").read()
+    t = html_of(path)
     body = t[t.index("<section"):t.rindex("</section>")]
     page = {"order": order, "label": label, "page": os.path.relpath(path, ROOT),
             "title": txt(re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S).group(1)) if "<h1" in body else label,

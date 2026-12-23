@@ -1,0 +1,328 @@
+{
+ "page": "05_design/07_security/02_identity-and-access.json",
+ "title": "App Architecture Map — Design · Security Design · Identity &amp; access",
+ "before": [
+  "<section id=\"sec-identity\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Identity &amp; access</h1>",
+  "  <p class=\"lead\">How users and services prove who they are and what each may do.</p>",
+  "",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"pill pill-blue\">Output Files</div>",
+  "    <h4>Output Files — what this subtab produces</h4>",
+  "    <ul class=\"check-list\" style=\"margin-top:.75rem;\">",
+  "      <li><div class=\"check-label\"><strong>Format</strong><div class=\"sub\">Sections in <code>security-design</code> + <code>roles</code> matrix.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Count &amp; naming</strong><div class=\"sub\">One identity section, one role matrix.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Location</strong><div class=\"sub\"><code>design/security/</code> in the repo next to the code; the locked set is tagged (e.g. <code>security-v1.0.0</code>).</div></div></li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sx1-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Authentication</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How users and services prove who they are.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sx1-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Authorization</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Who may do what.</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "sx1-lvl1",
+   "title": "Level 1 — Authentication",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided once for the whole system.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Login & credentials",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Overview gate passed; the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "LOGIN & MFA — HOW USERS PROVE WHO THEY ARE",
+        "condition": "Authentication method chosen once (email + password, SSO). MFA is mandatory for admin and privileged roles; optional for ordinary users. Every operation still states open or protected, even for a single user",
+        "citation": "NIST SP 800-63B-4 · OWASP ASVS 5.0 V6"
+       },
+       {
+        "id": "1.3",
+        "title": "PASSWORDS — SLOW SALTED HASHES ONLY",
+        "condition": "argon2id (or bcrypt where argon2id is unavailable). Password policy favours length; never reversible encryption, never custom algorithms, never the same hash for two users",
+        "citation": "OWASP ASVS 5.0 V6 · OWASP Cheat Sheet Series Password Storage"
+       },
+       {
+        "id": "1.4",
+        "title": "LOCKOUT & BRUTE FORCE — FAILURE HAS A COST",
+        "condition": "Per-account and per-IP backoff after repeated failures, plus a rate limit on the login endpoint itself. Attempts and lockouts are logged as security events",
+        "citation": "OWASP ASVS 5.0 V6 · NIST SP 800-63B-4"
+       },
+       {
+        "id": "1.5",
+        "title": "NO ACCOUNT ENUMERATION",
+        "condition": "Login and password-reset responses (message and timing) are identical for valid and invalid accounts",
+        "citation": "ASVS · OWASP"
+       },
+       {
+        "id": "1.6",
+        "title": "ACCOUNT RECOVERY DESIGNED",
+        "condition": "Reset/magic-link is single-use with short TTL; privileged recovery does not drop MFA; no email address leak",
+        "citation": "ASVS credential recovery · OWASP ASVS 5.0 V6"
+       },
+       {
+        "id": "1.7",
+        "title": "ASSURANCE LEVELS RECORDED",
+        "condition": "NIST IAL / AAL / FAL (or plain equivalent e.g. AAL2 staff, AAL1 public) chosen for this system",
+        "citation": "NIST SP 800-63"
+       },
+       {
+        "id": "1.8",
+        "title": "PASSKEYS SUPPORTED",
+        "condition": "Passkeys (WebAuthn) offered as a phishing-resistant sign-in; synced passkeys accepted per the chosen assurance level",
+        "citation": "NIST SP 800-63B-4 · W3C WebAuthn L3 / FIDO2 passkeys"
+       },
+       {
+        "id": "1.9",
+        "title": "PHISHING-RESISTANT MFA FOR ADMINS",
+        "condition": "Admin and privileged roles use phishing-resistant MFA (passkey or security key); SMS codes are not allowed for them",
+        "citation": "NIST SP 800-63B-4 · NIST CSF 2.0"
+       },
+       {
+        "id": "1.10",
+        "title": "BREACHED PASSWORD CHECK",
+        "condition": "New and changed passwords are checked against a breached-password list; no forced periodic change and no composition rules",
+        "citation": "NIST SP 800-63B-4"
+       },
+       {
+        "id": "1.11",
+        "title": "SIGN-UP ABUSE CONTROLS",
+        "condition": "Sign-up has rate limits, bot defence and email or phone verification proportional to risk",
+        "citation": "OWASP API Top 10 2023 API6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Sessions & tokens",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TOKENS & SESSIONS — TYPE, LIFETIME, REVOCATION",
+        "condition": "Token type (JWT or session), access lifetime, refresh strategy, and a working revocation path. Front-end storage location stated",
+        "citation": "memory vs secure storage · OWASP ASVS 5.0 V7 · V9"
+       },
+       {
+        "id": "2.2",
+        "title": "JWT / SESSION HARDENING",
+        "condition": "Algorithm pinned (no none), exp/aud/iss validated, refresh rotation with reuse detection, front-end storage location stated",
+        "citation": "JWT BCP · ASVS V7 · RFC 8725 JWT BCP · OWASP ASVS 5.0 V9"
+       },
+       {
+        "id": "2.3",
+        "title": "SESSION POLICY",
+        "condition": "Idle timeout, absolute timeout, concurrent-session rule, and logout-all after suspected compromise — each stated",
+        "citation": "ASVS V7 · OWASP ASVS 5.0 V7"
+       },
+       {
+        "id": "2.4",
+        "title": "COOKIE FLAGS",
+        "condition": "Session cookies are Secure, HttpOnly, SameSite=Lax or Strict, and use the __Host- prefix",
+        "citation": "OWASP ASVS 5.0 V3 · V7"
+       },
+       {
+        "id": "2.5",
+        "title": "OAUTH FLOW CHOICE",
+        "condition": "Authorization code + PKCE for every client; no implicit or password grant; exact redirect URI match",
+        "citation": "OAuth 2.1 · RFC 9700 OAuth security BCP"
+       },
+       {
+        "id": "2.6",
+        "title": "SENDER-CONSTRAINED TOKENS",
+        "condition": "APIs that move money, change credentials or export personal data bind tokens to the client (DPoP or mTLS) or state why bearer tokens are acceptable",
+        "citation": "RFC 9700 OAuth security BCP · RFC 9449 · RFC 8705"
+       },
+       {
+        "id": "2.7",
+        "title": "MOBILE TOKEN STORAGE",
+        "condition": "Mobile apps keep tokens in Android Keystore-backed storage, never in plain shared preferences",
+        "citation": "OWASP MASVS v2.1 STORAGE"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "sx1-lvl2",
+   "title": "Level 2 — Authorization",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Decided once; applied per feature in Application & API.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Roles & enforcement",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "OPEN OR PROTECTED — EVERY OPERATION IS MARKED",
+        "condition": "The mark lives in the contract. A protected operation names the role allowed to call it",
+        "citation": "OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "3.2",
+        "title": "ROLES — THE FULL ROLE LIST AND PERMISSION MATRIX",
+        "condition": "Each role, each permission, written as a table once. No undocumented superuser",
+        "citation": "OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "3.3",
+        "title": "ENFORCEMENT IN THE SERVICE LAYER",
+        "condition": "Hiding a button is not access control. The back end checks permission on every call",
+        "citation": "OWASP ASVS 5.0 V8 · OWASP Top 10 2025 A01"
+       },
+       {
+        "id": "3.4",
+        "title": "PRIVILEGED ACCESS CONTROLS",
+        "condition": "Step-up re-auth for dangerous actions; JIT or time-boxed admin preferred over standing rights; privileged access reviewed at least quarterly",
+        "citation": "ISO 27001 A.8.2 · ISO/IEC 27001:2022 A.8.2"
+       },
+       {
+        "id": "3.5",
+        "title": "DEFAULT DENY",
+        "condition": "Any operation without an explicit rule is denied",
+        "citation": "NIST SP 800-207 · OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "3.6",
+        "title": "ONE AUTHORIZATION MODEL",
+        "condition": "RBAC, ABAC or relationship-based model chosen once, with the place in code where every check runs",
+        "citation": "OWASP ASVS 5.0 V8 · NIST SP 800-207"
+       },
+       {
+        "id": "3.7",
+        "title": "SEGREGATION OF DUTIES",
+        "condition": "Conflicting permissions (create and approve payment) cannot be held by one role",
+        "citation": "ISO/IEC 27001:2022 A.5.3"
+       },
+       {
+        "id": "3.8",
+        "title": "SUPPORT OPENS A USER RECORD WITH A REASON",
+        "condition": "A support person sees a user’s data only after entering a case number or reason; each opening is logged, and secret or special-category fields stay hidden; N/A when the app has none",
+        "citation": "GDPR Art. 5(1)(f) · ISO/IEC 27001:2022 A.8.3"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Machine & federated identity",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "SERVICE ACCOUNTS & API KEYS",
+        "condition": "Each has a named owner, short lifetime, rotation schedule, and is never shared with humans",
+        "citation": "ISO A.5.17 · ISO/IEC 27001:2022 A.5.17"
+       },
+       {
+        "id": "4.2",
+        "title": "SSO / FEDERATION STORY",
+        "condition": "IdP trust, provisioning (JIT vs SCIM), logout behaviour, and break-glass access if the IdP is down",
+        "citation": "OIDC · NIST FAL · OpenID Connect Core 1.0 · NIST SP 800-63-4"
+       },
+       {
+        "id": "4.3",
+        "title": "ACCESS REVIEW CADENCE",
+        "condition": "Joiner-mover-leaver process in which a leaver loses all access within 1 working day, plus scheduled recertification dates for standard and privileged roles",
+        "citation": "ISO access control · ISO/IEC 27001:2022 A.5.18"
+       },
+       {
+        "id": "4.4",
+        "title": "WORKLOAD IDENTITY",
+        "condition": "Services authenticate with short-lived platform identities (workload identity, SPIFFE-style) instead of long-lived keys where the platform allows",
+        "citation": "NIST SP 800-207"
+       },
+       {
+        "id": "4.5",
+        "title": "PROVISIONING STANDARD",
+        "condition": "User provisioning and deprovisioning from the IdP uses SCIM or a documented equivalent",
+        "citation": "SCIM 2.0 (RFC 7643/7644)"
+       },
+       {
+        "id": "4.6",
+        "title": "BREAK-GLASS ACCOUNT",
+        "condition": "Emergency admin access exists, is stored offline, alerts on every use and is reviewed after",
+        "citation": "ISO/IEC 27001:2022 A.8.2"
+       },
+       {
+        "id": "4.7",
+        "title": "ONE ACCESS LIST",
+        "condition": "<code>docs/security/access.json</code> is the only list of who can enter production, code, store, domain, cloud and vendor accounts: 1 record per person or service account with role, owner, reason and end date; a weekly script compares it with the real accounts and reports each one that is not listed, past its end date or not used for 90 days; the file passes <code>tools/master-files/access.schema.json</code> with 0 errors",
+        "citation": "ISO/IEC 27001:2022 A.5.18 · NIST SP 800-53 AC-2"
+       },
+       {
+        "id": "4.8",
+        "title": "WORK COMPUTERS PROTECTED",
+        "condition": "Each computer with access to code or production has an encrypted disk and a screen lock after ≤ 5 minutes; after a loss is reported, its sessions and keys are blocked within 4 hours",
+        "citation": "ISO/IEC 27001:2022 A.8.1"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Common errors & gate",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "ERROR — JWT 'none' OR KEY CONFUSION",
+        "condition": "Token library accepts unsigned tokens or mixes HMAC and RSA keys",
+        "citation": "RFC 8725 JWT BCP"
+       },
+       {
+        "id": "5.2",
+        "title": "ERROR — LONG-LIVED TOKENS WITHOUT REVOCATION",
+        "condition": "Access tokens that last days and cannot be revoked",
+        "citation": "OWASP ASVS 5.0 V7"
+       },
+       {
+        "id": "5.3",
+        "title": "ERROR — ROLE CHECK ONLY",
+        "condition": "Role is checked but the object's owner is not",
+        "citation": "OWASP API Top 10 2023 API1"
+       },
+       {
+        "id": "5.4",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING IDENTITY & ACCESS",
+        "condition": "Last ID in this subtab. Every group above ticked; missing any item = not ready for Data & transport",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: NIST SP 800-63-4, OWASP ASVS 5.0 V6–V10, W3C WebAuthn, OAuth 2.1, RFC 9700, RFC 8725, OpenID Connect, SCIM, NIST SP 800-207, ISO/IEC 27001:2022 A.5.15–A.5.18, A.8.2.</p>",
+  "</section>",
+  ""
+ ]
+}
