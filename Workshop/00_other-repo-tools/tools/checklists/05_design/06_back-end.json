@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.688",
+  "checklistVersion": "2.5.689",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Back End"
   },
   "source": "Architecture Map · Design › Back End",
-  "checkpointCount": 1071,
+  "checkpointCount": 1100,
   "subtabs": [
     {
       "order": 1,
@@ -5679,6 +5679,54 @@
                   "title": "PROBE REPEATED ON SITE CHANGE",
                   "condition": "When the canary check of a source fails, the probe is run again and the probe record updated before parser code changes",
                   "citation": "ISO/IEC 14764 corrective maintenance"
+                },
+                {
+                  "id": "3.8",
+                  "title": "WORK STEPS FOLLOWED PER SOURCE",
+                  "condition": "Each source goes through these steps in order: 1 write the fields needed · 2 probe the ladder · 3 choose the method · 4 choose the tools · 5 save sample pages · 6 write the parser on the saved pages · 7 run 10 pages · 8 run 100 pages · 9 run the full source · 10 schedule and watch; a step starts after the previous one passed",
+                  "citation": "Scrapy documentation — tutorial · Crawlee documentation — quick start"
+                },
+                {
+                  "id": "3.9",
+                  "title": "BLOCK TYPES AND THEIR SIGNS KNOWN",
+                  "condition": "The team works from this list of block types and signs: rate limit (429 with Retry-After) · address reputation (403 on the first request from a data-centre address) · header check (403 when headers are missing or do not match a browser) · cookie or JavaScript challenge (an interstitial page with a script, often 403 or 503) · client fingerprint check (the browser works, the same request from an HTTP library fails) · behaviour check (blocks after a number of pages in a row) · CAPTCHA · login wall · region block (other content or 403 by country)",
+                  "citation": "OWASP Automated Threat Handbook — OAT-011 countermeasures · RFC 6585 §4"
+                },
+                {
+                  "id": "3.10",
+                  "title": "FAILED REQUEST COMPARED WITH THE BROWSER",
+                  "condition": "When a request fails, its status, headers and body are saved and compared with the browser's request for the same URL, copied from the browser developer tools as a command line (Example: Copy as cURL); the difference found is recorded as the cause in the probe record",
+                  "citation": "MDN Web Docs — Network monitor · Scrapy documentation — Request.from_curl"
+                },
+                {
+                  "id": "3.11",
+                  "title": "BROWSER REQUEST REPLAYED FIRST",
+                  "condition": "The copied browser request is replayed with the HTTP client; when it returns the data, the client sends the same headers, cookies and parameters, and the cause is closed",
+                  "citation": "RFC 9110 · RFC 6265"
+                },
+                {
+                  "id": "3.12",
+                  "title": "RATE LIMIT FIXED BY THE RATE",
+                  "condition": "A 429 or a block after a number of pages is fixed by lowering requests in parallel and raising the delay until a full run returns 0 blocks; the working rate is written in the source config",
+                  "citation": "RFC 6585 §4 · Scrapy documentation — AutoThrottle"
+                },
+                {
+                  "id": "3.13",
+                  "title": "CHALLENGE PAGE MOVES THE SOURCE TO A REAL BROWSER",
+                  "condition": "When headers and cookies match the browser and the HTTP client still gets a challenge page, the source moves to the headless browser step, which runs the page's scripts like a user's browser",
+                  "citation": "Crawlee documentation — HTTP and browser crawlers"
+                },
+                {
+                  "id": "3.14",
+                  "title": "REGION CONTENT FETCHED FROM THE REGION",
+                  "condition": "When the data differs by country, the source is fetched from a server or proxy in that country, named in the source config",
+                  "citation": "ISO 3166-1 · RFC 9110 §12.5.4"
+                },
+                {
+                  "id": "3.15",
+                  "title": "PERSISTENT BLOCK ROUTED TO ANOTHER ACCESS PATH",
+                  "condition": "When a real browser at the working rate still meets a CAPTCHA or challenge on every run, the source is scored against the other access paths: the site's API or data feed, an access agreement with the site, a licensed data provider, or a managed scraping service (Example: Zyte API, Apify), each with its cost per 1,000 pages",
+                  "citation": "OWASP Automated Threat Handbook — OAT-011 · ISO/IEC 25040"
                 }
               ]
             },
@@ -5727,6 +5775,42 @@
                   "title": "VERSIONS PINNED",
                   "condition": "Each tool is pinned to an exact version in the lock file, the headless browser binary version with it",
                   "citation": "NIST SSDF PW.4 · SLSA v1.2"
+                },
+                {
+                  "id": "4.8",
+                  "title": "TOOL OPTIONS PER ROLE LISTED",
+                  "condition": "The options per role are listed before scoring (Example: HTTP client — httpx, requests, aiohttp, got, dio · HTML parser — lxml, parsel, Beautiful Soup, selectolax, Cheerio · crawl framework — Scrapy, Crawlee, Colly, StormCrawler, Apache Nutch · headless browser — Playwright, Puppeteer, Selenium · framework plugin — scrapy-playwright · page data — extruct · article text — Trafilatura · PDF tables — pdfplumber, Camelot · text recognition — Tesseract · run checks — Spidermon · AI-ready crawler — Crawl4AI, Firecrawl)",
+                  "citation": "OpenSSF Concise Guide for Evaluating Open Source Software"
+                },
+                {
+                  "id": "4.9",
+                  "title": "TOOLS FOUND IN THE OFFICIAL PLACES",
+                  "condition": "Candidates come from the package registry of the back-end language (Example: PyPI, npm, Maven Central, pub.dev, Go packages), the plugin list of the chosen framework and deps.dev; ≥ 3 candidates per needed role",
+                  "citation": "OpenSSF Concise Guide for Evaluating Open Source Software · deps.dev"
+                },
+                {
+                  "id": "4.10",
+                  "title": "EACH CANDIDATE CHECKED ON THE SAME LIST",
+                  "condition": "Each candidate is checked for: a release in the last 12 months · maintainers answering issues in the last 90 days · 0 open critical advisories on deps.dev · OpenSSF Scorecard result · licence · support for the pinned language version · documented examples for the ladder step it serves · downloads per month",
+                  "citation": "OpenSSF Concise Guide for Evaluating Open Source Software · OpenSSF Scorecard"
+                },
+                {
+                  "id": "4.11",
+                  "title": "PLUGINS FIT THE FRAMEWORK VERSION",
+                  "condition": "Each plugin states support for the pinned framework version in its release notes or package metadata, and the trial runs with both together",
+                  "citation": "Semantic Versioning 2.0.0 · selected framework's documentation"
+                },
+                {
+                  "id": "4.12",
+                  "title": "FRAMEWORK DOES THE GENERIC WORK",
+                  "condition": "Queue, de-duplication, throttling, retries, sessions and export come from the chosen framework; project code holds only source-specific parsing and config",
+                  "citation": "OpenSSF Concise Guide for Evaluating Open Source Software · ISO/IEC 5055 maintainability"
+                },
+                {
+                  "id": "4.13",
+                  "title": "TOP 2 CANDIDATES TRIED ON THE HARDEST SOURCE",
+                  "condition": "The 2 best-scored candidates of each role run on the hardest source (Example: JavaScript-loaded with pagination) for ≥ 100 pages; the one with the higher share of pages with every required field is chosen",
+                  "citation": "SEI ADD 3.0 · ISO/IEC 25023"
                 }
               ]
             }
@@ -5879,6 +5963,30 @@
                   "title": "CREDENTIALS FROM THE SECRET STORE",
                   "condition": "Login permissions and proxy credentials are read from the secret store at run time; credentials in the source config, code or logs = 0",
                   "citation": "OWASP Secrets Management Cheat Sheet"
+                },
+                {
+                  "id": "7.12",
+                  "title": "LOCALE AND REGION SET",
+                  "condition": "Accept-Language and the site's region or currency setting (Example: a country cookie or URL parameter) are set per source from the config, so prices, dates and text come in the market the data is needed for",
+                  "citation": "RFC 9110 §12.5.4 · BCP 47"
+                },
+                {
+                  "id": "7.13",
+                  "title": "LOGIN SESSION HANDLED",
+                  "condition": "For a source read with an account, the login flow is recorded: login request, the CSRF token read from the form, the session cookie or token reused for the run, and a new login when a 401 or a login page comes back",
+                  "citation": "RFC 6265 · OWASP Session Management Cheat Sheet"
+                },
+                {
+                  "id": "7.14",
+                  "title": "SEARCH AND FILTER FORMS AS REQUESTS",
+                  "condition": "Search, filter and sort forms that lead to the data are sent as requests with their parameters from the source config, one request per parameter set",
+                  "citation": "RFC 9110 §9.3 · WHATWG HTML form submission"
+                },
+                {
+                  "id": "7.15",
+                  "title": "RESPONSE SIZE LIMIT",
+                  "condition": "Each source sets a maximum response size in bytes before and after decompression; a larger response is logged and skipped, so one page cannot stop the run",
+                  "citation": "CWE-409 · CWE-400"
                 }
               ]
             },
@@ -5963,6 +6071,30 @@
                   "title": "SITEMAP USED FOR DISCOVERY",
                   "condition": "When the site publishes a sitemap, URLs and lastmod dates come from it and only URLs changed since the last run are fetched",
                   "citation": "Sitemaps protocol 0.9 · RFC 9309 §2.2.4"
+                },
+                {
+                  "id": "9.6",
+                  "title": "LIST TO DETAIL FAN-OUT",
+                  "condition": "Detail links are collected from list pages, normalised and de-duplicated, then fetched up to the depth set in the source config",
+                  "citation": "Scrapy documentation — following links · RFC 3986"
+                },
+                {
+                  "id": "9.7",
+                  "title": "FIRST FULL CRAWL, THEN INCREMENTAL",
+                  "condition": "The first run of a source fetches everything once; later runs fetch only new or changed items by sitemap lastmod, by the highest ID seen or by a newest-first sort, with the method recorded per source",
+                  "citation": "Sitemaps protocol 0.9 · Scrapy documentation — jobs"
+                },
+                {
+                  "id": "9.8",
+                  "title": "FAILED URLS RETRIED IN THE NEXT RUN",
+                  "condition": "URLs that failed in a run go to a queue that the next run fetches first; a URL failing in 3 runs in a row is reported to the owner with its saved page",
+                  "citation": "AWS Builders' Library — retries · Google SRE"
+                },
+                {
+                  "id": "9.9",
+                  "title": "THROUGHPUT PLANNED",
+                  "condition": "For each source, pages per run = items × pages per item, and run time = pages × delay ÷ requests in parallel; the run time fits inside the schedule interval, recorded in the source entry",
+                  "citation": "Little's law · Google SRE — capacity planning"
                 }
               ]
             },
@@ -6005,6 +6137,24 @@
                   "title": "STRUCTURED DATA READ BY A PARSER",
                   "condition": "JSON-LD, microdata and Open Graph data are read with a structured-data parser (Example: extruct), not with CSS selectors",
                   "citation": "W3C JSON-LD 1.1 · schema.org"
+                },
+                {
+                  "id": "10.7",
+                  "title": "AI EXTRACTION FOR PAGES WITHOUT STRUCTURE",
+                  "condition": "When fields have no stable selector (Example: free text descriptions), a language model extracts them into the record schema, and each value is accepted only when it is found in the page text",
+                  "citation": "OWASP Top 10 for LLM Applications 2025 LLM09 · JSON Schema 2020-12"
+                },
+                {
+                  "id": "10.8",
+                  "title": "DATA FROM FILES",
+                  "condition": "Data published as files (Example: PDF tables, spreadsheets, CSV, scanned images) is read with a parser per file type, text recognition for scans, and the same record schema as page data",
+                  "citation": "ISO 32000-2 · RFC 4180"
+                },
+                {
+                  "id": "10.9",
+                  "title": "RAW PAGES IN A STANDARD ARCHIVE FORMAT",
+                  "condition": "Raw pages are kept with their request and response in a standard archive format (Example: WARC), so any page can be parsed again after a parser fix",
+                  "citation": "ISO 28500:2017"
                 }
               ]
             },
@@ -6053,6 +6203,24 @@
                   "title": "RAW PAGES DELETED ON TIME",
                   "condition": "A deletion job removes raw pages and records older than the retention days of their source",
                   "citation": "GDPR Art. 5(1)(e) · ISO/IEC 27001:2022 A.8.10"
+                },
+                {
+                  "id": "11.8",
+                  "title": "FIELD VALUE DRIFT WATCHED",
+                  "condition": "Each run compares, per required field, the median, the 95th percentile and the count of distinct values with the last 7 runs; a change over the limit set in the source config fails the run",
+                  "citation": "ISO/IEC 25012 accuracy · Google SRE — monitoring distributed systems"
+                },
+                {
+                  "id": "11.9",
+                  "title": "HISTORY KEPT PER ITEM",
+                  "condition": "A changed value is stored as a new version with valid_from and valid_to, so the history of each item (Example: price over time) can be read for any date",
+                  "citation": "SQL:2011 temporal tables · DAMA-DMBOK2"
+                },
+                {
+                  "id": "11.10",
+                  "title": "SAME ITEM MATCHED ACROSS SOURCES",
+                  "condition": "Items from 2 or more sources are matched by a shared key (Example: a product code) or a recorded matching rule, and each match keeps the source IDs it joins",
+                  "citation": "ISO 8000-110 · DAMA-DMBOK2 master data"
                 }
               ]
             },
@@ -6129,7 +6297,7 @@
                 {
                   "id": "12.12",
                   "title": "FIELDS OF EACH SOURCE ENTRY",
-                  "condition": "Each entry holds: id, owner, enabled, requirement IDs, start URLs, allowed domains, ladder step and probe record, user agent, requests in parallel, delay, connect and read timeouts, retries, maximum pages, maximum run time, schedule, selectors with fallbacks per field, paging and stop rule, required fields with minimum fill rate, canary URL with expected values, terms and robots review dates, legal decision, retention days, consumers",
+                  "condition": "Each entry holds: id, owner, enabled, requirement IDs, start URLs, allowed domains, ladder step and probe record, user agent, requests in parallel, delay, connect and read timeouts, retries, maximum response size, locale and region, login flow, form parameters, crawl depth, incremental method, maximum pages, maximum run time, schedule, selectors with fallbacks per field, paging and stop rule, required fields with minimum fill rate, canary URL with expected values, terms and robots review dates, legal decision, retention days, value-drift limits, delivery target, consumers",
                   "citation": "IEEE 828-2012 · ISO/IEC 25012"
                 },
                 {
@@ -6167,6 +6335,12 @@
                   "title": "RUN RECORD NAMES THE CONFIG VERSION",
                   "condition": "Each run record stores the commit ID of the source config file it read",
                   "citation": "IEEE 828-2012 status accounting"
+                },
+                {
+                  "id": "12.19",
+                  "title": "DATA DELIVERED AFTER EACH RUN",
+                  "condition": "After a successful run the data reaches its consumers in the agreed form (Example: database table, API, file export) with the run time as a freshness stamp",
+                  "citation": "ISO/IEC 25012 currentness · SemVer 2.0.0"
                 }
               ]
             }
