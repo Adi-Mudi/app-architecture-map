@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.687",
+  "checklistVersion": "2.5.688",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "BE Build"
   },
   "source": "Architecture Map · Implementation › BE Build",
-  "checkpointCount": 361,
+  "checkpointCount": 399,
   "subtabs": [
     {
       "order": 1,
@@ -85,7 +85,7 @@
                 {
                   "id": "2.3",
                   "title": "SUBTAB ORDER",
-                  "condition": "Project & layers → API & validation → Data access → Auth & security → Async & integrations → Observability & runtime → Testing & performance → BE Build Gate",
+                  "condition": "Project & layers → API & validation → Data access → Auth & security → Async & integrations → Scraper Build → Observability & runtime → Testing & performance → BE Build Gate",
                   "citation": "ISO/IEC/IEEE 12207 · Stage-Gate"
                 },
                 {
@@ -275,15 +275,15 @@
             },
             {
               "step": 7,
-              "work": "Observability & runtime",
-              "exitGate": "8.2",
+              "work": "Scraper Build",
+              "exitGate": "7.2",
               "cadence": "Once per feature",
               "startsWhen": "Step 6 exit ticked",
-              "doneWhen": "Exit 8.2 ticked"
+              "doneWhen": "Exit 7.2 ticked"
             },
             {
               "step": 8,
-              "work": "Testing & performance",
+              "work": "Observability & runtime",
               "exitGate": "8.2",
               "cadence": "Once per feature",
               "startsWhen": "Step 7 exit ticked",
@@ -291,10 +291,18 @@
             },
             {
               "step": 9,
+              "work": "Testing & performance",
+              "exitGate": "8.2",
+              "cadence": "Once per feature",
+              "startsWhen": "Step 8 exit ticked",
+              "doneWhen": "Exit 8.2 ticked"
+            },
+            {
+              "step": 10,
               "work": "BE Build Gate",
               "exitGate": "5.3",
               "cadence": "Once per feature",
-              "startsWhen": "Step 8 exit ticked",
+              "startsWhen": "Step 9 exit ticked",
               "doneWhen": "Exit 5.3 ticked"
             }
           ]
@@ -2124,8 +2132,311 @@
     },
     {
       "order": 7,
+      "label": "Scraper Build",
+      "subtab": "07_scraper-build",
+      "title": "BE Build — Scraper Build",
+      "lead": "Scrapers built from the locked Web Scraping design: no source is coded before its probe record proves which fetch method works, links and selectors come from the source config file, and every source is tested on saved pages.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ASYNC & INTEGRATIONS EXIT TICKED",
+                  "condition": "Async & integrations subtab closed",
+                  "citation": "Stage-Gate"
+                },
+                {
+                  "id": "1.2",
+                  "title": "WEB SCRAPING DESIGN LOCKED",
+                  "condition": "Design › Back End › Web Scraping gate ticked and its pass 1 lock signed",
+                  "citation": "Stage-Gate"
+                },
+                {
+                  "id": "1.3",
+                  "title": "NO SCRAPING RECORDED AS N/A",
+                  "condition": "When the design lists 0 sources, groups 2–6 are marked n/a with one reason line and the exit is ticked",
+                  "citation": "IEEE 1028-2008"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Plan & order",
+          "title": "Plan & order",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Tools and proof before code",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "ONLY THE DECIDED TOOLS INSTALLED",
+                  "condition": "Only the tools named in the Web Scraping decision records are in the dependency manifest, at their pinned versions; other scraping tools = 0, checked by the dependency review",
+                  "citation": "NIST SSDF PW.4"
+                },
+                {
+                  "id": "2.2",
+                  "title": "PROBE RECORD BEFORE CODE",
+                  "condition": "A pull request that adds or changes a source links that source's probe record, dated ≤ 30 days before the pull request; the review refuses the pull request without it",
+                  "citation": "Scrapy documentation — Selecting dynamically-loaded content"
+                },
+                {
+                  "id": "2.3",
+                  "title": "CODE USES THE PROBED STEP",
+                  "condition": "The fetch code of each source uses the ladder step in its probe record; a headless browser for a source whose probe chose a lower step = 0, checked in review",
+                  "citation": "Crawlee documentation — HTTP and browser crawlers"
+                },
+                {
+                  "id": "2.4",
+                  "title": "ONE SOURCE AT A TIME",
+                  "condition": "Each source is built and passes its tests before the next source starts; sources in progress per developer ≤ 1",
+                  "citation": "DORA — working in small batches"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Build",
+          "title": "Build",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Source config in code",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "SOURCE CONFIG PASSES ITS SCHEMA",
+                  "condition": "config/settings/scraping/sources.json is validated against tools/master-files/scraping-sources.schema.json in the pipeline; an invalid file blocks the merge",
+                  "citation": "JSON Schema 2020-12"
+                },
+                {
+                  "id": "3.2",
+                  "title": "NO LINKS OR SELECTORS IN CODE",
+                  "condition": "A pipeline check fails the pull request on URL literals or selector strings in scraper code outside the source config file and tests",
+                  "citation": "ISO/IEC 5055 maintainability"
+                },
+                {
+                  "id": "3.3",
+                  "title": "SECRETS FROM THE SECRET STORE",
+                  "condition": "Login and proxy credentials are read from the secret store at run time; the secret scan finds 0 in the source config, code and logs",
+                  "citation": "OWASP Secrets Management Cheat Sheet"
+                },
+                {
+                  "id": "3.4",
+                  "title": "DEPLOY SETTINGS FROM THE ENVIRONMENT",
+                  "condition": "Storage path, total parallel requests and proxy endpoint come from environment variables listed in the back end's .env.example",
+                  "citation": "Twelve-Factor III"
+                },
+                {
+                  "id": "3.5",
+                  "title": "SOURCE OWNER APPROVES CHANGES",
+                  "condition": "Code-owner rules make the owner of a source approve every change to its entry",
+                  "citation": "IEEE 828-2012 change control"
+                },
+                {
+                  "id": "3.6",
+                  "title": "RUN RECORD NAMES THE CONFIG VERSION",
+                  "condition": "Each run record stores the commit ID of the source config file it read",
+                  "citation": "IEEE 828-2012 status accounting"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Fetch and parse",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "USER AGENT NAMES THE BOT",
+                  "condition": "Every request sends the user agent from the source config with bot name, version and contact URL; a test asserts the header",
+                  "citation": "RFC 9110 §10.1.5 · RFC 9309"
+                },
+                {
+                  "id": "4.2",
+                  "title": "RATE LIMITS APPLIED FROM CONFIG",
+                  "condition": "Requests in parallel per domain, delay and crawl-delay are applied from the source config; a test against a local test server measures requests per second ≤ the configured limit",
+                  "citation": "RFC 9309 · Scrapy documentation — AutoThrottle"
+                },
+                {
+                  "id": "4.3",
+                  "title": "ROBOTS.TXT CHECKED IN CODE",
+                  "condition": "Each URL is checked against robots.txt read at run start and re-read after 24 h; a robots.txt 5xx pauses the source; tests cover allow, disallow and 5xx",
+                  "citation": "RFC 9309 §2.3.1 · §2.4"
+                },
+                {
+                  "id": "4.4",
+                  "title": "RETRY-AFTER AND BACKOFF BUILT",
+                  "condition": "429 and 503 wait for Retry-After; other 5xx and timeouts retry ≤ 3 times with exponential backoff and jitter; a test covers each case",
+                  "citation": "RFC 9110 §10.2.3 · AWS Builders' Library"
+                },
+                {
+                  "id": "4.5",
+                  "title": "CONDITIONAL REQUESTS SENT",
+                  "condition": "A repeat fetch sends If-None-Match or If-Modified-Since from the stored response and a 304 reuses the stored page; a test covers the 304",
+                  "citation": "RFC 9110 §13 · RFC 9111"
+                },
+                {
+                  "id": "4.6",
+                  "title": "STOP RULE BUILT",
+                  "condition": "403, CAPTCHA, bot-challenge and login-wall pages stop the source and alert its owner; a test with each saved block page expects the stop and the alert",
+                  "citation": "OWASP Automated Threats OAT-011"
+                },
+                {
+                  "id": "4.7",
+                  "title": "SAVED PAGES PER PAGE TYPE",
+                  "condition": "apps/backend/tests/fixtures/[provider]/ holds ≥ 1 saved page per page type (list, detail, empty result, not found, error) for every source",
+                  "citation": "ISO/IEC/IEEE 29119-3 test data"
+                },
+                {
+                  "id": "4.8",
+                  "title": "PARSER TESTS ON SAVED PAGES",
+                  "condition": "Each parser has tests on every saved page of its source that assert every required field (Example: spider contracts run by scrapy check)",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "4.9",
+                  "title": "STRUCTURED DATA READ BY A PARSER",
+                  "condition": "JSON-LD, microdata and Open Graph data are read with a structured-data parser (Example: extruct), not with CSS selectors",
+                  "citation": "W3C JSON-LD 1.1 · schema.org"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Data and runs",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "RECORDS VALIDATED",
+                  "condition": "Every record is validated against the output schema; invalid records go to quarantine with the reason",
+                  "citation": "JSON Schema 2020-12 · ISO/IEC 25012"
+                },
+                {
+                  "id": "5.2",
+                  "title": "FILL RATE ENFORCED",
+                  "condition": "A run below the minimum fill rate of a required field ends with status failed; a test with a page missing that field expects failed",
+                  "citation": "Spidermon documentation — field coverage · ISO/IEC 25012"
+                },
+                {
+                  "id": "5.3",
+                  "title": "OUTPUT FORMAT VERSIONED",
+                  "condition": "The dataset schema carries a SemVer version; a breaking change raises the major version and is announced to the consumers listed in the source entry",
+                  "citation": "SemVer 2.0.0"
+                },
+                {
+                  "id": "5.4",
+                  "title": "PERSONAL DATA FILTERED",
+                  "condition": "Fields not listed in the source entry are dropped before storage; a test with a saved page holding extra personal data expects them absent",
+                  "citation": "GDPR Art. 5(1)(c)"
+                },
+                {
+                  "id": "5.5",
+                  "title": "RAW PAGES DELETED ON TIME",
+                  "condition": "A deletion job removes raw pages and records older than the retention days of their source; a test with a dated fixture expects the deletion",
+                  "citation": "GDPR Art. 5(1)(e)"
+                },
+                {
+                  "id": "5.6",
+                  "title": "RUN METRICS SENT",
+                  "condition": "Each run sends pages fetched, items saved, items rejected, fill rate per required field, blocked count and finish reason to the metrics system",
+                  "citation": "Google SRE — monitoring distributed systems"
+                },
+                {
+                  "id": "5.7",
+                  "title": "CANARY RUNS FIRST",
+                  "condition": "Each run fetches the canary page first and compares the expected values from the source config; a mismatch stops the run and alerts the owner",
+                  "citation": "Google SRE — canarying releases"
+                },
+                {
+                  "id": "5.8",
+                  "title": "ON/OFF SWITCH WORKS",
+                  "condition": "A source set to enabled false sends 0 requests, shown by a test",
+                  "citation": "Google SRE — handling overload"
+                },
+                {
+                  "id": "5.9",
+                  "title": "SCHEDULED JOB WITH A LOCK",
+                  "condition": "Each scraper runs as a scheduled job with a run timeout and a lock; a test that starts 2 runs of 1 source expects 1 to wait or exit",
+                  "citation": "selected scheduler documentation"
+                },
+                {
+                  "id": "5.10",
+                  "title": "SAME IMAGE LOCAL AND SERVER",
+                  "condition": "Local and server runs use the same container image digest, browser binaries included",
+                  "citation": "Twelve-Factor X"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Level 4 — Safeguards & exit",
+          "title": "Safeguards & exit",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Safeguards — every rule holds",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "EVERY SOURCE TESTED ON EVERY PULL REQUEST",
+                  "condition": "Parser, stop-rule and canary tests of every source run on every pull request and block the merge on failure",
+                  "citation": "DORA 2025"
+                },
+                {
+                  "id": "6.2",
+                  "title": "UNIT TESTS NEVER CALL A LIVE SITE",
+                  "condition": "Unit and parser tests use saved pages only; the test run passes with the network blocked",
+                  "citation": "ISO/IEC/IEEE 29119-3"
+                },
+                {
+                  "id": "6.3",
+                  "title": "FAILED PAGES KEEP DEBUG EVIDENCE",
+                  "condition": "A failed page saves its HTML, a screenshot and a network trace; a test forces a failure and finds the 3 files",
+                  "citation": "selected headless browser docs — tracing"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Scraper Build exit",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "ALL GROUPS TICKED",
+                  "condition": "Groups 1–6 ticked or marked N/A with a reason",
+                  "citation": "IEEE 1028"
+                },
+                {
+                  "id": "7.2",
+                  "title": "EXIT TICKS",
+                  "condition": "Scrapers built; Observability & runtime may start",
+                  "citation": "Stage-Gate"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": []
+    },
+    {
+      "order": 8,
       "label": "Observability & runtime",
-      "subtab": "07_observability-runtime",
+      "subtab": "08_observability-runtime",
       "title": "BE Build — Observability & runtime",
       "lead": "Logs, metrics and traces from every request, and a service that starts, reports health and stops cleanly in its runtime.",
       "levels": [
@@ -2476,9 +2787,9 @@
       ]
     },
     {
-      "order": 8,
+      "order": 9,
       "label": "Testing & performance",
-      "subtab": "08_testing-performance",
+      "subtab": "09_testing-performance",
       "title": "BE Build — Testing & performance",
       "lead": "The test levels and performance checks that prove the back end works, keeps working and meets its budgets.",
       "levels": [
@@ -2797,9 +3108,9 @@
       ]
     },
     {
-      "order": 9,
+      "order": 10,
       "label": "BE Build Gate",
-      "subtab": "09_be-build-gate",
+      "subtab": "10_be-build-gate",
       "title": "BE Build — BE Build Gate",
       "lead": "The lock for this tab: every subtab closed, proof that the guards work, the back-end baseline recorded and signed.",
       "levels": [
@@ -2858,6 +3169,12 @@
                   "id": "1.8",
                   "title": "TESTING & PERFORMANCE EXIT",
                   "condition": "Exit tick dated and signed in the lock record",
+                  "citation": "Stage-Gate"
+                },
+                {
+                  "id": "1.9",
+                  "title": "SCRAPER BUILD EXIT TICKED",
+                  "condition": "Scraper Build exit ticked, or marked n/a with a reason when the design lists 0 sources",
                   "citation": "Stage-Gate"
                 }
               ]

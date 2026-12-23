@@ -1,0 +1,512 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "scraping-sources.schema.json",
+ "title": "Web scraping sources",
+ "description": "One file for every scraped source. Links and selectors live here, never in code. Secrets and deploy settings never live here.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "defaults",
+  "sources"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "Path of this schema"
+  },
+  "defaults": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fetch"
+   ],
+   "properties": {
+    "fetch": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "requestsInParallel",
+      "delaySeconds",
+      "connectTimeoutSeconds",
+      "readTimeoutSeconds",
+      "retries",
+      "maxPages",
+      "maxRunMinutes",
+      "userAgent"
+     ],
+     "properties": {
+      "requestsInParallel": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "Requests in parallel per domain"
+      },
+      "delaySeconds": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Delay between requests; never below the robots.txt crawl-delay"
+      },
+      "connectTimeoutSeconds": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "readTimeoutSeconds": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "retries": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3
+      },
+      "maxPages": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "maxRunMinutes": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "userAgent": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "description": "Bot name, version and contact URL"
+      }
+     }
+    }
+   }
+  },
+  "sources": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "site",
+     "owner",
+     "enabled",
+     "requirementIds",
+     "purpose",
+     "officialSourceChecked",
+     "startUrls",
+     "allowedDomains",
+     "probe",
+     "schedule",
+     "paging",
+     "fields",
+     "canary",
+     "legal",
+     "retention",
+     "consumers"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 60
+     },
+     "site": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "maxLength": 2000
+     },
+     "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "requirementIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      }
+     },
+     "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "officialSourceChecked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "date",
+       "result"
+      ],
+      "properties": {
+       "date": {
+        "type": "string",
+        "format": "date"
+       },
+       "result": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      }
+     },
+     "startUrls": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "format": "uri",
+       "pattern": "^https?://",
+       "maxLength": 2000
+      }
+     },
+     "allowedDomains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9.-]+$",
+       "maxLength": 253
+      }
+     },
+     "probe": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "testedUrl",
+        "date",
+        "tried",
+        "chosen"
+       ],
+       "properties": {
+        "testedUrl": {
+         "type": "string",
+         "format": "uri",
+         "pattern": "^https?://",
+         "maxLength": 2000
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "tried": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "step",
+           "fieldsFound",
+           "evidence"
+          ],
+          "properties": {
+           "step": {
+            "enum": [
+             "official-api-or-feed",
+             "sitemap-or-rss",
+             "structured-data",
+             "json-request",
+             "plain-http",
+             "headless-browser",
+             "adaptive"
+            ]
+           },
+           "fieldsFound": {
+            "type": "boolean"
+           },
+           "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+           }
+          }
+         }
+        },
+        "chosen": {
+         "enum": [
+          "official-api-or-feed",
+          "sitemap-or-rss",
+          "structured-data",
+          "json-request",
+          "plain-http",
+          "headless-browser",
+          "adaptive"
+         ]
+        },
+        "pageType": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 60,
+         "description": "Set when the step differs per page type"
+        }
+       }
+      }
+     },
+     "fetch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "requestsInParallel": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Requests in parallel per domain"
+       },
+       "delaySeconds": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Delay between requests; never below the robots.txt crawl-delay"
+       },
+       "connectTimeoutSeconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "readTimeoutSeconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "retries": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
+       },
+       "maxPages": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "maxRunMinutes": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "userAgent": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "Bot name, version and contact URL"
+       }
+      },
+      "description": "Only the values that differ from defaults.fetch"
+     },
+     "schedule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Cron expression in UTC"
+     },
+     "paging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "type",
+       "stopRule"
+      ],
+      "properties": {
+       "type": {
+        "enum": [
+         "none",
+         "page-number",
+         "offset",
+         "cursor",
+         "next-link",
+         "scroll",
+         "sitemap"
+        ]
+       },
+       "stopRule": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      }
+     },
+     "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "selectors",
+        "required"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[a-z][a-zA-Z0-9_]*$",
+         "maxLength": 60
+        },
+        "selectors": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 3,
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "description": "Primary first, then fallbacks"
+        },
+        "required": {
+         "type": "boolean"
+        },
+        "minFillPercent": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "personalData": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "canary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "url",
+       "expected"
+      ],
+      "properties": {
+       "url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://",
+        "maxLength": 2000
+       },
+       "expected": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number",
+          "boolean"
+         ]
+        }
+       }
+      }
+     },
+     "legal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "termsReviewedOn",
+       "termsDecision",
+       "robotsReviewedOn",
+       "reservationsChecked",
+       "personalData",
+       "signedBy",
+       "signedOn"
+      ],
+      "properties": {
+       "termsReviewedOn": {
+        "type": "string",
+        "format": "date"
+       },
+       "termsDecision": {
+        "enum": [
+         "allowed",
+         "permission-recorded"
+        ]
+       },
+       "robotsReviewedOn": {
+        "type": "string",
+        "format": "date"
+       },
+       "reservationsChecked": {
+        "type": "boolean"
+       },
+       "personalData": {
+        "type": "boolean"
+       },
+       "lawfulBasis": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       },
+       "assessmentRecord": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "Path of the legitimate-interest assessment"
+       },
+       "databaseRightDecision": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "signedBy": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Name and role"
+       },
+       "signedOn": {
+        "type": "string",
+        "format": "date"
+       }
+      },
+      "if": {
+       "properties": {
+        "personalData": {
+         "const": true
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "lawfulBasis",
+        "assessmentRecord"
+       ]
+      }
+     },
+     "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rawPagesDays",
+       "recordsDays"
+      ],
+      "properties": {
+       "rawPagesDays": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "recordsDays": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "outputSchemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+     },
+     "consumers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      }
+     }
+    }
+   }
+  }
+ }
+}
