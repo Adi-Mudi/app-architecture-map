@@ -37,7 +37,7 @@ def main():
             if d is not None: V.check_schema(d)
         except jsonschema.SchemaError as e: findings.append(f"{os.path.relpath(s, ROOT)}: {e.message[:200]}")
     pairs = [(os.path.join(KIT, *p) + ".json", os.path.join(KIT, *p) + ".schema.json")
-             for p in (("work-order",), ("structure", "structure"), ("drawdb", "engine-types"), ("implementation-flow-checklist",))]
+             for p in (("sequence", "work-order"), ("structure", "structure"), ("drawdb", "engine-types"), ("sequence", "implementation-flow-checklist"))]
     lists = sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))
     pairs += [(f, os.path.join(os.path.dirname(f), "checklist.schema.json")) for f in lists]
     tpl = sorted(glob.glob(os.path.join(KIT, "templates", "*.template.json")))

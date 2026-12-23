@@ -3,15 +3,15 @@
 You edit only the page files (Workshop/<phase>/<tab>/<page>.json). This tool reads them and writes the copy-ready kit:
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> Workshop/00_other-repo-tools/tools/structure/structure.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py drawdb         -> Workshop/00_other-repo-tools/tools/drawdb/ (level schemas, engine types, examples; runs the self-test)
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py overview       -> Workshop/00_other-repo-tools/tools/checklists/overview/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/00_other-repo-tools/tools/checklists/requirements/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_other-repo-tools/tools/checklists/design/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_other-repo-tools/tools/checklists/implementation/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_other-repo-tools/tools/checklists/testing/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py review         -> Workshop/00_other-repo-tools/tools/checklists/review/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_other-repo-tools/tools/checklists/agents/NN_<tab>.json
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> Workshop/00_other-repo-tools/tools/work-order.json (where to start: every work-order card)
-  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> Workshop/00_other-repo-tools/tools/implementation-flow-checklist.json (from the Implementation stage flowchart)
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py overview       -> Workshop/00_other-repo-tools/tools/checklists/01_overview/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> Workshop/00_other-repo-tools/tools/checklists/04_requirements/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design         -> Workshop/00_other-repo-tools/tools/checklists/05_design/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> Workshop/00_other-repo-tools/tools/checklists/06_implementation/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> Workshop/00_other-repo-tools/tools/checklists/07_testing/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py review         -> Workshop/00_other-repo-tools/tools/checklists/08_review/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_other-repo-tools/tools/checklists/03_agents/NN_<tab>.json
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> Workshop/00_other-repo-tools/tools/sequence/work-order.json (where to start: every work-order card)
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> Workshop/00_other-repo-tools/tools/sequence/implementation-flow-checklist.json (from the Implementation stage flowchart)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if a page and the kit disagree (checkpoint count or folder tree).
 """

@@ -19,7 +19,7 @@ The agent acts as a teacher: lesson mode with checkpoints, one topic at a time.
 8. **Shell state on refresh.** `index.html` saves primary/secondary/section to localStorage + URL hash `#primary/secondary/section`; refresh restores the same view.
 9. **One style source (user rule 2026-12-06).** All page styles — tokens, cards, level boxes, group panels, checkpoint rows, borders, colours — live in root `workshop.css`. Pages link it (`<link rel="stylesheet" href="…/workshop.css">`) and keep no `<style>` in `<head>`; a section may keep a small inline `<style>` only for its own diagram animation. A style change = one edit in `workshop.css`.
 10. **Flowcharts: own file, top of the page (user rule 2026-12-20).** Every flowchart is one file in `Workshop/00_flowcharts/`, mirroring the page path (`<page>.html`, or `<page>_1.html`, `<page>_2.html` when a page has several). The page shows it in a `flow-card` frame between `<!-- flowcharts:start -->` and `<!-- flowcharts:end -->`, right under the title and lead, before the work-order card. A chart edit touches only its own file; no flowchart is drawn inside a page. `flowcharts.js` (root) sets the frame height; checker rule FLOWCHART enforces all of this. A chart with a viewBox of 980 or wider uses `flow-card flow-wide` + `body.flow-wide` (card up to 1240px, so text stays readable). A checkpoint count written in a chart carries `data-count="<page or folder>"`; the checker compares it with the page.
-11. **The kit stands alone (user rule 2026-12-20).** Only `tools/` is copied into other projects, so its checklists hold complete checkpoints (ID, title, pass condition, standard) and never a link or a path of this repository. Only `work-order.json` names files, all inside `tools/`. `Workshop/00_workshop-tools/kit_ref.py` does this for every converter; checker rule KIT-PATH enforces it.
+11. **The kit stands alone (user rule 2026-12-20).** Only `tools/` is copied into other projects, so its checklists hold complete checkpoints (ID, title, pass condition, standard) and never a link or a path of this repository. Only `sequence/work-order.json` names files, all inside `tools/`. `Workshop/00_workshop-tools/kit_ref.py` does this for every converter; checker rule KIT-PATH enforces it.
 12. **Pages are JSON, one `index.html` draws them (user rule 2026-12-23).** Every page is one JSON file at its own place in the tab folders: `Workshop/<NN_phase>/<NN_tab>/<NN_page>.json` (schema `Workshop/00_workshop-tools/pages/page.schema.json`). It holds the page title, the checkpoints as data (levels → groups → checkpoints: id · title · condition · citation; or `layout: flat` + `items` on the 3 flat tabs) and, around them, the page's reference parts (lead, work-order card, flowchart frame, tables) as HTML lines in `before` / `after`; a page without numbered checkpoints holds `body` only. There are no HTML pages: the only HTML files are root `index.html` (menu + page frame; it reads `menu.json` and the page file and draws it with root `render.js`) and the flowchart files of rule 10. Open the map through a web server (`python3 -m http.server`, then `http://localhost:8000/`), because a browser does not let a page opened from disk read JSON files. Edit a checkpoint in its page file; numbered checkpoints in `before`, `after` or `body` fail the check. The tools read the same drawing (`pages.py` `html_of`), so `tools/` is built from the page files; `pages.py check` (in the pipeline) fails on a schema error, a page file missing from `menu.json` or a `menu.json` page with no file, and on any page that `render.js` draws differently from the tools. Reference parts stay as HTML lines inside the page files (user-approved 2026-12-23): the kit needs only the checkpoints, which are data. History: checkpoints moved into JSON one tab at a time (v2.5.581–680, 98 tabs, 328 pages, 17,302 checkpoints, each compared by Kimi Code), then whole pages became JSON and the 334 HTML pages were removed (v2.5.682).
 
 ## Git workflow (mandatory — do not improvise)
@@ -50,7 +50,7 @@ render.js                          ← draws one page JSON (the tools draw it th
 version.js                         ← single version source (rule 2)
 flowcharts.js                      ← shows each flowchart file at its full height (rule 10)
 Workshop/
-├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<phase>/ + drawdb/ + templates/ (6 templates to copy and fill) + master-files/ (22 hand-kept schemas: sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats) + work-order.json + implementation-flow-checklist.json, v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart)
+├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<NN_phase>/ (numbered in map order since v2.5.687) + drawdb/ + sequence/ (work-order.json + implementation-flow-checklist.json, the order to follow, v2.5.687) + templates/ (6 templates to copy and fill) + master-files/ (22 hand-kept schemas: sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats) · implementation flow checklist (in sequence/ since v2.5.687; v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart))
 ├── 00_flowcharts/              (one file per flowchart, same path as its page; shown at the top of that page, rule 10)
 ├── 00_workshop-tools/          (used ONLY in this repository)
 │   ├── work-order-cards/          (writes the "Where to start" work-order card on every start page; v2.5.461)
@@ -80,7 +80,7 @@ Workshop/03_agents/   (one folder per secondary tab · one file per subtab; 9 ta
 ├── 05_prompting-context/ 01_prompting-context · 06_reviewing-ai-output/ 01_reviewing-ai-output
 ├── 07_mistakes-guards/ 01_mistake-register · 02_guards-configuration · 03_guard-tests · 04_guards-gate · 08_agents-per-phase/ 01_agents-per-phase
 ├── 09_agents-lock/ 01_ai-build-gate · 02_agents-lock
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (519 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<NN_phase>/: checklist.schema.json + 01_overview.json … 09_agents-lock.json (519 checkpoints, built from the HTML)
 
 Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_design-overview
@@ -95,7 +95,7 @@ Workshop/05_design/   (one folder per secondary tab · one file per subtab)
 ├── 10_deployment/          01_overview · 02_environments-and-config-baseline · 03_build-pipeline-and-artifact-integrity · 04_change-control-and-release-governance · 05_deployment-strategy-and-rollout · 06_rollback-recovery-and-verification · 07_deployment-lock
 ├── 11_observability/       01_overview · 02_inputs · 03_standards-and-pipeline · 04_logs-and-events · 05_metrics-and-traces · 06_client-and-ux · 07_slos-and-alerting · 08_response-readiness · 09_platform-and-cost · 10_observability-lock
 ├── 12_design-gate/         01_design-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 6,056 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<NN_phase>/: checklist.schema.json + 01_overview.json … 12_design-gate.json (one per tab, 6,056 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/04_requirements/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/            01_requirements-overview
@@ -107,7 +107,7 @@ Workshop/04_requirements/   (one folder per secondary tab · one file per subtab
 ├── 07_test-plan/           01_test-plan
 ├── 08_feature-spec/        01_overview · 02_functional · 03_requirement-rules · 04_impact-and-launch · 05_review-and-approval
 ├── 09_handoff-checklist/   01_handoff-checklist
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,530 checkpoints, built from the HTML; project copies add status · evidence · reason)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<NN_phase>/: checklist.schema.json + 01_overview.json … 09_handoff-checklist.json (one per tab, 1,530 checkpoints, built from the HTML; project copies add status · evidence · reason)
 
 Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
@@ -123,7 +123,7 @@ Workshop/07_testing/   (one folder per secondary tab · one file per subtab; FRO
 ├── 11_acceptance/               01_uat · 02_beta-play-web · 03_operational-acceptance · 04_compliance-acceptance · 05_acceptance-gate
 ├── 12_defects-reporting/        01_defect-lifecycle · 02_logs-for-diagnosis · 03_status-metrics · 04_completion-report-evidence · 05_defects-reporting-gate
 └── 13_testing-gate/             01_testing-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_testing-gate.json (one per tab, 3,303 checkpoints, built from the HTML; v2.5.457)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<NN_phase>/: checklist.schema.json + 01_overview.json … 13_testing-gate.json (one per tab, 3,303 checkpoints, built from the HTML; v2.5.457)
 
 Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZEN 7 tabs / 15 subtabs, user-approved 2026-12-20)
 ├── 01_overview/             01_phase-map-boundary · 02_entry-inputs · 03_roles-types-standards
@@ -133,7 +133,7 @@ Workshop/08_review/   (one folder per secondary tab · one file per subtab; FROZ
 ├── 05_merge-approval/       01_approval-evidence · 02_bypasses-emergency
 ├── 06_configuration-audit/  01_functional-audit · 02_physical-audit
 └── 07_review-gate/          01_review-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/review/: one file per tab, 479 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/08_review/: one file per tab, 479 checkpoints, built from the HTML)
 
 Workshop/09_release/   (one folder per secondary tab · one file per subtab; FROZEN 11 tabs / 22 subtabs, user-approved 2026-12-20)
 ├── 01_overview/              01_phase-map-boundary · 02_entry-inputs · 03_roles-records-standards
@@ -147,7 +147,7 @@ Workshop/09_release/   (one folder per secondary tab · one file per subtab; FRO
 ├── 09_store-release/         01_google-play-release · 02_app-updates-support
 ├── 10_rollout-watch/         01_staged-rollout · 02_watch-window · 03_hotfix-emergency
 └── 11_release-gate/          01_release-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/release/: one file per tab, 488 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/09_release/: one file per tab, 488 checkpoints, built from the HTML)
 
 Workshop/10_maintenance/   (one folder per secondary tab · one file per subtab; FROZEN 11 tabs / 20 subtabs, user-approved 2026-12-20)
 ├── 01_overview/               01_phase-map-boundary · 02_entry-records · 03_roles-cadence-standards
@@ -161,7 +161,7 @@ Workshop/10_maintenance/   (one folder per secondary tab · one file per subtab;
 ├── 09_service-review/         01_slo-reliability · 02_cost-use-health
 ├── 10_retirement/             01_retirement-plan · 02_decommission
 └── 11_maintenance-gate/       01_maintenance-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/maintenance/: one file per tab, 472 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/10_maintenance/: one file per tab, 472 checkpoints, built from the HTML)
 
 Workshop/06_implementation/   (one folder per secondary tab · one file per subtab)
 ├── 01_overview/           01_phase-map · 02_entry-inputs · 03_roles-standards · 04_outputs-done · 05_overview-gate
@@ -177,10 +177,10 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
 ├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
-(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,875 checkpoints, built from the HTML)
+(JSON twin in Workshop/00_other-repo-tools/tools/checklists/<NN_phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,875 checkpoints, built from the HTML)
 ```
 
-- `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | stage | all` (workorder → `Workshop/00_other-repo-tools/tools/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
+- `Workshop/00_workshop-tools/html-to-json-converter/` — the one HTML → JSON tool: `html_to_json.py folders | drawdb | overview | agents | requirements | design | implementation | testing | review | release | maintenance | workorder | stage | all` (workorder → `Workshop/00_other-repo-tools/tools/sequence/work-order.json`, where to start) (folders.py; checklist.py for every checklist phase + checklist.schema.template.json); stops if HTML and JSON disagree
 - `Workshop/00_workshop-tools/pages/pages.py` — `check` (schema, `menu.json` = page files, `render.js` draws every page the same as the tools; exit 1 otherwise), `render <page>` (prints the drawn page); `html_of()` and `save_html()` are what every tool uses to read and write a page
 - `Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py` — report-only checker for the checkpoint rules (ID format + sequence, unnumbered items, UPPER-CASE titles, fact-not-command titles, citation, vague words, stack-neutral names, groups, page shape, shell match, HTML = JSON); report → `.IDE_Plans/workshop-check/YYYY-MM-DD-report.json`; exit 1 on any error. Run before every commit; target 0 errors
 - `.IDE_Plans/` — drafts, plans, reports (born-JSON per global rules)
@@ -417,6 +417,6 @@ Update this block whenever a phase/tab completes. Format per row: `tab — statu
 | Checkpoints in JSON — Contract (user rule 2026-12-22) | ✅ v2.5.581 | Design › Contract converted: 11 pages, 1,030 checkpoints in Workshop/00_checkpoints/05_design/04_contract/, schema + checkpoint_pages.py (extract · build · check), CI job rebuilds and compares; page text and tools/ JSON unchanged; 0 removed or renumbered | v2.5.581 |
 | Checkpoints in JSON — every tab (user rule 2026-12-22) | ✅ v2.5.681 | 98 tabs, 328 pages, 17,302 checkpoints moved one tab at a time (v2.5.581–680, PRs #116–#214), each compared by script by Kimi Code with a planted change found every time; checkpoint_pages.py reads level-box and flat pages, keeps separator and where label; CI rebuilds and checks; page text and tools/ JSON unchanged apart from 1 typo fix (&amp;amp;) and 7 missing full stops; 0 removed or renumbered | v2.5.681 |
 | Pages are JSON, one index.html (user rule 2026-12-23) | ✅ v2.5.682 | 334 HTML pages replaced by 334 JSON page files at the same paths; Workshop/00_checkpoints/ removed; layout.html → index.html + menu.json + render.js; old draft nav_tree_draft.html removed; tools read the pages through pages.py, tools/ unchanged apart from the card order of work-order.json (now tab order); checker 0 errors, validator 0 findings; 0 removed or renumbered | v2.5.682 |
-| Common errors → safeguards, every phase (user-approved 2026-12-23) | 🔄 in progress | the "Common … errors" groups (1,498 checkpoints) are rewritten as positive rules that pass when true, each naming the check that enforces it (lint rule, test, scan or review), like Contract v2.5.571; groups renamed N · Safeguards — every rule holds, level titles Safeguards & exit; one phase per pull request in tab order, audited by OpenCode and AGY; same IDs, 0 removed or renumbered. Done: Overview (12, v2.5.683, audit fixes v2.5.684) · Folders (45, v2.5.684, audit fixes v2.5.685) · Agents (55, v2.5.686). Next after this: mistake register as GitHub issues (open question), GitHub Pages (optional) | v2.5.683 |
+| Common errors → safeguards, every phase (user-approved 2026-12-23) | 🔄 in progress | the "Common … errors" groups (1,498 checkpoints) are rewritten as positive rules that pass when true, each naming the check that enforces it (lint rule, test, scan or review), like Contract v2.5.571; groups renamed N · Safeguards — every rule holds, level titles Safeguards & exit; one phase per pull request in tab order, audited by OpenCode and AGY; same IDs, 0 removed or renumbered. Done: Overview (12, v2.5.683, audit fixes v2.5.684) · Folders (45, v2.5.684, audit fixes v2.5.685) · Agents (55, v2.5.686, audit fixes v2.5.687). Next after this: mistake register as GitHub issues (open question), GitHub Pages (optional) | v2.5.683 |
 | Implementation stage flowchart + checklist (v2.5.503, user request) | ✅ built | one chart on Implementation › Overview › Phase map: 19 steps (6 once · 12 per feature · 1 per release), implement → checkpoint → next, plus 8 checks on every pull request; the chart file is the source, `html_to_json.py stage` writes `tools/implementation-flow-checklist.json` (111 complete checkpoints with their own step.item IDs, no links since v2.5.504; text read from the existing checkpoints); Overview subtab renamed Implementation: Feature Loop; work-order card corrected: Agent Tasks before Contract Build, Per-feature Checklist after Contract Verification | v2.5.503 |
 | Generic cleanup                                                  | ✅ done                                          | bond-app details removed, scraper genericized                                                            | v2.5.47     |
