@@ -1,0 +1,814 @@
+{
+ "page": "05_design/04_contract/07_stage-4-async-and-events.json",
+ "title": "App Architecture Map — Design · Contract · Stage 4 · Async &amp; Events",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"contract-t4\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Step 4 · Stage 4 — Async &amp; Events Contract (cron, queue, webhook, events)</h1>",
+  "  <p class=\"lead\">For work that does not need an answer right now: cron jobs, message queues, event streams, inbound and outbound webhooks. If Stage 0 recorded Stage 4 = No, this tab is N/A. 4 levels: Pass 1 — Event catalog: channels, message types and owners → Pass 2 — Detail decisions, channel limits &amp; message schema → Pass 2 — Reliability, security &amp; tests → safeguards &amp; freeze. Pass 1 ends in a signed lock (3.2); pass 2 starts only after it. The contract is one AsyncAPI 3.0 document. What to decide and what to check only — no how-to.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/04_contract/07_stage-4-async-and-events.html\" title=\"Flowchart: Stage 4 — Async &amp; Events Contract (cron, queue, webhook, events)\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/04_contract/07_stage-4-async-and-events.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct4-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Event catalog: channels, message types and owners</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outline decisions · Event catalog · Pass 1 lock</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct4-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Detail decisions, channel limits &amp; message schema</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Detail decisions · Channels · Message schema</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct4-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Reliability, security &amp; tests</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Reliability &amp; error handling · Security &amp; privacy · Test plan &amp; observability</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ct4-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Safeguards &amp; freeze</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Safeguards — every rule holds · Freeze gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ct4-lvl1",
+   "title": "Level 1 — Pass 1 — Event catalog: channels, message types and owners",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "List every channel and message type with its owner first. Lock the catalog before writing message schemas.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Outline decisions — chosen before the outline is drawn",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "STAGE 4 GATE",
+        "condition": "First line, always. Stage 0 output includes Stage 4? Yes → continue. No → mark this tab N/A and stop — do not design Stage 4",
+        "citation": "ISO/IEC/IEEE 12207"
+       },
+       {
+        "id": "1.2",
+        "title": "CHANNEL TYPE",
+        "condition": "Tick each that applies: cron / message queue / inbound webhook / outbound webhook (we send) / event stream (pub-sub). At least one must be ticked to continue",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "1.3",
+        "title": "CONTRACT FORMAT",
+        "condition": "One AsyncAPI 3.0 document describes every channel, operation (send / receive) and message — the async twin of the OpenAPI file",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "1.4",
+        "title": "EVENT STYLE",
+        "condition": "Per message type: thin notification (consumer fetches current state) or event-carried state transfer (full data) — chosen and recorded",
+        "citation": "Fowler What do you mean by Event-Driven"
+       },
+       {
+        "id": "1.5",
+        "title": "BROKER AND SCHEDULER",
+        "condition": "Platform named: queue/broker (e.g. Redis + Celery, RabbitMQ, Kafka, NATS, SQS) and scheduler (e.g. Kubernetes CronJob, APScheduler) — one each",
+        "citation": "ISO/IEC/IEEE 42010"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Event catalog — every channel, its owner and its consumers",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "STAGE 0 LINK",
+        "condition": "Stage 0 output line includes Stage 4 — attached or quoted in the document header",
+        "citation": "IEEE 828"
+       },
+       {
+        "id": "2.2",
+        "title": "CHANNEL LIST",
+        "condition": "Every channel from decision 1.2 listed: name, direction, owner service, trigger",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "2.3",
+        "title": "CRON ENTRIES",
+        "condition": "Cron entries have schedule, timezone and what runs on fire; plus overlap policy, start deadline and max run time",
+        "citation": "Kubernetes CronJob docs"
+       },
+       {
+        "id": "2.4",
+        "title": "QUEUE ENTRIES",
+        "condition": "Queue entries have topic/queue name, producer, consumer(s) and partition key if any",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "2.5",
+        "title": "INBOUND WEBHOOK ENTRIES",
+        "condition": "Webhook entries have endpoint path, provider, signature rule and replay window",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "2.6",
+        "title": "OUTBOUND WEBHOOK ENTRIES",
+        "condition": "Webhooks we send: event types, subscriber registration, a cryptographically random signing secret of 24–64 bytes per subscriber, retry schedule, auto-disable after a written number of failures in a row, with a message to the subscriber, Standard Webhooks headers",
+        "citation": "Standard Webhooks spec, signature scheme"
+       },
+       {
+        "id": "2.7",
+        "title": "CHANNEL AND TYPE NAMING",
+        "condition": "One naming rule: domain.entity.event in past tense (order.placed); type values reverse-DNS; version suffix only on breaking change",
+        "citation": "CloudEvents 1.0 · Google AIP-122"
+       },
+       {
+        "id": "2.8",
+        "title": "SINGLE OWNER PER MESSAGE TYPE",
+        "condition": "Exactly one producer service owns and publishes each message type",
+        "citation": "microservices.io Domain Event"
+       },
+       {
+        "id": "2.9",
+        "title": "CONSUMER REGISTRY",
+        "condition": "Every consumer of every channel listed with owning team and contact — used for change notices",
+        "citation": "Consumer-driven contracts (Fowler)"
+       },
+       {
+        "id": "2.10",
+        "title": "WEBHOOK ADDRESS PROVEN BEFORE USE",
+        "condition": "A new subscriber address must answer a test request with the expected value before it gets real events; an address inside our own network is refused; N/A when the app has none",
+        "citation": "CloudEvents HTTP Web Hooks §4 · OWASP API7:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Pass 1 lock — event catalog reviewed and locked",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Producer and consumer owners walk the pass 1 records (channel type, event style and the channel, cron, queue and webhook list); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "3.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in contracts/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "3.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+       },
+       {
+        "id": "3.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ct4-lvl2",
+   "title": "Level 2 — Pass 2 — Detail decisions, channel limits & message schema",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Run only after the pass 1 lock is signed and 1.1 = Yes. What to check only — no how-to.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Detail decisions — chosen after the outline is locked",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "MESSAGE FORMAT",
+        "condition": "Pick ONE: JSON Schema (default, fastest start) / Avro (binary, Example: Kafka ecosystems) / Protobuf (gRPC-heavy stacks)",
+        "citation": "JSON Schema 2020-12 · Avro · Protobuf"
+       },
+       {
+        "id": "4.2",
+        "title": "SCHEMA REGISTRY",
+        "condition": "ON (default) or OFF. If OFF: reason recorded and a written schema file location substitutes for the registry",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "4.3",
+        "title": "COMPATIBILITY MODE",
+        "condition": "BACKWARD (default — new consumers read old messages) / other mode named with reason. BACKWARD_TRANSITIVE when consumers replay history; under BACKWARD consumers upgrade first",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "4.4",
+        "title": "ENVELOPE FIELDS",
+        "condition": "CloudEvents attributes required on every message: id, source, type, specversion, time, dataschema (schema version) plus traceparent — replaces the custom eventId / correlationId / timestamp / schemaVersion set (Yes = default)",
+        "citation": "CloudEvents 1.0 · W3C Trace Context"
+       },
+       {
+        "id": "4.5",
+        "title": "DELIVERY ASSUMPTION",
+        "condition": "At-least-once assumed; consumer must be idempotent on eventId (Yes = default)",
+        "citation": "microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "4.6",
+        "title": "PUBLISH GUARANTEE",
+        "condition": "Database change and message publish never done as two separate writes: transactional outbox (default) or change-data-capture",
+        "citation": "microservices.io Transactional Outbox"
+       },
+       {
+        "id": "4.7",
+        "title": "FAILURE PATH",
+        "condition": "Retry with exponential backoff → dead-letter queue → alert (default). Drop-on-error is rejected. Permanent errors (bad schema, business rejection) skip retries and go straight to the DLQ",
+        "citation": "AWS Builders' Library · Enterprise Integration Patterns"
+       },
+       {
+        "id": "4.8",
+        "title": "ORDERING",
+        "condition": "Not assumed unless the publisher documents a sequence/version rule (default: no order assumed). Where order matters: partition key = aggregate ID, order per key only",
+        "citation": "Kafka docs · AsyncAPI 3.0"
+       },
+       {
+        "id": "4.9",
+        "title": "CRON POLICY",
+        "condition": "Every schedule in UTC (or explicit time zone); overlap forbidden by default; missed-run policy (skip or catch up) and start deadline stated; jobs safe to re-run",
+        "citation": "Kubernetes CronJob docs"
+       },
+       {
+        "id": "4.10",
+        "title": "RETENTION AND REPLAY",
+        "condition": "Retention per topic/queue/DLQ decided and never longer than the period of its data class in the retention list; who may replay, from where (offset, DLQ, outbox) and how far back",
+        "citation": "Kafka docs · GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "4.11",
+        "title": "SECURITY MODEL",
+        "condition": "Broker clients authenticated (mTLS or SASL), per-channel least-privilege ACLs; webhooks signed with HMAC per Standard Webhooks (webhook-id, webhook-timestamp, webhook-signature)",
+        "citation": "NIST SP 800-204 · Standard Webhooks spec"
+       },
+       {
+        "id": "4.12",
+        "title": "OBSERVABILITY",
+        "condition": "traceparent carried in message headers; producer and consumer spans linked; lag, oldest-message age and DLQ depth alerted",
+        "citation": "OpenTelemetry messaging semconv · W3C Trace Context"
+       },
+       {
+        "id": "4.13",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Async: ___, format: ___, registry: ___, failure path: ___” plus outbox: ___, broker: ___",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Channels — document and limits",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "ASYNCAPI DOCUMENT COMPLETE",
+        "condition": "Servers, channels, operations (send / receive), messages and protocol bindings described; every channel in code is in the document, and every channel and operation in the document is implemented",
+        "citation": "AsyncAPI 3.0, file structure"
+       },
+       {
+        "id": "5.2",
+        "title": "MESSAGE SIZE LIMIT",
+        "condition": "Max payload size written: event envelopes ≤ 64 KB and webhook payloads ≤ 20 KB; data above the limit sent by reference (claim check), not inline",
+        "citation": "CloudEvents 1.0 size limits · Standard Webhooks spec, payload size · Enterprise Integration Patterns Claim Check"
+       },
+       {
+        "id": "5.3",
+        "title": "JOB TIMEOUT AND HEARTBEAT",
+        "condition": "Every job has a max duration; every cron has a missed-run (dead-man's switch) alert",
+        "citation": "Google SRE · Kubernetes CronJob docs"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Message schema",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "ONE FORMAT FAMILY",
+        "condition": "Message format from decision 4.1 appears on every channel — one format family only",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "6.2",
+        "title": "SCHEMA LOCATION",
+        "condition": "Schema file or registry entry exists for every message type; location named",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "6.3",
+        "title": "ENVELOPE PRESENT",
+        "condition": "Envelope fields from decision 4.4 present in the schema: id, source, type, specversion, time, dataschema, traceparent",
+        "citation": "CloudEvents 1.0"
+       },
+       {
+        "id": "6.4",
+        "title": "FIELD DETAIL",
+        "condition": "Every payload field has type + required flag + description, and every field added after the first schema version is optional and carries an explicit default value (Example: Avro default null on a nullable union) — no TBD",
+        "citation": "JSON Schema 2020-12 · Confluent Schema Registry, backward compatibility"
+       },
+       {
+        "id": "6.5",
+        "title": "COMPATIBILITY ENFORCED",
+        "condition": "Compatibility mode from decision 4.3 recorded; registry rejects incompatible changes in CI (or manual rule if registry OFF)",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "6.6",
+        "title": "EXAMPLES VALIDATE",
+        "condition": "Example message payload exists per message type and passes schema validation",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "6.7",
+        "title": "ONE PUBLISHED DOCUMENT",
+        "condition": "One published document for the whole app, bundled from the root document and 1 fragment file per feature with messages; the fragment is added just before the feature builds; message types typed by hand in the published document = 0",
+        "citation": "IEEE 828 · AsyncAPI 3.0"
+       },
+       {
+        "id": "6.8",
+        "title": "TIME AND MONEY FORMATS",
+        "condition": "Times RFC 3339 UTC; money as integer minor units + ISO 4217 code — same rules as Stage 1",
+        "citation": "RFC 3339 · ISO 4217"
+       },
+       {
+        "id": "6.9",
+        "title": "NO SECRETS, MINIMUM PII",
+        "condition": "No tokens, passwords or card data in messages; personal data limited to fields the consumer reads, or sent by reference, so erasure is possible",
+        "citation": "GDPR Art. 5(1)(c) · OWASP ASVS 5.0"
+       },
+       {
+        "id": "6.10",
+        "title": "TOLERANT READER",
+        "condition": "Consumers ignore unknown fields and handle unknown enum values with a safe default",
+        "citation": "Fowler Tolerant Reader · Google AIP-126"
+       },
+       {
+        "id": "6.11",
+        "title": "BREAKING CHANGE = NEW TYPE",
+        "condition": "An incompatible change publishes a new type or topic version alongside the old one until every registered consumer moves",
+        "citation": "Confluent Schema Registry docs · Fowler Parallel Change"
+       },
+       {
+        "id": "6.12",
+        "title": "DEPRECATION OF MESSAGE TYPES",
+        "condition": "Deprecated messages flagged in AsyncAPI with sunset date sent to the consumer registry",
+        "citation": "AsyncAPI 3.0 · RFC 8594"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ct4-lvl3",
+   "title": "Level 3 — Pass 2 — Reliability, security & tests",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Error handling is part of the contract: every failure lands somewhere visible.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Reliability & error handling",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "DELIVERY WRITTEN",
+        "condition": "Delivery assumption from decision 4.5 written: at-least-once + idempotent consumer",
+        "citation": "microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "7.2",
+        "title": "DEDUPE RULE",
+        "condition": "Consumer dedupe rule written: unique index or receipts table on eventId; dedupe window at least the retry window",
+        "citation": "microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "7.3",
+        "title": "FAILURE PATH WRITTEN",
+        "condition": "Failure path from decision 4.7 written: retry policy, backoff, max attempts, DLQ name, alert target",
+        "citation": "AWS Builders' Library"
+       },
+       {
+        "id": "7.4",
+        "title": "DLQ REPLAY",
+        "condition": "DLQ has an owned replay procedure — named, not implied",
+        "citation": "Enterprise Integration Patterns Dead Letter Channel"
+       },
+       {
+        "id": "7.5",
+        "title": "ORDERING RULE",
+        "condition": "Ordering rule from decision 4.8 written; sequence/version field used only if publisher documents it",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "7.6",
+        "title": "WEBHOOK SIGNATURE",
+        "condition": "Webhook signature verification rule written (raw body, timestamp window) for every inbound webhook",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "7.7",
+        "title": "OUTBOX RELAY",
+        "condition": "Outbox row written in the same transaction as the change; relay publishes and retries; published rows cleaned up",
+        "citation": "microservices.io Transactional Outbox"
+       },
+       {
+        "id": "7.8",
+        "title": "ACK AFTER SUCCESS",
+        "condition": "Message acknowledged / offset committed only after the side effect commits; visibility timeout longer than max processing time",
+        "citation": "AWS SQS docs · selected job queue docs"
+       },
+       {
+        "id": "7.9",
+        "title": "ERROR CLASSES",
+        "condition": "Each consumer error classed: transient (retry) / permanent or poison (DLQ now) / schema-invalid (DLQ + alert producer owner)",
+        "citation": "Enterprise Integration Patterns"
+       },
+       {
+        "id": "7.10",
+        "title": "DLQ MESSAGE CONTENT",
+        "condition": "DLQ keeps the original message plus error reason, attempt count, first and last failure time",
+        "citation": "Enterprise Integration Patterns Dead Letter Channel"
+       },
+       {
+        "id": "7.11",
+        "title": "BACKOFF WITH JITTER",
+        "condition": "Exponential backoff with jitter and a delay cap; retries never in a tight loop",
+        "citation": "AWS Builders' Library Timeouts, retries and backoff"
+       },
+       {
+        "id": "7.12",
+        "title": "BACKPRESSURE",
+        "condition": "Prefetch and concurrency limits per consumer; lag threshold triggers scale-out or alert",
+        "citation": "Google SRE Handling Overload"
+       },
+       {
+        "id": "7.13",
+        "title": "WEBHOOK FAST ACK",
+        "condition": "Inbound webhook: verify, store, return 2xx inside the sender's timeout, then process from the queue",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "7.14",
+        "title": "STALE OR OUT-OF-ORDER EVENTS",
+        "condition": "Consumer drops stale updates by version/sequence, or fetches current state before acting",
+        "citation": "microservices.io · Stripe webhook docs"
+       },
+       {
+        "id": "7.15",
+        "title": "CRON SAFE RE-RUN",
+        "condition": "Cron job idempotent; overlap forbidden; single-runner lock where more than one scheduler exists",
+        "citation": "Kubernetes CronJob docs"
+       },
+       {
+        "id": "7.16",
+        "title": "DLQ OWNERSHIP",
+        "condition": "DLQ depth alert, named owner and max age before triage",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "7.17",
+        "title": "GRACEFUL SHUTDOWN",
+        "condition": "On deploy, in-flight messages finish or are returned to the queue — none lost",
+        "citation": "Twelve-Factor IX Disposability"
+       },
+       {
+        "id": "7.18",
+        "title": "WEBHOOK RESPONSE CODES",
+        "condition": "The inbound webhook endpoint answers 401 with a generic body for a missing or wrong signature, 400 for a malformed payload, a 2xx status only after the request is durably queued (Example: 200) and 405 for a method other than POST; the webhook test sends each case and expects its code",
+        "citation": "OWASP Webhook Security Cheat Sheet, fail securely · Standard Webhooks spec, 2xx = delivered"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Security & privacy",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "BROKER AUTHENTICATION",
+        "condition": "Every producer and consumer authenticates to the broker (mTLS or SASL); no anonymous access",
+        "citation": "NIST SP 800-204"
+       },
+       {
+        "id": "8.2",
+        "title": "PER-CHANNEL ACL",
+        "condition": "Producers write only their own channels; consumers read only the channels they need",
+        "citation": "NIST SP 800-204 · OWASP API5:2023"
+       },
+       {
+        "id": "8.3",
+        "title": "ENCRYPTION",
+        "condition": "TLS to the broker; retained topics and DLQs encrypted at rest",
+        "citation": "ISO/IEC 27001 A.8.24"
+       },
+       {
+        "id": "8.4",
+        "title": "OUTBOUND WEBHOOK SSRF GUARD",
+        "condition": "Subscriber URLs HTTPS only, private and metadata IP ranges blocked, redirects not followed",
+        "citation": "OWASP SSRF Prevention Cheat Sheet · OWASP API7:2023"
+       },
+       {
+        "id": "8.5",
+        "title": "SECRET ROTATION",
+        "condition": "Webhook signing secrets rotated with overlap — old and new signatures both accepted for the written overlap period (Example: 24 h)",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "8.6",
+        "title": "REPLAY WINDOW",
+        "condition": "Inbound timestamp tolerance set (e.g. 5 minutes); older deliveries rejected",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "8.7",
+        "title": "VALIDATED ON CONSUME",
+        "condition": "Consumers validate every message against its schema before use — messages are untrusted input",
+        "citation": "OWASP API10:2023"
+       },
+       {
+        "id": "8.8",
+        "title": "RETENTION VS ERASURE",
+        "condition": "Topic, DLQ and outbox retention compatible with erasure requests; DLQ purged on schedule",
+        "citation": "GDPR Art. 17"
+       },
+       {
+        "id": "8.9",
+        "title": "REPLAY AUDIT",
+        "condition": "Who replayed or purged a DLQ, and when, is logged",
+        "citation": "ISO/IEC 27001 A.8.15"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Test plan & observability",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "COMPATIBILITY CHECK CONFIGURED",
+        "condition": "Schema compatibility check set to run in CI on every schema change",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "9.2",
+        "title": "CROSS-READ TEST PLANNED",
+        "condition": "Planned: v1 message parses with v2 schema, and the reverse",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "9.3",
+        "title": "IDEMPOTENCY TEST PLANNED",
+        "condition": "Planned: duplicate eventId does not repeat the side effect",
+        "citation": "microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "9.4",
+        "title": "FAILURE-PATH TEST PLANNED",
+        "condition": "Planned for staging: forced error lands in DLQ and alert fires",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "9.5",
+        "title": "MESSAGE ACCOUNTING RULE",
+        "condition": "Test rule written: every run accounts for consumed, failed and DLQ counts",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "9.6",
+        "title": "ASYNCAPI LINT",
+        "condition": "AsyncAPI document linted in CI (Spectral AsyncAPI ruleset); failures block merge",
+        "citation": "Spectral · AsyncAPI 3.0"
+       },
+       {
+        "id": "9.7",
+        "title": "MESSAGE CONTRACT TEST PLANNED",
+        "condition": "Message pact or schema-based consumer test planned against the producer",
+        "citation": "Pact docs"
+       },
+       {
+        "id": "9.8",
+        "title": "DUPLICATE AND REORDER TEST PLANNED",
+        "condition": "Planned: events delivered twice and in reverse order give the same final state",
+        "citation": "microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "9.9",
+        "title": "CRON TESTS PLANNED",
+        "condition": "Overlap, missed-run and time-zone / DST cases planned",
+        "citation": "Kubernetes CronJob docs"
+       },
+       {
+        "id": "9.10",
+        "title": "WEBHOOK SIGNATURE TEST PLANNED",
+        "condition": "Planned: bad signature and old timestamp rejected, valid one accepted",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "9.11",
+        "title": "TRACE PROPAGATION TEST PLANNED",
+        "condition": "Planned: producer traceparent appears on the consumer span",
+        "citation": "OpenTelemetry messaging semconv"
+       },
+       {
+        "id": "9.12",
+        "title": "METRICS AND ALERTS DECLARED",
+        "condition": "Lag, oldest-message age, DLQ depth, job success, duration and last-run time declared with alert targets — monitored in Maintenance",
+        "citation": "Google SRE · OpenTelemetry messaging semconv"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ct4-lvl4",
+   "title": "Level 4 — Safeguards & freeze",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm this error is absent from the design.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Safeguards — every rule holds",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "EVERY MESSAGE LEAVES THROUGH AN OUTBOX",
+        "condition": "Every producer writes the data change and the outgoing message in one database transaction; the kill test stops the relay after the commit and finds the message sent after restart",
+        "citation": "microservices.io Transactional Outbox"
+       },
+       {
+        "id": "10.2",
+        "title": "EVERY CONSUMER IS IDEMPOTENT",
+        "condition": "Every consumer acts once per message ID; the duplicate test delivers each message twice and expects 1 effect",
+        "citation": "microservices.io Idempotent Consumer"
+       },
+       {
+        "id": "10.3",
+        "title": "ACKNOWLEDGE COMES AFTER COMMIT",
+        "condition": "Every consumer acknowledges after its work is committed; the crash test stops the consumer between commit and acknowledge and finds the work done once",
+        "citation": "selected job queue docs"
+       },
+       {
+        "id": "10.4",
+        "title": "EVERY MESSAGE HAS A RETRY LIMIT",
+        "condition": "Every message is retried up to its limit and then moved to the dead-letter queue; the poison-message test sends a malformed message and finds it in the dead-letter queue",
+        "citation": "Enterprise Integration Patterns"
+       },
+       {
+        "id": "10.5",
+        "title": "EVERY FAILED MESSAGE REACHES THE DEAD-LETTER QUEUE WITH AN ALERT",
+        "condition": "Every failed message is stored in the dead-letter queue and raises an alert; the failure-path test expects both",
+        "citation": "Enterprise Integration Patterns"
+       },
+       {
+        "id": "10.6",
+        "title": "CONSUMERS RELY ON GUARANTEED ORDER ONLY",
+        "condition": "Every consumer depends only on the order its channel guarantees; the reorder test delivers messages out of order and expects the same final state",
+        "citation": "Kafka docs"
+       },
+       {
+        "id": "10.7",
+        "title": "EACH SCHEDULED JOB RUNS ONE AT A TIME",
+        "condition": "Every scheduled job blocks a second run while one is working (Example: Kubernetes CronJob concurrencyPolicy Forbid); the cron test starts a run during a run and finds it skipped",
+        "citation": "Kubernetes CronJob docs"
+       },
+       {
+        "id": "10.8",
+        "title": "SCHEDULES ARE WRITTEN IN UTC",
+        "condition": "Every schedule is written in UTC; the schedule lint fails the pull request on a schedule with another time zone",
+        "citation": "Kubernetes CronJob docs"
+       },
+       {
+        "id": "10.9",
+        "title": "EVERY SCHEDULED JOB HAS A MISSED-RUN ALERT",
+        "condition": "Every scheduled job has an alert that fires when a run is missed; the metrics and alerts list names it per job, and the alert list check fails on a job without one",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "10.10",
+        "title": "EVENTS CARRY THE PERSONAL FIELDS CONSUMERS USE",
+        "condition": "Every personal field in an event has a consumer that uses it; the field-to-consumer map lists that consumer per field, and fails on a personal field without a consumer",
+        "citation": "GDPR Art. 5(1)(c)"
+       },
+       {
+        "id": "10.11",
+        "title": "BREAKING SCHEMA CHANGES GET A NEW MESSAGE TYPE",
+        "condition": "Every breaking schema change creates a new message type; the schema registry compatibility mode rejects a breaking change on an existing type",
+        "citation": "Confluent Schema Registry docs"
+       },
+       {
+        "id": "10.12",
+        "title": "EVERY INBOUND WEBHOOK IS VERIFIED BEFORE USE",
+        "condition": "Every inbound webhook has its signature and timestamp checked before use; the signature test with a wrong signature expects rejection",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "10.13",
+        "title": "WEBHOOKS ARE ANSWERED BEFORE THE WORK",
+        "condition": "Every webhook handler stores and queues the request, then answers 2xx within 5 s, inside the 15–30 s timeout senders use; the timing test measures the answer time, and fails above 5 s",
+        "citation": "project limit · Standard Webhooks spec, request timeouts"
+       },
+       {
+        "id": "10.14",
+        "title": "EVERY DEAD-LETTER QUEUE HAS AN OWNER, AN ALERT AND A REPLAY PATH",
+        "condition": "Every dead-letter queue has an owner, an alert and a replay path; the failure-path test puts a message in each dead-letter queue and expects the alert at the named owner and the replay to deliver it",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "10.15",
+        "title": "DETAIL STARTS AFTER THE OUTLINE LOCK",
+        "condition": "Every detail item is dated after the pass 1 lock, and every event catalog change after the lock links a change request; the review compares the dates with the lock date, and fails on an earlier date or a change without a request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       },
+       {
+        "id": "10.16",
+        "title": "EVENTS STATE FACTS AND COMMANDS USE COMMAND CHANNELS",
+        "condition": "Every event name states a past fact, and every request to act is a command on its own channel; the catalog review ticks each name, and fails on an event name that orders an action",
+        "citation": "Fowler, What do you mean by event-driven · Enterprise Integration Patterns, Command Message and Event Message"
+       },
+       {
+        "id": "10.17",
+        "title": "EVERY MESSAGE CARRIES THE REQUIRED ENVELOPE FIELDS",
+        "condition": "Every message carries id, source, type, specversion and dataschema, with specversion = 1.0; the AsyncAPI lint fails the pull request on a message missing one of them or carrying another specversion",
+        "citation": "CloudEvents 1.0 required attributes · AsyncAPI 3.0"
+       },
+       {
+        "id": "10.18",
+        "title": "OUTBOUND WEBHOOKS REACH ALLOWED ADDRESSES ONLY",
+        "condition": "Every outbound webhook address is checked against the allow-list and private address ranges before each send, and the HTTP client connects only to the checked address; the test with a private address expects refusal, and so does the test with a host that resolves to a private address after the check",
+        "citation": "OWASP API Security Top 10 2023 API7 · OWASP SSRF Prevention Cheat Sheet, DNS rebinding"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "DECISION GROUPS ALL DECIDED",
+        "condition": "Every item in groups 1 and 4 ticked; 1.1 = Yes or tab marked N/A",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "11.2",
+        "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
+        "condition": "No unchecked item remains in the document checklist, and every safeguard holds",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "11.3",
+        "title": "PRODUCER AND CONSUMER OWNERS SIGNED THE SAME DOCUMENT",
+        "condition": "Both sides approved one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}

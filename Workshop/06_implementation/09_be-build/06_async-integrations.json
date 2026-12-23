@@ -1,0 +1,406 @@
+{
+ "page": "06_implementation/09_be-build/06_async-integrations.json",
+ "title": "App Architecture Map — Implementation · BE Build · Async &amp; integrations",
+ "before": [
+  "",
+  "<section id=\"im-be-build-async-integrations\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>BE Build — Async &amp; integrations</h1>",
+  "  <p class=\"lead\">Background jobs, messages, webhooks and third-party calls built so that they retry safely, never lose work and fail without taking the service down.</p>",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-be-build-async-integrations-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What must exist before async work is built</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-be-build-async-integrations-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Plan &amp; order</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How messaging and delivery tools are chosen</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-be-build-async-integrations-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Jobs and messages</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Work that runs outside the request</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-be-build-async-integrations-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Async errors, then the gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "im-be-build-async-integrations-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "AUTH & SECURITY EXIT TICKED",
+        "condition": "Auth & security subtab closed",
+        "citation": "Stage-Gate"
+       },
+       {
+        "id": "1.2",
+        "title": "ASYNC AND INTEGRATION DESIGNS LOCKED",
+        "condition": "Design › Back End › Async & jobs and Integrations, and Design › Integration are locked",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "im-be-build-async-integrations-lvl2",
+   "title": "Level 2 — Plan & order",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm the plan or record holds this.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Messaging tooling",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "BROKER OR QUEUE SELECTED",
+        "condition": "The broker or queue is chosen in an ADR (≥ 2 options) on ordering, delivery guarantee, dead-letter support, retention and cost; a spike measures throughput at 2× peak",
+        "citation": "MADR 4.0 · NIST SSDF PO.3 · AsyncAPI 3.0"
+       },
+       {
+        "id": "2.2",
+        "title": "JOB SCHEDULER SELECTED",
+        "condition": "The job runner and scheduler are chosen in an ADR with single-run locking for scheduled jobs",
+        "citation": "MADR 4.0 · NIST SSDF PO.3"
+       },
+       {
+        "id": "2.3",
+        "title": "MESSAGE PROVIDERS SELECTED",
+        "condition": "Email, SMS and push providers are chosen in an ADR with DPA, region and cost (Example: push through Firebase Cloud Messaging for Android)",
+        "citation": "MADR 4.0 · NIST SSDF PO.3 · GDPR Art. 28"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "im-be-build-async-integrations-lvl3",
+   "title": "Level 3 — Jobs and messages",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in code, review or tests.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Jobs",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "ENQUEUE AFTER COMMIT",
+        "condition": "Jobs and messages are sent after the database commit, through an outbox when loss is not allowed",
+        "citation": "Transactional outbox"
+       },
+       {
+        "id": "3.2",
+        "title": "IDEMPOTENT HANDLERS",
+        "condition": "Every job and message handler can run twice with the same result; a duplicate-delivery test per handler",
+        "citation": "Enterprise Integration Patterns (idempotent receiver)"
+       },
+       {
+        "id": "3.3",
+        "title": "RETRY WITH BACK-OFF AND LIMIT",
+        "condition": "Retries use exponential back-off with jitter and a maximum count; then the message goes to a dead-letter queue",
+        "citation": "AWS Builders' Library · Google SRE"
+       },
+       {
+        "id": "3.4",
+        "title": "DEAD LETTERS ALERTED",
+        "condition": "A dead-letter queue above 0 messages for 15 minutes raises an alert and has a replay tool",
+        "citation": "Enterprise Integration Patterns · Google SRE"
+       },
+       {
+        "id": "3.5",
+        "title": "JOB TIMEOUTS",
+        "condition": "Each job type has a timeout; a job over it is stopped and retried or dead-lettered",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "3.6",
+        "title": "SCHEDULED JOBS SAFE",
+        "condition": "Scheduled jobs run in UTC, never overlap themselves and record missed runs",
+        "citation": "Google SRE · RFC 3339"
+       },
+       {
+        "id": "3.7",
+        "title": "MESSAGES FOLLOW THE ENVELOPE",
+        "condition": "Messages use the CloudEvents envelope with id, type, source, time and trace context",
+        "citation": "CloudEvents 1.0 · W3C Trace Context"
+       },
+       {
+        "id": "3.8",
+        "title": "ACK AFTER SUCCESS",
+        "condition": "Messages are acknowledged only after the handler finished its work",
+        "citation": "Enterprise Integration Patterns"
+       },
+       {
+        "id": "3.9",
+        "title": "GRACEFUL STOP FOR WORKERS",
+        "condition": "Workers stop taking new work on shutdown and finish or release in-flight work",
+        "citation": "Twelve-Factor IX"
+       },
+       {
+        "id": "3.10",
+        "title": "POISON MESSAGES ISOLATED",
+        "condition": "A message that fails the same way 3 times is moved aside without blocking the queue",
+        "citation": "Enterprise Integration Patterns"
+       },
+       {
+        "id": "3.11",
+        "title": "BACKPRESSURE",
+        "condition": "Consumers limit in-flight work (Example: prefetch count) so a backlog cannot exhaust memory",
+        "citation": "Reactive Manifesto · Google SRE"
+       },
+       {
+        "id": "3.12",
+        "title": "QUEUE LAG ALERTED",
+        "condition": "Queue depth or age over the stated limit raises an alert",
+        "citation": "Google SRE"
+       },
+       {
+        "id": "3.13",
+        "title": "ORDERING PER KEY",
+        "condition": "Messages that must stay in order share a partition or ordering key; consumers handle out-of-order arrivals of other keys",
+        "citation": "Enterprise Integration Patterns · AsyncAPI 3.0"
+       },
+       {
+        "id": "3.14",
+        "title": "EVENT SCHEMAS VERSIONED",
+        "condition": "Event types carry a version; a breaking change is a new type",
+        "citation": "CloudEvents 1.0 · SemVer 2.0.0"
+       },
+       {
+        "id": "3.15",
+        "title": "SAGA COMPENSATION",
+        "condition": "Multi-step work across services has a compensation for each step and a test for a failure at each step",
+        "citation": "Microservices.io saga · Enterprise Integration Patterns"
+       },
+       {
+        "id": "3.16",
+        "title": "OUTBOX RELAY WATCHED",
+        "condition": "Outbox rows older than 1 minute raise an alert",
+        "citation": "Transactional outbox · Google SRE"
+       },
+       {
+        "id": "3.17",
+        "title": "EXPORTS RUN AS JOBS AND EXPIRE",
+        "condition": "An export above a written number of rows runs as a job, reads in parts, holds only rows the caller may see, and its file and link are deleted after a written number of hours; N/A when the app has none",
+        "citation": "OWASP API1:2023 · GDPR Art. 5(1)(e)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Outbound integrations",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ONE CLIENT PER VENDOR",
+        "condition": "Each third-party service is called through 1 wrapper that holds auth, timeouts, retries and error mapping",
+        "citation": "Hexagonal architecture · ISO/IEC 27036"
+       },
+       {
+        "id": "4.2",
+        "title": "TIMEOUTS ON EVERY CALL",
+        "condition": "Every outbound call has connect and read timeouts within the caller's budget",
+        "citation": "Google SRE · AWS Builders' Library"
+       },
+       {
+        "id": "4.3",
+        "title": "CIRCUIT BREAKER AND BULKHEAD",
+        "condition": "Calls to each vendor have a circuit breaker and their own connection pool",
+        "citation": "Azure cloud design patterns · Google SRE"
+       },
+       {
+        "id": "4.4",
+        "title": "FALLBACK STATED",
+        "condition": "Each integration states its fallback when the vendor is down (cached value, queue for later, clear error)",
+        "citation": "Google SRE · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "4.5",
+        "title": "VENDOR RESPONSES VALIDATED",
+        "condition": "Vendor responses are validated against a schema before use",
+        "citation": "OWASP API10:2023"
+       },
+       {
+        "id": "4.6",
+        "title": "EGRESS ALLOW-LIST",
+        "condition": "Outbound traffic is limited to listed vendor hosts",
+        "citation": "OWASP API7:2023 · NIST SP 800-207"
+       },
+       {
+        "id": "4.7",
+        "title": "VENDOR CALLS LOGGED",
+        "condition": "Each vendor call logs vendor, operation, status, duration and the vendor's request ID",
+        "citation": "OpenTelemetry · ISO/IEC 27036"
+       },
+       {
+        "id": "4.8",
+        "title": "RETRY BUDGET",
+        "condition": "Retries across one request are capped (Example: ≤ 10% extra load) so retries cannot multiply an outage",
+        "citation": "Google SRE · AWS Builders' Library"
+       },
+       {
+        "id": "4.9",
+        "title": "VENDOR CREDENTIALS SCOPED AND ROTATED",
+        "condition": "Each vendor key has only the scopes the integration needs and rotates every 90 days",
+        "citation": "OWASP Secrets Management CS · ISO/IEC 27036"
+       },
+       {
+        "id": "4.10",
+        "title": "SANDBOX FOR EVERY VENDOR",
+        "condition": "Every integration has a sandbox or stub used in CI and staging; calls to live vendors from CI = 0",
+        "citation": "ISO/IEC/IEEE 29119 · ISO/IEC 27036"
+       },
+       {
+        "id": "4.11",
+        "title": "RECONCILIATION JOB",
+        "condition": "For money-like or count-like vendor data, a scheduled job compares both sides and reports differences",
+        "citation": "Enterprise Integration Patterns · ISO/IEC 25012"
+       },
+       {
+        "id": "4.12",
+        "title": "EMAIL AUTHENTICATED",
+        "condition": "Sending domains publish SPF, DKIM and DMARC records",
+        "citation": "RFC 7208 · RFC 6376 · RFC 7489"
+       },
+       {
+        "id": "4.13",
+        "title": "PUSH TOKENS MANAGED",
+        "condition": "Device push tokens are refreshed, deleted on sign-out and pruned when the provider reports them invalid",
+        "citation": "Android notification guidance · GDPR Art. 5(1)(d)"
+       },
+       {
+        "id": "4.14",
+        "title": "BOUNCED ADDRESSES NOT USED AGAIN",
+        "condition": "An address with a permanent bounce or a spam complaint goes on 1 blocked list that is checked before every email; N/A when the app has none",
+        "citation": "RFC 3464 · Google email sender guidelines"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Inbound webhooks",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "SIGNATURES VERIFIED ON RAW BODY",
+        "condition": "Webhook signatures are verified on the raw body with a timestamp tolerance (Example: 5 minutes)",
+        "citation": "Standard Webhooks"
+       },
+       {
+        "id": "5.2",
+        "title": "REPLAYS REJECTED",
+        "condition": "Webhook IDs are stored and repeats are ignored",
+        "citation": "Standard Webhooks · Enterprise Integration Patterns"
+       },
+       {
+        "id": "5.3",
+        "title": "ACKNOWLEDGE WITHIN 5 S",
+        "condition": "Webhooks are acknowledged within 5 s and processed asynchronously",
+        "citation": "Standard Webhooks"
+       },
+       {
+        "id": "5.4",
+        "title": "FETCH, DON'T TRUST",
+        "condition": "For state changes, the current state is fetched from the vendor API instead of trusting the payload",
+        "citation": "OWASP API10:2023"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "im-be-build-async-integrations-lvl4",
+   "title": "Level 4 — Common errors & exit",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each common-error line = confirm this error is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common async build errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "MESSAGE BEFORE COMMIT",
+        "condition": "A message sent while the transaction could still roll back",
+        "citation": "Transactional outbox"
+       },
+       {
+        "id": "6.2",
+        "title": "INFINITE RETRY",
+        "condition": "A retry loop with no maximum",
+        "citation": "AWS Builders' Library"
+       },
+       {
+        "id": "6.3",
+        "title": "UNSIGNED WEBHOOK ACCEPTED",
+        "condition": "A webhook processed without signature check",
+        "citation": "Standard Webhooks"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Async & integrations exit",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 1–6 ticked or marked N/A with a reason",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "EXIT TICKS",
+        "condition": "Async work and integrations built; Observability & runtime may start",
+        "citation": "Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: AsyncAPI 3.0 · CloudEvents 1.0 · Enterprise Integration Patterns · transactional outbox · Standard Webhooks · OWASP API10:2023 · OWASP API7:2023 · Google SRE · AWS Builders' Library · Azure cloud design patterns (retry, circuit breaker, bulkhead) · W3C Trace Context · ISO/IEC 27036 · Stage-Gate</p>",
+  "</section>",
+  ""
+ ]
+}

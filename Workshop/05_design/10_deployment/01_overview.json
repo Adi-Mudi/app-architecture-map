@@ -1,0 +1,373 @@
+{
+ "page": "05_design/10_deployment/01_overview.json",
+ "title": "App Architecture Map — Design · Deployment Design · Overview",
+ "before": [
+  "<section id=\"depdesign\" class=\"page visible\" role=\"tabpanel\">",
+  "",
+  "  <h1>Deployment Design</h1>",
+  "  <p class=\"lead\">How builds reach users safely: environments, promotion, strategy, migrations and rollback. Industry rule from release engineering: the artifact that passed tests is the exact artifact that ships — never rebuild for production.</p>",
+  "  <!-- work-order:start -->",
+  "  <div class=\"card card-accent-green work-order\" data-work-order=\"tab\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-green\">Work order</div><h4>Where to start — Deployment Design work order</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Before step 1: Design Overview exit ticked; the previous Design tab locked. A step starts only when its entry is met and is done only when its exit gate is ticked (entry → task → verification → exit).</p><table class=\"layer-table\"><thead><tr><th>Step</th><th>Work</th><th>Cadence</th><th>Starts when</th><th>Done when</th></tr></thead><tbody><tr data-step=\"1\" data-ref=\"Workshop/05_design/10_deployment/01_overview.json\" data-gate=\"4.5\"><td>1 <span class=\"pill pill-green\">Start here</span></td><td>Overview</td><td>Once per project</td><td>Design Overview exit ticked; the previous Design tab locked</td><td>Exit 4.5 ticked</td></tr><tr data-step=\"2\" data-ref=\"Workshop/05_design/10_deployment/02_environments-and-config-baseline.json\" data-gate=\"7.9\"><td>2</td><td>Environments &amp; Config Baseline</td><td>Once per project</td><td>Step 1 exit ticked</td><td>Exit 7.9 ticked</td></tr><tr data-step=\"3\" data-ref=\"Workshop/05_design/10_deployment/03_build-pipeline-and-artifact-integrity.json\" data-gate=\"7.10\"><td>3</td><td>Build Pipeline &amp; Artifact Integrity</td><td>Once per project</td><td>Step 2 exit ticked</td><td>Exit 7.10 ticked</td></tr><tr data-step=\"4\" data-ref=\"Workshop/05_design/10_deployment/04_change-control-and-release-governance.json\" data-gate=\"6.12\"><td>4</td><td>Change Control &amp; Release Governance</td><td>Once per project</td><td>Step 3 exit ticked</td><td>Exit 6.12 ticked</td></tr><tr data-step=\"5\" data-ref=\"Workshop/05_design/10_deployment/05_deployment-strategy-and-rollout.json\" data-gate=\"5.11\"><td>5</td><td>Deployment Strategy &amp; Rollout</td><td>Once per project</td><td>Step 4 exit ticked</td><td>Exit 5.11 ticked</td></tr><tr data-step=\"6\" data-ref=\"Workshop/05_design/10_deployment/06_rollback-recovery-and-verification.json\" data-gate=\"7.8\"><td>6</td><td>Rollback, Recovery &amp; Verification</td><td>Once per project</td><td>Step 5 exit ticked</td><td>Exit 7.8 ticked</td></tr><tr data-step=\"7\" data-ref=\"Workshop/05_design/10_deployment/07_deployment-lock.json\" data-gate=\"6.8\"><td>7</td><td>Deployment Lock</td><td>Once per project</td><td>Step 6 exit ticked</td><td>Exit 6.8 ticked</td></tr></tbody></table><p style=\"font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;\">Basis: ETVX entry · task · verification · exit (Radice, IBM Systems Journal 1985) · ISO/IEC/IEEE 24774:2021 process description (purpose, outcomes, inputs, outputs) · Stage-Gate entry and exit criteria (Cooper) · numbered-step procedure rules (Microsoft Writing Style Guide, Google developer documentation style guide, Diátaxis how-to guides).</p></div>",
+  "  <!-- work-order:end -->",
+  "",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"pill pill-blue\">Output Files</div>",
+  "    <h4>Output Files — what this design stage produces</h4>",
+  "    <ul class=\"check-list\" style=\"margin-top:.75rem;\">",
+  "      <li><div class=\"check-label\"><strong>Format</strong><div class=\"sub\">Documents with diagrams in the recorded tool; pipeline and policy files as YAML.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Count &amp; naming</strong><div class=\"sub\">One file per subtab: environments, build-pipeline, change-control, rollout, recovery, deployment-lock, plus adr/NNNN-*.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Location</strong><div class=\"sub\">design/deployment/ in the repository, tagged with the design baseline.</div></div></li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
+  "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">Subtabs — deployment design at a glance</div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"font-weight:700;\">Overview</span> <span style=\"color:var(--fg-muted);\">L1 Deployment charter &middot; L2 Governance, risk &amp; measures &middot; 1.2&ndash;4.5</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">Environments &amp; Config Baseline</span> <span style=\"color:var(--fg-muted);\">L1 Environments, data &amp; access &middot; L2 Infrastructure &amp; platform &middot; L3 Configuration baseline &middot; Environments 1.2&ndash;Environments 7.9</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Build Pipeline &amp; Artifact Integrity</span> <span style=\"color:var(--fg-muted);\">L1 Source &amp; dependencies &middot; L2 Pipeline &amp; quality gates &middot; L3 Artifact integrity &middot; Build Pipeline 1.2&ndash;Build Pipeline 7.10</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#9B5FBF;font-weight:700;\">Change Control &amp; Release Governance</span> <span style=\"color:var(--fg-muted);\">L1 Change control &middot; L2 Release governance &middot; Change Control 1.2&ndash;Change Control 6.12</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#BF6C0D;font-weight:700;\">Deployment Strategy &amp; Rollout</span> <span style=\"color:var(--fg-muted);\">L1 Strategy &amp; execution &middot; L2 Android release &middot; L3 Data &amp; runtime &middot; Rollout 1.2&ndash;Rollout 5.11</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#BF2D6E;font-weight:700;\">Rollback, Recovery &amp; Verification</span> <span style=\"color:var(--fg-muted);\">L1 Rollback &middot; L2 Recovery &amp; continuity &middot; L3 Verification &amp; handover &middot; Recovery 1.2&ndash;Recovery 7.8</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#14B8A6;font-weight:700;\">Deployment Lock</span> <span style=\"color:var(--fg-muted);\">L1 Readiness &amp; evidence &middot; L2 Baseline &amp; assurance &middot; L3 Decision &amp; after lock &middot; Deployment Lock 1.2&ndash;Deployment Lock 6.8</span></div>",
+  "  </div>",
+  "",
+  "<div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2B9E6E;margin-bottom:.4rem;\">Subtab 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Environments &amp; Config Baseline</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Which environments exist, what runs where, and the configuration baseline each one holds.</div>",
+  "      <div style=\"font-size:.78rem;margin-top:.5rem;\"><span style=\"color:#2B9E6E;\">Standards:</span> S4 A.5.23 / A.8.2 / A.8.6 / A.8.8 / A.8.9 / A.8.10 / A.8.15 / A.8.17 / A.8.22 / A.8.24 / A.8.31 / A.8.33 · S5 CM-2 / CM-3 / CM-5 / CM-6 / CM-7 / CM-8 / CM-10 / CM-12 / AC-6 / AU-2 / AU-8 / SC-7 / SC-12 / SI-2 / RA-5 · S6 · S9 · S12 · S13 III, IV, X · S16</div>",
+  "    </div>",
+  "    <div class=\"card\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Subtab 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Build Pipeline &amp; Artifact Integrity</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How a commit becomes one signed, traceable artifact that is promoted unchanged.</div>",
+  "      <div style=\"font-size:.78rem;margin-top:.5rem;\"><span style=\"color:#0D7FBF;\">Standards:</span> S2 · S4 A.8.4 / A.8.8 / A.8.29 · S5 CM-3(2) / CM-10 / CM-14 / RA-5 / SA-10 / SA-11 / SI-7 / SR-3 · S7 · S8 · S9 · S12 · S13 II, V · S14 · S19</div>",
+  "    </div>",
+  "    <div class=\"card\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9B5FBF;margin-bottom:.4rem;\">Subtab 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Change Control &amp; Release Governance</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Who may change production, and how a change is classified, approved and recorded.</div>",
+  "      <div style=\"font-size:.78rem;margin-top:.5rem;\"><span style=\"color:#9B5FBF;\">Standards:</span> S1 · S2 · S3 · S4 A.8.2 / A.8.18 / A.8.32 · S5 CM-3 / CM-4 / CM-5 · S6 · S11 · S12 · S16 · S18</div>",
+  "    </div>",
+  "    <div class=\"card\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Subtab 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Deployment Strategy &amp; Rollout</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How the new version replaces the old with no downtime, on the web and in app stores.</div>",
+  "      <div style=\"font-size:.78rem;margin-top:.5rem;\"><span style=\"color:#BF6C0D;\">Standards:</span> S1 · S2 · S3 deployment mgmt · S4 A.8.6 / A.8.19 / A.8.32 · S5 CM-3 / CM-5 / AU-2 / SI-7 · S9 · S12 · S13 V, VI, IX, XII · S17</div>",
+  "    </div>",
+  "    <div class=\"card\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Subtab 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Rollback, Recovery &amp; Verification</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How a bad release is reversed, how the service recovers, and how success is proven.</div>",
+  "      <div style=\"font-size:.78rem;margin-top:.5rem;\"><span style=\"color:#BF2D6E;\">Standards:</span> S1 · S2 · S3 · S4 A.5.26 / A.5.27 / A.5.29 / A.5.30 / A.8.13 / A.8.14 / A.8.19 · S5 CP-2 / CP-3 / CP-4 / CP-6 / CP-7 / CP-8 / CP-9 / CP-10 / CM-8 · S6 · S10 · S11 · S12 · S15 · S17</div>",
+  "    </div>",
+  "    <div class=\"card\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#14B8A6;margin-bottom:.4rem;\">Subtab 7</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Deployment Lock</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The exit gate before the first production release. Its exit ID is always last.</div>",
+  "      <div style=\"font-size:.78rem;margin-top:.5rem;\"><span style=\"color:#14B8A6;\">Standards:</span> All of S1–S21</div>",
+  "    </div>",
+  "  </div>",
+  "",
+  "  <div class=\"section-divider\"><span>Industrial standards register — every checkpoint names one (S1&ndash;S21)</span></div>",
+  "  <div class=\"card\">",
+  "    <table class=\"layer-table\">",
+  "      <thead><tr><th>ID</th><th>Standard</th><th>What it requires for deployment</th><th>Source</th></tr></thead>",
+  "      <tbody>",
+  "        <tr><td>S1</td><td>ISO/IEC/IEEE 12207:2017 §6.4.10 Transition</td><td>Prepare the transition, install, check it works in the live environment, hand over to operations</td><td>Primary</td></tr>",
+  "        <tr><td>S2</td><td>ISO/IEC 20000-1 §8.5.1 Change mgmt · §8.5.3 Release &amp; deployment · §8.6 Incident &amp; problem</td><td>Build and test the release before deploying; plan <em>and test</em> a way to reverse a failed deployment; hand over to operations</td><td>To check</td></tr>",
+  "        <tr><td>S3</td><td>ITIL 4 — Change enablement · Release mgmt · Deployment mgmt</td><td>Standard / normal / emergency changes, risk assessed, authorised, scheduled; push or pull release; deploying is not the same as releasing</td><td>To check</td></tr>",
+  "        <tr><td>S4</td><td>ISO/IEC 27001:2022 &sect;6.1.2 · &sect;7.5 · A.5.1 · A.5.3 · A.5.23 · A.5.26 · A.5.27 · A.5.29 · A.5.30 · A.8.2 · A.8.18 · A.8.4 · A.8.6 · A.8.8 · A.8.10 · A.8.15 · A.8.16 · A.8.17 · A.8.22 · A.8.24 · A.8.9 · A.8.13 · A.8.14 · A.8.19 · A.8.29 · A.8.31 · A.8.32 · A.8.33 · &sect;6.1.3</td><td>ICT readiness; source-code access; configuration management; backup; redundancy; controlled installs; security testing; dev / test / prod kept separate; change management; test data; risk acceptance</td><td>To check</td></tr>",
+  "        <tr><td>S5</td><td>NIST SP 800-53 r5 CA-2 · CA-5 · CA-6 · CA-7 · CP-3 · CP-6 · CP-7 · CP-8 · CP-9(1) · CP-9(3) · CP-9(8) · AC-2 · CM-4(2) · CM-5(4) · SA-10 · SA-11 · SR-3 · CM-1 · CP-1 · AC-5 · AC-6 · AU-2 · AU-8 · SC-7 · SC-12 · SC-17 · SI-2 · RA-5 · CM-10 · CM-12 · CM-2 · CM-3 · CM-4 · CM-5 · CM-6 · CM-7 · CM-8 · CM-9 · CM-14 · SI-7 · CP-2 · CP-4 · CP-9 · CP-10</td><td>Baseline configuration; change control with tests and records; security / privacy impact analysis; limits on who can change the system; secure settings; least functionality; inventory; CM plan; signed components; integrity; contingency plan, testing, backup, recovery</td><td>Primary</td></tr>",
+  "        <tr><td>S6</td><td>IEEE 828-2012</td><td>Configuration items, baselines, change control, status accounting, baseline audits, build and release engineering</td><td>Primary</td></tr>",
+  "        <tr><td>S7</td><td>NIST SP 800-218 (SSDF) PO.3 · PO.5 · PS.1 · PS.2 · PS.3 · PW.4 · PW.6 · PW.7 · PW.8 · RV.1 · RV.2</td><td>Secure build environment; integrity data for every release; releases archived with provenance</td><td>To check</td></tr>",
+  "        <tr><td>S8</td><td>SLSA v1.2 Build L1–L3 (OpenSSF)</td><td>Provenance exists → signed by the build platform → builds isolated from each other</td><td>To check</td></tr>",
+  "        <tr><td>S9</td><td>NIST SP 800-190</td><td>Only vetted, scanned, signed images; registry over encrypted links; least privilege on the orchestrator; secrets given at runtime, never baked in</td><td>Primary</td></tr>",
+  "        <tr><td>S10</td><td>ISO 22301 &sect;8.2.2 · &sect;8.2.3 · &sect;8.3 · &sect;8.4.3 · &sect;8.5 · ISO/IEC 27031:2025</td><td>Business impact analysis sets RTO, RPO and minimum service level; IT recovery readiness is built and tested to meet them</td><td>To check</td></tr>",
+  "        <tr><td>S11</td><td>DORA (dora.dev)</td><td>Deployment frequency · change lead time · change fail rate · failed-deployment recovery time (targets set in the Overview)</td><td>To check</td></tr>",
+  "        <tr><td>S12</td><td>Google Play (official docs) — App Signing · testing tracks · staged rollout · In-app Updates · pre-launch report · managed publishing · Android vitals</td><td>Play App Signing; staged rollout raised by hand; halting is not a rollback (ship a new build); staged rollout for updates only</td><td>Primary</td></tr>",
+  "        <tr><td>S13</td><td>Twelve-Factor App III · V · X (method, not a standards body)</td><td>Config in the environment; build / release / run kept separate; dev and prod kept alike</td><td>Primary</td></tr>",
+  "        <tr><td>S14</td><td>NIST SP 800-204D</td><td>Supply-chain security in CI/CD: protected source, hash + signature evidence, protected signing keys, pipeline monitoring</td><td>Primary</td></tr>",
+  "        <tr><td>S15</td><td>NIST SP 800-34 r1 (+ 800-53 CP family)</td><td>Contingency planning in 7 steps: policy, business impact analysis (MTD / RTO / RPO), preventive controls, strategies, plan, test and exercise, maintain</td><td>Primary</td></tr>",
+  "        <tr><td>S16</td><td>NIST SP 800-128</td><td>Security-focused configuration management: planning, baselines, change control with security impact analysis, monitoring</td><td>Primary</td></tr>",
+  "        <tr><td>S17</td><td>Google SRE Workbook (industry practice, not a standards body)</td><td>Canary analysis: compare new vs old on several signals, promote or abort on written thresholds; error budget policy; roll back first, debug later; blameless postmortems</td><td>Primary</td></tr>",
+  "        <tr><td>S18</td><td>Semantic Versioning 2.0.0 (semver.org, community spec)</td><td>MAJOR.MINOR.PATCH: breaking change &rarr; MAJOR, new compatible feature &rarr; MINOR, fix &rarr; PATCH; a released version is never changed</td><td>Primary</td></tr>",
+  "        <tr><td>S19</td><td>NTIA SBOM minimum elements (2021) · SPDX (ISO/IEC 5962) · CycloneDX (ECMA-424)</td><td>SBOM holds supplier, component, version, unique ID, dependency relationship, author, timestamp; machine-readable standard format</td><td>Primary</td></tr>",
+  "        <tr><td>S20</td><td>NIST SP 800-37 r2 (RMF) · NIST SP 800-137</td><td>Authorize step: a named official decides to operate based on assessment results, risks and an action plan; ongoing authorization through continuous monitoring</td><td>Primary</td></tr>",
+  "        <tr><td>S21</td><td>IEEE 1028-2008 · ISO/IEC 20246:2017 · ISO/IEC/IEEE 29148</td><td>Independent reviews and audits of work products; requirements traced to what satisfies them</td><td>To check</td></tr>",
+  "      </tbody>",
+  "    </table>",
+  "    <p style=\"font-size:.82rem;color:var(--fg-muted);margin:.5rem 0 0;\"><strong>Primary</strong> = read in the standard or official doc. <strong>To check</strong> = clause taken from a secondary source (paid ISO text); checked against the primary text in each subtab's round.</p>",
+  "  </div>",
+  "",
+  "<div class=\"section-divider\"><span>Release process — the order</span></div>",
+  "  <div class=\"card\">",
+  "    <div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:600;\">",
+  "      <span style=\"padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);\">Build</span><span style=\"color:var(--fg-muted);\">&rarr;</span>",
+  "      <span style=\"padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);\">Stage</span><span style=\"color:var(--fg-muted);\">&rarr;</span>",
+  "      <span style=\"padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);\">Verify</span><span style=\"color:var(--fg-muted);\">&rarr;</span>",
+  "      <span style=\"padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);\">Go / No-Go</span><span style=\"color:var(--fg-muted);\">&rarr;</span>",
+  "      <span style=\"padding:6px 12px;border-radius:8px;background:#EFF1F5;border:1.5px solid var(--border);\">Deploy (strategy)</span><span style=\"color:var(--fg-muted);\">&rarr;</span>",
+  "      <span style=\"padding:6px 12px;border-radius:8px;background:#FDF0EE;border:1.5px solid #C0392B;color:#C0392B;\">Watch window</span>",
+  "    </div>",
+  "    <p style=\"font-size:.82rem;color:var(--fg-muted);margin:.75rem 0 0;\">The same order every release. Change-control approvals live in the Release tab; canary metrics live in Observability.</p>",
+  "  </div>",
+  "",
+  "  <div id=\"dp-l0\" class=\"section-divider\"><span>Level 1 — Deployment charter</span></div>",
+  "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
+  "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">Subgroups</div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">A Frame</span> <span style=\"color:var(--fg-muted);\">1.2 &ndash; 1.8</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">B Policy &amp; roles</span> <span style=\"color:var(--fg-muted);\">2.1 &ndash; 2.7</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.45rem 0 .2rem;\"><span style=\"font-weight:700;\">Standards</span> <span style=\"color:var(--fg-muted);\">S1 12207 &middot; S2 20000-1 &middot; S3 ITIL 4 &middot; S4 A.5.1 / A.5.3 / &sect;7.5 &middot; S5 CM-1 / CM-9 / CP-1 / AC-5 &middot; S6 IEEE 828 &middot; S16 SP 800-128</span></div>",
+  "  </div>",
+  ""
+ ],
+ "layout": "flat",
+ "items": [
+  {
+   "html": [
+    "<div class=\"group-panel gp-a\">",
+    "<div class=\"section-divider dg-a\"><span>1 · Frame</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:.75rem;\">",
+    "<ul class=\"check-list\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "1.1",
+     "title": "ENTRY TICKS",
+     "condition": "Requirements and System Architecture gate passed; the inputs this subtab needs are present and versioned",
+     "citation": "IEEE 1028 entry criteria"
+    },
+    {
+     "id": "1.2",
+     "title": "PURPOSE + SCOPE IN",
+     "condition": "What is deployed (web front end, API, database, Android app) and to which environments — one paragraph",
+     "citation": "ISO/IEC/IEEE 12207 §6.4.10 transition strategy"
+    },
+    {
+     "id": "1.3",
+     "title": "SCOPE OUT",
+     "condition": "What this design does not cover and why — out-of-scope is never silently included",
+     "citation": "ISO/IEC/IEEE 12207"
+    },
+    {
+     "id": "1.4",
+     "title": "DEPLOY ≠ RELEASE",
+     "condition": "Deployment moves components into a live environment; release makes features available to users. Both are decided separately",
+     "citation": "ITIL 4 deployment management vs release management"
+    },
+    {
+     "id": "1.5",
+     "title": "TRANSITION CONSTRAINTS",
+     "condition": "Constraints from the live environment — hosting, store review time, downtime windows, data residency — recorded because they shape requirements and design",
+     "citation": "ISO/IEC/IEEE 12207 §6.4.10 outcome"
+    },
+    {
+     "id": "1.6",
+     "title": "DESIGN INPUTS LISTED",
+     "condition": "Requirements and design outputs this plan depends on are named: availability and RTO/RPO targets, security controls, observability signals, database migration rules",
+     "citation": "ISO/IEC/IEEE 12207 §6.4.10 transition strategy · ISO/IEC 20000-1 §8.5.3"
+    },
+    {
+     "id": "1.7",
+     "title": "RELEASE ACCEPTANCE CRITERIA AGREED",
+     "condition": "Criteria a release must meet before it enters production — tests passed, no open critical defects, checks green — agreed with stakeholders before the first deploy",
+     "citation": "ISO/IEC 20000-1 §8.5.3 · ISO/IEC/IEEE 12207 §6.4.10 stakeholder acceptance"
+    },
+    {
+     "id": "1.8",
+     "title": "ENABLING SYSTEMS NAMED",
+     "condition": "CI/CD service, artifact registry, secrets manager, infrastructure-as-code tool and monitoring named, each with an owner, before transition starts",
+     "citation": "ISO/IEC/IEEE 12207 §6.4.10 enabling systems · NIST SP 800-53 CM-9"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "</div>",
+    "<div class=\"group-panel gp-b\">",
+    "<div class=\"section-divider dg-b\"><span>2 · Policy & roles</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:.75rem;\">",
+    "<ul class=\"check-list\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "2.1",
+     "title": "RELEASE TYPES + FREQUENCY",
+     "condition": "Major, minor, patch and emergency releases defined, with cadence and how each is managed",
+     "citation": "ISO/IEC 20000-1 §8.5.3"
+    },
+    {
+     "id": "2.2",
+     "title": "CM + CONTINGENCY POLICY",
+     "condition": "Written configuration-management and contingency policy with procedures, an owner and a review date",
+     "citation": "NIST SP 800-53 CM-1 · CP-1 · ISO/IEC 27001 A.5.1"
+    },
+    {
+     "id": "2.3",
+     "title": "CONFIGURATION MANAGEMENT PLAN",
+     "condition": "Configuration items, baselines, roles, tools and change process written once",
+     "citation": "NIST SP 800-53 CM-9 · IEEE 828 · NIST SP 800-128 planning phase"
+    },
+    {
+     "id": "2.4",
+     "title": "CM PLAN UNDER CONTROL",
+     "condition": "The configuration management plan is version-controlled, approved and protected from unauthorized change",
+     "citation": "NIST SP 800-53 CM-9 · ISO/IEC 27001 §7.5.3"
+    },
+    {
+     "id": "2.5",
+     "title": "ROLES NAMED",
+     "condition": "Change authority, release manager, deployer and operator — one name each; RACI recorded",
+     "citation": "ITIL 4 change enablement roles"
+    },
+    {
+     "id": "2.6",
+     "title": "SEGREGATION OF DUTIES",
+     "condition": "The author of a change does not approve it; production deploy rights are separate from code-write rights. A one-person team records a compensating control",
+     "citation": "ISO/IEC 27001 A.5.3 · NIST SP 800-53 AC-5"
+    },
+    {
+     "id": "2.7",
+     "title": "STANDARDS REGISTER ADOPTED",
+     "condition": "S1–S21 apply; every checkpoint names its standard; “To check” clauses are verified before the lock",
+     "citation": "governance"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "</div>",
+    "<div id=\"dp-l0b\" class=\"section-divider\"><span>Level 2 — Governance, risk & measures</span></div>",
+    "<div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
+    "<div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">Subgroups</div>",
+    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">A Risk & measures</span> <span style=\"color:var(--fg-muted);\">3.1 – 3.8</span></div>",
+    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">B Navigation & gate</span> <span style=\"color:var(--fg-muted);\">4.1 – 4.5</span></div>",
+    "<div style=\"font-size:.8rem;margin:.45rem 0 .2rem;\"><span style=\"font-weight:700;\">Standards</span> <span style=\"color:var(--fg-muted);\">S2 20000-1 §8.5.3 / §10.2 · S3 ITIL 4 · S4 §6.1.2 / §6.1.3 / §7.5 · S11 DORA · S16 SP 800-128</span></div>",
+    "</div>",
+    "<div class=\"group-panel gp-a\">",
+    "<div class=\"section-divider dg-a\"><span>3 · Risk & measures</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:.75rem;\">",
+    "<ul class=\"check-list\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "3.1",
+     "title": "DEPLOYMENT RISK REGISTER",
+     "condition": "Deployment risks (failed migration, signing-key loss, provider outage, store rejection, secret leak) listed with owner and treatment; residual risk accepted by its owner",
+     "citation": "ISO/IEC 27001 §6.1.2 · §6.1.3"
+    },
+    {
+     "id": "3.2",
+     "title": "DELIVERY MEASURES + TARGETS",
+     "condition": "DORA metrics — deployment frequency, change lead time, change fail rate, failed-deployment recovery time — plus release success rate, each with a target",
+     "citation": "DORA · ISO/IEC 20000-1 §8.5.3 release success monitored"
+    },
+    {
+     "id": "3.3",
+     "title": "RELEASE REVIEW + IMPROVEMENT",
+     "condition": "Failed, rolled-back and emergency releases are reviewed; actions are tracked to closure",
+     "citation": "ISO/IEC 20000-1 §8.5.3 · §10.2 · ITIL 4 continual improvement"
+    },
+    {
+     "id": "3.4",
+     "title": "COMMUNICATION PLAN",
+     "condition": "Who is told before, during and after a release — users, support, stakeholders — and through which channel",
+     "citation": "ITIL 4 release management · ISO/IEC/IEEE 12207 §6.4.10"
+    },
+    {
+     "id": "3.5",
+     "title": "OPERATOR READINESS",
+     "condition": "Operators and support are trained and runbooks exist before the first production release",
+     "citation": "ISO/IEC/IEEE 12207 §6.4.10 · ISO/IEC 20000-1 §8.5.3 handover"
+    },
+    {
+     "id": "3.6",
+     "title": "DESIGN REVIEW CADENCE",
+     "condition": "This deployment design is reviewed at least yearly and after any platform change; its version history is kept",
+     "citation": "ISO/IEC 27001 §7.5 · NIST SP 800-128 maintain"
+    },
+    {
+     "id": "3.7",
+     "title": "DEPLOYMENT MODEL CHOSEN",
+     "condition": "Push pipeline or GitOps pull model chosen; with GitOps, desired state is declarative, versioned, pulled automatically and continuously reconciled",
+     "citation": "OpenGitOps principles v1.0"
+    },
+    {
+     "id": "3.8",
+     "title": "GOLDEN PATH",
+     "condition": "One supported path from commit to production that teams use by default; deviations are recorded",
+     "citation": "CNCF Platforms white paper"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "</div>",
+    "<div class=\"group-panel gp-b\">",
+    "<div class=\"section-divider dg-b\"><span>4 · Navigation & gate</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:.75rem;\">",
+    "<ul class=\"check-list\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "4.1",
+     "title": "READ ORDER + EVIDENCE RULE",
+     "condition": "Overview → Environments → Build → Change → Rollout → Recovery → Lock. Every tick names its evidence: file, pipeline run, change record or drill result",
+     "citation": "house rule"
+    },
+    {
+     "id": "4.2",
+     "title": "ERROR — DEPLOY = RELEASE",
+     "condition": "Every deploy exposes features to all users at once; no flag or staged rollout",
+     "citation": "DORA (Accelerate State of DevOps)"
+    },
+    {
+     "id": "4.3",
+     "title": "ERROR — MANUAL SNOWFLAKE STEPS",
+     "condition": "Steps done by hand on servers and never written down",
+     "citation": "ISO/IEC 20000-1 §8.5.3"
+    },
+    {
+     "id": "4.4",
+     "title": "ERROR — NO WAY BACK",
+     "condition": "Rollout planned with no tested rollback or roll-forward",
+     "citation": "NIST SP 800-34"
+    },
+    {
+     "id": "4.5",
+     "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
+     "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
+     "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "</div>"
+   ]
+  }
+ ],
+ "after": [
+  "",
+  "</section>",
+  ""
+ ]
+}

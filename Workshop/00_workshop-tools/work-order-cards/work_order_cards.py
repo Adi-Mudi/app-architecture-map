@@ -7,30 +7,20 @@ Cooper Stage-Gate; numbered-step procedure rules (Microsoft / Google style guide
 import os, re, json, html, sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 os.chdir(ROOT)
-SHELL = open("layout.html", encoding="utf-8").read()
+sys.path.insert(0, os.path.join(ROOT, "Workshop", "00_workshop-tools", "pages"))
+from pages import html_of, save_html, menu, tab_pages
 
-def shell_tabs(var):
-    b = SHELL[SHELL.index("var " + var):]; b = b[:b.index("];")]
-    out = []
-    for m in re.finditer(r'\{ id: "([^"]+)", label: "([^"]+)", dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', b):
-        pages = []
-        for p in json.loads(m.group(4)):
-            if len(p) == 3:
-                for q in p[2]: pages.append((os.path.join(m.group(3), p[0], q[0]), f"{p[1]} · {q[1]}"))
-            else: pages.append((os.path.join(m.group(3), p[0]), p[1]))
-        out.append({"id": m.group(1), "label": m.group(2), "dir": m.group(3), "pages": pages})
-    return out
+def shell_tabs(phase):
+    return [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": tab_pages(t)} for t in menu()["tabs"][phase]]
 
-TABS = {k: shell_tabs(v) for k, v in [("folders", "FOLDERS_SECONDARY"), ("agents", "AGENTS_SECONDARY"),
-        ("requirements", "REQ_SECONDARY"), ("design", "DESIGN_SECONDARY"), ("implementation", "IMPL_SECONDARY"),
-        ("testing", "TEST_SECONDARY"), ("review", "REVIEW_SECONDARY"), ("release", "RELEASE_SECONDARY"), ("maintenance", "MAINT_SECONDARY"), ("overview", "OVERVIEW_SECONDARY")]}
+TABS = {p["id"]: shell_tabs(p["id"]) for p in menu()["primary"]}
 IDRX = re.compile(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ')
 def last_id(path):
-    ids = IDRX.findall(open(path, encoding="utf-8").read()); return ids[-1] if ids else ""
+    ids = IDRX.findall(html_of(path)); return ids[-1] if ids else ""
 PILLRX = re.compile(r'<div class="pill"[^>]*>([^<]*)</div>')
 def pass_lock_id(path):
     """ID of the '… LOCKED' checkpoint inside the page's 'Pass 1 lock' group (the outline baseline lock)."""
-    s = open(path, encoding="utf-8").read()
+    s = html_of(path)
     for m in PILLRX.finditer(s):
         if "Pass 1 lock" in m.group(1):
             end = s.find("</ul>", m.end())
@@ -68,9 +58,9 @@ CARDS = []
 def card(host, scope, title, entry, rows): CARDS.append(dict(host=host, scope=scope, title=title, entry=entry, rows=rows))
 
 # ---------- map: the ten primary tabs ----------
-card("Workshop/01_overview/01_overall-flow/01_full-sequence.html", "map", "Where to start — the ten primary tabs in work order",
+card("Workshop/01_overview/01_overall-flow/01_full-sequence.json", "map", "Where to start — the ten primary tabs in work order",
      "a new project is named; for a later release the loop restarts at step 6",
-     [("Overview", "Workshop/01_overview/02_app-architecture/01_app-architecture.html", ONCE, None, "App Architecture"),
+     [("Overview", "Workshop/01_overview/02_app-architecture/01_app-architecture.json", ONCE, None, "App Architecture"),
       T("folders", "Folder Lock", ONCE, work="Folders"),
       T("agents", "Agents Lock", "Once per project, before the first agent task", "Folders › Overview exit ticked", work="Agents"),
       T("requirements", "Handoff Checklist", "Foundations once per project; Feature Spec and Handoff Checklist once per feature", "Step 1 exit ticked; need, scope and stakeholders named", work="Requirements"),
@@ -87,9 +77,9 @@ fo = [T("folders", "Overview", ONCE)] + [T("folders", "Agents", ONCE, "Step 1 ex
       ["Requirements", "Design", "Implementation", "Testing", "Review", "Release", "Maintenance"]] + \
      [T("folders", "Restructure", "Only when an existing repository moves into this structure", "Exits ticked for step 1, step 2 and every stage that has started"),
       T("folders", "Folder Lock", "Once per project; checked again when a stage starts", "Exits ticked for step 1, step 2 and every stage that has started; step 10 exit ticked when it was used")]
-card("Workshop/02_folders/01_overview/01_overview.html", "phase", "Where to start — Folders work order", "Overview primary tab exit ticked (map step 1)", fo)
+card("Workshop/02_folders/01_overview/01_overview.json", "phase", "Where to start — Folders work order", "Overview primary tab exit ticked (map step 1)", fo)
 
-card("Workshop/03_agents/01_overview/01_agents-overview.html", "phase", "Where to start — Agents work order", "Folders › Overview exit ticked",
+card("Workshop/03_agents/01_overview/01_agents-overview.json", "phase", "Where to start — Agents work order", "Folders › Overview exit ticked",
      [T("agents", "Overview", ONCE), T("agents", "Tool Selection & Terms", ONCE), T("agents", "Rule Files", ONCE),
       T("agents", "Permissions & Sandbox", ONCE), T("agents", "Prompting & Context", "Set once; applied on every agent task"),
       T("agents", "Reviewing AI Output", "Set once; applied on every pull request with AI-written code"),
@@ -97,7 +87,7 @@ card("Workshop/03_agents/01_overview/01_agents-overview.html", "phase", "Where t
       T("agents", "Agents per Phase", "Once per phase, before agents work in it"), T("agents", "Agents Lock", ONCE)])
 
 D = "Documentation"
-card("Workshop/04_requirements/01_overview/01_requirements-overview.html", "phase", "Where to start — Requirements work order (work order differs from tab order)",
+card("Workshop/04_requirements/01_overview/01_requirements-overview.json", "phase", "Where to start — Requirements work order (work order differs from tab order)",
      "Overview primary tab exit ticked; initial need, scope and stakeholders named",
      [T("requirements", "Overview", ONCE),
       P("requirements", D, "Glossary", "Once per project; extended per feature", work="Documentation › Glossary"),
@@ -113,11 +103,11 @@ card("Workshop/04_requirements/01_overview/01_requirements-overview.html", "phas
       P("requirements", D, "Issues & Gate", FEAT, work="Documentation › Issues & Gate"),
       P("requirements", D, "User Docs", REL, "Release scope fixed, before staging", work="Documentation › User Docs")])
 
-card("Workshop/05_design/01_overview/01_design-overview.html", "phase", "Where to start — Design work order (tab order = work order)",
+card("Workshop/05_design/01_overview/01_design-overview.json", "phase", "Where to start — Design work order (tab order = work order)",
      "Requirements foundations baselined (Requirements steps 1–8)",
      [T("design", t["label"], ONCE) for t in TABS["design"]])
 
-IM = "Workshop/06_implementation/01_overview/01_phase-map.html"
+IM = "Workshop/06_implementation/01_overview/01_phase-map.json"
 card(IM, "phase", "Where to start — Implementation work order", "Design Gate exit ticked and Requirements › Documentation › Handoff exit ticked",
      [T("implementation", "Overview", "Once per project; 6 start points before the Stack, every other point before the first feature"), T("implementation", "Stack", ONCE, "The 6 start points of the Overview Gate ticked, build plan signed last"),
       T("implementation", "Source & Branching", "Once per project, before the first code is pushed"), T("implementation", "Foundation", ONCE),
@@ -130,19 +120,19 @@ card(IM, "phase", "Where to start — Implementation work order", "Design Gate e
       P("implementation", "Build Order", "Per-feature Checklist", FEAT, "Step 12 exit ticked", work="Build Order › Per-feature Checklist"),
       T("implementation", "Build Gate", "Definition of Done once per feature; exit gate once per release", "Step 13 exit ticked")])
 
-TS = "Workshop/07_testing/01_overview/01_phase-map-boundary.html"
+TS = "Workshop/07_testing/01_overview/01_phase-map-boundary.json"
 card(TS, "phase", "Where to start — Testing work order", "Implementation Exit Gate ticked for the release scope",
      [T("testing", t["label"], REL) for t in TABS["testing"][:11]] +
      [T("testing", "Defects & Reporting", "From the first test run to the end of the release", "First test run in step 5"),
       T("testing", "Testing Gate", REL, "Steps 1–12 exits ticked")])
 
 def legacy(sec, title, entry, rows): card(sec, "phase", title, entry, rows)
-card("Workshop/08_review/01_overview/01_phase-map-boundary.html", "phase", "Where to start — Review work order", "Testing Gate exit ticked: Go or Go with conditions",
+card("Workshop/08_review/01_overview/01_phase-map-boundary.json", "phase", "Where to start — Review work order", "Testing Gate exit ticked: Go or Go with conditions",
      [T("review", "Overview", REL), T("review", "Review Management", REL, None),
       T("review", "Code Review", REL, "Review plan exit ticked"), T("review", "Security Review", REL, "Review plan exit ticked; may run alongside step 3"),
       T("review", "Merge Approval", REL, "Review plan exit ticked; may run alongside steps 3 and 4"),
       T("review", "Configuration Audit", REL, "Steps 3, 4 and 5 exits ticked"), T("review", "Review Gate", REL, "Steps 1–6 exits ticked")])
-card("Workshop/09_release/01_overview/01_phase-map-boundary.html", "phase", "Where to start — Release work order", "Review Gate exit ticked: Go or Go with conditions",
+card("Workshop/09_release/01_overview/01_phase-map-boundary.json", "phase", "Where to start — Release work order", "Review Gate exit ticked: Go or Go with conditions",
      [T("release", "Overview", REL),
       T("release", "Change Management", REL, "Step 1 exit ticked; its last group closes after the watch window"),
       T("release", "Environments", "Once per project; readiness group every release", "Step 1 exit ticked"),
@@ -154,7 +144,7 @@ card("Workshop/09_release/01_overview/01_phase-map-boundary.html", "phase", "Whe
       T("release", "Store Release", REL, "Step 6 release build exit ticked; may run alongside steps 7 and 8"),
       T("release", "Rollout & Watch", REL, "Go decision recorded in step 8 and production run of step 6 complete"),
       T("release", "Release Gate", REL, "Steps 1–10 exits ticked")])
-card("Workshop/10_maintenance/01_overview/01_phase-map-boundary.html", "phase", "Where to start — Maintenance work order", "Release Gate exit ticked; the app is live with monitoring on",
+card("Workshop/10_maintenance/01_overview/01_phase-map-boundary.json", "phase", "Where to start — Maintenance work order", "Release Gate exit ticked; the app is live with monitoring on",
      [T("maintenance", "Overview", "Once, at go-live"),
       T("maintenance", "Monitor Setup", "Once, at go-live; again when a live part is added"),
       T("maintenance", "Monitoring", "Every month after go-live", "Step 2 exit ticked"),
@@ -285,7 +275,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
 ov_rows = subtab_rows("overview", "Overall Flow", "Once per project", {
     "Adding a Feature Later": ("Only when a feature is added after a release", "A new feature is requested after go-live"),
     "Adding a Library or Framework": ("Every time an outside library, framework, plugin, SDK or tool is added", "A need for an outside library is named")})
-card("Workshop/01_overview/01_overall-flow/01_full-sequence.html", "tab", "Where to start — Overall Flow charts in reading order",
+card("Workshop/01_overview/01_overall-flow/01_full-sequence.json", "tab", "Where to start — Overall Flow charts in reading order",
      "a new project is named", ov_rows)
 
 # ---------- render ----------
@@ -321,7 +311,7 @@ def render(c):
 
 def insert(host, block):
     path, _, sec = host.partition("#")
-    s = open(path, encoding="utf-8").read()
+    s = html_of(path)
     region_start = 0; region_end = len(s)
     if sec:
         region_start = s.index(f'id="{sec}"'); region_end = s.index("</section>", region_start)
@@ -330,7 +320,7 @@ def insert(host, block):
     m = re.search(r"<!-- flowcharts:end -->", region) or re.search(r'<p class="lead"[^>]*>.*?</p>', region, re.S) or re.search(r"<h1[^>]*>.*?</h1>", region, re.S)
     region = region[:m.end()] + "\n  " + block + region[m.end():]
     s = s[:region_start] + region + s[region_end:]
-    open(path, "w", encoding="utf-8").write(s)
+    save_html(path, s)
 
 if __name__ == "__main__":
     hosts = {}

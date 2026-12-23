@@ -1,0 +1,809 @@
+{
+ "page": "05_design/06_back-end/04_api.json",
+ "title": "App Architecture Map — Design · Back End · API",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"be-api\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Backend API — design in 6 levels</h1>",
+  "  <p class=\"lead\">6 levels: pass 1 outline (scope, consumers, style and resource outline) + signed lock 3.2 → pass 2: contract first (before any code) → resources &amp; endpoints → errors, authz &amp; safety → quality → ship gate. Pass 2 starts only after the lock. Style (REST/gRPC/GraphQL) is chosen in <strong>Contract Stage 1</strong> — this tab is the per-feature design checklist.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/06_back-end/04_api.html\" title=\"Flowchart: Backend API — design in 6 levels\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/06_back-end/04_api.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">API levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('api-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Outline: scope, consumers, style and resource outline</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outline decisions · Resource outline · Pass 1 lock</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('api-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Contract first (before any code)</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Contract first (before any code)</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('api-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Resources &amp; endpoints</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Resources &amp; endpoints</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('api-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Errors, authz &amp; safety</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Errors, authz &amp; safety</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('api-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Quality</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Quality</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('api-lvl6').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Ship gate</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Ship gate</div>",
+  "    </div>",
+  "  </div>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "api-lvl1",
+   "title": "Level 1 — Pass 1 — Outline: scope, consumers, style and resource outline",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Scope, consumers and the resource outline first; lock them before fields, errors and quality detail.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Outline decisions — scope, consumers and style",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "SCOPE",
+        "condition": "Feature ID and Given/When/Then acceptance criteria fixed from Requirements",
+        "citation": "ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "1.2",
+        "title": "CONTRACT",
+        "condition": "Every endpoint: method, path, request, success + each error case in OpenAPI before code",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "1.3",
+        "title": "CONTRACT-FIRST RULE",
+        "condition": "OpenAPI written and approved before implementation; code-first is rejected for new endpoints",
+        "citation": "OpenAPI 3.1 · contract-first — community"
+       },
+       {
+        "id": "1.4",
+        "title": "STYLE NOT RE-DECIDED HERE",
+        "condition": "REST/gRPC/GraphQL + CORS/ETag choice comes from Contract Stage 1; API tab only applies it",
+        "citation": "ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "1.5",
+        "title": "SPEC LIVES IN GIT",
+        "condition": "Same PR updates the OpenAPI file whenever an endpoint changes; version pinned",
+        "citation": "OpenAPI 3.1 · IEEE 828"
+       },
+       {
+        "id": "1.6",
+        "title": "CONSUMERS + USE CASES",
+        "condition": "Every caller named (web · mobile · admin · service · partner) with what each needs from this API — before any endpoint is drawn",
+        "citation": "ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "1.7",
+        "title": "FORMAT PINNED",
+        "condition": "OpenAPI 3.1 (or chosen equivalent) locked for the project; not only the file version — the spec dialect is fixed",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "1.8",
+        "title": "STYLE GUIDE ADOPTED",
+        "condition": "One written API style guide (house rules based on Zalando, Google AIP or Microsoft) is applied and linted — not per-team taste",
+        "citation": "Zalando RESTful API Guidelines — community · Google AIP · Microsoft REST API Guidelines"
+       },
+       {
+        "id": "1.9",
+        "title": "AUDIENCE CLASSIFIED",
+        "condition": "Each API marked public · partner · internal; the class sets review depth, versioning promise and docs exposure",
+        "citation": "OWASP API9:2023 Improper Inventory Management"
+       },
+       {
+        "id": "1.10",
+        "title": "API INVENTORY ENTRY",
+        "condition": "Every API and version is registered (owner, environment, audience, data class, status) — no shadow or zombie endpoints",
+        "citation": "OWASP API9:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Resource outline — tables, resources and methods",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TABLES",
+        "condition": "Tables this feature reads/writes sketched; migration drafted with rollback note",
+        "citation": "Liquibase best practices"
+       },
+       {
+        "id": "2.2",
+        "title": "RESOURCE MODEL",
+        "condition": "Plural nouns (/orders), one canonical JSON shape for list and item (same fields via $ref); no verb URLs",
+        "citation": "Zalando RESTful API Guidelines — community · Google AIP — community"
+       },
+       {
+        "id": "2.3",
+        "title": "METHODS PER RFC 9110",
+        "condition": "GET safe · POST create (201+Location) · PUT full idempotent replace · PATCH partial · DELETE idempotent (204)",
+        "citation": "RFC 9110 §9"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Back-end lead and front-end lead walk the pass 1 records (scope, consumers, style guide, inventory entry and the resource outline in the API description); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "3.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/backend/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "3.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · FHWA Systems Engineering Guidebook outline and detailed design · SEI ADD 3.0"
+       },
+       {
+        "id": "3.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "api-lvl2",
+   "title": "Level 2 — Pass 2 — Contract first (before any code)",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Industry order: design the OpenAPI contract → review → approve → only then implement (API-first / contract-first).",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Contract first (before any code)",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "EXAMPLES IN THE CONTRACT",
+        "condition": "Sample payloads for success · validation failure · 404 · 403 · temporary failure; ambiguous behavior made visible for review",
+        "citation": "OpenAPI 3.1 — examples"
+       },
+       {
+        "id": "4.2",
+        "title": "AUTH DECIDED BEFORE APPROVAL",
+        "condition": "How callers authenticate and what each may do is fixed before endpoints are approved (shapes, errors, tests depend on it)",
+        "citation": "OWASP API2:2023"
+       },
+       {
+        "id": "4.3",
+        "title": "NFR TARGETS NAMED",
+        "condition": "P95 latency and availability for this API recorded (or explicit pointer to NFR tab); vague “fast” rejected",
+        "citation": "ISO/IEC 25010 · Google SRE"
+       },
+       {
+        "id": "4.4",
+        "title": "TRACEABILITY",
+        "condition": "Every endpoint maps back to a requirement / use case; no orphan endpoints that serve no stated need",
+        "citation": "ISO/IEC/IEEE 29148 traceability"
+       },
+       {
+        "id": "4.5",
+        "title": "APPROVAL RECORDED",
+        "condition": "Owners + sign-off status written (consumer · security · tech lead) before implementation starts; blank approval = no code",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "4.6",
+        "title": "MOCK FROM THE SPEC",
+        "condition": "A mock server is generated from the OpenAPI file so client teams build and test before the backend exists",
+        "citation": "Stoplight / Prism design-first — community · OpenAPI 3.1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "api-lvl3",
+   "title": "Level 3 — Pass 2 — Resources & endpoints",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Model the surface: plural nouns, correct methods, one canonical shape, validation, tables, bounded lists (RFC 9110).",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Resources & endpoints",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "VALIDATION INPUTS",
+        "condition": "Each field: type, range, format; shape→controller, business rules→service",
+        "citation": "OWASP Input Validation Cheat Sheet"
+       },
+       {
+        "id": "5.2",
+        "title": "PAGINATION DEFAULT",
+        "condition": "Every collection GET is bounded; cursor for changing data; filter/sort rules named; no unbounded lists",
+        "citation": "Zalando RESTful API Guidelines — community · OWASP API4:2023"
+       },
+       {
+        "id": "5.3",
+        "title": "LONG WORK",
+        "condition": "Heavy jobs return 202 Accepted + status URL; never block the response path",
+        "citation": "RFC 9110 §15.3.3"
+       },
+       {
+        "id": "5.4",
+        "title": "FIELD NAMING LOCKED",
+        "condition": "CamelCase or snake_case, one choice for the whole API; never mix <code>createdAt</code> with <code>updated_at</code>",
+        "citation": "Zalando/Google consistency rule"
+       },
+       {
+        "id": "5.5",
+        "title": "DATE + MONEY FORMATS",
+        "condition": "Timestamps ISO 8601 UTC; money = amount + currency codes, never bare floats",
+        "citation": "ISO 8601 · ISO 4217"
+       },
+       {
+        "id": "5.6",
+        "title": "NULL VS OMIT POLICY",
+        "condition": "One rule per resource (always include null, or omit when absent); never both in the same object",
+        "citation": "Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "5.7",
+        "title": "RESPONSE ENVELOPE",
+        "condition": "One top-level shape for success (data/meta or bare resource); list and item share field definitions via $ref; clients parse one pattern",
+        "citation": "Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "5.8",
+        "title": "URL CRAFT",
+        "condition": "Lowercase kebab paths · nesting ≤ 2–3 levels (Zalando) · deep trees flattened to top resource + filter; no file extensions",
+        "citation": "Zalando RESTful API Guidelines — community · RFC 3986"
+       },
+       {
+        "id": "5.9",
+        "title": "RELATED LINKS",
+        "condition": "Responses include <code>self</code> + related resource URLs (pragmatic HATEOAS); full hypermedia only if public API needs it",
+        "citation": "RFC 8288 web linking"
+       },
+       {
+        "id": "5.10",
+        "title": "SEARCH + RARE ACTIONS",
+        "condition": "<code>GET /resources/search?q=</code> for queries · <code>POST /id/actions/archive</code> only when state machine needs it; no verb URLs",
+        "citation": "Google AIP — community — custom methods"
+       },
+       {
+        "id": "5.11",
+        "title": "PATCH VS PUT",
+        "condition": "PATCH = partial update (only sent fields) · PUT = full replace (omitted fields reset) — both stated in OpenAPI so clients cannot guess",
+        "citation": "RFC 9110 §9.3.4 · RFC 5789"
+       },
+       {
+        "id": "5.12",
+        "title": "FIELD BEHAVIOUR MARKED",
+        "condition": "Every field marked required / optional and readOnly / writeOnly in OpenAPI; server ignores readOnly fields sent by clients",
+        "citation": "Google AIP-203 field behavior · OpenAPI 3.1"
+       },
+       {
+        "id": "5.13",
+        "title": "ENUM EVOLUTION RULE",
+        "condition": "Clients must tolerate unknown enum values; enums are extensible by contract and list their known values as examples with an extensible note in the description; a state that may grow uses an enum, never a boolean",
+        "citation": "Zalando RESTful API Guidelines — community — open-ended list of values · Google AIP-126"
+       },
+       {
+        "id": "5.14",
+        "title": "OPAQUE STRING IDs",
+        "condition": "Resource IDs are opaque strings in the API (UUID or similar); sequential database IDs are not exposed",
+        "citation": "OWASP API1:2023 · Google AIP-122 resource names"
+       },
+       {
+        "id": "5.15",
+        "title": "RFC 3339 TIMESTAMPS",
+        "condition": "Timestamps are RFC 3339 strings in UTC with “Z”; durations ISO 8601; no epoch numbers or local times",
+        "citation": "RFC 3339 · ISO 8601"
+       },
+       {
+        "id": "5.16",
+        "title": "LARGE NUMBERS SAFE",
+        "condition": "64-bit integers and exact decimals that clients (JavaScript) cannot hold are sent as strings",
+        "citation": "RFC 8259 §6 · Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "5.17",
+        "title": "EMPTY COLLECTIONS",
+        "condition": "An empty list returns 200 with [] — never null, never 404",
+        "citation": "Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "5.18",
+        "title": "BULK OPERATIONS",
+        "condition": "Batch endpoints (only where a client sends ≥ 2 items in one call) report a result per item (207-style or per-item status) and have a max batch size",
+        "citation": "Google AIP-233 batch methods · Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "5.19",
+        "title": "COMPRESSION + CHARSET",
+        "condition": "JSON in UTF-8 only; responses compressed when the client sends Accept-Encoding",
+        "citation": "RFC 8259 · RFC 9110 §8.4"
+       },
+       {
+        "id": "5.20",
+        "title": "NOT A DATABASE MIRROR",
+        "condition": "Resources are shaped for consumer use cases — tables and column names are not copied 1:1 into the API",
+        "citation": "Zalando RESTful API Guidelines — community · Google AIP"
+       },
+       {
+        "id": "5.21",
+        "title": "SORT ORDER ENDS WITH A UNIQUE FIELD",
+        "condition": "Every list sorts by a stated field and last by a unique one (Example: ID), so no row appears twice or is skipped between 2 pages",
+        "citation": "Google AIP-132 · Use The Index, Luke"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "api-lvl4",
+   "title": "Level 4 — Pass 2 — Errors, authz & safety",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Machine-readable failures, who may call, safe retries, abuse controls — OWASP API Top 10 2023.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Errors, authz & safety",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "ERROR CASES",
+        "condition": "Every contract error maps to cause + raising layer; no orphan errors",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "6.2",
+        "title": "AUTHORIZATION",
+        "condition": "Who may call each endpoint, on whose records; public endpoints explicit; object+field checks in service layer",
+        "citation": "OWASP BOLA/API3"
+       },
+       {
+        "id": "6.3",
+        "title": "RFC 9457 BODY",
+        "condition": "4xx/5xx use application/problem+json (type · title · status · detail · instance + correlation id); never stack traces to clients",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "6.4",
+        "title": "IDEMPOTENCY-KEY ON UNSAFE WRITES",
+        "condition": "Unsafe writes (POST/PATCH that mutate) accept an Idempotency-Key — the server dedupes retries; the key is generated by the client, never by the server",
+        "citation": "IETF draft-ietf-httpapi-idempotency-key-header"
+       },
+       {
+        "id": "6.5",
+        "title": "CONCURRENCY",
+        "condition": "ETag/If-Match on optimistic writes → 412 on mismatch; documented in OpenAPI",
+        "citation": "RFC 9110 §13.1.1, §15.5.13"
+       },
+       {
+        "id": "6.6",
+        "title": "RATE LIMIT",
+        "condition": "429 + RateLimit-* headers recorded; stricter on writes; abuse logged",
+        "citation": "OWASP resource consumption"
+       },
+       {
+        "id": "6.7",
+        "title": "OWASP API TOP 10 PASS",
+        "condition": "BOLA · broken auth · object-property authz · rate limit · mass assignment checked for this feature",
+        "citation": "OWASP API Security Top 10 2023"
+       },
+       {
+        "id": "6.8",
+        "title": "STABLE ERROR CODES",
+        "condition": "Machine-readable <code>code</code> on every error (e.g. <code>VALIDATION_FAILED</code>); clients branch on code, never message text; codes versioned like schemas",
+        "citation": "RFC 9457 · Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "6.9",
+        "title": "400 VS 422 POLICY",
+        "condition": "One split for the whole API: 400 = malformed structure · 422 = valid shape, failed field/semantic rules; documented in OpenAPI, applied everywhere",
+        "citation": "RFC 9110 §15.5.1 · §15.5.21"
+       },
+       {
+        "id": "6.10",
+        "title": "RETRY GUIDANCE IN CONTRACT",
+        "condition": "409/429/503 = retryable · 400/404/422 = not · exponential backoff + jitter · <code>Retry-After</code> on 429/503",
+        "citation": "RFC 9110 §10.2.3 · AWS Builders' Library — backoff with jitter"
+       },
+       {
+        "id": "6.11",
+        "title": "TRANSPORT + TOKEN SAFETY",
+        "condition": "HTTPS only · tokens in <code>Authorization</code> header, never URL/query · CORS origins listed, never <code>*</code> with credentials",
+        "citation": "RFC 6750 · OWASP REST Security Cheat Sheet"
+       },
+       {
+        "id": "6.12",
+        "title": "FIELD ALLOWLIST + NO MASS ASSIGNMENT",
+        "condition": "Responses return only fields the client needs · request DTO never binds straight to the DB model",
+        "citation": "OWASP API3"
+       },
+       {
+        "id": "6.13",
+        "title": "AUTHN METHOD RECORDED",
+        "condition": "OAuth 2.1 / API key / session chosen and noted here",
+        "citation": "OAuth 2.1 · NIST SP 800-63B"
+       },
+       {
+        "id": "6.14",
+        "title": "INPUT BOUNDS",
+        "condition": "Max string length · max array size · max body size documented per endpoint",
+        "citation": "OWASP API4 resource consumption"
+       },
+       {
+        "id": "6.15",
+        "title": "UNKNOWN-FIELD POLICY",
+        "condition": "Requests with an unknown or read-only field are refused with 400 and the field name, in every endpoint; clients ignore unknown fields in responses",
+        "citation": "OWASP API3:2023 · Google AIP-180"
+       },
+       {
+        "id": "6.16",
+        "title": "RUNTIME SCHEMA VALIDATION",
+        "condition": "Requests are validated against the OpenAPI schema at runtime by middleware, not only by hand-written checks",
+        "citation": "OWASP Input Validation Cheat Sheet · OpenAPI 3.1"
+       },
+       {
+        "id": "6.17",
+        "title": "NO RESOURCE ENUMERATION",
+        "condition": "Records the caller may not see return 404 rather than 403 where existence itself is sensitive",
+        "citation": "OWASP API1:2023 · RFC 9110 §15.5.5"
+       },
+       {
+        "id": "6.18",
+        "title": "SENSITIVE BUSINESS FLOWS PROTECTED",
+        "condition": "Flows that can be abused by automation (sign-up, checkout, voucher, booking) have per-account limits, bot checks or step-up",
+        "citation": "OWASP API6:2023 Unrestricted Access to Sensitive Business Flows"
+       },
+       {
+        "id": "6.19",
+        "title": "METHOD + MEDIA ERRORS",
+        "condition": "Unsupported method → 405 with Allow header; unsupported Accept → 406; unsupported Content-Type → 415",
+        "citation": "RFC 9110 §15.5.6, §15.5.7, §15.5.16"
+       },
+       {
+        "id": "6.20",
+        "title": "FORBIDDEN STATUS CHANGE REFUSED",
+        "condition": "A change that the status table does not allow gets 409 with the present status and the allowed next ones; the table stands in 1 place in the service",
+        "citation": "RFC 9110 §15.5.10 · RFC 9457"
+       },
+       {
+        "id": "6.21",
+        "title": "NO NEW RECORD UNDER A DELETED ONE",
+        "condition": "A write that points to a deleted or archived record is refused with a stated status and message; records created below a deleted one = 0",
+        "citation": "RFC 9110 §15.5.10 · ISO/IEC 25012 consistency"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "api-lvl5",
+   "title": "Level 5 — Pass 2 — Quality",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "What commits together, what we log, what we test, how fast, and how the API evolves without breaking clients.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Quality",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "TRANSACTIONS",
+        "condition": "What commits together; outside the unit may be eventually consistent",
+        "citation": "Fowler, PoEAA Unit of Work — community"
+       },
+       {
+        "id": "7.2",
+        "title": "LOGGING",
+        "condition": "Structured events + correlation ID; never log secrets/PII",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "7.3",
+        "title": "TESTS",
+        "condition": "One plan per layer: unit (service) · integration (repo) · contract",
+        "citation": "endpoint against OpenAPI"
+       },
+       {
+        "id": "7.4",
+        "title": "PERFORMANCE",
+        "condition": "Hot paths named + index support; no index plan = not designed yet",
+        "citation": "Use The Index, Luke — community"
+       },
+       {
+        "id": "7.5",
+        "title": "VERSIONING",
+        "condition": "Strategy chosen day one (path /v1 or header); non-breaking adds stay in version; breaking changes bump it",
+        "citation": "SemVer 2.0.0"
+       },
+       {
+        "id": "7.6",
+        "title": "DEPRECATION",
+        "condition": "Sunsets documented: Deprecation + Sunset headers, migration note, old version kept 6–12 months",
+        "citation": "RFC 8594 Sunset · RFC 9745 Deprecation"
+       },
+       {
+        "id": "7.7",
+        "title": "DISTRIBUTED TRACING",
+        "condition": "Trace id propagated across service hops (W3C / OpenTelemetry); same id as the correlation id in logs",
+        "citation": "W3C Trace Context · OpenTelemetry"
+       },
+       {
+        "id": "7.8",
+        "title": "RUNTIME METRICS",
+        "condition": "P95/p99 latency · error rate · saturation on a dashboard for this API (golden signals)",
+        "citation": "Google SRE — four golden signals"
+       },
+       {
+        "id": "7.9",
+        "title": "SLO RECORDED",
+        "condition": "Availability + latency target with a named owner; error budget tracked",
+        "citation": "Google SRE — SLOs"
+       },
+       {
+        "id": "7.10",
+        "title": "TEST STAGES NAMED",
+        "condition": "Smoke+contract on PR · functional+integration on merge · load+security on staging · synthetic checks in prod",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "7.11",
+        "title": "LOAD TEST AT 2–3× PEAK",
+        "condition": "A run at ≥ 2× the NFR peak on staging before release; results against the target are recorded",
+        "citation": "Google SRE load testing"
+       },
+       {
+        "id": "7.12",
+        "title": "CONSUMER-DRIVEN CONTRACTS",
+        "condition": "When a second consumer exists, Pact (or equiv.) consumer expectations verified by the provider before deploy",
+        "citation": "Pact — community"
+       },
+       {
+        "id": "7.13",
+        "title": "API CHANGELOG",
+        "condition": "Consumer-visible notes for every contract change; pairs with versioning (7.5) and deprecation (7.6)",
+        "citation": "Keep a Changelog — community · SemVer 2.0.0"
+       },
+       {
+        "id": "7.14",
+        "title": "LONG-RUNNING OPERATION PATTERN",
+        "condition": "Async work exposes an operation resource (status, progress, result / error) polled with Retry-After; time-to-complete measured",
+        "citation": "Microsoft REST API Guidelines — long-running operations · Google AIP-151"
+       },
+       {
+        "id": "7.15",
+        "title": "CONDITIONAL GET",
+        "condition": "GET returns ETag / Last-Modified and answers If-None-Match with 304 where data is cacheable",
+        "citation": "RFC 9110 §13 · RFC 9111"
+       },
+       {
+        "id": "7.16",
+        "title": "RATE LIMITS PER CONSUMER",
+        "condition": "Limits set per consumer / key and per tier, published in the docs with the headers clients will see",
+        "citation": "IETF RateLimit header draft · OWASP API4:2023"
+       },
+       {
+        "id": "7.17",
+        "title": "CHATTINESS CHECKED",
+        "condition": "The main screens of each client need ≤ 3 API calls on first load; N calls per list row is redesigned (include / expand or a composite read)",
+        "citation": "Zalando RESTful API Guidelines — community · community practice"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "api-lvl6",
+   "title": "Level 6 — Ship gate",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "Contract is the source of truth only when it is reviewed, linted, and green in CI.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Ship gate",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "OPENAPI FILE UPDATED",
+        "condition": "OpenAPI (or equivalent) file updated and reviewed for this feature — version pinned",
+        "citation": "OpenAPI 3.1 · IEEE 828"
+       },
+       {
+        "id": "8.2",
+        "title": "LINT GREEN",
+        "condition": "Spectral (or equivalent) in CI; missing error responses / inconsistent shapes fail the build",
+        "citation": "Spectral — community"
+       },
+       {
+        "id": "8.3",
+        "title": "BREAKING-CHANGE CHECK",
+        "condition": "Oasdiff (or equivalent) blocks silent breaking changes without a version bump",
+        "citation": "oasdiff — community · SemVer 2.0.0"
+       },
+       {
+        "id": "8.4",
+        "title": "DESIGN REVIEW APPROVED",
+        "condition": "Short design note (problem · JSON shapes · behavior) reviewed before implementation starts",
+        "citation": "IEEE 1028 · ISO/IEC 20246"
+       },
+       {
+        "id": "8.5",
+        "title": "DOCS PUBLISHED FROM SPEC",
+        "condition": "Redoc/Swagger generated from main on merge; docs match the running API; staging URL never published as prod",
+        "citation": "OpenAPI 3.1"
+       },
+       {
+        "id": "8.6",
+        "title": "SPEC VS IMPLEMENTATION",
+        "condition": "CI validates the OpenAPI against the running service (contract/conformance suite); no drift beyond YAML lint",
+        "citation": "Schemathesis / Dredd — community · OpenAPI 3.1"
+       },
+       {
+        "id": "8.7",
+        "title": "HEALTH + READINESS LIVE",
+        "condition": "<code>/health</code> and <code>/ready</code> report real dependency state (DB, critical deps), not process-up only",
+        "citation": "Kubernetes docs — probes"
+       },
+       {
+        "id": "8.8",
+        "title": "ROLLBACK TESTED",
+        "condition": "Previous image+contract version pair pinned · rollback rehearsed before ship, not first tried in an incident",
+        "citation": "ITIL 4 release management"
+       },
+       {
+        "id": "8.9",
+        "title": "OWNERS NAMED",
+        "condition": "API owner · on-call · rollback authority recorded before production traffic",
+        "citation": "ITIL 4 · RACI — community"
+       },
+       {
+        "id": "8.10",
+        "title": "MONITORING COVERS NEW ENDPOINTS",
+        "condition": "Dashboards + alerts green for every new path before go-live",
+        "citation": "Google SRE monitoring"
+       },
+       {
+        "id": "8.11",
+        "title": "POST-DEPLOY SMOKE + OBSERVATION WINDOW",
+        "condition": "Critical paths checked after deploy; watch period sized to blast radius",
+        "citation": "Google SRE · ITIL 4"
+       },
+       {
+        "id": "8.12",
+        "title": "GO/NO-GO RECORDED",
+        "condition": "One named decider · pass/fail evidence attached · accepted risks have owner + fix date",
+        "citation": "Stage-Gate — community · IEEE 1028"
+       },
+       {
+        "id": "8.13",
+        "title": "INVENTORY + CATALOG UPDATED",
+        "condition": "API inventory and developer portal updated for the new version; retired versions removed or marked",
+        "citation": "OWASP API9:2023"
+       },
+       {
+        "id": "8.14",
+        "title": "CONSUMERS NOTIFIED",
+        "condition": "Every consumer of a changed API notified before release with changelog and migration notes",
+        "citation": "SemVer 2.0.0 · Keep a Changelog — community"
+       },
+       {
+        "id": "8.15",
+        "title": "NO SILENT BREAKING CHANGES",
+        "condition": "Checked absent: renamed / removed fields, optional made required, tightened limits or validation, changed types, new enum values in responses — without a version or contract agreement",
+        "citation": "oasdiff — community · SemVer 2.0.0"
+       },
+       {
+        "id": "8.16",
+        "title": "NO VERBS IN URLS",
+        "condition": "Checked absent: /getOrders, /createUser, /doRefund",
+        "citation": "Zalando RESTful API Guidelines — community · Google AIP"
+       },
+       {
+        "id": "8.17",
+        "title": "NO 200 WITH AN ERROR BODY",
+        "condition": "Checked absent: failures returned as 200 with “success”: false",
+        "citation": "RFC 9110 §15 · RFC 9457"
+       },
+       {
+        "id": "8.18",
+        "title": "NO UNBOUNDED LISTS",
+        "condition": "Checked absent: collection endpoints without a page limit",
+        "citation": "OWASP API4:2023"
+       },
+       {
+        "id": "8.19",
+        "title": "NO MIXED CONVENTIONS",
+        "condition": "Checked absent: mixed casing, mixed date formats, mixed pagination styles or mixed error shapes across endpoints",
+        "citation": "Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "8.20",
+        "title": "NO FLOATS FOR MONEY",
+        "condition": "Checked absent: money as floating-point numbers or without a currency code",
+        "citation": "ISO 4217 · Zalando RESTful API Guidelines — community"
+       },
+       {
+        "id": "8.21",
+        "title": "CANARY / STAGED ROLLOUT",
+        "condition": "Risky changes roll out in stages — written stop conditions (error rate, p95 vs baseline) before full traffic",
+        "citation": "Google SRE — canarying releases"
+       },
+       {
+        "id": "8.22",
+        "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK — CHECKED ABSENT",
+        "condition": "Detailed-design items on this subtab dated before the pass 1 lock 3.2 = 0, and pass 1 decisions changed after the lock without a change request = 0",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       },
+       {
+        "id": "8.23",
+        "title": "GATE",
+        "condition": "<strong>Gate:</strong> groups 1–7 ticked → open <strong>Data access & transactions</strong> (then Async → Auth → Integrations → Errors → Runtime → Output)",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}
