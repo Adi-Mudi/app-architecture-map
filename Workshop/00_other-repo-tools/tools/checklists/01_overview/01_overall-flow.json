@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.692",
+  "checklistVersion": "2.5.693",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "overview",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Overall Flow"
   },
   "source": "Architecture Map · Overview › Overall Flow",
-  "checkpointCount": 104,
+  "checkpointCount": 116,
   "subtabs": [
     {
       "order": 1,
@@ -244,7 +244,7 @@
                 {
                   "id": "1.3",
                   "title": "IMPACT LIST WRITTEN BEFORE CODE",
-                  "condition": "Before the first commit the issue lists the records the change touches, read from the change-impact rules in group 2 and the traceability matrix",
+                  "condition": "Before the first commit the issue lists the records the change touches, read from the change-impact rules in group 2 and the traceability matrix; the issue form makes the impact list a required field, so an issue without it cannot be saved",
                   "citation": "ISO/IEC/IEEE 29148 §6.5 traceability · IEEE 828-2012 impact analysis"
                 },
                 {
@@ -252,6 +252,18 @@
                   "title": "LOCKED RECORDS REOPENED BY CHANGE REQUEST",
                   "condition": "A locked record named in the impact list changes only through a change request and a new version tag; locked records edited without one = 0",
                   "citation": "IEEE 828-2012 · EIA-649C"
+                },
+                {
+                  "id": "1.5",
+                  "title": "RELEASED VERSIONS, USERS AND RISKS ASSESSED",
+                  "condition": "The impact list also names the released versions the change affects, whether users must be told (yes or no with the channel), and the risk, security and privacy register rows re-checked; an impact list missing any of the 3 fails the issue form",
+                  "citation": "IEC 62304:2006+A1:2015 §6.2.3 and §8.2 · ISO 31000"
+                },
+                {
+                  "id": "1.6",
+                  "title": "EMERGENCY CHANGE RECORDS WITHIN 2 WORKING DAYS",
+                  "condition": "A change merged as an emergency carries the emergency label, and its records are updated in a follow-up pull request linked to the same issue within 2 working days; open emergency record gaps older than 2 working days = 0",
+                  "citation": "ITIL 4 change enablement — emergency changes"
                 }
               ]
             },
@@ -274,13 +286,13 @@
                 {
                   "id": "2.3",
                   "title": "MISSING RECORD FAILS THE PULL REQUEST",
-                  "condition": "When a mapped code path changed and its record did not, the changed-paths check fails the pull request; the check is a required status check on the main branch",
+                  "condition": "When a mapped code path changed and its record did not, the changed-paths check fails the pull request; the check is a required status check on the main branch; the check runs on every pull request to every protected branch",
                   "citation": "GitHub documentation — rulesets and required status checks"
                 },
                 {
                   "id": "2.4",
                   "title": "NO-DOCS LABEL NEEDS A REASON",
-                  "condition": "A pull request may pass without a record change only with the no-docs label and a reason line in its body; the check fails on the label without a reason",
+                  "condition": "A pull request may pass without a record change only with the no-docs label and 1 reason from this fixed list in its body: no visible change · tests only · build or pipeline only · record typo only; any other reason or a missing reason fails the check",
                   "citation": "Danger documentation — skip tags"
                 },
                 {
@@ -288,6 +300,24 @@
                   "title": "NEW CODE PATH ADDED TO THE RULES",
                   "condition": "A pull request that adds a top-level code folder adds its row to the rule file in the same pull request; the check fails on a code folder with no rule",
                   "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "2.6",
+                  "title": "RECORDS IN THE SAME PULL REQUEST",
+                  "condition": "Records change in the same pull request as the code they describe; record-only follow-up pull requests for a merged code change = 0, emergency changes in 1.6 excepted",
+                  "citation": "GitHub documentation — required status checks · Swimm documentation — verify check"
+                },
+                {
+                  "id": "2.7",
+                  "title": "NO BYPASS OF THE CHECK",
+                  "condition": "The ruleset that requires the changed-paths check has an empty bypass list, administrators included",
+                  "citation": "GitHub documentation — rulesets"
+                },
+                {
+                  "id": "2.8",
+                  "title": "CHECK PROVEN BY A PLANTED CHANGE",
+                  "condition": "A test pull request or a fixture test that changes a mapped code path without its record fails the check, run on every change to the rule file and before each release; the rule file itself is owned in CODEOWNERS",
+                  "citation": "IEEE 1012-2024 · GitHub documentation — CODEOWNERS"
                 }
               ]
             }
@@ -305,7 +335,7 @@
                 {
                   "id": "3.1",
                   "title": "BUG FIX UPDATES ITS RECORDS",
-                  "condition": "A bug fix updates the changelog, adds a test that failed before the fix, and sets the traceability matrix row of the requirement it touches",
+                  "condition": "A bug fix updates the changelog, adds a test that failed before the fix and passes after it, and sets the status of the traceability matrix row of the requirement it touches; a fix pull request without a new or changed test fails the check",
                   "citation": "ISO/IEC/IEEE 14764:2022 · ISO/IEC/IEEE 29119-3"
                 },
                 {
@@ -347,7 +377,7 @@
                 {
                   "id": "4.2",
                   "title": "COMMITS CARRY THE ISSUE ID",
-                  "condition": "Every commit message on the branch holds the issue ID; the commit message check fails without it",
+                  "condition": "Every commit message on the branch holds the issue ID; the commit message check (Example: commitlint) fails the pull request without it",
                   "citation": "Conventional Commits 1.0.0"
                 },
                 {
@@ -361,6 +391,12 @@
                   "title": "CHANGELOG LINE PER USER-VISIBLE CHANGE",
                   "condition": "Each user-visible change adds a changelog line naming its issue; the changelog check fails the pull request without it, unless the no-docs label with a reason is set",
                   "citation": "Keep a Changelog 1.1.0 · Semantic Versioning 2.0.0"
+                },
+                {
+                  "id": "4.5",
+                  "title": "DEFECT, FIX AND TEST LINKED",
+                  "condition": "Each defect issue links its fix pull request and the test that reproduces it; defects closed without both links = 0",
+                  "citation": "IEC 62304:2006+A1:2015 §9 · IEEE 1044-2009"
                 }
               ]
             }
@@ -384,7 +420,7 @@
                 {
                   "id": "5.2",
                   "title": "LAST-REVIEWED DATE ON EVERY RECORD",
-                  "condition": "Every design record, runbook and user doc carries a lastReviewed date and an owner field",
+                  "condition": "Every design record, runbook and user doc carries a lastReviewed date and an owner field; a pipeline check fails on a record without both fields",
                   "citation": "Microsoft hve-core documentation maintenance · ISO/IEC/IEEE 26514"
                 },
                 {
@@ -404,6 +440,30 @@
                   "title": "GENERATED DOCUMENTS REBUILT AND COMPARED",
                   "condition": "Generated documents (Example: API reference, schema docs, component catalog) are rebuilt in the pipeline and the difference from the committed copy = 0",
                   "citation": "OpenAPI Specification 3.1 · selected generator's documentation"
+                },
+                {
+                  "id": "5.6",
+                  "title": "VERSION AND HISTORY ON EVERY RECORD",
+                  "condition": "Every record carries a version, and its change history (date, issue, author) is read from the version control log; locked records carry a SemVer version and a tag",
+                  "citation": "ISO 9001:2015 §7.5.3 · ISO/IEC/IEEE 15289:2019 · Semantic Versioning 2.0.0"
+                },
+                {
+                  "id": "5.7",
+                  "title": "SUPERSEDED RECORDS MARKED, NEVER DELETED",
+                  "condition": "A replaced record or decision record is set to status superseded with a link to its replacement and stays in the repository; deleted decision records = 0 and superseded records shown as current = 0",
+                  "citation": "ISO 9001:2015 §7.5.3.2 d · AWS Prescriptive Guidance — ADR process"
+                },
+                {
+                  "id": "5.8",
+                  "title": "RECORDS TESTED IN THE PIPELINE",
+                  "condition": "Every pull request validates 100 % of JSON records against their schemas, finds 0 broken internal links and 0 vague words in records, and runs every code example in the docs as a test",
+                  "citation": "JSON Schema 2020-12 · DORA documentation quality capability"
+                },
+                {
+                  "id": "5.9",
+                  "title": "USER DOCS VERSIONED PER RELEASE",
+                  "condition": "User docs are published per app version, and the docs of every supported app version stay reachable until its end-of-support date",
+                  "citation": "ISO/IEC/IEEE 26514:2022 · Semantic Versioning 2.0.0"
                 }
               ]
             }
@@ -447,6 +507,18 @@
                   "title": "CHANGE CLOSED AFTER ITS RECORDS",
                   "condition": "An issue is closed only after its pull request merged and its records changed; closed issues with an open record gap = 0",
                   "citation": "ITIL 4 change enablement — review and closure"
+                },
+                {
+                  "id": "6.6",
+                  "title": "RELEASE NOTES BUILT FROM THE CHANGE LIST",
+                  "condition": "Release notes are generated from the release change list; user-visible changes missing from the notes = 0, and hand edits change wording only",
+                  "citation": "Conventional Commits 1.0.0 · Keep a Changelog 1.1.0"
+                },
+                {
+                  "id": "6.7",
+                  "title": "GAPS COUNTED AND FED BACK INTO THE RULES",
+                  "condition": "Each release records the count of no-docs labels by reason, audit mismatches and record gaps; every mismatch found in 6.3 adds or corrects a row in the rule file within the same release",
+                  "citation": "IEC 62304:2006+A1:2015 §9.5 trend analysis · ISO 9001:2015 §10.2"
                 }
               ]
             },
