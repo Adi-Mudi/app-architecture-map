@@ -1,0 +1,522 @@
+{
+ "page": "05_design/02_system-architecture/03_containers.json",
+ "title": "App Architecture Map — Design · System Architecture · Containers",
+ "before": [
+  "<section id=\"sa-containers\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Containers</h1>",
+  "  <p class=\"lead\">The deployable parts: apps, workers, data stores — who owns which data and how traffic flows. C4 level 2 · arc42 building blocks + runtime. Pass 1 (outline: container list, data owners and edges) ends in a signed lock (4.2); pass 2 (detail) starts only after it.</p>",
+  "",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"pill pill-blue\">Output Files</div>",
+  "    <h4>Output Files — what this design stage produces</h4>",
+  "    <ul class=\"check-list\" style=\"margin-top:.75rem;\">",
+  "      <li><div class=\"check-label\"><strong>Format</strong><div class=\"sub\">Container, dynamic and deployment views in the tool named in diagrams.json, IDs from nodes.json and arrows.json · edge/protocol table.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Count &amp; naming</strong><div class=\"sub\">Container views in the recorded diagram source · one <code>container-edges</code> (sync/async, protocols, owners) · one pass 1 lock record in <code>design/architecture/locks/</code>.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Location</strong><div class=\"sub\"><code>design/</code> in the repo next to the code; the locked set is tagged (e.g. <code>arch-v1.0.0</code>).</div></div></li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sak-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Outline: container list, data owners and edges</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Container outline · Data ownership outline · Edge outline · Pass 1 lock</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sak-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Containers &amp; data</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Containers · Data</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sak-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Interactions</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Edges &amp; runtime · Network, deployment &amp; crosscutting</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sak-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Error handling &amp; resilience</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Error handling &amp; resilience</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sak-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; gate</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Common container errors · Containers gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "sak-lvl1",
+   "title": "Level 1 — Pass 1 — Outline: container list, data owners and edges",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Name every deployable part, who owns which data and which containers talk, in which API style — locked before data, runtime and resilience detail.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Container outline",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "EVERY CONTAINER LISTED",
+        "condition": "Each deployable part with name, technology, responsibility and address (port or URL): client app(s), API service, data store, background worker(s), cache. C4 L2 · arc42 §5 building blocks",
+        "citation": "C4 model level 2 · arc42 §5"
+       },
+       {
+        "id": "1.2",
+        "title": "RESPONSIBILITY + TECHNOLOGY STAMP ON EVERY CONTAINER",
+        "condition": "Each box shows one-line job and tech stack (e.g. FastAPI + PostgreSQL). Unstamped box fails review",
+        "citation": "C4 · arc42 tip 5-5 blackbox purpose"
+       },
+       {
+        "id": "1.3",
+        "title": "DEPLOY-UNIT TEST — EVERY BOX INDEPENDENTLY DEPLOYABLE",
+        "condition": "If it cannot ship alone, it is not a container — libraries and classes stay off this diagram",
+        "citation": "C4 definition: one container = one deployment unit"
+       },
+       {
+        "id": "1.4",
+        "title": "BACKGROUND WORKER CONTAINER DEFINED",
+        "condition": "Background jobs and workers run as their own container with resource limits — never inside the API container’s request path",
+        "citation": "12-factor one process one role"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Data ownership outline",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "DATA OWNERSHIP — WHO OWNS WHICH DATA",
+        "condition": "Exactly one container owns each piece of data. Others ask through the owner’s interface — ownership is never copied",
+        "citation": "database-per-service practice"
+       },
+       {
+        "id": "2.2",
+        "title": "ONE OWNER PER DATA STORE — SHARED DB NEEDS AN ADR",
+        "condition": "No shared database by default; any shared store is recorded as an architecture decision in Decisions",
+        "citation": "microservices.io patterns database per service"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Edge outline",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "EVERY EDGE LABELED — PROTOCOL + SYNC SOLID / ASYNC DASHED",
+        "condition": "Each arrow names its protocol (HTTPS, JDBC, AMQP). Solid line = sync call; dashed through a named queue/topic = async",
+        "citation": "microservices diagram practice"
+       },
+       {
+        "id": "3.2",
+        "title": "API STYLE PER EDGE",
+        "condition": "REST, gRPC, GraphQL or events chosen per edge with the reason",
+        "citation": "OpenAPI 3.1 · AsyncAPI 3.0"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Architecture owner and lead engineers of each container walk the pass 1 records (container list with responsibility and technology, data owners and the edge list with API style); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "4.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/architecture/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "4.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · SEI ADD 3.0 iterations · RUP Elaboration architecture baseline"
+       },
+       {
+        "id": "4.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "sak-lvl2",
+   "title": "Level 2 — Pass 2 — Containers & data",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "One container = one deployable unit.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Containers",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "STATELESS SERVICES",
+        "condition": "Request-serving containers keep no local state; sessions live in a store",
+        "citation": "Twelve-Factor VI"
+       },
+       {
+        "id": "5.2",
+        "title": "CONFIG AND SECRETS",
+        "condition": "Config from the environment; secrets from a secret manager, per container",
+        "citation": "Twelve-Factor III · OWASP Secrets Management Cheat Sheet"
+       },
+       {
+        "id": "5.3",
+        "title": "COMPONENT VIEW POLICY",
+        "condition": "Complex containers (API, client app) get a component view (C4 level 3) listing major components and responsibilities",
+        "citation": "C4 model level 3"
+       },
+       {
+        "id": "5.4",
+        "title": "C4 L4 CODE POLICY",
+        "condition": "Class/code diagrams are auto-generated on demand from the codebase, never hand-maintained",
+        "citation": "C4 level 4 policy"
+       },
+       {
+        "id": "5.5",
+        "title": "DIAGRAM TITLE + LEGEND",
+        "condition": "Title says it is a container diagram and what system it covers; legend explains every shape, color and line style used",
+        "citation": "C4 best practice"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Data",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "CONSISTENCY MODEL",
+        "condition": "Strong or eventual consistency stated per flow; cross-container updates use saga or outbox, never distributed transactions by default",
+        "citation": "microservices.io patterns saga · transactional outbox"
+       },
+       {
+        "id": "6.2",
+        "title": "CACHING STRATEGY",
+        "condition": "What is cached where, with TTL, invalidation and stale tolerance",
+        "citation": "RFC 9111 · AWS caching best practices"
+       },
+       {
+        "id": "6.3",
+        "title": "TENANCY MODEL",
+        "condition": "Single, pooled or siloed tenants and how their data is isolated",
+        "citation": "AWS SaaS Lens"
+       },
+       {
+        "id": "6.4",
+        "title": "RECOVERY TARGETS PER STORE",
+        "condition": "RPO and RTO per data store",
+        "citation": "ISO 22301 · NIST SP 800-34"
+       },
+       {
+        "id": "6.5",
+        "title": "DATA LIFECYCLE",
+        "condition": "Retention and deletion rule per store",
+        "citation": "GDPR Art. 5(1)(e)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "sak-lvl3",
+   "title": "Level 3 — Pass 2 — Interactions",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Every edge has a protocol, an owner and evidence.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Edges & runtime",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "THIRD-PARTY CALLS + PROTOCOLS",
+        "condition": "For every external call: provider, protocol (webhook, REST, SMTP), timeout, retry, and which container makes it",
+        "citation": "arc42 §6 · OWASP API10:2023"
+       },
+       {
+        "id": "7.2",
+        "title": "QUEUES & CRON BETWEEN CONTAINERS",
+        "condition": "Anything asynchronous: queue topics, scheduled jobs, their producers and consumers — all named, none implicit",
+        "citation": "AsyncAPI 3.0 · arc42 §6"
+       },
+       {
+        "id": "7.3",
+        "title": "IDENTITY PROPAGATION",
+        "condition": "How user and service identity travel between containers (tokens with audience, mTLS)",
+        "citation": "OAuth 2.1 · NIST SP 800-207"
+       },
+       {
+        "id": "7.4",
+        "title": "TOP USER JOURNEYS DRAWN",
+        "condition": "The two or three core journeys (login, main feature) drawn as arrows across containers: client → API → DB → back",
+        "citation": "arc42 §6 runtime view"
+       },
+       {
+        "id": "7.5",
+        "title": "DYNAMIC VIEWS",
+        "condition": "Each critical journey has a numbered dynamic view of the calls in order",
+        "citation": "C4 model dynamic diagram"
+       },
+       {
+        "id": "7.6",
+        "title": "EVIDENCE PER EDGE + FAN-IN / FAN-OUT NOTED",
+        "condition": "Every solid arrow has a source (env var, gateway route, consumer group) — no evidence, no arrow. Sync callers (fan-in), dependencies (fan-out) and the longest sync chain are called out",
+        "citation": "C4 model · arc42 §6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Network, deployment & crosscutting",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "NETWORK RULES — WHAT MAY CALL WHAT",
+        "condition": "The allow-list: which container can reach which port or service. Default-deny; every exception documented and owned",
+        "citation": "ISO 27001 A.8.22"
+       },
+       {
+        "id": "8.2",
+        "title": "NO DEPLOYMENT ARTIFACTS ON THIS VIEW",
+        "condition": "No firewalls, load balancers or API gateways on the container diagram — those belong in Deployment",
+        "citation": "one diagram per environment; Simon Brown / C4 separation"
+       },
+       {
+        "id": "8.3",
+        "title": "DEPLOYMENT VIEW",
+        "condition": "A deployment view per environment maps containers to nodes, regions and managed services",
+        "citation": "C4 model deployment diagram · arc42 §7"
+       },
+       {
+        "id": "8.4",
+        "title": "CROSSCUTTING CONCEPTS",
+        "condition": "System-wide patterns named once: authn/authz propagation, logging and W3C traceparent trace context, global error format (RFC 9457), caching, secrets/config, i18n — how every container applies them",
+        "citation": "arc42 §8"
+       },
+       {
+        "id": "8.5",
+        "title": "IN GIT NEXT TO CODE — TEXT FORMAT, VISIBLE IN PRs",
+        "condition": "Diagram source lives beside the app in the repo in a text-based format so changes show up in pull requests",
+        "citation": "C4 · docs-as-code"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "sak-lvl4",
+   "title": "Level 4 — Pass 2 — Error handling & resilience",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Failure behaviour is designed, not improvised.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Error handling & resilience",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "FAILURE PATHS DESCRIBED",
+        "condition": "Runtime flows cover critical journeys, failure paths (dependency down, timeout, backlog — timeout, fallback, retry, DLQ) and startup / shutdown / initialization sequences — designed, not improvised",
+        "citation": "arc42 §6"
+       },
+       {
+        "id": "9.2",
+        "title": "FAILURE MODE PER CONTAINER",
+        "condition": "What happens when each container is slow, down or returning errors",
+        "citation": "IEC 60812 FMEA · Release It! (Nygard)"
+       },
+       {
+        "id": "9.3",
+        "title": "TIMEOUT BUDGET",
+        "condition": "The end-to-end deadline is split across hops; every outbound call has a timeout shorter than its caller’s",
+        "citation": "Google SRE book Ch.22 · Release It! (Nygard)"
+       },
+       {
+        "id": "9.4",
+        "title": "RETRY POLICY",
+        "condition": "Only idempotent operations retried, with exponential backoff, jitter and a retry budget",
+        "citation": "AWS Builders’ Library · Google SRE book Ch.22"
+       },
+       {
+        "id": "9.5",
+        "title": "CIRCUIT BREAKERS",
+        "condition": "Calls to unreliable dependencies go through a circuit breaker with a fallback",
+        "citation": "Release It! (Nygard) · Azure cloud design patterns"
+       },
+       {
+        "id": "9.6",
+        "title": "BULKHEADS",
+        "condition": "Separate pools so one slow dependency cannot exhaust all threads or connections",
+        "citation": "Release It! (Nygard) · Azure cloud design patterns"
+       },
+       {
+        "id": "9.7",
+        "title": "GRACEFUL DEGRADATION",
+        "condition": "Which features switch off first under failure or overload",
+        "citation": "Google SRE book Ch.22"
+       },
+       {
+        "id": "9.8",
+        "title": "IDEMPOTENCY",
+        "condition": "Write endpoints and message consumers are safe to repeat (keys, de-duplication)",
+        "citation": "IETF Idempotency-Key draft · microservices.io patterns"
+       },
+       {
+        "id": "9.9",
+        "title": "DEAD-LETTER AND REPLAY",
+        "condition": "Failed messages go to a dead-letter queue with an alert and a replay path",
+        "citation": "Enterprise Integration Patterns — Dead Letter Channel"
+       },
+       {
+        "id": "9.10",
+        "title": "LOAD SHEDDING",
+        "condition": "Queues bounded; excess load rejected early with 429 or 503",
+        "citation": "Google SRE book Ch.21 Handling overload"
+       },
+       {
+        "id": "9.11",
+        "title": "PARTIAL-FAILURE COMPENSATION",
+        "condition": "Compensating actions defined for multi-step flows that fail halfway",
+        "citation": "microservices.io patterns saga"
+       },
+       {
+        "id": "9.12",
+        "title": "ONE ERROR FORMAT AT THE EDGE",
+        "condition": "Every external edge returns one error format (RFC 9457); internals never leak",
+        "citation": "RFC 9457 · OWASP Error Handling Cheat Sheet"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "sak-lvl5",
+   "title": "Level 5 — Common errors & gate",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Common container errors",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "DISTRIBUTED MONOLITH",
+        "condition": "Services that must be deployed together",
+        "citation": "microservices.io patterns"
+       },
+       {
+        "id": "10.2",
+        "title": "SHARED DATABASE",
+        "condition": "≥ 2 containers writing the same tables",
+        "citation": "microservices.io patterns database per service"
+       },
+       {
+        "id": "10.3",
+        "title": "CHATTY SYNC CHAINS",
+        "condition": "Long chains of synchronous calls multiply latency and failure",
+        "citation": "Google SRE book Ch.22"
+       },
+       {
+        "id": "10.4",
+        "title": "RETRY STORMS",
+        "condition": "Every layer retries, multiplying load during an outage",
+        "citation": "AWS Builders’ Library"
+       },
+       {
+        "id": "10.5",
+        "title": "NO TIMEOUTS",
+        "condition": "Default infinite timeouts hang threads",
+        "citation": "Release It! (Nygard)"
+       },
+       {
+        "id": "10.6",
+        "title": "HIDDEN ASYNC",
+        "condition": "Queues and cron jobs missing from the diagram",
+        "citation": "arc42 §6"
+       },
+       {
+        "id": "10.7",
+        "title": "LIBRARY AS CONTAINER",
+        "condition": "Modules drawn as containers though they do not deploy alone",
+        "citation": "C4 model"
+       },
+       {
+        "id": "10.8",
+        "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+        "condition": "A pass 2 item on this subtab is dated before the pass 1 lock 4.2, or a pass 1 item changed after the lock without a change request",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Containers gate",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "ENTRY TICKS",
+        "condition": "Context gate passed; this subtab’s inputs available",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "11.2",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING CONTAINERS",
+        "condition": "Last ID in this subtab. Groups 1–10 ticked; missing any item = not ready for Decisions",
+        "citation": "IEEE 1028"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}

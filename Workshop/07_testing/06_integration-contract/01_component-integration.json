@@ -1,0 +1,487 @@
+{
+ "page": "07_testing/06_integration-contract/01_component-integration.json",
+ "title": "App Architecture Map — Testing · Integration &amp; Contract · Component integration",
+ "before": [
+  "",
+  "<section id=\"ts-integration-contract-component-integration\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Integration &amp; Contract — Component integration</h1>",
+  "  <p class=\"lead\">Code tested against real boundaries — database, migrations, storage — in isolated test environments.</p>",
+  "  <!-- work-order:start -->",
+  "  <div class=\"card card-accent-green work-order\" data-work-order=\"tab\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-green\">Work order</div><h4>Where to start — Integration &amp; Contract work order</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Before step 1: Testing Overview exit ticked. A step starts only when its entry is met and is done only when its exit gate is ticked (entry → task → verification → exit).</p><table class=\"layer-table\"><thead><tr><th>Step</th><th>Work</th><th>Cadence</th><th>Starts when</th><th>Done when</th></tr></thead><tbody><tr data-step=\"1\" data-ref=\"Workshop/07_testing/06_integration-contract/01_component-integration.json\" data-gate=\"11.1\"><td>1 <span class=\"pill pill-green\">Start here</span></td><td>Component integration</td><td>Once per release</td><td>Testing Overview exit ticked</td><td>Exit 11.1 ticked</td></tr><tr data-step=\"2\" data-ref=\"Workshop/07_testing/06_integration-contract/02_api-service.json\" data-gate=\"11.1\"><td>2</td><td>API &amp; service</td><td>Once per release</td><td>Step 1 exit ticked</td><td>Exit 11.1 ticked</td></tr><tr data-step=\"3\" data-ref=\"Workshop/07_testing/06_integration-contract/03_contract-tests.json\" data-gate=\"9.1\"><td>3</td><td>Contract tests</td><td>Once per release</td><td>Step 2 exit ticked</td><td>Exit 9.1 ticked</td></tr><tr data-step=\"4\" data-ref=\"Workshop/07_testing/06_integration-contract/04_third-party-async.json\" data-gate=\"9.1\"><td>4</td><td>Third-party &amp; async</td><td>Once per release</td><td>Step 3 exit ticked</td><td>Exit 9.1 ticked</td></tr><tr data-step=\"5\" data-ref=\"Workshop/07_testing/06_integration-contract/05_integration-gate.json\" data-gate=\"6.1\"><td>5</td><td>Integration Gate</td><td>Once per release</td><td>Step 4 exit ticked</td><td>Exit 6.1 ticked</td></tr></tbody></table><p style=\"font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;\">Basis: ETVX entry · task · verification · exit (Radice, IBM Systems Journal 1985) · ISO/IEC/IEEE 24774:2021 process description (purpose, outcomes, inputs, outputs) · Stage-Gate entry and exit criteria (Cooper) · numbered-step procedure rules (Microsoft Writing Style Guide, Google developer documentation style guide, Diátaxis how-to guides).</p></div>",
+  "  <!-- work-order:end -->",
+  "  <div class=\"section-divider\"><span>Reference</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;overflow-x:auto;\"><table class=\"layer-table\"><thead><tr><th>Boundary</th><th>Real in the test</th><th>Doubled in the test</th></tr></thead><tbody><tr><td>Database</td><td>the same engine and major version as production, in a throwaway container</td><td>—</td></tr><tr><td>Migrations</td><td>Liquibase changelog applied to an empty and to a previous-release database</td><td>—</td></tr><tr><td>Message broker / queue</td><td>the selected broker in a container</td><td>—</td></tr><tr><td>File or object storage</td><td>a local emulator or temporary folder</td><td>—</td></tr><tr><td>External services</td><td>—</td><td>sandbox or virtual service (Third-party &amp; async subtab)</td></tr></tbody></table></div>",
+  "  <div class=\"section-divider\"><span>Reference — original content (moved word for word)</span></div>",
+  "<p class=\"muted\" style=\"font-size:.8rem;margin:.25rem 0 1rem;\">Moved word for word from the single Testing page (v2.5.400); kept as reference; its rules are the checkpoints below.</p>",
+  "  <div class=\"section-divider\"><span>Integration tests (moved)</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;\">",
+  "    <ul class=\"check-list\">",
+  "      <li>",
+  "        ",
+  "        <div class=\"check-label\">",
+  "          <strong>Integration tests — test across a real boundary</strong>",
+  "          <div class=\"sub\">Integration tests verify that two or more components work together correctly. This includes your code talking to a real database, a real message queue, or a real file system — in a test environment, not production. They are slower than unit tests and you need fewer of them, but they catch problems that unit tests cannot: schema mismatches, query mistakes, misconfigured connections.",
+  "          <span style=\"display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin-top:.5rem;font-size:.8rem;\">",
+  "            <span><strong>What to test</strong></span><span>Database queries and migrations, API endpoints with a real response, background job processing, authentication flows between services.</span>",
+  "            <span><strong>Keep them isolated</strong></span><span>Each test sets up its own data and cleans it up after. Never rely on shared mutable state between tests — a passing order dependency is a hidden failure waiting to happen.</span>",
+  "            <span><strong>Contract tests</strong></span><span>When your app calls another service, write a contract test that verifies the shape of the request and response matches what that service actually provides. This is a specialised integration test — see the Contract tab for the full contract checklist.</span>",
+  "          </span></div>",
+  "        </div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "  <div class=\"section-divider\"><span>Front-End Testing (moved)</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;\">",
+  "    <ul class=\"check-list\">",
+  "      <li>",
+  "        ",
+  "        <div class=\"check-label\">",
+  "          <strong>FET.4 &middot; Integration tests cover routing, providers, and service wiring</strong>",
+  "          <div class=\"sub\">A moderate number of integration tests verify that components work together: routing between pages, context providers passing state, and authentication wrappers allowing or blocking access. These tests mount larger parts of the app but still mock the network boundary.</div>",
+  "        </div>",
+  "        <div class=\"check-where\">testing</div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "  <div class=\"section-divider\"><span>Integration Testing (moved page title)</span></div>",
+  "  <h3>Integration Testing</h3>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Checkpoints — levels</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What must exist before component integration tests run</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Records</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Where integration tests live</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Real boundaries</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The parts unit tests cannot prove</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">App wiring</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The Flutter app&#x27;s parts working together</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Isolation &amp; execution</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Each test owns its data and its run</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl6').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Error handling</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Failures at real boundaries diagnosed fast</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ts-integration-contract-component-integration-lvl7').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 7</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Mistakes checked, then sign-off</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ts-integration-contract-component-integration-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "UNIT AND COMPONENT GATE PASSED",
+        "condition": "The Unit & Component gate is passed for the release build",
+        "citation": "Stage-Gate · ISO/IEC/IEEE 29119-2:2021"
+       },
+       {
+        "id": "1.2",
+        "title": "CONTAINER RUNTIME IN THE PIPELINE",
+        "condition": "The pipeline can start the database, broker and storage containers the tests need",
+        "citation": "Software Engineering at Google (2020) hermetic tests · Testcontainers documentation"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ts-integration-contract-component-integration-lvl2",
+   "title": "Level 2 — Records",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm in the repository.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Records",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "ONE INTEGRATION TEST FILE PER FEATURE",
+        "condition": "Every feature has 1 file <code>tests/integration/[feature-name].[test-ext]</code>",
+        "citation": "ISO/IEC/IEEE 29119-2:2021 · ISTQB CTFL v4.0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ts-integration-contract-component-integration-lvl3",
+   "title": "Level 3 — Real boundaries",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in the integration test inventory.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Database",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "SAME ENGINE AS PRODUCTION",
+        "condition": "Integration tests run against the production database engine and major version, never an in-memory substitute",
+        "citation": "Software Engineering at Google (2020) · original integration test rule (schema mismatches, query mistakes)"
+       },
+       {
+        "id": "3.2",
+        "title": "EVERY REPOSITORY QUERY TESTED",
+        "condition": "Each repository method runs against the real engine with seeded data, including empty, single and many-row results (Example: 0, 1 and 100 rows)",
+        "citation": "ISTQB CTFL v4.0.1 §2.2.1 · original What to test"
+       },
+       {
+        "id": "3.3",
+        "title": "CONSTRAINTS PROVEN",
+        "condition": "Unique, foreign-key, not-null and check constraints are each triggered once and the app's error mapping is checked",
+        "citation": "ISO/IEC 9075 · RFC 9457"
+       },
+       {
+        "id": "3.4",
+        "title": "TRANSACTIONS PROVEN",
+        "condition": "A failure inside a transaction rolls back every write of that transaction",
+        "citation": "ISO/IEC 9075 · ISTQB CTFL v4.0.1"
+       },
+       {
+        "id": "3.5",
+        "title": "DATABASE OUTAGE HANDLED",
+        "condition": "Stopping the database container mid-test makes the service return the defined error and recover when the database returns",
+        "citation": "AWS Builders' Library · ISO/IEC 25010:2023 reliability"
+       },
+       {
+        "id": "3.6",
+        "title": "CONCURRENT WRITES HANDLED",
+        "condition": "2 writes to the same row at the same time trigger the optimistic-lock error or the deadlock retry defined in the design",
+        "citation": "ISO/IEC 9075 · Fowler PoEAA optimistic offline lock"
+       },
+       {
+        "id": "3.7",
+        "title": "POOL EXHAUSTION HANDLED",
+        "condition": "When the connection pool is full, requests fail fast with the defined error and recover",
+        "citation": "Google SRE book ch. 22 · ISO/IEC 25010:2023 reliability"
+       },
+       {
+        "id": "3.8",
+        "title": "LOCK TIMEOUT HANDLED",
+        "condition": "A blocked lock ends at the configured lock timeout with the defined error",
+        "citation": "ISO/IEC 9075 · selected database documentation"
+       },
+       {
+        "id": "3.9",
+        "title": "TIMESTAMPS STORED IN UTC",
+        "condition": "Timestamps written and read back keep their instant; stored values are UTC",
+        "citation": "ISO 8601 · RFC 3339"
+       },
+       {
+        "id": "3.10",
+        "title": "UTF-8 ROUND TRIP",
+        "condition": "Text with emoji, right-to-left and combining characters is stored and read back unchanged",
+        "citation": "Unicode Standard · ISO/IEC 9075"
+       },
+       {
+        "id": "3.11",
+        "title": "CACHE INVALIDATED ON WRITE",
+        "condition": "When a cache is used, a write makes the next read return the new value",
+        "citation": "RFC 9111 · Fowler PoEAA"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Migrations",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "MIGRATIONS FROM EMPTY",
+        "condition": "The full Liquibase changelog applies to an empty database without errors",
+        "citation": "Liquibase documentation"
+       },
+       {
+        "id": "4.2",
+        "title": "MIGRATIONS FROM THE PREVIOUS RELEASE",
+        "condition": "The release changesets apply to a database at the previous release version with representative data",
+        "citation": "Liquibase documentation · original What to test (migrations)"
+       },
+       {
+        "id": "4.3",
+        "title": "SCHEMA MATCHES THE MODEL",
+        "condition": "The migrated schema is compared with the physical data model and differences = 0",
+        "citation": "Liquibase diff · IEEE 828-2012"
+       },
+       {
+        "id": "4.4",
+        "title": "ROLLBACK OF THE RELEASE CHANGESETS",
+        "condition": "Each changeset of the release with a rollback is rolled back and re-applied in the pipeline",
+        "citation": "Liquibase documentation (rollback testing)"
+       },
+       {
+        "id": "4.5",
+        "title": "REFERENCE DATA AFTER MIGRATION",
+        "condition": "Reference data loaded by the seed changesets is present and correct after migration",
+        "citation": "Liquibase documentation (contexts)"
+       },
+       {
+        "id": "4.6",
+        "title": "ON-DEVICE DATABASE MIGRATION",
+        "condition": "The app's local database migrates from the previous app version's schema on upgrade without data loss",
+        "citation": "Android Room / local database migration guidance · ISO/IEC 25010:2023 compatibility"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Messaging, storage and jobs",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "BROKER ROUND TRIP",
+        "condition": "Each published message type is published and consumed through the real broker in a container",
+        "citation": "AsyncAPI 3.0 · ISTQB CTFL v4.0.1 §2.2.1"
+       },
+       {
+        "id": "5.2",
+        "title": "BACKGROUND JOBS RUN",
+        "condition": "Each background job runs once against real storage and its side effects are checked (original: background job processing)",
+        "citation": "original What to test · ISTQB CTFL v4.0.1"
+       },
+       {
+        "id": "5.3",
+        "title": "FILE STORAGE ROUND TRIP",
+        "condition": "Upload, read and delete run against the storage emulator, including size limits",
+        "citation": "OWASP File Upload Cheat Sheet · ISTQB CTFL v4.0.1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ts-integration-contract-component-integration-lvl4",
+   "title": "Level 4 — App wiring",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm in the app integration tests.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Routing, state and auth",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "ROUTING WIRED",
+        "condition": "Navigation between screens and deep links resolve to the right screen with the right arguments (original FET.4: routing between pages)",
+        "citation": "original FET.4 · Flutter navigation documentation"
+       },
+       {
+        "id": "6.2",
+        "title": "STATE PROVIDERS WIRED",
+        "condition": "State passed through the app's providers reaches the screens that use it (original FET.4: providers passing state)",
+        "citation": "original FET.4 · Flutter app architecture guide"
+       },
+       {
+        "id": "6.3",
+        "title": "AUTH GUARDS WIRED",
+        "condition": "Signed-out users are blocked from protected screens and signed-in users reach them (original FET.4: authentication wrappers)",
+        "citation": "original FET.4 · OWASP MASVS v2.1 MASVS-AUTH"
+       },
+       {
+        "id": "6.4",
+        "title": "NETWORK STILL DOUBLED",
+        "condition": "App integration tests mount larger parts of the app but replace the network at the HTTP client boundary (original FET.4)",
+        "citation": "original FET.4 · xUnit Test Patterns"
+       },
+       {
+        "id": "6.5",
+        "title": "SECURE STORAGE WIRED",
+        "condition": "Tokens and secrets on the device are written to and read from the platform's secure storage (Example: Android Keystore-backed storage)",
+        "citation": "OWASP MASVS v2.1 MASVS-STORAGE · Android Keystore documentation"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ts-integration-contract-component-integration-lvl5",
+   "title": "Level 5 — Isolation & execution",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm in the pipeline run.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Isolation",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "EACH TEST OWNS ITS DATA",
+        "condition": "Each test sets up its own data and cleans it up after; order dependency = 0 (original: Keep them isolated)",
+        "citation": "original Keep them isolated · Software Engineering at Google (2020)"
+       },
+       {
+        "id": "7.2",
+        "title": "FRESH CONTAINERS PER RUN",
+        "condition": "Containers start empty for each pipeline run; shared long-lived test databases = 0",
+        "citation": "Testcontainers documentation · Software Engineering at Google (2020)"
+       },
+       {
+        "id": "7.3",
+        "title": "RUN-TIME LIMIT",
+        "condition": "The component integration stage finishes within the limit in the plan (Example: ≤ 10 minutes)",
+        "citation": "DORA 2025"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Evidence",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "100 % PASS ON THE RELEASE BUILD",
+        "condition": "All component integration tests pass on the release build; results kept as JUnit XML",
+        "citation": "ISO/IEC/IEEE 29119-3:2021"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "ts-integration-contract-component-integration-lvl6",
+   "title": "Level 6 — Error handling",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm in the pipeline and defect records.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Failures",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "CONTAINER LOGS KEPT ON FAILURE",
+        "condition": "A failed run keeps the database, broker and app logs as pipeline artifacts",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 incident report"
+       },
+       {
+        "id": "9.2",
+        "title": "START-UP FAILURES SEPARATED",
+        "condition": "Failures to start a container are reported as environment problems, not product defects",
+        "citation": "ISO/IEC/IEEE 29119-3:2021 · IEEE 1044-2009"
+       },
+       {
+        "id": "9.3",
+        "title": "WAITS BY CONDITION",
+        "condition": "Asynchronous results are awaited by polling a condition with a timeout, not by fixed sleeps",
+        "citation": "Awaitility documentation · Software Engineering at Google (2020)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 7",
+   "anchor": "ts-integration-contract-component-integration-lvl7",
+   "title": "Level 7 — Common errors & exit",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm 0 occurrences, then sign.",
+   "items": [
+    {
+     "group": {
+      "title": "10 · Common integration errors",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "IN-MEMORY DATABASE AS PROOF",
+        "condition": "Releases whose query tests ran only on an in-memory database = 0",
+        "citation": "Software Engineering at Google (2020)"
+       },
+       {
+        "id": "10.2",
+        "title": "MIGRATION TESTED ONLY FROM EMPTY",
+        "condition": "Releases where changesets were not applied to a previous-release database = 0",
+        "citation": "Liquibase documentation"
+       },
+       {
+        "id": "10.3",
+        "title": "ORDER-DEPENDENT TESTS",
+        "condition": "Integration tests that fail when run alone = 0",
+        "citation": "original Keep them isolated"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Component integration exit",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "COMPONENT INTEGRATION SIGNED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the test manager signs with date and release version",
+        "citation": "IEEE 1028-2008 · Stage-Gate"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: ISTQB CTFL v4.0.1 · ISO/IEC/IEEE 29119-2:2021 · 29119-3:2021 · ISO/IEC 9075 · ISO/IEC 25010:2023 · ISO 8601 · RFC 3339 · RFC 9111 · Unicode Standard · Fowler PoEAA · Android local database migration guidance · Android Keystore documentation · AWS Builders&#x27; Library · Liquibase documentation · Testcontainers documentation · Awaitility documentation · AsyncAPI 3.0 · RFC 9457 · OWASP File Upload Cheat Sheet · OWASP MASVS v2.1 · Flutter navigation documentation · Flutter app architecture guide · Software Engineering at Google (2020) · xUnit Test Patterns · DORA 2025 · IEEE 1044-2009 · IEEE 1028-2008 · Stage-Gate</p>",
+  "</section>",
+  ""
+ ]
+}

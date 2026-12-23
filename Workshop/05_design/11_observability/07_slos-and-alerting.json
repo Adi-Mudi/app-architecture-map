@@ -1,0 +1,589 @@
+{
+ "page": "05_design/11_observability/07_slos-and-alerting.json",
+ "title": "App Architecture Map — Design · Observability Design · SLOs &amp; Alerting",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"obs-slo\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>SLOs, Dashboards &amp; Alerting</h1>",
+  "  <p class=\"lead\">Define healthy in numbers (SLIs and SLOs), spend an error budget, and page a human only when users are hurting. Four levels: decisions &rarr; SLO document and error budget &rarr; alerts and dashboards &rarr; errors and freeze. What to decide and check only — no how-to.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/11_observability/07_slos-and-alerting.html\" title=\"Flowchart: SLOs, Dashboards &amp; Alerting\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/11_observability/07_slos-and-alerting.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('oslo-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">SLO decisions</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Indicators, objectives, windows and the alerting model.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('oslo-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">SLO document &amp; error budget</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Each SLO written down with its rationale, and what happens when the budget runs out.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('oslo-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Alerts &amp; dashboards</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What pages a human and what people look at.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('oslo-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; gate</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Known SLO and alerting mistakes ruled out, then freeze.</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "oslo-lvl1",
+   "title": "Level 1 — SLO decisions",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided first; numbers come from Inputs.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Mandatory decisions",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "SLI PER JOURNEY",
+        "condition": "Availability and latency SLIs per critical journey, defined as good events / valid events",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "1.2",
+        "title": "SLI TYPE BY SERVICE KIND",
+        "condition": "Request services: availability and latency; pipelines: freshness, correctness and coverage; storage: durability",
+        "citation": "Google SRE Workbook Ch.2 SLI menu"
+       },
+       {
+        "id": "1.3",
+        "title": "MEASUREMENT POINT",
+        "condition": "Where each SLI is measured (load balancer, server, client, synthetic) with the trade-off written",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "1.4",
+        "title": "LATENCY AS A THRESHOLD",
+        "condition": "Latency SLOs written as share of good requests under a threshold (e.g. 99% under 300 ms), not as an averaged percentile",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "1.5",
+        "title": "SLO TARGETS FROM NFR",
+        "condition": "Target and window per SLI (e.g. 99.9% over 30 days) taken from NFR targets — never 100%",
+        "citation": "Google SRE book Ch.4 · ISO/IEC 25010"
+       },
+       {
+        "id": "1.6",
+        "title": "WINDOW TYPE",
+        "condition": "Rolling window (e.g. 28 or 30 days) for operations; calendar window only for reporting",
+        "citation": "Google SRE Workbook Ch.2 · OpenSLO"
+       },
+       {
+        "id": "1.7",
+        "title": "SLA LOOSER THAN SLO",
+        "condition": "Any external SLA is looser than the internal SLO, leaving a safety margin",
+        "citation": "Google SRE book Ch.4"
+       },
+       {
+        "id": "1.8",
+        "title": "DEPENDENCY CONSISTENT",
+        "condition": "A journey SLO is not stricter than its hard dependencies allow",
+        "citation": "The Calculus of Service Availability (Treynor et al., ACM Queue 2017)"
+       },
+       {
+        "id": "1.9",
+        "title": "SLO AS CODE",
+        "condition": "SLOs written as OpenSLO or tool-native YAML in the repo",
+        "citation": "OpenSLO"
+       },
+       {
+        "id": "1.10",
+        "title": "OPENSLO VERSION",
+        "condition": "OpenSLO v1 used; v2 is still alpha and not used for the baseline",
+        "citation": "OpenSLO"
+       },
+       {
+        "id": "1.11",
+        "title": "ERROR BUDGET POLICY",
+        "condition": "What happens when the budget is spent: risky releases paused, reliability work first; who decides",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "1.12",
+        "title": "BURN-RATE ALERTING",
+        "condition": "Multi-window, multi-burn-rate: page at 14.4× (1 h / 5 min) and 6× (6 h / 30 min); ticket at 3× (1 d / 2 h) and 1× (3 d / 6 h)",
+        "citation": "Google SRE Workbook Ch.5 Alerting on SLOs"
+       },
+       {
+        "id": "1.13",
+        "title": "ALERTS AS CODE",
+        "condition": "Alert rules in the repo and reviewed like code",
+        "citation": "Thoughtworks Radar · Prometheus alerting docs"
+       },
+       {
+        "id": "1.14",
+        "title": "SEVERITY MODEL",
+        "condition": "Severity levels with response times and who responds",
+        "citation": "ITIL 4 Incident Management · PagerDuty Incident Response"
+       },
+       {
+        "id": "1.15",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “SLOs: ___ per journey, window ___, budget policy ___, alerting burn-rate”",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "oslo-lvl2",
+   "title": "Level 2 — SLO document & error budget",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "One SLO document per service; one budget policy for the app.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · SLO document",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "SLO DOCUMENT PER SERVICE",
+        "condition": "Owner, SLIs, target, window, rationale, exclusions, approvers and review date in one document",
+        "citation": "Google SRE Workbook example SLO document"
+       },
+       {
+        "id": "2.2",
+        "title": "EXACT QUERIES",
+        "condition": "Good-event and valid-event queries written exactly, not described in words",
+        "citation": "Google SRE Workbook example SLO document"
+       },
+       {
+        "id": "2.3",
+        "title": "EXCLUSIONS LISTED",
+        "condition": "Excluded traffic (synthetic, internal, abusive, planned maintenance) listed with reason",
+        "citation": "Google SRE Workbook example SLO document · OpenSLO"
+       },
+       {
+        "id": "2.4",
+        "title": "RATIONALE",
+        "condition": "Why this number: user research, history, NFR target or cost",
+        "citation": "Google SRE Workbook example SLO document"
+       },
+       {
+        "id": "2.5",
+        "title": "APPROVED BY THREE",
+        "condition": "Product owner, engineering lead and SRE / ops lead approve each SLO",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "2.6",
+        "title": "REVIEW DATE",
+        "condition": "Each SLO has a next review date (e.g. quarterly)",
+        "citation": "Google SRE Workbook example SLO document"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Error budget policy",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "BUDGET MATH",
+        "condition": "Budget = (1 − SLO) × valid events in the window, shown in events and minutes",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "3.2",
+        "title": "ACTIONS WHEN SPENT",
+        "condition": "When the budget is spent: non-urgent releases paused, reliability work first, until back within SLO",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "3.3",
+        "title": "SINGLE-INCIDENT RULE",
+        "condition": "One incident using more than a set share of the budget (e.g. 20% in 4 weeks) requires a postmortem",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "3.4",
+        "title": "EXCEPTIONS ALLOWED",
+        "condition": "Security fixes and changes that cannot burn the budget are allowed during a freeze",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "3.5",
+        "title": "ESCALATION",
+        "condition": "Disagreement about the policy goes to a named decider (e.g. head of engineering)",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "3.6",
+        "title": "BUDGET REPORTING",
+        "condition": "Budget status reported to stakeholders on a fixed cadence",
+        "citation": "Google SRE Workbook error budget policy"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "oslo-lvl3",
+   "title": "Level 3 — Alerts & dashboards",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Every alert causes an action; every dashboard has an owner.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Alerts",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "TWO ALERT CLASSES",
+        "condition": "Only two classes notify humans: page (urgent, users hurt now) and ticket (action within days); everything else is a dashboard line",
+        "citation": "Google SRE book Ch.6 · Google SRE Workbook Ch.5 Alerting on SLOs"
+       },
+       {
+        "id": "4.2",
+        "title": "ALERT ON SYMPTOMS, NOT CAUSES",
+        "condition": "Alert when users are hurting (errors up, latency up), not when a disk is 80% full — that opens a ticket and shows on a dashboard, never a page",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "4.3",
+        "title": "THRESHOLD FROM THE TARGETS",
+        "condition": "Numbers come from Non-functional targets and SLOs, not invented at alert-writing time",
+        "citation": "Google SRE Workbook"
+       },
+       {
+        "id": "4.4",
+        "title": "ROUTING WITH SEVERITY",
+        "condition": "Critical pages immediately; warning goes to the team channel with business-hours response. Each severity names who is responsible",
+        "citation": "ITIL 4 · PagerDuty Incident Response"
+       },
+       {
+        "id": "4.5",
+        "title": "ALERT-FATIGUE RULE",
+        "condition": "Every alert must cause an action. If nobody would act, it is a dashboard panel. Pages that fire and get ignored are removed at the next review",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "4.6",
+        "title": "ERROR-BUDGET BURN ALERTS",
+        "condition": "Fast-burn and slow-burn alerts derived from the error budget so reliability spending is visible in real time",
+        "citation": "Google SRE Workbook Ch.5 Alerting on SLOs"
+       },
+       {
+        "id": "4.7",
+        "title": "LOW-TRAFFIC RULE",
+        "condition": "Low-traffic services use synthetic traffic, grouped services or longer windows so one failure does not page",
+        "citation": "Google SRE Workbook Ch.5 Alerting on SLOs"
+       },
+       {
+        "id": "4.8",
+        "title": "ALERT RULE FORMAT",
+        "condition": "Every rule has name, expression, minimum duration, labels (severity, team, service) and annotations (summary, impact, runbook_url, dashboard)",
+        "citation": "Prometheus alerting rules docs"
+       },
+       {
+        "id": "4.9",
+        "title": "MINIMUM DURATION",
+        "condition": "Each rule has a minimum duration (for:) so short blips do not fire",
+        "citation": "Prometheus alerting rules docs"
+       },
+       {
+        "id": "4.10",
+        "title": "ALERT MESSAGE",
+        "condition": "The message states impact, scope, since when and links; readable on a phone",
+        "citation": "PagerDuty Incident Response · Google SRE book Ch.6"
+       },
+       {
+        "id": "4.11",
+        "title": "RUNBOOK LINK REQUIRED",
+        "condition": "Every alert rule carries its runbook link",
+        "citation": "Google SRE book · Prometheus alerting docs"
+       },
+       {
+        "id": "4.12",
+        "title": "GROUPING AND DEDUPE",
+        "condition": "Related alerts grouped; flapping alerts suppressed",
+        "citation": "Prometheus Alertmanager docs"
+       },
+       {
+        "id": "4.13",
+        "title": "INHIBITION RULES",
+        "condition": "A higher alert suppresses the lower alerts it explains (service down silences its latency alert)",
+        "citation": "Prometheus Alertmanager docs"
+       },
+       {
+        "id": "4.14",
+        "title": "NO-DATA ALERTS",
+        "condition": "Missing telemetry or a missing heartbeat raises its own alert",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "4.15",
+        "title": "ALERTING PATH WATCHDOG",
+        "condition": "An always-firing watchdog alert proves the whole alerting path works; its silence pages",
+        "citation": "Prometheus Alertmanager docs"
+       },
+       {
+        "id": "4.16",
+        "title": "ALERT TESTS PLANNED",
+        "condition": "Rule unit tests (e.g. promtool test rules) planned for every alert",
+        "citation": "Prometheus alerting rules docs"
+       },
+       {
+        "id": "4.17",
+        "title": "SECURITY ALERTS ROUTED",
+        "condition": "Security detections route to the security on-call or SOC, not the general channel",
+        "citation": "ISO/IEC 27001 A.8.16 · NIST SP 800-61r3"
+       },
+       {
+        "id": "4.18",
+        "title": "DEPENDENCY OUTAGES AS CONTEXT",
+        "condition": "Vendor or dependency outages shown on dashboards; paging happens only through user symptoms",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "4.19",
+        "title": "MAINTENANCE SILENCES",
+        "condition": "Planned work silences alerts with an expiry and owner",
+        "citation": "Prometheus Alertmanager docs · ITIL 4"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Dashboards",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "GOLDEN SIGNALS ON ONE PAGE",
+        "condition": "Latency, traffic, errors, saturation (Google SRE four golden signals) on a single dashboard — the page every on-call opens first",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "5.2",
+        "title": "ONE PRIMARY DASHBOARD",
+        "condition": "One canonical URL for “is it healthy?”. Extra deep-dive dashboards are allowed; a second competing health page is not",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "5.3",
+        "title": "DASHBOARD PER AUDIENCE",
+        "condition": "Status (business), on-call, service team and debug views, each with a stated purpose",
+        "citation": "Grafana dashboard best practices"
+       },
+       {
+        "id": "5.4",
+        "title": "OWNER PER DASHBOARD & SIGNAL",
+        "condition": "Every dashboard and alert has a named owning team — orphaned alerts are how outages get discovered by customers",
+        "citation": "ISO/IEC 20000-1"
+       },
+       {
+        "id": "5.5",
+        "title": "DASHBOARD LINES SHOW TARGETS",
+        "condition": "The golden-signal charts draw the target line (e.g. p95 &lt; 300 ms) so “healthy” is visual, not remembered",
+        "citation": "Google SRE Workbook"
+       },
+       {
+        "id": "5.6",
+        "title": "DASHBOARD HIERARCHY",
+        "condition": "Overview → service → dependency → debug, each linking to the next",
+        "citation": "Grafana dashboard best practices"
+       },
+       {
+        "id": "5.7",
+        "title": "TEMPLATE VARIABLES",
+        "condition": "Environment, service and region chosen by variables; no copy-paste dashboards",
+        "citation": "Grafana dashboard best practices"
+       },
+       {
+        "id": "5.8",
+        "title": "DEPLOY MARKERS",
+        "condition": "Releases and feature-flag changes drawn as annotations on graphs",
+        "citation": "Grafana dashboard best practices · DORA"
+       },
+       {
+        "id": "5.9",
+        "title": "CONSISTENT UNITS AND COLOURS",
+        "condition": "Same units across panels; red reserved for bad",
+        "citation": "Grafana dashboard best practices"
+       },
+       {
+        "id": "5.10",
+        "title": "ACCESSIBLE CHARTS",
+        "condition": "Colour-blind-safe palettes and text labels; colour never the only signal",
+        "citation": "WCAG 2.2 SC 1.4.1"
+       },
+       {
+        "id": "5.11",
+        "title": "DASHBOARDS AS CODE",
+        "condition": "Dashboards stored as code in the repo",
+        "citation": "Grafana dashboards as code"
+       },
+       {
+        "id": "5.12",
+        "title": "SLO DASHBOARD",
+        "condition": "Budget remaining and burn rate shown per SLO",
+        "citation": "Google SRE Workbook"
+       },
+       {
+        "id": "5.13",
+        "title": "UNUSED DASHBOARD RULE",
+        "condition": "Dashboards with no views for a set period are flagged for removal",
+        "citation": "Grafana observability maturity model"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "oslo-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common alerting errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "STATIC RESOURCE PAGES",
+        "condition": "CPU above 80% wakes someone with no user impact",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "6.2",
+        "title": "100% TARGET",
+        "condition": "An SLO of 100% leaves no room for any change",
+        "citation": "Google SRE book Ch.3"
+       },
+       {
+        "id": "6.3",
+        "title": "ALERT WITHOUT RUNBOOK",
+        "condition": "The person paged does not know what to do",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "6.4",
+        "title": "ONE CHANNEL FOR EVERYTHING",
+        "condition": "Critical and informational alerts mixed",
+        "citation": "ITIL 4"
+       },
+       {
+        "id": "6.5",
+        "title": "NO REVIEW CADENCE",
+        "condition": "SLOs set once and never revisited",
+        "citation": "Google SRE Workbook"
+       },
+       {
+        "id": "6.6",
+        "title": "TOO MANY DASHBOARDS",
+        "condition": "Nobody knows which one is true",
+        "citation": "Google SRE book"
+       },
+       {
+        "id": "6.7",
+        "title": "POLICY WITHOUT TEETH",
+        "condition": "The budget is spent and nothing changes",
+        "citation": "Google SRE Workbook error budget policy"
+       },
+       {
+        "id": "6.8",
+        "title": "SINGLE-WINDOW BURN ALERT",
+        "condition": "One window only: either too slow to catch outages or too noisy",
+        "citation": "Google SRE Workbook Ch.5 Alerting on SLOs"
+       },
+       {
+        "id": "6.9",
+        "title": "SLI FAR FROM THE USER",
+        "condition": "Measured deep inside the stack, missing failures users see",
+        "citation": "Google SRE Workbook Ch.2"
+       },
+       {
+        "id": "6.10",
+        "title": "SLA EQUALS SLO",
+        "condition": "No margin between the promise and the internal target",
+        "citation": "Google SRE book Ch.4"
+       },
+       {
+        "id": "6.11",
+        "title": "FLAPPING ALERTS",
+        "condition": "Rules without a minimum duration fire and resolve repeatedly (flapping)",
+        "citation": "Prometheus alerting rules docs"
+       },
+       {
+        "id": "6.12",
+        "title": "DEPENDENCY ALERTS PAGE",
+        "condition": "A vendor blip pages on-call though users are unaffected",
+        "citation": "Google SRE book Ch.6"
+       },
+       {
+        "id": "6.13",
+        "title": "SILENT ALERTING PATH",
+        "condition": "Alerting itself broken and nobody notices",
+        "citation": "Prometheus Alertmanager docs"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LEVEL 1 ALL DECIDED",
+        "condition": "Items 1.1–1.15 ticked",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 2–6 ticked; no unchecked item remains",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.3",
+        "title": "SIGNED",
+        "condition": "Product owner and SRE / ops lead signed one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}

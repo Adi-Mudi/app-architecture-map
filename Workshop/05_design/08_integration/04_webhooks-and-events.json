@@ -1,0 +1,335 @@
+{
+ "page": "05_design/08_integration/04_webhooks-and-events.json",
+ "title": "App Architecture Map — Design · Integration Design · Webhooks &amp; events",
+ "before": [
+  "<section id=\"id-webhooks\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Webhooks &amp; events</h1>",
+  "  <p class=\"lead\">The special seams: inbound webhooks, outbound events, and rules for data collected from web sources. <strong>Source of the list:</strong> the external interfaces come from Requirements · Interface (<code>docs/planning/interface-requirements.json</code>); every seam here carries its interface ID and this tab designs how it works. A new external system goes back to Requirements first.</p>",
+  "",
+  "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"pill pill-blue\">Output Files</div>",
+  "    <h4>Output Files — what this subtab produces</h4>",
+  "    <ul class=\"check-list\" style=\"margin-top:.75rem;\">",
+  "      <li><div class=\"check-label\"><strong>Format</strong><div class=\"sub\">AsyncAPI 3.0 for channels; CloudEvents envelope; webhook section in each seam spec.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Count &amp; naming</strong><div class=\"sub\">One AsyncAPI document per event producer; one webhook section per provider.</div></div></li>",
+  "      <li><div class=\"check-label\"><strong>Location</strong><div class=\"sub\"><code>design/integration/</code> in the repo next to the code; the locked set is tagged (e.g. <code>integration-v1.0.0</code>).</div></div></li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ix3-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Inbound webhooks</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Callbacks the outside sends to you.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ix3-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Outbound events</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Events and webhooks you publish.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ix3-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Collection rules</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Rules for data collected from web sources.</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ix3-lvl1",
+   "title": "Level 1 — Inbound webhooks",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Verify, dedupe, acknowledge, then process.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Inbound webhooks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Per integration gate passed; the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "SIGNATURE VERIFIED FIRST",
+        "condition": "HMAC or provider signature checked before parsing the body; unsigned or bad-signature requests are rejected with a generic 401",
+        "citation": "Standard Webhooks spec · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "1.3",
+        "title": "REPLAY PROTECTION",
+        "condition": "Timestamp window plus delivery-ID dedupe table: a captured old webhook cannot be replayed into your system",
+        "citation": "Standard Webhooks spec (300 s tolerance)"
+       },
+       {
+        "id": "1.4",
+        "title": "ACK WITHIN 5 S, PROCESS ASYNC",
+        "condition": "Respond 2xx within 5 s, after verification; heavy work goes to the background worker. Long work inside a webhook times out",
+        "citation": "OWASP Webhook Security Cheat Sheet · Standard Webhooks spec"
+       },
+       {
+        "id": "1.5",
+        "title": "CONSTANT-TIME VERIFY + CLOCK SYNC",
+        "condition": "Signature compared in constant time; server clock synced; timestamp tolerance documented per provider",
+        "citation": "webhook security practice · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "1.6",
+        "title": "WEBHOOK SECRET LIFECYCLE",
+        "condition": "Signing secret issued once at endpoint registration, stored in vault, rotated on schedule; rotation tested without downtime",
+        "citation": "provider docs · secrets manager · Standard Webhooks spec"
+       },
+       {
+        "id": "1.7",
+        "title": "ENDPOINT REGISTERED + TEST MODE FIRST",
+        "condition": "Webhook URL registered with the provider; test/probe delivery passes before production traffic",
+        "citation": "provider production checklist"
+       },
+       {
+        "id": "1.8",
+        "title": "INBOUND IS AT-LEAST-ONCE",
+        "condition": "Same delivery-ID dedupe table as outbound events — provider retries must not double-apply",
+        "citation": "webhook best practices · Standard Webhooks spec · Enterprise Integration Patterns (Hohpe & Woolf) idempotent receiver"
+       },
+       {
+        "id": "1.9",
+        "title": "HANDLER TIMEOUT EXPLICIT",
+        "condition": "All work after the 200 is queued with its own timeout — long jobs never run inside the webhook handler",
+        "citation": "fast-ack pattern · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "1.10",
+        "title": "INBOUND WEBHOOK FLOOD & PAYLOAD CAP",
+        "condition": "Body-size limit and per-source rate limit enforced before queuing",
+        "citation": "OWASP API4 · flood defence"
+       },
+       {
+        "id": "1.11",
+        "title": "RAW BODY VERIFIED",
+        "condition": "Signature checked over the exact raw bytes received, before any JSON parsing or re-serialisation",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "1.12",
+        "title": "SECRET ROLLOVER WINDOW",
+        "condition": "Two signing secrets accepted during rotation; the old one is removed on a set date",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "1.13",
+        "title": "SOURCE CHECK",
+        "condition": "Where the provider publishes source IP ranges or mTLS, they are used as an extra check — never instead of the signature",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "1.14",
+        "title": "FETCH, DON'T TRUST",
+        "condition": "For events that move money or change access (payments, refunds, role changes), the handler re-reads the object from the provider API before acting",
+        "citation": "OWASP Webhook Security Cheat Sheet · OWASP API Top 10 2023 API10"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ix3-lvl2",
+   "title": "Level 2 — Outbound events",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Every published event is an API with consumers.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Outbound events",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "EVENT SCHEMA VERSIONED",
+        "condition": "Each published event carries a name and schema version; consumers ignore unknown fields; breaking changes get a new event version",
+        "citation": "CloudEvents 1.0 · AsyncAPI 3.0"
+       },
+       {
+        "id": "2.2",
+        "title": "AT-LEAST-ONCE + CONSUMER IDEMPOTENCY",
+        "condition": "Delivery may repeat — consumers dedupe by event ID. Exactly-once is not promised by any real queue",
+        "citation": "Enterprise Integration Patterns (Hohpe & Woolf) idempotent receiver"
+       },
+       {
+        "id": "2.3",
+        "title": "ORDERING GUARANTEES STATED",
+        "condition": "Where order matters (money, sequence numbers) the key that preserves order is named; where it does not, the event says so",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "2.4",
+        "title": "SCHEMA REGISTRY + COMPATIBILITY IN CI",
+        "condition": "Events registered with BACKWARD or FULL compatibility; incompatible schema change fails CI",
+        "citation": "EDA 2026 · schema registry"
+       },
+       {
+        "id": "2.5",
+        "title": "TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH",
+        "condition": "DB write and event publish commit together (outbox) or the single durable publish path is written down — no lost events on crash",
+        "citation": "queue reliability baseline · microservices.io patterns transactional outbox"
+       },
+       {
+        "id": "2.6",
+        "title": "CONSUMER DLQ MONITORED + REPLAY PATH",
+        "condition": "Consumer dead-letter depth alerted; replay procedure built before the first poison incident",
+        "citation": "DLQ monitoring · Enterprise Integration Patterns (Hohpe & Woolf) dead letter channel"
+       },
+       {
+        "id": "2.7",
+        "title": "DOMAIN VS INTEGRATION EVENTS",
+        "condition": "Internal domain events stay in context; published integration events are versioned APIs with consumers listed",
+        "citation": "EDA practice · Domain-Driven Design (anti-corruption layer) · AsyncAPI 3.0"
+       },
+       {
+        "id": "2.8",
+        "title": "OUTBOUND WEBHOOK SSRF & DELIVERY GUARD",
+        "condition": "Callback URLs: HTTPS only, block private/metadata IP ranges, DNS rebinding check, backoff, auto-disable dead targets",
+        "citation": "OWASP API7"
+       },
+       {
+        "id": "2.9",
+        "title": "OUTBOUND WEBHOOKS SIGNED",
+        "condition": "Webhooks you send carry webhook-id, webhook-timestamp and webhook-signature headers in the Standard Webhooks format",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "2.10",
+        "title": "DELIVERY RETRY SCHEDULE",
+        "condition": "Outbound delivery retries follow a published schedule with backoff and a final failure notice to the subscriber",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "2.11",
+        "title": "CLAIM CHECK FOR LARGE PAYLOADS",
+        "condition": "Bodies over 64 KB are stored and the event carries a reference, not the payload",
+        "citation": "Enterprise Integration Patterns (Hohpe & Woolf) claim check"
+       },
+       {
+        "id": "2.12",
+        "title": "NO PERSONAL DATA IN EVENTS BY DEFAULT",
+        "condition": "Events carry IDs, not personal records; any personal field is justified and documented",
+        "citation": "GDPR Art. 28 + Art. 44–49 · GDPR Art. 25"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ix3-lvl3",
+   "title": "Level 3 — Collection rules",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Only when the system collects data from third-party sites; otherwise mark N/A.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Collection rules",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "COMPLIANCE & THROTTLE",
+        "condition": "Respect robots.txt and terms of service; polite rate limit; identifiable user agent; crawl windows if the source asks",
+        "citation": "RFC 9309 robots exclusion · provider terms"
+       },
+       {
+        "id": "3.2",
+        "title": "DEFENSIVE PARSING",
+        "condition": "Parsers assume the page changed: schema-check extracted fields, tolerate missing ones, never eval content from the page",
+        "citation": "OWASP API Top 10 2023 API10"
+       },
+       {
+        "id": "3.3",
+        "title": "QUARANTINE + RE-RUN",
+        "condition": "Failed or suspicious fetches land in quarantine for inspection; the job is safe to re-run without duplicating rows",
+        "citation": "idempotent upserts · Enterprise Integration Patterns (Hohpe & Woolf)"
+       },
+       {
+        "id": "3.4",
+        "title": "COLLECTION ALLOW-LIST + RETENTION POINTER",
+        "condition": "Sources on an allow-list with legal basis; raw-page retention period and deletion rule written in this design",
+        "citation": "compliance · EU DSM Directive 2019/790 Art. 4 · GDPR Art. 6"
+       },
+       {
+        "id": "3.5",
+        "title": "TDM OPT-OUT RESPECTED",
+        "condition": "Machine-readable text-and-data-mining opt-outs and terms are checked before collection",
+        "citation": "EU DSM Directive 2019/790 Art. 4"
+       },
+       {
+        "id": "3.6",
+        "title": "PERSONAL DATA IN COLLECTED PAGES",
+        "condition": "If pages contain personal data, lawful basis, minimisation and deletion are decided, or the data is filtered out at collection",
+        "citation": "GDPR Art. 35 DPIA · GDPR Art. 14"
+       },
+       {
+        "id": "3.7",
+        "title": "COLLECTION N/A RECORDED",
+        "condition": "If no web collection exists, this group is marked not applicable with the reason",
+        "citation": "ISO/IEC/IEEE 29148"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Common errors & gate",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ERROR — PARSE BEFORE VERIFY",
+        "condition": "JSON parsed and re-serialised before the signature check, so valid signatures fail or invalid ones pass",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "4.2",
+        "title": "ERROR — DUAL WRITE",
+        "condition": "Database write and event publish done separately; a crash between them loses or invents events",
+        "citation": "microservices.io patterns transactional outbox"
+       },
+       {
+        "id": "4.3",
+        "title": "ERROR — WEBHOOK TO INTERNAL URL",
+        "condition": "Customer-supplied callback URL reaches internal services or cloud metadata",
+        "citation": "OWASP API Top 10 2023 API7 (SSRF)"
+       },
+       {
+        "id": "4.4",
+        "title": "ALL SUBTAB GROUPS ACCOUNTED FOR",
+        "condition": "Inbound, outbound and collection groups each ticked or marked not applicable with a reason",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "4.5",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING WEBHOOKS & EVENTS",
+        "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Integration Lock",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Standard Webhooks, OWASP Webhook Security Cheat Sheet, CloudEvents 1.0, AsyncAPI 3.0, EIP, microservices.io, RFC 9309, EU DSM Directive Art. 4.</p>",
+  "</section>",
+  ""
+ ]
+}

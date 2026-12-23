@@ -1,0 +1,588 @@
+{
+ "page": "01_overview/02_app-architecture/01_app-architecture.json",
+ "title": "App Architecture Map — Overview · App Architecture",
+ "flowchartScript": true,
+ "before": [
+  "",
+  "<section class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Every App Has Three Parts</h1>",
+  "  <p class=\"lead\">Every application — web, mobile, or desktop — is built from the same three parts. They are always separate. They talk to each other through a contract. Top: how the parts fit and how one request travels. Bottom: the checkpoints that keep every project in this shape — a project that differs records the difference in an ADR.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/01_overview/02_app-architecture/01_app-architecture.html\" title=\"Flowchart: How One Request Travels\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/01_overview/02_app-architecture/01_app-architecture.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <div class=\"section-divider\"><span>Three Parts</span></div>",
+  "",
+  "  <div class=\"card-row cols-3\">",
+  "    <div class=\"card card-accent-green\">",
+  "      <div class=\"pill pill-green\">Front End</div>",
+  "      <h4>What the user sees</h4>",
+  "      <p>Built from components. Components nest inside pages. Pages are navigated by the user.</p>",
+  "      <p style=\"margin:0\"><strong>Framework:</strong> Flutter — works on web, Android, iOS, desktop from one codebase.</p>",
+  "    </div>",
+  "    <div class=\"card card-accent-blue\">",
+  "      <div class=\"pill pill-blue\">Back End</div>",
+  "      <h4>The brain</h4>",
+  "      <p>Receives requests, runs business logic, talks to the database. Split by feature. Each feature has three layers.</p>",
+  "      <p style=\"margin:0\"><strong>Framework:</strong> selected per project in Implementation › Stack › Selection &amp; fit (criteria → ADR → spike → lock).</p>",
+  "    </div>",
+  "    <div class=\"card card-accent-purple\">",
+  "      <div class=\"pill pill-purple\">Database</div>",
+  "      <h4>Memory</h4>",
+  "      <p>Stores everything permanently. Tables follow the normalised logical model: one table per entity, plus link tables for many-to-many relations. Only the back end connects to it; the app never does.</p>",
+  "      <p style=\"margin:0\"><strong>Engine:</strong> selected per project in Stack › Selection &amp; fit; the same engine and version run in every environment. Schema changes ship as Liquibase changesets.</p>",
+  "    </div>",
+  "  </div>",
+  "",
+  "",
+  "",
+  "  <div class=\"section-divider\"><span>Background Jobs</span></div>",
+  "",
+  "  <div class=\"card card-accent-amber\">",
+  "    <div class=\"pill pill-amber\">Background Job</div>",
+  "    <h4>The background worker is a separate program</h4>",
+  "    <p>It runs on its own schedule (e.g., every night). It pulls data from external sources (vendor APIs, or websites where their terms allow), and <strong>writes it into the database</strong>. What the worker collects is read from the database — never fetched live on a user request. Calls that must happen during a request (Example: payment or sign-in provider) go through the integration layer with a timeout, retry and fallback. This keeps the app fast and working when an external source is down.</p>",
+  "    <p style=\"margin:0;font-size:.86rem;color:var(--fg-muted);\">External sources → Worker → Database ← Back End ← Front End</p>",
+  "  </div>",
+  "",
+  "",
+  "  <div class=\"section-divider\"><span>Planning — what is frozen, and in what order</span></div>",
+  "",
+  "  <p style=\"font-size:.9rem;color:var(--fg-muted);margin:0 0 1rem;\">Planning is done once, broad first. The big decisions are frozen here. The details inside each feature stay open until that feature's turn in the build loop.</p>",
+  "",
+  "  <div class=\"section-divider\"><span>Planning order — what gets produced, in sequence</span></div>",
+  "",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;\">",
+  "    <ul class=\"check-list\">",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>1 &middot; Requirement foundations</strong>",
+  "          <div class=\"sub\">Problem, stakeholders, security requirements, test plan, non-functional targets, interfaces, constraints, glossary and domain model. Tabs: Requirements.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>2 &middot; Architecture baseline</strong>",
+  "          <div class=\"sub\">System context, containers and the key decisions every other design fits into. Tab: Design › System Architecture (Context, Containers, Decisions).</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>3 &middot; Front end design</strong>",
+  "          <div class=\"sub\">Every page and component designed in Stitch, with every state (loading, empty, error, offline, permission). Tab: Design › Front End.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>4 &middot; Contract skeleton</strong>",
+  "          <div class=\"sub\">Every endpoint listed with method, address and a one-line purpose, plus shared types and the shared error format. Tab: Design › Contract.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>5 &middot; Database design</strong>",
+  "          <div class=\"sub\">One master ER diagram at the physical level, plus a data dictionary, checked against the three levels. Tab: Design › Database.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>6 &middot; Back end design</strong>",
+  "          <div class=\"sub\">Folder structure, how each layer is organised, shared error handling and configuration; the language and framework come from the Stack selection. Tab: Design › Back End.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>7 &middot; Cross-cutting designs</strong>",
+  "          <div class=\"sub\">Security design, integration, deployment (environments, release and rollback), non-functional allocation and observability (what is watched, who is alerted, how backups are restored). Tabs: Design › Security Design to Observability Design; System Architecture Quality &amp; risks and Lock are finalised last.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>8 &middot; Design Gate</strong>",
+  "          <div class=\"sub\">All ten design locks and the requirements baseline reviewed together and tagged. Tab: Design › Design Gate.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>9 &middot; Handoff documents</strong>",
+  "          <div class=\"sub\">Feature Inventory, Component Inventory, Feature–Component Map and traceability rows. Tab: Requirements › Documentation.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>10 &middot; Iteration 0</strong>",
+  "          <div class=\"sub\">Stack, repository, coding and AI rules, secure pipeline, environments and the walking skeleton — once, before feature 1. Tabs: Implementation › Overview to Foundation.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-icon\"></div>",
+  "        <div class=\"check-label\">",
+  "          <strong>11 &middot; Feature specs, one at a time</strong>",
+  "          <div class=\"sub\">Each feature gets its spec right before its build, approved by the Handoff Checklist. Tabs: Requirements › Feature Spec, Handoff Checklist.</div>",
+  "        </div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div class=\"section-divider\"><span>Freeze now vs. detail later</span></div>",
+  "",
+  "  <div class=\"card card-accent-green\" style=\"margin-bottom:1rem;\">",
+  "    <div class=\"pill pill-green\">Freeze in planning</div>",
+  "    <h4>Foundation decisions — firm before the first feature is built</h4>",
+  "  <ul class=\"check-list\">",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Tech stack and versions</strong>",
+  "          <div class=\"sub\">Front end, back end, database, design tool, toolchain versions.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Architecture and layers</strong>",
+  "          <div class=\"sub\">The layer order and the boundaries between layers.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Shared conventions</strong>",
+  "          <div class=\"sub\">Naming, error format, date and number formats, how open and protected operations are marked.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Feature list and IDs</strong>",
+  "          <div class=\"sub\">The full Feature Inventory with stable FEAT-NNN IDs.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Contract skeleton</strong>",
+  "          <div class=\"sub\">Every endpoint listed with method, address and purpose.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Master ER diagram</strong>",
+  "          <div class=\"sub\">The main tables and how they connect.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Operations approach</strong>",
+  "          <div class=\"sub\">Environments, security approach, test levels, deployment target, monitoring signals.</div>",
+  "        </div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "  <div class=\"card card-accent-amber\" style=\"margin-bottom:1rem;\">",
+  "    <div class=\"pill pill-amber\">Detail per feature</div>",
+  "    <h4>Written right before that feature is built</h4>",
+  "  <ul class=\"check-list\">",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Full contract detail</strong>",
+  "          <div class=\"sub\">Every field, every error case and every example for the feature's endpoints.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Exact columns and constraints</strong>",
+  "          <div class=\"sub\">Per-table detail, added to the master ER diagram.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Feature test cases</strong>",
+  "          <div class=\"sub\">Acceptance criteria and the tests that prove them.</div>",
+  "        </div>",
+  "      </li>",
+  "      <li>",
+  "        <div class=\"check-label\">",
+  "          <strong>Page-level screen detail</strong>",
+  "          <div class=\"sub\">Exact states, validation messages and edge cases.</div>",
+  "        </div>",
+  "      </li>",
+  "    </ul>",
+  "  </div>",
+  "",
+  "    <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Checkpoints — levels</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ov-apparch-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Architecture shape</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The three parts and how they connect</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ov-apparch-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">One request, end to end</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Each hop of the request path</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ov-apparch-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Background work &amp; external sources</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Work that does not run on a user request</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ov-apparch-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Planning &amp; freezing</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What is frozen before building, and how it changes</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('ov-apparch-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Mistakes checked, then the App Architecture exit</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "ov-apparch-lvl1",
+   "title": "Level 1 — Architecture shape",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm in the System Architecture views.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Parts and boundaries",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "THREE SEPARATE PARTS",
+        "condition": "Front end, back end and database are separate deployable or runnable parts, each shown as its own container on the container diagram",
+        "citation": "C4 model · ISO/IEC/IEEE 42010:2022"
+       },
+       {
+        "id": "1.2",
+        "title": "CONTRACT BETWEEN FRONT END AND BACK END",
+        "condition": "Every call from the app to the back end is an operation in <code>contracts/openapi.json</code> (or the AsyncAPI document for events); calls outside the contract = 0",
+        "citation": "OpenAPI 3.1 · consumer-driven contracts"
+       },
+       {
+        "id": "1.3",
+        "title": "APP NEVER REACHES THE DATABASE",
+        "condition": "The Flutter app holds 0 database credentials and opens 0 database connections; only the back end connects",
+        "citation": "OWASP MASVS-STORAGE · OWASP ASVS 5.0 V13"
+       },
+       {
+        "id": "1.4",
+        "title": "THREE BACK-END LAYERS",
+        "condition": "Each back-end feature has controller → service → repository; the import rules block every other direction",
+        "citation": "Fowler PoEAA · architecture fitness functions"
+       },
+       {
+        "id": "1.5",
+        "title": "ONE CODEBASE FOR WEB AND ANDROID",
+        "condition": "The web app and the Android app build from the same Flutter project; platform-specific code is limited to the platform folders and plugins",
+        "citation": "Flutter documentation"
+       },
+       {
+        "id": "1.6",
+        "title": "LOCAL DATA ON THE DEVICE HAS ONE OWNER",
+        "condition": "Data kept on the device (cache, offline queue) is owned by the app’s data layer; screens never read device storage directly",
+        "citation": "Flutter app architecture guide · Android app architecture guide"
+       },
+       {
+        "id": "1.7",
+        "title": "BACK-END-FOR-FRONTEND DECIDED",
+        "condition": "An ADR records whether a back-end-for-frontend is used, with the reason; default: no",
+        "citation": "MADR 4.0 · Sam Newman BFF pattern"
+       },
+       {
+        "id": "1.8",
+        "title": "PARTS CARRY A NODE ID",
+        "condition": "Front end, back end and database each have 1 record in <code>design/architecture/nodes.json</code>, and the architecture diagram shows that ID; parts without an ID = 0",
+        "citation": "OMG BPMN 2.0.2 element id"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "ov-apparch-lvl2",
+   "title": "Level 2 — One request, end to end",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm in the contract and the back-end design.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Request path",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "HTTPS ONLY",
+        "condition": "Every call between the parts uses TLS 1.2 or higher; plain HTTP endpoints = 0",
+        "citation": "OWASP ASVS 5.0 V12 · RFC 9325"
+       },
+       {
+        "id": "2.2",
+        "title": "TOKEN CHECKED FIRST",
+        "condition": "The controller (or the gateway in front of it) rejects a missing, expired or wrong-audience token before any business logic runs",
+        "citation": "OAuth 2.1 · OWASP API2:2023"
+       },
+       {
+        "id": "2.3",
+        "title": "INPUT CHECKED AGAINST THE CONTRACT",
+        "condition": "Every request body, path and query value is validated against the contract schema; invalid input returns 400 or 422 with an RFC 9457 body",
+        "citation": "OpenAPI 3.1 · RFC 9457 · OWASP API8:2023"
+       },
+       {
+        "id": "2.4",
+        "title": "OBJECT ACCESS CHECKED IN THE SERVICE",
+        "condition": "The service checks that the user may act on the specific object, not only that the user is signed in",
+        "citation": "OWASP API1:2023"
+       },
+       {
+        "id": "2.5",
+        "title": "ONE TRANSACTION PER COMMAND",
+        "condition": "A write runs inside 1 transaction owned by the service; the repository never commits on its own",
+        "citation": "Fowler PoEAA Unit of Work · ISO/IEC 25010:2023 integrity"
+       },
+       {
+        "id": "2.6",
+        "title": "PARAMETERISED QUERIES ONLY",
+        "condition": "Every query uses bound parameters; string-built SQL = 0",
+        "citation": "OWASP ASVS 5.0 V1 · CWE-89"
+       },
+       {
+        "id": "2.7",
+        "title": "ONE ERROR SHAPE",
+        "condition": "Every error response uses the RFC 9457 problem format with a stable error code from <code>contracts/errors.json</code>",
+        "citation": "RFC 9457"
+       },
+       {
+        "id": "2.8",
+        "title": "TRACE ID ON EVERY HOP",
+        "condition": "The W3C <code>traceparent</code> header is sent by the app and passed by every layer, worker and outbound call",
+        "citation": "W3C Trace Context · OpenTelemetry"
+       },
+       {
+        "id": "2.9",
+        "title": "TIMEOUT PER HOP",
+        "condition": "Each hop has a timeout in milliseconds; the hop timeouts add up to no more than the end-to-end budget allocated in <code>design/nfr/</code>",
+        "citation": "Google SRE · AWS Builders’ Library timeouts"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "ov-apparch-lvl3",
+   "title": "Level 3 — Background work & external sources",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Each line = confirm in the back-end and integration designs.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Background work",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "WORKER IS A SEPARATE PROCESS",
+        "condition": "Scheduled and queued work runs in a worker process, not inside the request handler",
+        "citation": "Twelve-Factor App VIII · Google SRE"
+       },
+       {
+        "id": "3.2",
+        "title": "JOBS ARE IDEMPOTENT",
+        "condition": "Running a job twice with the same input gives the same result; each job carries an idempotency key",
+        "citation": "IETF Idempotency-Key draft · AWS Builders’ Library"
+       },
+       {
+        "id": "3.3",
+        "title": "WORK QUEUED AFTER COMMIT",
+        "condition": "Messages and jobs created by a write are sent only after the transaction commits (transactional outbox)",
+        "citation": "Transactional outbox (microservices.io) · Fowler PoEAA"
+       },
+       {
+        "id": "3.4",
+        "title": "SCHEDULES IN UTC WITH NO OVERLAP",
+        "condition": "Every schedule is written in UTC and a run does not start while the previous run of the same job is still running",
+        "citation": "Google SRE Workbook · ISO 8601"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · External sources",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "COLLECTED DATA READ FROM THE DATABASE",
+        "condition": "Data the worker collects is read by the app from the database, never fetched live on a user request",
+        "citation": "Enterprise Integration Patterns · ISO/IEC 25010:2023 availability"
+       },
+       {
+        "id": "4.2",
+        "title": "LIVE CALLS THROUGH THE INTEGRATION LAYER",
+        "condition": "Calls that must happen during a request go through 1 integration module per provider with timeout, retry with jitter and fallback",
+        "citation": "AWS Builders’ Library · Azure cloud design patterns"
+       },
+       {
+        "id": "4.3",
+        "title": "WEB SOURCES ONLY WHERE ALLOWED",
+        "condition": "A website is collected only when its terms allow it; <code>robots.txt</code> is respected and the rate limit is written in the provider file",
+        "citation": "RFC 9309 · EU DSM Directive Art. 4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "ov-apparch-lvl4",
+   "title": "Level 4 — Planning & freezing",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm with the lock records and ADRs.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Planning rules",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "PLANNING COVERS EVERY TAB BEFORE DETAIL",
+        "condition": "Every planning tab has a first version before building starts. No tab holds per-feature detail beyond the \"Freeze in planning\" list above. Detail for a feature is written when its turn comes",
+        "citation": "ISO/IEC/IEEE 12207:2026 · Disciplined Agile Inception"
+       },
+       {
+        "id": "5.2",
+        "title": "FROZEN MEANS RECORDED",
+        "condition": "A decision is frozen only when it has a numbered decision record naming what was chosen, why, and what was rejected",
+        "citation": "MADR 4.0 · IEEE 828-2012"
+       },
+       {
+        "id": "5.3",
+        "title": "FROZEN DECISIONS CHANGE BY A NEW RECORD",
+        "condition": "Changing a frozen decision needs a new record that supersedes the old one. Nobody edits a frozen decision in place",
+        "citation": "MADR 4.0 · IEEE 828-2012 change control"
+       },
+       {
+        "id": "5.4",
+        "title": "ONE STATUS PER PLANNING TAB",
+        "condition": "Each lock record states Draft or Frozen; <code>design/design-gate.json</code> lists the status of all 10 design locks and <code>docs/planning/requirements-baseline.json</code> the requirements status, so anyone can see what is ready",
+        "citation": "IEEE 828-2012 status accounting"
+       },
+       {
+        "id": "5.5",
+        "title": "THE PRE-BUILD FREEZE IS WRITTEN DOWN",
+        "condition": "Before the first feature is built, these are Frozen: stack, architecture layers, shared conventions, feature list, contract skeleton, master ER diagram, environments and security approach (Design Gate and Foundation Lock records)",
+        "citation": "Stage-Gate · IEEE 828-2012 baseline"
+       },
+       {
+        "id": "5.6",
+        "title": "GAPS FOUND DURING THE BUILD GO BACK TO PLANNING ONCE",
+        "condition": "If a build step reveals a gap in a frozen decision, the plan is updated once and recorded before the build continues; 0 silent patches in code",
+        "citation": "IEEE 828-2012 change control"
+       },
+       {
+        "id": "5.7",
+        "title": "DO NOT DETAIL FEATURES THAT ARE NOT SCHEDULED",
+        "condition": "Feature specs are written only for features scheduled in the current or next build slice; the inventory lists the rest by ID and name only",
+        "citation": "Scrum Guide 2020 backlog refinement · Definition of Ready"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "ov-apparch-lvl5",
+   "title": "Level 5 — Common errors & exit",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each line = confirm 0 occurrences, then sign.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common errors",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "BUSINESS LOGIC IN THE CONTROLLER",
+        "condition": "0 business rules in controllers or widgets; rules live in the service (back end) or domain layer (app)",
+        "citation": "Fowler PoEAA Service Layer"
+       },
+       {
+        "id": "6.2",
+        "title": "CHATTY SCREENS",
+        "condition": "0 screens that need more than 3 sequential API calls to render; a screen that needs more gets 1 combined read operation in the contract",
+        "citation": "OWASP API4:2023 · Google SRE"
+       },
+       {
+        "id": "6.3",
+        "title": "SHARED DATABASE BETWEEN SERVICES",
+        "condition": "0 tables written by 2 or more services; each table has 1 owning service",
+        "citation": "microservices.io database per service · ISO/IEC/IEEE 42010:2022"
+       },
+       {
+        "id": "6.4",
+        "title": "SYNCHRONOUS CHAINS WITHOUT TIMEOUTS",
+        "condition": "0 outbound calls without a timeout",
+        "citation": "AWS Builders’ Library timeouts"
+       },
+       {
+        "id": "6.5",
+        "title": "SECRETS IN THE APP",
+        "condition": "0 API secrets or private keys in the Flutter app bundle",
+        "citation": "OWASP MASVS-CODE · OWASP Mobile Top 10 2024 M1"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · App Architecture exit",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "SHAPE CONFIRMED OR DEVIATION RECORDED",
+        "condition": "The architect confirms the project follows this shape, or each difference has an ADR",
+        "citation": "ISO/IEC/IEEE 42010:2022 · MADR 4.0"
+       },
+       {
+        "id": "7.2",
+        "title": "APP ARCHITECTURE SIGNED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the architect and the tech lead sign with date and version",
+        "citation": "IEEE 1028-2008 · IEEE 828-2012"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: ISO/IEC/IEEE 42010:2022 · ISO/IEC/IEEE 12207:2026 · C4 model · arc42 · Fowler PoEAA (Service Layer, Repository) · Flutter app architecture guide · Android app architecture guide · OpenAPI 3.1 · RFC 9110 · RFC 9457 · W3C Trace Context · OWASP ASVS 5.0 · OWASP MASVS v2.1 · OWASP API Top 10 2023 · OAuth 2.1 · Twelve-Factor App · Google SRE · Transactional outbox (microservices.io) · RFC 9309 · MADR 4.0 · IEEE 828-2012 · Stage-Gate · Scrum Guide 2020</p>",
+  "</section>",
+  ""
+ ]
+}

@@ -1,0 +1,559 @@
+{
+ "page": "05_design/11_observability/04_logs-and-events.json",
+ "title": "App Architecture Map — Design · Observability Design · Logs &amp; Events",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"obs-logs\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Logs &amp; Events</h1>",
+  "  <p class=\"lead\">Structured logs and events that explain one request, plus security and audit events that stand up to review. Four levels: decisions &rarr; error logging and content &rarr; security, audit and retention &rarr; errors and freeze. What to decide and check only — no how-to.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/11_observability/04_logs-and-events.html\" title=\"Flowchart: Logs &amp; Events\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/11_observability/04_logs-and-events.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('olg-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Log decisions</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Shape, levels, streams and retention of every log line.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('olg-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Errors &amp; content</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How errors are logged and what every line may and must contain.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('olg-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Security, audit &amp; retention</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Events that stand up to review, kept for exactly as long as needed.</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('olg-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; gate</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Known logging mistakes ruled out, then freeze.</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "olg-lvl1",
+   "title": "Level 1 — Log decisions",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Decided first.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Mandatory decisions",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "STRUCTURED LOG FORMAT",
+        "condition": "One machine-readable shape (JSON lines): timestamp, level, message, trace_id, span_id, feature. No free-text-only logs",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "1.2",
+        "title": "LOG LEVELS DEFINED",
+        "condition": "ERROR (something failed), WARN (degraded), INFO (significant action), DEBUG (dev only, off in production). A stated default per environment",
+        "citation": "RFC 5424 · OpenTelemetry SeverityNumber"
+       },
+       {
+        "id": "1.3",
+        "title": "SEVERITY MAPPING TABLE",
+        "condition": "Each logging-library level mapped to an OpenTelemetry SeverityNumber range (TRACE 1–4 … FATAL 21–24) and to RFC 5424",
+        "citation": "OpenTelemetry Logs Data Model · RFC 5424"
+       },
+       {
+        "id": "1.4",
+        "title": "LOG SCHEMA",
+        "condition": "Fields: timestamp, severity, body, trace_id, span_id, resource attributes, EventName, error.type, pseudonymous user ID",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "1.5",
+        "title": "EVENT NAME FIELD",
+        "condition": "Business and security events set the log record’s EventName (e.g. auth.login.failure); the old event.name attribute is not used",
+        "citation": "OpenTelemetry Logs Data Model EventName"
+       },
+       {
+        "id": "1.6",
+        "title": "TWO TIMESTAMPS",
+        "condition": "Event time (Timestamp) and receive time (ObservedTimestamp) both kept, in UTC",
+        "citation": "OpenTelemetry Logs Data Model · RFC 3339"
+       },
+       {
+        "id": "1.7",
+        "title": "LOGGING LIBRARY AND APPENDER",
+        "condition": "One logging library per language with an OpenTelemetry appender; application code never calls the Logs Bridge API directly",
+        "citation": "OpenTelemetry Logs Bridge API"
+       },
+       {
+        "id": "1.8",
+        "title": "STREAMS SEPARATED",
+        "condition": "Application, access, audit and security logs are separate streams with their own retention and access",
+        "citation": "NIST SP 800-92r1 draft · ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "1.9",
+        "title": "RETENTION & PII RULE",
+        "condition": "How long each signal is kept (the days are read from <code>design/db/governance/retention-and-erasure.json</code>) and the hard rule: no passwords, tokens or full personal records in any signal",
+        "citation": "GDPR Art. 5(1)(e) · NIST SP 800-92r1 draft"
+       },
+       {
+        "id": "1.10",
+        "title": "LOG OUTPUT",
+        "condition": "Apps write structured logs to stdout or through the OpenTelemetry log bridge; no local log files inside containers",
+        "citation": "Twelve-Factor XI · OpenTelemetry Logs Bridge API"
+       },
+       {
+        "id": "1.11",
+        "title": "WIDE EVENTS OPTION",
+        "condition": "Where debugging needs it, one rich event per request with all context (wide event) is emitted",
+        "citation": "Honeycomb Observability 2.0 · Observability Engineering (Majors et al.)"
+       },
+       {
+        "id": "1.12",
+        "title": "OUTPUT",
+        "condition": "One line recorded: “Logs: format ___, levels ___, retention ___, audit stream ___”",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "olg-lvl2",
+   "title": "Level 2 — Errors & content",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Security and privacy rules apply to every line.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Error logging",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "ERROR RECORD CONTENT",
+        "condition": "Error records carry error.type, exception.type, exception.message, exception.stacktrace and trace_id",
+        "citation": "OpenTelemetry exception semconv"
+       },
+       {
+        "id": "2.2",
+        "title": "LEVEL BY IMPACT",
+        "condition": "Expected outcomes (validation failure, not found) logged at INFO or WARN; ERROR only when someone must act",
+        "citation": "OWASP Logging Cheat Sheet · OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "2.3",
+        "title": "STACK TRACES STAY INSIDE",
+        "condition": "Stack traces go to logs only, never into API responses or user screens",
+        "citation": "OWASP Error Handling Cheat Sheet · OWASP ASVS 5.0 V16"
+       },
+       {
+        "id": "2.4",
+        "title": "ERROR REFERENCE MATCHES",
+        "condition": "The error reference shown to the user is the trace_id found in the log",
+        "citation": "W3C Trace Context · OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "2.5",
+        "title": "RETRIES LOGGED QUIETLY",
+        "condition": "Each retry logged at DEBUG or WARN with attempt number; only the final failure at ERROR",
+        "citation": "Google SRE book Ch.22 Cascading failures"
+       },
+       {
+        "id": "2.6",
+        "title": "DEAD-LETTER LOGGED",
+        "condition": "Dead-lettered messages logged with reason, message ID and trace link",
+        "citation": "Enterprise Integration Patterns — Dead Letter Channel"
+       },
+       {
+        "id": "2.7",
+        "title": "ERROR FLOOD GUARD",
+        "condition": "Repeated identical errors deduplicated or rate-limited so a loop cannot flood the pipeline",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "2.8",
+        "title": "CLIENT ERROR LOGS",
+        "condition": "Web and Android error logs carry app version, OS and device class, never personal data",
+        "citation": "Firebase Crashlytics · Android vitals"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Content rules",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "STRUCTURED LOG LINES",
+        "condition": "Every log line is structured (JSON lines) — searchable fields, not free-text paragraphs",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "3.2",
+        "title": "TRACE ID IN EVERY LOG LINE",
+        "condition": "The request's trace ID appears on every line written while handling that request, in all services",
+        "citation": "W3C Trace Context · OpenTelemetry Logs"
+       },
+       {
+        "id": "3.3",
+        "title": "CONTEXT FIELDS",
+        "condition": "service.name, service.version, deployment environment, route and feature on every line; tenant only if allowed",
+        "citation": "OpenTelemetry resource semantic conventions"
+       },
+       {
+        "id": "3.4",
+        "title": "NO SECRETS OR PERSONAL DATA IN LOGS",
+        "condition": "Tokens, passwords, keys and personal data are redacted or never logged. Log payload size kept within the written limit",
+        "citation": "OWASP Logging Cheat Sheet · GDPR Art. 25"
+       },
+       {
+        "id": "3.5",
+        "title": "ONE TRACE ID JOINS THE CHAIN",
+        "condition": "Given one trace ID, the full journey across services can be reconstructed from the logs alone",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "3.6",
+        "title": "NO PII IN SIGNALS",
+        "condition": "IDs and hashes instead of personal data in logs and traces",
+        "citation": "GDPR Art. 25 · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "3.7",
+        "title": "PSEUDONYMOUS USER ID",
+        "condition": "Users referenced by internal ID or keyed hash, never by email or phone",
+        "citation": "GDPR Art. 4(5) · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "3.8",
+        "title": "NO BODIES BY DEFAULT",
+        "condition": "Request and response bodies not logged; exceptions are listed fields only",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "3.9",
+        "title": "LOGGED ONCE",
+        "condition": "An error is logged once where it is handled, not at every layer",
+        "citation": "OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "3.10",
+        "title": "MESSAGE TEMPLATES",
+        "condition": "Constant message text plus structured attributes — no string-built messages",
+        "citation": "OpenTelemetry Logs · Message Templates spec"
+       },
+       {
+        "id": "3.11",
+        "title": "SIZE LIMITS",
+        "condition": "Maximum line and attribute size with a truncation rule",
+        "citation": "OpenTelemetry attribute limits"
+       },
+       {
+        "id": "3.12",
+        "title": "RUNTIME LEVEL SWITCH",
+        "condition": "Log level changeable at runtime without redeploy; DEBUG off in production by default",
+        "citation": "Twelve-Factor · OWASP Logging Cheat Sheet"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "olg-lvl3",
+   "title": "Level 3 — Security, audit & retention",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Security and audit streams have the strictest rules.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Security & audit events",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "SECURITY EVENT VOCABULARY",
+        "condition": "Sign-in success and failure, access denied, input validation failure, admin action and config change named per OWASP vocabulary",
+        "citation": "OWASP Logging Vocabulary Cheat Sheet"
+       },
+       {
+        "id": "4.2",
+        "title": "WHAT TO LOG LIST",
+        "condition": "Authentication, authorisation failures, session events, input validation failures, high-risk actions, admin actions, data exports, config changes, logging start and stop",
+        "citation": "OWASP Logging Cheat Sheet · OWASP ASVS 5.0 V16"
+       },
+       {
+        "id": "4.3",
+        "title": "EVENT ATTRIBUTES",
+        "condition": "When, where, who and what: event time, app and host, source address, actor, action, object, result and reason",
+        "citation": "OWASP Logging Cheat Sheet · NIST SP 800-53 Rev.5 AU family-3"
+       },
+       {
+        "id": "4.4",
+        "title": "AUDIT TRAIL",
+        "condition": "Who did what, when, to which object, with what outcome — in a separate audit stream",
+        "citation": "ISO/IEC 27001 A.8.15 · OWASP ASVS 5.0"
+       },
+       {
+        "id": "4.5",
+        "title": "AUDIT SCHEMA VERSIONED",
+        "condition": "Audit records follow one fixed, versioned schema (actor, action, target, outcome, timestamp, trace_id, source)",
+        "citation": "NIST SP 800-53 Rev.5 AU family-3 · ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "4.6",
+        "title": "TAMPER RESISTANCE",
+        "condition": "Audit and security logs append-only or write-once; access to them is itself logged",
+        "citation": "ISO/IEC 27001 A.8.15 · NIST SP 800-92r1 draft"
+       },
+       {
+        "id": "4.7",
+        "title": "INTEGRITY PROTECTION",
+        "condition": "Audit logs protected by write-once storage or hash chaining",
+        "citation": "NIST SP 800-53 Rev.5 AU family-9 · ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "4.8",
+        "title": "LOGGING FAILURE ALERT",
+        "condition": "Failure to write audit or security logs raises an alert",
+        "citation": "NIST SP 800-53 Rev.5 AU family-5"
+       },
+       {
+        "id": "4.9",
+        "title": "TIME SOURCE",
+        "condition": "Hosts synchronised to an approved time source; audit time in UTC",
+        "citation": "NIST SP 800-53 Rev.5 AU family-8 · ISO/IEC 27001 A.8.17"
+       },
+       {
+        "id": "4.10",
+        "title": "LOG ACCESS CONTROL",
+        "condition": "Least privilege to read logs; personal data views restricted",
+        "citation": "ISO/IEC 27001 A.8.15 · ISO/IEC 27001 A.5.15"
+       },
+       {
+        "id": "4.11",
+        "title": "SECURITY MONITORING FEED",
+        "condition": "Security events forwarded to monitoring / SIEM use cases",
+        "citation": "ISO/IEC 27001 A.8.16"
+       },
+       {
+        "id": "4.12",
+        "title": "DETECTION USE CASES",
+        "condition": "Security events mapped to named detection rules (brute force, privilege change, unusual export)",
+        "citation": "ISO/IEC 27001 A.8.16 · MITRE ATT&CK"
+       },
+       {
+        "id": "4.13",
+        "title": "LOG INJECTION SAFE",
+        "condition": "Untrusted input encoded so it cannot forge log lines",
+        "citation": "CWE-117 · OWASP Logging Cheat Sheet"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Retention & storage",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "RETENTION TABLE",
+        "condition": "One table per stream: data class, retention read from <code>design/db/governance/retention-and-erasure.json</code>, storage tier, legal basis, owner",
+        "citation": "NIST SP 800-92r1 draft · GDPR Art. 30"
+       },
+       {
+        "id": "5.2",
+        "title": "RETENTION PER CLASS",
+        "condition": "Debug, application, audit and security logs each have a written retention",
+        "citation": "NIST SP 800-92r1 draft · GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "5.3",
+        "title": "HOT AND COLD TIERS",
+        "condition": "Logs of the last 30 days searchable in ≤ 10 s; older logs archived cheaper",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "5.4",
+        "title": "ERASURE RULE",
+        "condition": "Personal identifiers pseudonymised so erasure requests can be honoured",
+        "citation": "GDPR Art. 17"
+       },
+       {
+        "id": "5.5",
+        "title": "LEGAL HOLD",
+        "condition": "Retention can be paused for a named legal hold",
+        "citation": "ISO/IEC 27001 A.5.33"
+       },
+       {
+        "id": "5.6",
+        "title": "DELETION AUTOMATIC",
+        "condition": "Expired logs deleted automatically and the deletion itself recorded",
+        "citation": "ISO/IEC 27001 A.8.10 · GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "5.7",
+        "title": "LOG RESIDENCY",
+        "condition": "Logs stored and processed only in allowed regions",
+        "citation": "GDPR Ch. V"
+       },
+       {
+        "id": "5.8",
+        "title": "VOLUME AND COST ESTIMATE",
+        "condition": "GB per day and monthly cost estimated per stream",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "5.9",
+        "title": "AUDIT LOG BACKUP",
+        "condition": "Audit logs backed up and restorable for the retention period",
+        "citation": "ISO/IEC 27001 A.8.13"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "olg-lvl4",
+   "title": "Level 4 — Common errors & gate",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each error line = confirm it is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Common logging errors",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "STRING-ONLY LOGS",
+        "condition": "Free text that cannot be filtered or aggregated",
+        "citation": "OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "6.2",
+        "title": "LOG AND THROW EVERYWHERE",
+        "condition": "The same error logged five times by five layers",
+        "citation": "OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "6.3",
+        "title": "TOKENS IN LOGS",
+        "condition": "Authorization headers or session cookies logged",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "6.4",
+        "title": "DEBUG LEFT ON",
+        "condition": "Production volume and cost explode",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "6.5",
+        "title": "NO AUDIT TRAIL",
+        "condition": "Admin actions cannot be reconstructed",
+        "citation": "ISO/IEC 27001 A.8.15"
+       },
+       {
+        "id": "6.6",
+        "title": "LOGS DELETABLE BY THE APP",
+        "condition": "An attacker with app access can erase evidence",
+        "citation": "NIST SP 800-92r1 draft"
+       },
+       {
+        "id": "6.7",
+        "title": "NO TRACE ID",
+        "condition": "Log lines cannot be joined to a trace",
+        "citation": "W3C Trace Context"
+       },
+       {
+        "id": "6.8",
+        "title": "ERROR FOR EXPECTED OUTCOMES",
+        "condition": "Validation failures logged as ERROR, hiding real failures",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "6.9",
+        "title": "STACK TRACE TO THE USER",
+        "condition": "Internals leaked in an error response",
+        "citation": "OWASP Error Handling Cheat Sheet"
+       },
+       {
+        "id": "6.10",
+        "title": "BODIES LOGGED",
+        "condition": "Full requests with personal data written to logs",
+        "citation": "OWASP Logging Cheat Sheet · GDPR Art. 5"
+       },
+       {
+        "id": "6.11",
+        "title": "ONE STREAM FOR EVERYTHING",
+        "condition": "Audit mixed with debug, so retention and access cannot differ",
+        "citation": "NIST SP 800-92r1 draft"
+       },
+       {
+        "id": "6.12",
+        "title": "EMAIL AS USER ID",
+        "condition": "Personal identifiers used as the user key in logs",
+        "citation": "GDPR Art. 25"
+       },
+       {
+        "id": "6.13",
+        "title": "ERROR FLOOD",
+        "condition": "A retry loop writes millions of identical lines",
+        "citation": "OWASP Logging Cheat Sheet"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Freeze gate",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LEVEL 1 ALL DECIDED",
+        "condition": "Items 1.1–1.12 ticked",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "ALL GROUPS TICKED",
+        "condition": "Groups 2–6 ticked; no unchecked item remains",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.3",
+        "title": "SIGNED",
+        "condition": "Back-end lead and security reviewer signed one version. Then tag: frozen. Any later change = new version + re-run",
+        "citation": "IEEE 828 baseline"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}

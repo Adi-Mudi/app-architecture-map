@@ -1,6 +1,6 @@
 """HTML checkpoint checker for the Architecture Flow workshop (report only, changes nothing).
 
-Checks every page in Workshop/01_… – 10_… against the checkpoint rules in AGENTS.md and writes a JSON report:
+Checks every page (Workshop/01_… – 10_…, one JSON file each, drawn as index.html shows it) against the checkpoint rules in AGENTS.md and writes a JSON report:
   python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
   python3 Workshop/00_workshop-tools/html-checkpoint-checker/check_html.py --phase 05_design
 Exit code 1 when any error is found (for use in a pipeline later).
@@ -15,8 +15,8 @@ Rules (id · severity · what it checks):
   VAGUE-WORD     error    no banned vague word in the pass condition
   STACK-NAME     warning  a non-fixed product is named without "Example" (fixed: Flutter, Stitch, DrawDB, Liquibase)
   NO-GROUP       warning  a checkpoint sits outside a level or group heading
-  PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header, posts its path to the shell
-  SHELL-MATCH    error    every page is in layout.html and every layout.html page exists
+  PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header
+  SHELL-MATCH    error    every page is in menu.json and every menu.json page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
   RECORD-FORMAT  error    a record in docs/, design/, contracts/ or observability/ is named with its file type (Example: docs/build/build-plan.json)
   KIT-PATH       error    the copy-ready tools/ folder never names this repository, and every file + subtab + ID reference exists inside it
@@ -30,6 +30,11 @@ Rules (id · severity · what it checks):
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.dirname(os.path.dirname(TOOL)); ROOT = os.path.dirname(WS)
+sys.path.insert(0, os.path.join(os.path.dirname(TOOL), "pages"))
+from pages import html_of, menu, menu_pages, tab_pages
+def page_text(p):
+    p = p if os.path.isabs(p) else os.path.join(ROOT, p)
+    return html_of(p) if p.endswith(".json") else open(p, encoding="utf-8").read()
 
 VAGUE = r"appropriate|adequate|proper|properly|sufficient|reasonable|as needed|where possible|robust|good|clean|fast|small|large|high|low|many|few|some|regular|regularly|periodic|periodically|timely|minimal|relevant|enough|consider"
 COMMAND = r"ADD|USE|CREATE|WRITE|COMMIT|RUN|SET|DEFINE|CHOOSE|SELECT|ENSURE|MAKE|CHECK|KEEP|AVOID|DO|DON'T|NEVER|ALWAYS|PUT|BUILD|DOCUMENT|RECORD|REVIEW|TEST|VERIFY|PLAN|LIST|NAME|MAP|STORE|SEND|LOG|APPLY|FOLLOW|IMPLEMENT|INSTALL|CONFIGURE|DEPLOY|PIN|LOCK|FREEZE|SIGN|TAG|AGREE|ASSIGN|AUDIT|ADOPT|DECIDE|PICK|START|STOP|PREFER|REQUIRE|INCLUDE|EXCLUDE|REMOVE|DELETE|UPDATE|MOVE|SPLIT|MERGE|LINK|CAPTURE|TRACK|MEASURE|MONITOR|ALERT|ENFORCE|BLOCK|ALLOW|DENY|PROTECT|ENCRYPT|ROTATE|SCAN|PATCH|BACK UP|RESTORE|PROVE"
@@ -64,13 +69,12 @@ def sections(t):
     return [p[:p.find("</section>")] for p in parts if p.startswith("<section")] or [t]
 
 def check_page(path):
-    rel = os.path.relpath(path, ROOT); t = open(path, encoding="utf-8").read()
+    rel = os.path.relpath(path, ROOT); t = page_text(path)
     head = t[:t.find("</head>")] if "</head>" in t else ""
     single = bool(re.match(r"Workshop/(08_review|09_release|10_maintenance)/[a-z]+\.html$", rel))
     if "workshop.css" not in t and not single: add("PAGE-SHAPE", "error", rel, "head", "workshop.css not linked")
     if "<style" in head and not single: add("PAGE-SHAPE", "error", rel, "head", "<style> in <head>")
     if not single and re.search(r"<nav\b|class=\"site-header\"", t): add("PAGE-SHAPE", "error", rel, "body", "page carries its own nav or header")
-    if "workshop-phase" not in t: add("PAGE-SHAPE", "error", rel, "script", "page does not post its path to the shell")
     n = 0
     for si, sec in enumerate(sections(t)):
         sid = (re.search(r'<section id="([^"]+)"', sec) or [None, ""])[1]
@@ -132,13 +136,7 @@ def check_page(path):
     return n
 
 def shell_pages():
-    s = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read(); out = set()
-    for p in re.findall(r'path: "([^"]+)"', s): out.add(p)
-    for m in re.finditer(r'dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', s):
-        for e in json.loads(m.group(2)):
-            if len(e) == 3: out |= {f"{m.group(1)}/{e[0]}{f}" for f, _ in e[2]}
-            else: out.add(f"{m.group(1)}/{e[0]}")
-    return out
+    return set(menu_pages())
 
 def kit_folder(jf):
     """tools/checklists/design/05_database.json -> Workshop/05_design/05_database"""
@@ -160,7 +158,7 @@ def check_kit():
     for f in sorted(glob.glob(os.path.join(KIT, "**", "*"), recursive=True)):
         if not os.path.isfile(f) or not f.endswith((".json", ".md", ".py")): continue
         s = open(f, encoding="utf-8").read(); rel = os.path.relpath(f, ROOT)
-        for bad in ("Workshop/", "html_to_json", "layout.html"):
+        for bad in ("Workshop/", "html_to_json", "menu.json"):
             if bad in s: add("KIT-PATH", "error", rel, "-", f"names this repository: {bad} ({s.count(bad)} times)")
         if f.endswith(".json") and not f.endswith(".schema.json"): walk(json.loads(s), rel, os.path.relpath(f, KIT))
     for f, a, b, i in refs:
@@ -180,7 +178,7 @@ def check_folder_paths(pages):
     homes = {re.sub(r"\{[^}]*\}|\[[^\]]*\]", "[]", e["path"].rstrip("/")) for e in E}
     RXR = re.compile(r"(?<![\w/.\-\]@:*])((?:docs|design|contracts|observability)(?:/[\w.\[\]*\-]+)+)(?![\w/\[\]\-])")
     for p in pages:
-        s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
+        s = page_text(p); rel = os.path.relpath(p, ROOT)
         for cid, body in re.findall(r'<strong>(\d+\.\d+) (?:&middot;|·) .*?<div class="sub">(.*?)</div></div></li>', s, re.S):
             t = html.unescape(re.sub(r"<[^>]+>", "", body)).replace("<", "[").replace(">", "]")
             for path in RX.findall(t):
@@ -199,7 +197,7 @@ def check_flowcharts(pages, only):
     """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
     used = collections.Counter()
     for p in pages:
-        s = open(p, encoding="utf-8").read(); rel = os.path.relpath(p, ROOT)
+        s = page_text(p); rel = os.path.relpath(p, ROOT)
         block = re.search(r"<!-- flowcharts:start -->(.*?)<!-- flowcharts:end -->", s, re.S)
         rest = s.replace(block.group(0), "") if block else s
         if any(len(x) > 900 for x in re.findall(r"<svg\b.*?</svg>", rest, re.S)) or re.search(r'<div class="pill[^"]*"[^>]*>Flow</div>', rest):
@@ -214,22 +212,22 @@ def check_flowcharts(pages, only):
     if only: return
     for f in glob.glob(os.path.join(WS, "00_flowcharts", "**", "*.html"), recursive=True):
         for src, n in re.findall(r'data-count="([^"]+)"[^>]*>[^<]*?(\d+) checks', open(f, encoding="utf-8").read()):
-            d = os.path.join(WS, src); pp = glob.glob(os.path.join(d, "*.html")) if os.path.isdir(d) else [d + ".html"]
-            real = sum(len(re.findall(r"<strong>\d+\.\d+ (?:&middot;|·) ", open(x, encoding="utf-8").read())) for x in pp)
+            d = os.path.join(WS, src); pp = glob.glob(os.path.join(d, "*.json")) if os.path.isdir(d) else [d + ".json"]
+            real = sum(len(re.findall(r"<strong>\d+\.\d+ (?:&middot;|·) ", page_text(x))) for x in pp)
             if real != int(n): add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"chart says {n} checks for {src}, the page has {real}")
         if used[f] != 1: add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"flowchart file shown on {used[f]} pages, expected 1")
 
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.html"), recursive=True) if not os.path.relpath(p, WS).startswith("00_") and (not only or os.path.relpath(p, WS).startswith(only + "/")))
+    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.json"), recursive=True) if not os.path.relpath(p, WS).startswith("00_") and (not only or os.path.relpath(p, WS).startswith(only + "/")))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     check_flowcharts(pages, only)
     if not only: check_kit(); check_folder_paths(pages)
     listed = shell_pages(); files = set(counts)
     if not only:
-        for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in layout.html")
-        for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "layout.html lists a page that does not exist")
+        for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in menu.json")
+        for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "menu.json lists a page that does not exist")
     # HTML = JSON
     sj = os.path.join(WS, "00_other-repo-tools", "tools", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
@@ -251,24 +249,19 @@ def main():
         kv = json.load(open(kf, encoding="utf-8")).get(key)
         if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
     # WORK-ORDER
-    shell = open(os.path.join(ROOT, "layout.html"), encoding="utf-8").read()
-    primary = re.findall(r'\{ id: "[^"]+", label: "[^"]+", path: "(Workshop/[^"]+\.html)" \}', shell)
-    tabs = []
-    for m in re.finditer(r'dir: "([^"]+)", first: "[^"]+", pages: (\[.*?\]) \}', shell):
-        pg = []
-        for e in json.loads(m.group(2)):
-            pg += [os.path.join(m.group(1), e[0], f) for f, _ in e[2]] if len(e) == 3 else [os.path.join(m.group(1), e[0])]
-        tabs.append((m.group(1), pg))
-    lastid = lambda f: (re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ', open(os.path.join(ROOT, f), encoding="utf-8").read()) or [""])[-1]
+    M = menu()
+    primary = [p["path"] for p in M["primary"]]
+    tabs = [(t["dir"], [x for x, _ in tab_pages(t)]) for p in M["primary"] for t in M["tabs"][p["id"]]]
+    lastid = lambda f: (re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ', page_text(f)) or [""])[-1]
     def passlock(f):  # pass 1 (outline) lock: the '… LOCKED' checkpoint in a 'Pass 1 lock' group is a valid work-order gate
-        t = open(os.path.join(ROOT, f), encoding="utf-8").read()
+        t = page_text(f)
         for m in re.finditer(r'<div class="pill"[^>]*>([^<]*Pass 1 lock[^<]*)</div>', t):
             for i, ti in re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ([^<]*)</strong>', t[m.end():t.find("</ul>", m.end())]):
                 if ti.strip().endswith("LOCKED"): return i
         return None
     WO = re.compile(r'<div class="card card-accent-green work-order" data-work-order="([a-z]+)"[^>]*>(.*?)</tbody></table>', re.S)
     ROWS = re.compile(r'<tr data-step="([0-9]+)" data-ref="([^"]*)" data-gate="([^"]*)">(.*?)</tr>', re.S)
-    def cards(f): return [(m.group(1), ROWS.findall(m.group(2)), m.group(2)) for m in WO.finditer(open(os.path.join(ROOT, f), encoding="utf-8").read())]
+    def cards(f): return [(m.group(1), ROWS.findall(m.group(2)), m.group(2)) for m in WO.finditer(page_text(f))]
     expected = {}
     for f in primary: expected.setdefault(f, set()).add("phase" if "/01_overview/01_overall-flow/" not in f else "map")
     for d, pg in tabs:

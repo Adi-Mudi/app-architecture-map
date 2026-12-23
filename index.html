@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>App Architecture Map</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2129;
+    --panel2: #232c36;
+    --fg: #e7ecf1;
+    --muted: #9aa7b5;
+    --line: #2e3945;
+    --accent: #38bdf8;
+    --r1: #3b82f6;
+    --r2: #22c55e;
+    --r3: #f59e0b;
+    --r4: #a855f7;
+    --active-bg: #e7ecf1;
+    --active-fg: #0f1419;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  header.shell {
+    flex: 0 0 auto;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px 10px;
+    z-index: 2;
+  }
+  .shell-inner {
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .brand strong {
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  .brand .ver {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .brand .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1100px;
+  }
+  #primary-row { max-width: 1100px; }
+  #secondary-row {
+    max-width: 100%;
+    width: 100%;
+    padding: 0 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #secondary-row { gap: 4px; }
+  #secondary-row button.tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.74rem;
+    padding: 4px 7px;
+  }
+  .row + .row { margin-top: 8px; }
+  .row-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    width: 100%;
+    margin-bottom: 2px;
+    text-align: center;
+  }
+  .row#secondary-row[hidden] { display: none; }
+  #third-row { max-width: 100%; width: 100%; padding: 0 4px; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  #third-row button.tab { flex: 0 0 auto; white-space: nowrap; font-size: 0.72rem; padding: 3px 7px; }
+  .row#third-row[hidden] { display: none; }
+  #fourth-row { max-width: 100%; width: 100%; padding: 0 4px; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  #fourth-row button.tab { flex: 0 0 auto; white-space: nowrap; font-size: 0.7rem; padding: 3px 7px; }
+  .row#fourth-row[hidden] { display: none; }
+  button.tab.phase.fourth.active { background: var(--r4); border-color: var(--r4); color: #fff; }
+  button.tab.phase.third.active { background: var(--r3); border-color: var(--r3); color: #fff; }
+  button.tab {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  button.tab:hover { border-color: var(--accent); color: var(--accent); }
+  button.tab.active {
+    background: var(--active-bg);
+    color: var(--active-fg);
+    border-color: var(--active-bg);
+    font-weight: 600;
+  }
+  button.tab.phase.primary.active {
+    background: var(--r1);
+    border-color: var(--r1);
+    color: #fff;
+  }
+  button.tab.phase.secondary.active {
+    background: var(--r2);
+    border-color: var(--r2);
+    color: #fff;
+  }
+  main.frame-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  iframe#content {
+    flex: 1 1 auto;
+    width: 100%;
+    border: 0;
+    background: var(--bg);
+    min-height: 0;
+  }
+</style>
+</head>
+<body>
+<header class="shell">
+  <div class="shell-inner">
+  <div class="brand">
+    <strong>App Architecture Map</strong>
+    <span class="ver" data-version></span><script src="version.js"></script>
+    <span class="hint">Pages are JSON files · this page draws them</span>
+  </div>
+
+  <div class="row" id="primary-row" role="tablist" aria-label="Phases">
+    <span class="row-label">Primary</span>
+  </div>
+
+  <div class="row" id="secondary-row" role="tablist" aria-label="Detail" hidden>
+    <span class="row-label">Secondary</span>
+  </div>
+
+  <div class="row" id="third-row" role="tablist" aria-label="Subtabs" hidden>
+    <span class="row-label">Subtab</span>
+  </div>
+
+  <div class="row" id="fourth-row" role="tablist" aria-label="Sections" hidden>
+    <span class="row-label">Section</span>
+  </div>
+  </div>
+</header>
+
+<main class="frame-wrap">
+  <iframe id="content" title="Phase content"></iframe>
+</main>
+
+<script src="render.js"></script>
+<script>
+(function () {
+  var frame = document.getElementById("content");
+  var rows = {
+    primary: document.getElementById("primary-row"),
+    secondary: document.getElementById("secondary-row"),
+    third: document.getElementById("third-row"),
+    fourth: document.getElementById("fourth-row")
+  };
+  var STATE_KEY = "arch-map-layout-state";
+  var MENU = null;
+  var state = { primary: "", secondary: "", section: "" };
+
+  function clearRow(name) {
+    rows[name].querySelectorAll("button.tab").forEach(function (b) { b.remove(); });
+    if (name !== "primary") rows[name].hidden = true;
+  }
+
+  function addButton(name, label, active, onClick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab phase " + name + (active ? " active" : "");
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    rows[name].appendChild(b);
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    try { history.replaceState(null, "", "#" + state.primary + "/" + (state.secondary || "-") + "/" + (state.section || "-")); } catch (e) {}
+  }
+
+  function loadState() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (h.indexOf("/") !== -1) {
+      var p = h.split("/");
+      return { primary: p[0], secondary: p[1] === "-" ? "" : p[1], section: p.slice(2).join("/") === "-" ? "" : p.slice(2).join("/") };
+    }
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { return null; }
+  }
+
+  function showPage(path) {
+    var dir = path.slice(0, path.lastIndexOf("/") + 1);
+    fetch(path, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status + " " + path); return r.json(); })
+      .then(function (d) {
+        frame.srcdoc = WorkshopRender.renderHtml(d).replace("<head>", '<head><base href="' + new URL(dir, location.href).href + '">');
+      })
+      .catch(function (e) {
+        frame.srcdoc = '<p style="font-family:sans-serif;padding:2rem">Cannot read ' + path + " (" + e.message + "). Open this map through a web server: python3 -m http.server, then http://localhost:8000/</p>";
+      });
+  }
+
+  function drawFourth(tab, entry, rel) {
+    clearRow("fourth");
+    if (!entry || entry.length < 3) return;
+    rows.fourth.hidden = false;
+    entry[2].forEach(function (ch) {
+      var r = entry[0] + ch[0];
+      addButton("fourth", ch[1], r === rel, function () { openPage(tab, r); });
+    });
+  }
+
+  function drawThird(tab, rel) {
+    clearRow("third");
+    clearRow("fourth");
+    if (tab.pages.length < 2) return;
+    rows.third.hidden = false;
+    tab.pages.forEach(function (e) {
+      var folder = e.length === 3;
+      var on = folder ? rel.indexOf(e[0]) === 0 : e[0] === rel;
+      addButton("third", e[1], on, function () { openPage(tab, folder ? e[0] + e[2][0][0] : e[0]); });
+      if (on && folder) drawFourth(tab, e, rel);
+    });
+  }
+
+  function openPage(tab, rel) {
+    state.section = rel;
+    drawThird(tab, rel);
+    showPage(tab.dir + "/" + rel);
+    saveState();
+  }
+
+  function openTab(tab, rel) {
+    state.secondary = tab.id;
+    clearRow("secondary");
+    rows.secondary.hidden = false;
+    MENU.tabs[state.primary].forEach(function (t) {
+      addButton("secondary", t.label, t.id === tab.id, function () { openTab(t); });
+    });
+    openPage(tab, rel || tab.first);
+  }
+
+  function openPrimary(id, secondary, section) {
+    var p = MENU.primary.find(function (x) { return x.id === id; }) || MENU.primary[0];
+    state.primary = p.id;
+    rows.primary.querySelectorAll("button.tab").forEach(function (b) { b.classList.toggle("active", b.dataset.id === p.id); });
+    var tabs = MENU.tabs[p.id];
+    var tab = tabs.find(function (t) { return t.id === secondary; }) || tabs[0];
+    var known = section && /\.json$/.test(section) && tab.id === secondary;
+    openTab(tab, known ? section : null);
+  }
+
+  fetch("menu.json", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (m) {
+      MENU = m;
+      m.primary.forEach(function (p) {
+        addButton("primary", p.label, false, function () { openPrimary(p.id); });
+        rows.primary.lastChild.dataset.id = p.id;
+      });
+      var st = loadState() || {};
+      openPrimary(st.primary, st.secondary, st.section);
+    })
+    .catch(function () {
+      frame.srcdoc = '<p style="font-family:sans-serif;padding:2rem">Cannot read menu.json. Open this map through a web server: python3 -m http.server, then http://localhost:8000/</p>';
+    });
+})();
+</script>
+</body>
+</html>

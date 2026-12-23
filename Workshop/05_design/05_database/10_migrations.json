@@ -1,0 +1,675 @@
+{
+ "page": "05_design/05_database/10_migrations.json",
+ "title": "App Architecture Map — Design · Database · Migrations",
+ "flowchartScript": true,
+ "before": [
+  "<section id=\"db-migrate\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Database Migrations — source of truth checklist</h1>",
+  "  <p class=\"lead\">How schema changes ship: versioned files, one tool, history table, CI, review, safe apply. Design lives in Physical — this tab is the change process only. What to record only.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/05_design/05_database/10_migrations.html\" title=\"Flowchart: Database Migrations — source of truth checklist\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/05_design/05_database/10_migrations.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "",
+  "",
+  "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
+  "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.4)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Strategy (versioned files, tool, history, rollback posture)</span> <span style=\"color:var(--fg-muted);\">2 Versioned files (2.1&ndash;2.10) &middot; 3 Tool &amp; history (3.1&ndash;3.11) &middot; 4 Pass 1 lock (4.1&ndash;4.4)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 3 · Pass 2 — Pipeline &amp; safe change</span> <span style=\"color:var(--fg-muted);\">5 Pipeline &amp; review (5.1&ndash;5.18) &middot; 6 Safe change (6.1&ndash;6.20)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 4 · Common errors</span> <span style=\"color:var(--fg-muted);\">7 Common errors (7.1&ndash;7.4)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#BF2D6E;font-weight:700;\">Level 5 · Output &amp; gate</span> <span style=\"color:var(--fg-muted);\">8 Output &amp; gate (8.1&ndash;8.16)</span></div>",
+  "  </div>",
+  "",
+  "    <div class=\"section-divider\"><span>Level 1 — Entry</span></div>",
+  ""
+ ],
+ "layout": "flat",
+ "items": [
+  {
+   "html": [
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">1 · Entry — what must be signed before Migrations starts</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "1.1",
+     "title": "OPERATIONS PASS 1 LOCKED",
+     "condition": "The Operations & Resilience pass 1 lock is signed before pass 1 starts, so the migration strategy fits the chosen topology and maintenance windows",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.2",
+     "title": "PHYSICAL MODEL VERSION NAMED",
+     "condition": "The tagged version of design/db/erd/physical.json that the changesets build is named in design/db/migration-plan.json; changesets built from an untagged model = 0",
+     "citation": "IEEE 828-2012 baselines"
+    },
+    {
+     "id": "1.3",
+     "title": "OPERATIONS GATE SIGNED BEFORE PASS 2",
+     "condition": "Pipeline and safe-change design start only after the Operations & Resilience gate is signed",
+     "citation": "IEEE 1028-2008 entry criteria · Stage-Gate"
+    },
+    {
+     "id": "1.4",
+     "title": "HELD-BACK ITEMS FOR THIS SUBTAB PLACED",
+     "condition": "Every item on an earlier hand-over or held-back list with target Migrations is placed here or moved on with a reason; unplaced items = 0",
+     "citation": "IEEE 828-2012 configuration items"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 2 — Pass 1 — Strategy (versioned files, tool, history, rollback posture)</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #7C5CFC;background:#F4F1FE;\">",
+    "<div class=\"pill\" style=\"background:#7C5CFC;color:#fff;\">2 · Versioned files — what is in git?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "2.1",
+     "title": "CHANGESETS IN GIT",
+     "condition": "Every schema change is a Liquibase changeset in a changelog file in git — files ordered by a timestamp prefix (Example: 20260115093000-FEAT-001-customer-create-table.sql)",
+     "citation": "Liquibase docs — changelog"
+    },
+    {
+     "id": "2.2",
+     "title": "ONE CONCERN PER FILE",
+     "condition": "One concern per changeset file (add table · add index · add column) — reviewable diffs",
+     "citation": "Liquibase best practices"
+    },
+    {
+     "id": "2.3",
+     "title": "APPLIED FILES IMMUTABLE",
+     "condition": "Applied files are immutable — never edit a migration that ran anywhere; fix = new file",
+     "citation": "Liquibase best practices — checksums"
+    },
+    {
+     "id": "2.4",
+     "title": "NO AD-HOC DDL",
+     "condition": "No ad-hoc DDL in shared or prod — hand-run SQL in a database console breaks order, review, and repeatability",
+     "citation": "ISO/IEC 27001:2022 A.8.32 change management"
+    },
+    {
+     "id": "2.5",
+     "title": "FILE NAMING CONVENTION",
+     "condition": "Naming convention written — server changelog files YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql (Liquibase formatted SQL; CORE in place of the feature part for changes with no feature; FEAT-NNN names the feature that asked for the change, not a table owner — one table can serve 2 or more features); on-device store migrations named by the schema version they move to (Example: v002/010_tables.sql), because the on-device upgrade runs version by version; repeatable views and functions in runOnChange files — and used consistently",
+     "citation": "Liquibase best practices"
+    },
+    {
+     "id": "2.6",
+     "title": "MIGRATIONS IN THE REPO",
+     "condition": "Migrations live beside the app/repo path recorded — not on someone’s laptop only",
+     "citation": "IEEE 828 configuration identification"
+    },
+    {
+     "id": "2.7",
+     "title": "ONE CHANGE PER CHANGESET",
+     "condition": "Each changeset holds one change with a unique id and author, so it can be reviewed, rolled back and traced alone",
+     "citation": "Liquibase best practices"
+    },
+    {
+     "id": "2.8",
+     "title": "REPEATABLE OBJECTS HANDLED",
+     "condition": "Views, functions and triggers live in repeatable files (runOnChange) that re-apply when edited; tables never do",
+     "citation": "Liquibase runOnChange"
+    },
+    {
+     "id": "2.9",
+     "title": "SCHEMA + DATA CHANGES SEPARATED",
+     "condition": "Data fixes and reference-data loads ship in their own changesets with their own label, never mixed into DDL changesets",
+     "citation": "Liquibase best practices"
+    },
+    {
+     "id": "2.10",
+     "title": "CHANGESETS IN DEPENDENCY ORDER",
+     "condition": "Changesets create parent tables before child tables and load reference data before any row that points at it; a fresh database builds from the changelog with 0 foreign-key failures",
+     "citation": "Liquibase documentation · ISO/IEC 9075"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #0D7FBF;background:#E6F3FA;\">",
+    "<div class=\"pill\" style=\"background:#0D7FBF;color:#fff;\">3 · Tool & history — who applies and remembers?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "3.1",
+     "title": "LIQUIBASE CHOSEN — ONE MIGRATION TOOL ONLY",
+     "condition": "This project ships schema with <strong>Liquibase</strong> (no second migration tool, Example: Flyway, Alembic, goose). Changelog in git beside the app. Tick only when Liquibase is the sole tool",
+     "citation": "Liquibase best practices · IEEE 828"
+    },
+    {
+     "id": "3.2",
+     "title": "HISTORY TABLE USED",
+     "condition": "History table used: DATABASECHANGELOG — id, author, file, MD5 checksum, date and order executed",
+     "citation": "Liquibase docs — DATABASECHANGELOG"
+    },
+    {
+     "id": "3.3",
+     "title": "CHECKSUMS ENFORCED",
+     "condition": "Checksums enforced: edited applied file → tool fails deploy (immutability guardrail)",
+     "citation": "Liquibase docs — checksums"
+    },
+    {
+     "id": "3.4",
+     "title": "APPLY ORDER ENFORCED",
+     "condition": "Apply order enforced by tool — out-of-order lower version after higher is rejected or explicitly baselined",
+     "citation": "Liquibase docs"
+    },
+    {
+     "id": "3.5",
+     "title": "ROLLBACK POSTURE WRITTEN",
+     "condition": "Rollback posture recorded: forward-only + corrective migration, OR tool undo/rollback — one policy written",
+     "citation": "Liquibase docs — rollback"
+    },
+    {
+     "id": "3.6",
+     "title": "BASELINE FOR EXISTING DBs",
+     "condition": "Baseline defined for existing DBs (empty history + known schema) so first run is safe",
+     "citation": "Liquibase docs — changelog-sync"
+    },
+    {
+     "id": "3.7",
+     "title": "PRECONDITIONS GUARD RISKY CHANGES",
+     "condition": "Changesets that assume a state (table exists, column empty, row count) carry a precondition that halts the run when the state is wrong",
+     "citation": "Liquibase preconditions"
+    },
+    {
+     "id": "3.8",
+     "title": "CONTEXTS + LABELS POLICY",
+     "condition": "Contexts mean environment, labels mean feature or release — the rule is written and every changeset follows it",
+     "citation": "Liquibase docs — contexts & labels"
+    },
+    {
+     "id": "3.9",
+     "title": "ROLLBACK BLOCK + RELEASE TAG",
+     "condition": "Every changeset has a rollback block (or is marked forward-only with reason), and each release is tagged so it can be rolled back to",
+     "citation": "Liquibase rollback · tag"
+    },
+    {
+     "id": "3.10",
+     "title": "LOCK TABLE RECOVERY",
+     "condition": "A runbook clears a stuck DATABASECHANGELOGLOCK only after confirming no run is active",
+     "citation": "Liquibase docs — release-locks"
+    },
+    {
+     "id": "3.11",
+     "title": "MIGRATION ROLE",
+     "condition": "Migrations run as the dedicated migration role, never as the app role or a superuser",
+     "citation": "OWASP Database Security CS · CIS Benchmark for the selected engine"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #1A1D23;background:#F4F5F7;\">",
+    "<div class=\"pill\" style=\"background:#1A1D23;color:#fff;\">4 · Pass 1 lock — migration strategy locked</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "4.1",
+     "title": "PASS 1 WALKTHROUGH HELD",
+     "condition": "Developer and release owner walk the pass 1 records (file rules, tool, history table, contexts and rollback posture in the migrations policy); every finding is recorded and open findings = 0",
+     "citation": "IEEE 1028-2008 walkthrough"
+    },
+    {
+     "id": "4.2",
+     "title": "PASS 1 LOCKED",
+     "condition": "A lock record in design/db/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+     "citation": "IEEE 828-2012 baselines · EIA-649C"
+    },
+    {
+     "id": "4.3",
+     "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+     "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+     "citation": "Stage-Gate · ISO/IEC/IEEE 12207:2026 baselines"
+    },
+    {
+     "id": "4.4",
+     "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+     "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+     "citation": "IEEE 828-2012 change control"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 3 — Pass 2 — Pipeline & safe change</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #2E9E6B;background:#E6F5EE;\">",
+    "<div class=\"pill\" style=\"background:#2E9E6B;color:#fff;\">5 · Pipeline & review — how does it reach prod?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "5.1",
+     "title": "CI VALIDATES BEFORE MERGE",
+     "condition": "CI validates before merge: tool validate/checksum + migrate on scratch/test database",
+     "citation": "Liquibase validate · DORA continuous delivery"
+    },
+    {
+     "id": "5.2",
+     "title": "HUMAN REVIEW",
+     "condition": "Human review / PR required for any production-touched migration — codified checklist, not memory",
+     "citation": "IEEE 1028 · ISO/IEC 27001:2022 A.8.32"
+    },
+    {
+     "id": "5.3",
+     "title": "SAME ARTIFACT PROMOTED",
+     "condition": "Same migration artifact promoted: dev → staging → prod — only connection/credentials differ",
+     "citation": "Twelve-Factor build, release, run"
+    },
+    {
+     "id": "5.4",
+     "title": "SCHEMA DEPLOY STEP",
+     "condition": "Schema deploy is its own pipeline step — not buried inside app deploy with no gate",
+     "citation": "DORA continuous delivery"
+    },
+    {
+     "id": "5.5",
+     "title": "CONSTRAINT TESTS IN CI",
+     "condition": "Constraint / integration tests run in CI after migrate-on-test (schema rejects bad data)",
+     "citation": "ISO/IEC/IEEE 29119-4"
+    },
+    {
+     "id": "5.6",
+     "title": "POST-APPLY VERIFY",
+     "condition": "Post-apply verify step: history success, row counts, app boots — recorded before “done”",
+     "citation": "IEEE 1012"
+    },
+    {
+     "id": "5.7",
+     "title": "AUDIT LINE KEPT",
+     "condition": "Audit line: who · when · script hash · duration · approver — retained for governance",
+     "citation": "ISO/IEC 27001:2022 A.8.15"
+    },
+    {
+     "id": "5.8",
+     "title": "FREEZE WINDOWS",
+     "condition": "Change freeze windows noted for peak traffic — when migrations do not run",
+     "citation": "ITIL 4 change enablement"
+    },
+    {
+     "id": "5.9",
+     "title": "DIAGRAM MATCHES MIGRATIONS",
+     "condition": "ERD/schema docs regenerated or checked in with changes — diagram matches migrations (lead rule)",
+     "citation": "IEEE 828-2012 · DrawDB (fixed tool)"
+    },
+    {
+     "id": "5.10",
+     "title": "RISK TIER RECORDED",
+     "condition": "Risk tier recorded: Low = PR only · High (production DDL, table over 1 million rows, PII columns) = extra approver (DBA/owner)",
+     "citation": "ISO/IEC 27001:2022 A.8.32 change management"
+    },
+    {
+     "id": "5.11",
+     "title": "EMERGENCY CHANGE PATH",
+     "condition": "Emergency change path documented (who approves, approval within 1 hour, review within 2 working days after) — or explicit “none”",
+     "citation": "ITIL 4 emergency change"
+    },
+    {
+     "id": "5.12",
+     "title": "MIGRATION LINTER IN CI",
+     "condition": "Migration linter in CI on changed files (e.g. Squawk): blocks unsafe locks — non-concurrent index, constraint added without NOT VALID, missing lock_timeout",
+     "citation": "migration linter docs (Example: Squawk)"
+    },
+    {
+     "id": "5.13",
+     "title": "STATEMENT TIMEOUT",
+     "condition": "statement_timeout set for migration runs so a runaway step fails instead of running for hours",
+     "citation": "selected engine docs · migration linter docs (Example: Squawk)"
+    },
+    {
+     "id": "5.14",
+     "title": "DRY-RUN SQL REVIEWED",
+     "condition": "For production the generated SQL (update-sql) is reviewed before the run, so reviewers see the exact statements",
+     "citation": "Liquibase update-sql"
+    },
+    {
+     "id": "5.15",
+     "title": "SCHEMA TESTS IN CI",
+     "condition": "Automated schema tests (e.g. pgTAP: tables, constraints, functions, triggers) run after migrate-on-test and block the merge on failure",
+     "citation": "database unit-test tool docs, Example: pgTAP"
+    },
+    {
+     "id": "5.16",
+     "title": "ROLLBACK TESTED IN CI",
+     "condition": "update → rollback → update runs on a scratch database for every changed changeset",
+     "citation": "Liquibase update-testing-rollback"
+    },
+    {
+     "id": "5.17",
+     "title": "ON-DEVICE MIGRATION IN PIPELINE",
+     "condition": "When the on-device schema version changes, its migration tests run in CI for each step from the last released version",
+     "citation": "Android Room testing"
+    },
+    {
+     "id": "5.18",
+     "title": "AUTHOR ≠ APPROVER",
+     "condition": "The pipeline blocks a production migration approved only by its author",
+     "citation": "ISO/IEC 27001:2022 A.5.3 · A.8.32 change management"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF6C0D;background:#FAF2E6;\">",
+    "<div class=\"pill\" style=\"background:#BF6C0D;color:#fff;\">6 · Safe change — how do we not break production?</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "6.1",
+     "title": "RESTORE POINT FIRST",
+     "condition": "Backup / restore point taken before any destructive migration — tested restore, not assumed",
+     "citation": "ISO/IEC 27001:2022 A.8.13"
+    },
+    {
+     "id": "6.2",
+     "title": "REHEARSED AT VOLUME",
+     "condition": "Rehearsed on production-like data volume — lock time and duration measured, not guessed",
+     "citation": "GitLab migration style guide"
+    },
+    {
+     "id": "6.3",
+     "title": "EXPAND → MIGRATE → CONTRACT",
+     "condition": "Breaking changes use expand → migrate → contract — old and new code both work during the window",
+     "citation": "Fowler, Parallel Change — community"
+    },
+    {
+     "id": "6.4",
+     "title": "EXPAND + CONTRACT SEPARATED",
+     "condition": "Expand and contract never ship in the same release — observation window between them",
+     "citation": "Fowler, Parallel Change — community"
+    },
+    {
+     "id": "6.5",
+     "title": "BATCHED BACKFILL",
+     "condition": "Backfill in resumable batches outside long transactions — not one giant UPDATE in the migration",
+     "citation": "GitLab batched background migrations"
+    },
+    {
+     "id": "6.6",
+     "title": "LARGE-TABLE METHOD",
+     "condition": "Index or DDL on tables over 1 million rows: concurrent/online method or scheduled window — size gate recorded (rows)",
+     "citation": "selected engine docs — online DDL"
+    },
+    {
+     "id": "6.7",
+     "title": "ROLLBACK PATH FIRST",
+     "condition": "Rollback path written before forward — tested in staging; destructive reverse = restore/roll-forward plan",
+     "citation": "Liquibase rollback · ITIL 4 change enablement"
+    },
+    {
+     "id": "6.8",
+     "title": "DDL + BULK DML SEPARATED",
+     "condition": "DDL and bulk DML not mixed in one long transaction without a lock plan",
+     "citation": "selected engine docs — explicit locking"
+    },
+    {
+     "id": "6.9",
+     "title": "LOCK TIMEOUT SET",
+     "condition": "lock_timeout / fail-fast set so a stuck migration errors instead of piling locks",
+     "citation": "selected engine docs — lock timeout"
+    },
+    {
+     "id": "6.10",
+     "title": "FEATURE FLAG HIDES NEW COLUMNS",
+     "condition": "Feature flag (if used) keeps new columns invisible until app + migration are both live",
+     "citation": "Fowler, Feature Toggles — community"
+    },
+    {
+     "id": "6.11",
+     "title": "DUAL-WRITE / SHADOW READS",
+     "condition": "When data moves in the expand window: dual-write and/or shadow reads before cutover — never backfill alone as proof",
+     "citation": "Fowler, Parallel Change — community"
+    },
+    {
+     "id": "6.12",
+     "title": "FK APPLY ORDER",
+     "condition": "Apply order respects FK dependencies — parent tables before children, or deferred constraints named",
+     "citation": "ISO/IEC 9075 referential integrity"
+    },
+    {
+     "id": "6.13",
+     "title": "VERIFY WINDOW BEFORE CONTRACT",
+     "condition": "Post-cutover verification window before contract/drop — row/hash compare green for the agreed period",
+     "citation": "IEEE 1012"
+    },
+    {
+     "id": "6.14",
+     "title": "NOT VALID THEN VALIDATE",
+     "condition": "Constraints on tables over 1 million rows added NOT VALID first, then VALIDATE CONSTRAINT in a separate step to avoid long locks",
+     "citation": "selected engine docs — ALTER TABLE · migration linter docs (Example: Squawk)"
+    },
+    {
+     "id": "6.15",
+     "title": "LOCK TIMEOUT WITH RETRIES",
+     "condition": "DDL that needs a strong lock runs with a short lock_timeout and retries with back-off, so it never queues traffic behind it",
+     "citation": "GitLab migration style guide — with_lock_retries · postgres.ai"
+    },
+    {
+     "id": "6.16",
+     "title": "RENAME + DROP OVER TWO RELEASES",
+     "condition": "The app stops using a column before it is dropped; a rename is add → copy → switch → drop, never one ALTER on a live table",
+     "citation": "GitLab migration style guide"
+    },
+    {
+     "id": "6.17",
+     "title": "NON-TRANSACTIONAL DDL ISOLATED",
+     "condition": "Online index builds and other non-transactional DDL (Example: CREATE INDEX CONCURRENTLY on PostgreSQL) sit alone in a changeset with runInTransaction=false",
+     "citation": "selected engine docs · Liquibase"
+    },
+    {
+     "id": "6.18",
+     "title": "POST-DEPLOY STEPS CLASSIFIED",
+     "condition": "Contract and cleanup steps are marked post-deployment and run only after the new app version is fully live",
+     "citation": "GitLab post-deployment migrations"
+    },
+    {
+     "id": "6.19",
+     "title": "TABLE-REWRITE CHECK",
+     "condition": "Changes that rewrite a whole table (type change, volatile default) are flagged and planned as table-rewrite changes with a maintenance window",
+     "citation": "selected engine docs — ALTER TABLE"
+    },
+    {
+     "id": "6.20",
+     "title": "ABORT CRITERIA SET",
+     "condition": "Before a production run, thresholds for lock wait, lock-queue depth and pool saturation are written with a named person who stops the migration — lock queues behind one ALTER are a common outage",
+     "citation": "selected engine docs — explicit locking · incident reports — community"
+    },
+    {
+     "id": "6.21",
+     "title": "REMOVED VALUE CHECKED FIRST",
+     "condition": "Removing a fixed value (Example: a status or a type code) runs only after a query finds 0 rows that use it, or with a migration that moves those rows to a named new value",
+     "citation": "Fowler, parallel change · ISO/IEC 25012, consistency"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 4 — Common errors</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #C0392B;background:#FBEDEB;\">",
+    "<div class=\"pill\" style=\"background:#C0392B;color:#fff;\">7 · Common errors — what goes wrong in Migrations</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "7.1",
+     "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+     "condition": "A pass 2 (detail) item on this subtab is dated before its signed pass 1 lock record in design/db/locks/, or a pass 1 decision changed after the lock without a change request; occurrences = 0",
+     "citation": "IEEE 828-2012 baselines · Stage-Gate"
+    },
+    {
+     "id": "7.2",
+     "title": "SCHEMA CHANGED OUTSIDE THE PIPELINE",
+     "condition": "A schema change reaches a shared environment by hand (console SQL) instead of a changeset run by the pipeline; occurrences = 0",
+     "citation": "ISO/IEC 27001:2022 A.8.32 · DORA 2025"
+    },
+    {
+     "id": "7.3",
+     "title": "MIGRATION ASSUMES AN EMPTY TABLE",
+     "condition": "A NOT NULL column, unique rule or check is added without a backfill or validation step for rows already present; occurrences = 0",
+     "citation": "selected engine docs — ALTER TABLE · GitLab migration style guide — community"
+    },
+    {
+     "id": "7.4",
+     "title": "APP AND SCHEMA MUST DEPLOY TOGETHER",
+     "condition": "A release needs the new app and the new schema at the same moment; such releases = 0, each schema step works with the app version before and after it",
+     "citation": "Fowler, parallel change · DORA 2025"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>",
+    "<div class=\"section-divider\"><span>Level 5 — Output & gate</span></div>",
+    "<div class=\"card\" style=\"margin-bottom:1rem;border:2px solid #BF2D6E;background:#FCEEF4;\">",
+    "<div class=\"pill\" style=\"background:#BF2D6E;color:#fff;\">8 · Output & gate</div>",
+    "<ul class=\"check-list\" style=\"margin-top:.75rem;\">"
+   ]
+  },
+  {
+   "checkpoints": [
+    {
+     "id": "8.1",
+     "title": "FOLDER + CONFIG IN REPO",
+     "condition": "Migration folder + tool config in repo; README path recorded for the next engineer",
+     "citation": "IEEE 828 configuration identification"
+    },
+    {
+     "id": "8.2",
+     "title": "HISTORY WITHOUT FAILURES ON STAGING",
+     "condition": "DATABASECHANGELOG on staging has 0 failed rows: no failed half-applied rows left unexplained",
+     "citation": "Liquibase docs — DATABASECHANGELOG"
+    },
+    {
+     "id": "8.3",
+     "title": "TRACEABILITY",
+     "condition": "Traceability: each migration file ← Physical change (index/type/table) it implements",
+     "citation": "ISO/IEC/IEEE 29148 traceability"
+    },
+    {
+     "id": "8.4",
+     "title": "RELEASE REVIEWER RECORDED",
+     "condition": "Reviewer + date recorded for the release batch of migrations",
+     "citation": "IEEE 1028"
+    },
+    {
+     "id": "8.5",
+     "title": "NO REDESIGN HERE",
+     "condition": "No index/type redesign here — Physical already decided the shape; this tab only ships it",
+     "citation": "ISO/IEC/IEEE 12207 process separation"
+    },
+    {
+     "id": "8.6",
+     "title": "POLICY VERSION PINNED",
+     "condition": "Version pinned: migration policy version + date; policy changes = new version",
+     "citation": "IEEE 828 configuration baseline"
+    },
+    {
+     "id": "8.7",
+     "title": "CHANGE RECORD LINKED",
+     "condition": "Each production run links to its change record (ticket, approver, window, result)",
+     "citation": "ITIL 4 change enablement · ISO/IEC 27001:2022 A.8.32"
+    },
+    {
+     "id": "8.8",
+     "title": "MIGRATION METRICS",
+     "condition": "Duration, lock wait, failures and rollbacks per release are tracked and feed change-failure rate",
+     "citation": "DORA metrics"
+    },
+    {
+     "id": "8.9",
+     "title": "DIAGRAM UPDATED IN THE SAME CHANGE",
+     "condition": "Every migration pull request carries the updated DrawDB JSON and exports for each affected level; review rejects a migration without them",
+     "citation": "Select diagram sync rule · IEEE 828 change control"
+    },
+    {
+     "id": "8.10",
+     "title": "CHANGESETS CITE REQUIREMENTS OR GAPS",
+     "condition": "Each changeset’s comment and its pull request name the requirement IDs or gap IDs it implements, and the coverage files change in the same pull request",
+     "citation": "IEEE 828-2012 · ISO/IEC/IEEE 29148 §6.5"
+    },
+    {
+     "id": "8.11",
+     "title": "INDEPENDENT REVIEWERS, ONE BRIEF",
+     "condition": "At least 2 reviewers who did not write the Migrations records each receive the same written brief (scope, files, version, questions to answer) and review separately; their findings are merged into 1 list and 1 fix round is run before the gate; reviews with fewer than 2 independent reviewers = 0",
+     "citation": "IEEE 1028-2008 technical review · ISO/IEC 20246:2017"
+    },
+    {
+     "id": "8.12",
+     "title": "EVERY FINDING DISPOSITIONED",
+     "condition": "Each review finding on the Migrations records is marked fixed, rejected with a written reason, or deferred with its target subtab; findings without a disposition = 0, and fixes are re-checked once before the gate",
+     "citation": "IEEE 1028-2008 review outputs · IEEE 828-2012"
+    },
+    {
+     "id": "8.13",
+     "title": "RULINGS SWEPT THROUGH EVERY RECORD",
+     "condition": "After each decision or ruling, the Migrations records are searched for older text that contradicts it; contradictions found at the gate = 0",
+     "citation": "ISO/IEC/IEEE 42010:2022 consistency · IEEE 828-2012 change impact"
+    },
+    {
+     "id": "8.14",
+     "title": "UPSTREAM CHANGES BY CHANGE REQUEST",
+     "condition": "A Migrations finding that changes the Physical model or an Operations & Resilience record is raised as a change request: the upstream record gets a new version and its gate is re-ticked before Migrations work continues; silent upstream edits = 0",
+     "citation": "IEEE 828-2012 change control · Stage-Gate"
+    },
+    {
+     "id": "8.15",
+     "title": "HAND-OVER LIST FOR LATER SUBTABS",
+     "condition": "Items decided in Migrations but built or proved later (Verification, Schema Lock) are listed in design/db/migration-plan.json with their target subtab; items dropped without a target = 0",
+     "citation": "IEEE 828-2012 configuration items"
+    },
+    {
+     "id": "8.16",
+     "title": "GATE",
+     "condition": "Gate: groups 1–8 ticked → open <strong>Verification</strong> (prove constraints, diagram, indexes on a test database built from the tagged changelog). Last ID in this subtab",
+     "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"
+    }
+   ]
+  },
+  {
+   "html": [
+    "</ul>",
+    "</div>"
+   ]
+  }
+ ],
+ "after": [
+  "",
+  "<p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Liquibase immutability + checksums · CI migrate-on-scratch · expand-contract (parallel change) · backup before destructive · DCM plan/review/approve/deploy · governance audit trail. Shape of schema: Physical tab.</p>",
+  "</section>",
+  ""
+ ]
+}

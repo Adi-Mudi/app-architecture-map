@@ -2,6 +2,16 @@
 
 Teaching project for industrial IT standards (web + Android). See `AGENTS.md` for full project rules.
 
+## Open the map
+
+Every page is a JSON file; `index.html` draws it. A browser does not let a page opened from disk read JSON, so start a web server in this folder and open it:
+
+```
+python3 -m http.server 8000
+```
+
+then `http://localhost:8000/`.
+
 ## Checkpoint ID standard (industrial)
 
 Checkpoint IDs are **sequential in document order**.
@@ -18,7 +28,7 @@ Violations are audit **HIGH** findings (display order broken for learners).
 
 ## Design tabs (frozen)
 
-11 secondary tabs, order fixed in `layout.html`:
+11 secondary tabs, order fixed in `menu.json`:
 
 1. Overview
 2. Front End

@@ -1,0 +1,622 @@
+{
+ "page": "06_implementation/12_contract-verification/01_scope-entry.json",
+ "title": "App Architecture Map — Implementation · Contract Verification · Scope &amp; Entry",
+ "flowchartScript": true,
+ "before": [
+  "",
+  "<section id=\"im-contract-verification-scope-entry\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Contract Verification — Scope &amp; Entry</h1>",
+  "  <p class=\"lead\">Implementation phase, after each feature is built: prove the built code honors every frozen contract from Design &rarr; Contract (Lock baseline) — external API, internal layers, inter-service, async, third-party and components. Runs per feature after build and again on every release regression and re-verification trigger. Production drift is watched in Maintenance &rarr; Contract Monitoring. Four subtabs: scope and baseline &rarr; conformance per stage &rarr; runtime, defects and evidence &rarr; common errors and go / no-go. What to check only — no how-to.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/06_implementation/12_contract-verification/01_scope-entry.html\" title=\"Flowchart: Contract Verification — Scope &amp; Entry\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/06_implementation/12_contract-verification/01_scope-entry.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <!-- work-order:start -->",
+  "  <div class=\"card card-accent-green work-order\" data-work-order=\"tab\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-green\">Work order</div><h4>Where to start — Contract Verification work order</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Before step 1: FE Build exit ticked for the feature. A step starts only when its entry is met and is done only when its exit gate is ticked (entry → task → verification → exit).</p><table class=\"layer-table\"><thead><tr><th>Step</th><th>Work</th><th>Cadence</th><th>Starts when</th><th>Done when</th></tr></thead><tbody><tr data-step=\"1\" data-ref=\"Workshop/06_implementation/12_contract-verification/01_scope-entry.json\" data-gate=\"8.1\"><td>1 <span class=\"pill pill-green\">Start here</span></td><td>Scope &amp; Entry</td><td>Once per feature</td><td>FE Build exit ticked for the feature</td><td>Exit 8.1 ticked</td></tr><tr data-step=\"2\" data-ref=\"Workshop/06_implementation/12_contract-verification/02_conformance.json\" data-gate=\"13.1\"><td>2</td><td>Conformance per Stage</td><td>Once per feature</td><td>Step 1 exit ticked</td><td>Exit 13.1 ticked</td></tr><tr data-step=\"3\" data-ref=\"Workshop/06_implementation/12_contract-verification/03_runtime-evidence.json\" data-gate=\"7.1\"><td>3</td><td>Runtime, Defects &amp; Evidence</td><td>Once per feature</td><td>Step 2 exit ticked</td><td>Exit 7.1 ticked</td></tr><tr data-step=\"4\" data-ref=\"Workshop/06_implementation/12_contract-verification/04_go-no-go.json\" data-gate=\"4.4\"><td>4</td><td>Errors &amp; Go / No-go</td><td>Once per feature</td><td>Step 3 exit ticked</td><td>Exit 4.4 ticked</td></tr></tbody></table><p style=\"font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;\">Basis: ETVX entry · task · verification · exit (Radice, IBM Systems Journal 1985) · ISO/IEC/IEEE 24774:2021 process description (purpose, outcomes, inputs, outputs) · Stage-Gate entry and exit criteria (Cooper) · numbered-step procedure rules (Microsoft Writing Style Guide, Google developer documentation style guide, Diátaxis how-to guides).</p></div>",
+  "  <!-- work-order:end -->",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-contract-verification-scope-entry-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What must exist before verification starts</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-contract-verification-scope-entry-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Plan &amp; order</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">How verification is planned and its tools are chosen</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-contract-verification-scope-entry-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Scope &amp; baseline</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">What is verified, against which frozen contract and which build</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-contract-verification-scope-entry-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Environment &amp; test data</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Where verification runs and with which data</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('im-contract-verification-scope-entry-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Common errors &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Scope errors, then the gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "im-contract-verification-scope-entry-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "CONTRACT LOCK BASELINE TAGGED",
+        "condition": "The frozen contract set for this feature carries a baseline tag (Example: contract-v1.4.0) and a checksum per file",
+        "citation": "IEEE 828 · EIA-649C"
+       },
+       {
+        "id": "1.2",
+        "title": "CONTRACT BUILD EXECUTION GATE PASSED",
+        "condition": "The Contract Build execution gate for this feature is signed, naming the same contract tag",
+        "citation": "IEEE 1028 · ISO/IEC/IEEE 29119-2"
+       },
+       {
+        "id": "1.3",
+        "title": "FEATURE MERGED TO MAIN",
+        "condition": "The feature branch is merged and main is green on the commit under verification",
+        "citation": "DORA · Scrum Guide Definition of Done"
+       },
+       {
+        "id": "1.4",
+        "title": "ARTIFACT BUILT ONCE",
+        "condition": "One build artifact per commit exists with a recorded digest; the same digest is deployed to staging",
+        "citation": "SLSA v1.2 Build · NIST SSDF PS.3"
+       },
+       {
+        "id": "1.5",
+        "title": "DB BUILD GATE PASSED",
+        "condition": "Liquibase changesets for the feature are applied on staging and their gate is signed",
+        "citation": "IEEE 828 · Liquibase docs"
+       },
+       {
+        "id": "1.6",
+        "title": "FEATURE SPEC APPROVED",
+        "condition": "The feature spec and its handoff checklist are approved and linked from the RTM row",
+        "citation": "ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "1.7",
+        "title": "TEST PLAN BASELINE",
+        "condition": "The Requirements test plan is baselined and names contract verification as a test level",
+        "citation": "ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "1.8",
+        "title": "SECURE BUILD GATE PASSED",
+        "condition": "The artifact under test is signed and has its SBOM; the Supply Chain Lock gate for this build is signed",
+        "citation": "SLSA v1.2 · NIST SSDF PS.2"
+       },
+       {
+        "id": "1.9",
+        "title": "PLATFORM MATRIX FIXED",
+        "condition": "The Stack Lock names the Android API levels, device classes and web browsers that client checks run on",
+        "citation": "Stack Lock · Android compatibility definition"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "im-contract-verification-scope-entry-lvl2",
+   "title": "Level 2 — Plan & order",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = confirm the plan or record holds this.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Verification plan",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "PLAN FILE EXISTS",
+        "condition": "`docs/verification/&lt;feature&gt;-plan.json` lists scope, risk tier, environments, data, tools, entry and exit criteria",
+        "citation": "ISO/IEC/IEEE 29119-3 test plan · IEEE 1012-2024"
+       },
+       {
+        "id": "2.2",
+        "title": "CHECK ORDER FIXED",
+        "condition": "Order recorded: static checks (lint, diff, layer rules) → component and unit contract tests → consumer and provider contract tests → staging deploy → API conformance and fuzz → security and authorisation → async and vendor → performance → runtime and observability → evidence → go / no-go",
+        "citation": "ISO/IEC/IEEE 29119-2 · NIST SSDF PW.8"
+       },
+       {
+        "id": "2.3",
+        "title": "RUN SETS PER TRIGGER",
+        "condition": "Plan names which checks run on each pull request, each merge to main, each nightly run and each release candidate",
+        "citation": "ISO/IEC/IEEE 29119-2 · DORA"
+       },
+       {
+        "id": "2.4",
+        "title": "TIME BUDGET PER SET",
+        "condition": "Each run set has a maximum duration (Example: pull request ≤ 15 min, nightly ≤ 2 h) and a run over budget is reported as a defect",
+        "citation": "DORA · ISO/IEC 25010:2023 time behaviour"
+       },
+       {
+        "id": "2.5",
+        "title": "EXIT CRITERIA WRITTEN FIRST",
+        "condition": "Exit criteria (pass rates, open defect limits, coverage numbers) are written in the plan before the first run",
+        "citation": "ISO/IEC/IEEE 29119-2 test completion · IEEE 1012-2024"
+       },
+       {
+        "id": "2.6",
+        "title": "RISK TIER PER CONTRACT",
+        "condition": "Each contract in scope carries its tier: full rigor (public, personal-data or security-related) or stated minimum (internal, no personal data)",
+        "citation": "IEEE 1012-2024 integrity levels · ISO 31000"
+       },
+       {
+        "id": "2.7",
+        "title": "TEST DESIGN TECHNIQUES NAMED",
+        "condition": "Per stage the plan names the techniques used: equivalence partitions, boundary values, state transitions, negative tests, property-based generation",
+        "citation": "ISO/IEC/IEEE 29119-4"
+       },
+       {
+        "id": "2.8",
+        "title": "ROLES NAMED",
+        "condition": "Plan names verification owner, contract owner, consumer representatives and the go / no-go approver",
+        "citation": "IEEE 1012-2024 · ISO/IEC/IEEE 29119-2"
+       },
+       {
+        "id": "2.9",
+        "title": "REGRESSION SCOPE RULE",
+        "condition": "Release regression runs the full verification set for every contract, changed or not",
+        "citation": "ISO/IEC/IEEE 29119-2 · IEEE 1012-2024"
+       },
+       {
+        "id": "2.10",
+        "title": "INDEPENDENCE LEVEL",
+        "condition": "Who verifies is recorded: the person who wrote the code is not the only reviewer of the evidence for full-rigor contracts",
+        "citation": "IEEE 1012-2024 independent V&V"
+       },
+       {
+        "id": "2.11",
+        "title": "CONTRACT ELEMENT INVENTORY",
+        "condition": "`docs/verification/&lt;feature&gt;-elements.json` lists every operation, message, table, component and vendor call in scope; each row maps to at least one test",
+        "citation": "ISO/IEC/IEEE 29119-3 test basis · ISO/IEC/IEEE 29148 traceability"
+       },
+       {
+        "id": "2.12",
+        "title": "CONTRACT CHANGE REPORT",
+        "condition": "The diff between the previously verified contract tag and the current tag is attached; every changed element has at least one new or updated test",
+        "citation": "ISO/IEC/IEEE 29119-2 · IEEE 828"
+       },
+       {
+        "id": "2.13",
+        "title": "TEST ORACLE NAMED",
+        "condition": "For every check the expected result comes from the tagged contract file, not from the running code",
+        "citation": "ISO/IEC/IEEE 29119-1 test oracle · IEEE 828"
+       },
+       {
+        "id": "2.14",
+        "title": "EFFORT IN THE FEATURE TASKS",
+        "condition": "Verification tasks with estimates are on the feature's task list before build starts",
+        "citation": "Scrum Guide · ISO/IEC/IEEE 29119-2"
+       },
+       {
+        "id": "2.15",
+        "title": "RELEASE DEPENDENCIES",
+        "condition": "Features that share a contract in the same release are listed, and their verification order is recorded",
+        "citation": "ISO/IEC/IEEE 29119-2 · Stage-Gate"
+       },
+       {
+        "id": "2.16",
+        "title": "PLAN REVIEWED",
+        "condition": "The plan is reviewed by the contract owner and one consumer representative before the first run",
+        "citation": "ISO/IEC 20246 · IEEE 1028"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Verification tools: select → record → verify → lock",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "TOOL NEEDS LISTED",
+        "condition": "Needs listed per area: spec lint, spec diff, mock server, schema fuzzer, contract broker, security scanner, schema registry check, component catalog, runtime validator",
+        "citation": "ISO/IEC/IEEE 29119-2 · NIST SSDF PO.3"
+       },
+       {
+        "id": "3.2",
+        "title": "SELECTION CRITERIA",
+        "condition": "Each candidate scored on: contract style support, CI integration, machine-readable reports (JUnit XML or SARIF 2.1.0), licence, maintenance in the last 12 months, security record",
+        "citation": "ISO/IEC 25010:2023 · OpenSSF Scorecard · SARIF 2.1.0"
+       },
+       {
+        "id": "3.3",
+        "title": "SELECTION RECORDED",
+        "condition": "Options compared and the choice recorded in an ADR per area",
+        "citation": "MADR 4.0 · ISO/IEC/IEEE 42010"
+       },
+       {
+        "id": "3.4",
+        "title": "TOOL PROVEN WITH A PLANTED DEFECT",
+        "condition": "Each selected tool fails the run on one planted contract violation (Example: an extra response field, a wrong status code) before it is trusted",
+        "citation": "IEEE 1012-2024 tool qualification · ISO/IEC/IEEE 29119-2"
+       },
+       {
+        "id": "3.5",
+        "title": "TOOL VERSIONS PINNED",
+        "condition": "Every verification tool runs at a pinned version recorded in the repository",
+        "citation": "NIST SSDF PO.3 · SLSA v1.2"
+       },
+       {
+        "id": "3.6",
+        "title": "TOOL UPGRADE RE-PROVEN",
+        "condition": "A tool version change re-runs the planted-defect proof before the new version is used for go / no-go",
+        "citation": "IEEE 1012-2024 · IEEE 828"
+       },
+       {
+        "id": "3.7",
+        "title": "TEST CODE REVIEWED",
+        "condition": "Verification test code goes through the same pull-request review and CODEOWNERS rules as product code",
+        "citation": "ISO/IEC 20246 · OpenSSF SCM best practices"
+       },
+       {
+        "id": "3.8",
+        "title": "AI-GENERATED TESTS MARKED",
+        "condition": "Tests written with AI assistance are labelled in the pull request and each assertion is checked against the contract by a person",
+        "citation": "OWASP Secure Coding with AI CS · NIST SP 800-218A"
+       },
+       {
+        "id": "3.9",
+        "title": "REPORTS IN ONE FORMAT",
+        "condition": "Every tool writes results in JUnit XML or SARIF 2.1.0 so one report can merge them",
+        "citation": "SARIF 2.1.0 · ISO/IEC/IEEE 29119-3"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "im-contract-verification-scope-entry-lvl3",
+   "title": "Level 3 — Scope & baseline",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Run once per feature after the build, for every stage in scope.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Scope & entry criteria",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "STAGES IN SCOPE",
+        "condition": "The stages this feature touched are listed (1–6); every other group below is marked N/A with reason",
+        "citation": "IEEE 1012"
+       },
+       {
+        "id": "4.2",
+        "title": "FROZEN CONTRACT VERSION",
+        "condition": "The frozen contract tag / version each stage is verified against is named",
+        "citation": "IEEE 828 baseline"
+       },
+       {
+        "id": "4.3",
+        "title": "BUILD UNDER TEST",
+        "condition": "Commit SHA or artifact digest of the build being verified is recorded",
+        "citation": "SLSA · IEEE 828"
+       },
+       {
+        "id": "4.4",
+        "title": "ENVIRONMENT",
+        "condition": "Verification runs on a staging environment built like production, with test data only",
+        "citation": "ISO/IEC/IEEE 29119 · Twelve-Factor X"
+       },
+       {
+        "id": "4.5",
+        "title": "ENTRY CRITERIA MET",
+        "condition": "All stage freeze gates passed and unit tests green before verification starts",
+        "citation": "IEEE 1028 · ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "4.6",
+        "title": "TOOLCHAIN NAMED",
+        "condition": "Tools used per stage named (Example: Spectral, oasdiff, Schemathesis, Pact, an architecture rule checker, Widgetbook goldens)",
+        "citation": "ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "4.7",
+        "title": "AUTOMATED IN CI",
+        "condition": "Every check below that can run automatically runs in the pipeline, not by hand",
+        "citation": "DORA · NIST SSDF PW.8"
+       },
+       {
+        "id": "4.8",
+        "title": "EVIDENCE LOCATION",
+        "condition": "Where reports, logs and screenshots are stored is named and linked from the RTM",
+        "citation": "ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "4.9",
+        "title": "OWNER",
+        "condition": "One person owns the verification result for this feature",
+        "citation": "IEEE 1012"
+       },
+       {
+        "id": "4.10",
+        "title": "RIGOR BY RISK",
+        "condition": "Verification depth set by risk: public, personal-data or security-related contracts get the full set; internal contracts with no personal data get a stated minimum",
+        "citation": "IEEE 1012-2024 integrity levels"
+       },
+       {
+        "id": "4.11",
+        "title": "RE-VERIFICATION TRIGGERS",
+        "condition": "Verification re-runs on: new contract version, framework or dependency upgrade, vendor version change, infrastructure change, and every release regression run",
+        "citation": "IEEE 1012 · ISO/IEC/IEEE 12207 §6.4.9"
+       },
+       {
+        "id": "4.12",
+        "title": "SYNTHETIC TEST DATA",
+        "condition": "Test data synthetic or masked, covering edge values (empty, max length, Unicode, zero, negative)",
+        "citation": "ISO/IEC/IEEE 29119-4 · GDPR Art. 25"
+       },
+       {
+        "id": "4.13",
+        "title": "REPRODUCIBLE ENVIRONMENT",
+        "condition": "Environment built from code with pinned versions so a failing run can be repeated exactly",
+        "citation": "Twelve-Factor · NIST SSDF PW.6"
+       },
+       {
+        "id": "4.14",
+        "title": "STYLE-SPECIFIC TOOLS",
+        "condition": "Checks match the chosen style. Example: OpenAPI (Spectral, oasdiff, Schemathesis), GraphQL (GraphQL Inspector), gRPC (buf), events (AsyncAPI, registry)",
+        "citation": "GraphQL Inspector · buf docs · AsyncAPI 3.0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "im-contract-verification-scope-entry-lvl4",
+   "title": "Level 4 — Environment & test data",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = confirm on the staging environment record.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Staging parity",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "CONFIG DIFF AGAINST PRODUCTION",
+        "condition": "An automated config comparison lists every staging-versus-production difference; 0 undeclared differences",
+        "citation": "Twelve-Factor X · NIST SP 800-128"
+       },
+       {
+        "id": "5.2",
+        "title": "SAME ENGINE AND BROKER VERSIONS",
+        "condition": "Database engine, broker, cache and runtime versions on staging equal production versions",
+        "citation": "Twelve-Factor X · IEEE 828"
+       },
+       {
+        "id": "5.3",
+        "title": "FEATURE-FLAG STATE RECORDED",
+        "condition": "The state of every feature flag during the run is recorded; flagged features are verified with the flag on and off",
+        "citation": "OpenFeature spec · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "5.4",
+        "title": "CLOCKS IN UTC",
+        "condition": "Staging servers run in UTC with synchronised time; date and time tests include one non-UTC client time zone",
+        "citation": "RFC 3339 · NIST SP 800-53 AU-8"
+       },
+       {
+        "id": "5.5",
+        "title": "ISOLATED RUNS",
+        "condition": "Parallel verification runs use separate data or separate environments; one run never changes another run's data",
+        "citation": "ISO/IEC/IEEE 29119-2 · Twelve-Factor"
+       },
+       {
+        "id": "5.6",
+        "title": "VIRTUALISED DEPENDENCIES MARKED",
+        "condition": "Any dependency replaced by a mock or virtual service is listed in the report with the reason",
+        "citation": "ISO/IEC/IEEE 29119-3 · Consumer-driven contracts (Fowler)"
+       },
+       {
+        "id": "5.7",
+        "title": "STAGING NOT PUBLIC",
+        "condition": "Staging is reachable only through the company network or with a credential; it is not indexed by search engines",
+        "citation": "NIST SP 800-53 SC-7 · OWASP API9:2023"
+       },
+       {
+        "id": "5.8",
+        "title": "PREVIEW ENVIRONMENTS REMOVED",
+        "condition": "Per-branch preview environments are deleted within 24 h of merge or close",
+        "citation": "NIST SP 800-128 · FinOps"
+       },
+       {
+        "id": "5.9",
+        "title": "SAME DEPLOY METHOD",
+        "condition": "Staging is deployed by the same pipeline job and configuration templates as production",
+        "citation": "Twelve-Factor X · DORA"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Test data and accounts",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "ACCOUNT PER ROLE",
+        "condition": "Test accounts exist for every role in the contract plus one unauthenticated client",
+        "citation": "OWASP API5:2023 · OWASP WSTG"
+       },
+       {
+        "id": "6.2",
+        "title": "TWO TENANTS OR TWO USERS",
+        "condition": "At least 2 tenants (or 2 ordinary users) with data exist so cross-access tests have a target",
+        "citation": "OWASP API1:2023"
+       },
+       {
+        "id": "6.3",
+        "title": "DATA RESET PER RUN",
+        "condition": "Seed data is reloaded from version control at the start of each run",
+        "citation": "ISO/IEC/IEEE 29119-2 · Liquibase contexts"
+       },
+       {
+        "id": "6.4",
+        "title": "BOUNDARY DATA SET",
+        "condition": "Data includes empty, maximum length, multi-byte Unicode, zero, negative and maximum numeric values for every field type",
+        "citation": "ISO/IEC/IEEE 29119-4 boundary values"
+       },
+       {
+        "id": "6.5",
+        "title": "NO PRODUCTION PERSONAL DATA",
+        "condition": "0 production personal records on staging; any copy is masked before load",
+        "citation": "GDPR Art. 25 · ISO/IEC 27001:2022 A.8.33"
+       },
+       {
+        "id": "6.6",
+        "title": "TEST CREDENTIALS SCOPED",
+        "condition": "Test-account and vendor-sandbox credentials work only on staging and are stored in the secret store",
+        "citation": "ISO/IEC 27001:2022 A.8.31 · OWASP Secrets Management CS"
+       },
+       {
+        "id": "6.7",
+        "title": "CONTROLLED CLOCK",
+        "condition": "Time-dependent rules (expiry, schedules, daylight-saving change) are tested with a controllable test clock",
+        "citation": "ISO/IEC/IEEE 29119-4 · RFC 3339"
+       },
+       {
+        "id": "6.8",
+        "title": "LOCALE DATA SET",
+        "condition": "Data includes right-to-left text, combining characters and every locale the contract supports",
+        "citation": "W3C i18n · BCP 47"
+       },
+       {
+        "id": "6.9",
+        "title": "GENERATOR SEEDED",
+        "condition": "Synthetic data generators use a recorded seed so a run can be reproduced",
+        "citation": "ISO/IEC/IEEE 29119-2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "im-contract-verification-scope-entry-lvl5",
+   "title": "Level 5 — Common errors & exit",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "Each common-error line = confirm this error is absent.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Common scope errors",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "VERIFYING AGAINST A DRAFT",
+        "condition": "Checks run against a contract file that has no baseline tag",
+        "citation": "IEEE 828"
+       },
+       {
+        "id": "7.2",
+        "title": "TOUCHED STAGE LEFT OUT",
+        "condition": "A stage the feature changed is missing from scope with no N/A reason",
+        "citation": "IEEE 1012-2024"
+       },
+       {
+        "id": "7.3",
+        "title": "PLAN WRITTEN AFTER THE RUN",
+        "condition": "Exit criteria were set after results were known",
+        "citation": "ISO/IEC/IEEE 29119-2"
+       },
+       {
+        "id": "7.4",
+        "title": "BUILD NOT IDENTIFIED",
+        "condition": "The report names a branch instead of a commit SHA or digest",
+        "citation": "SLSA v1.2 · IEEE 828"
+       },
+       {
+        "id": "7.5",
+        "title": "UNPROVEN TOOL",
+        "condition": "A tool used for go / no-go never caught a planted defect",
+        "citation": "IEEE 1012-2024"
+       },
+       {
+        "id": "7.6",
+        "title": "SHARED MUTABLE STAGING DATA",
+        "condition": "Two runs used the same records and changed each other's results",
+        "citation": "ISO/IEC/IEEE 29119-2"
+       },
+       {
+        "id": "7.7",
+        "title": "ELEMENTS WITHOUT TESTS",
+        "condition": "A contract element in the inventory maps to 0 tests",
+        "citation": "ISO/IEC/IEEE 29148"
+       },
+       {
+        "id": "7.8",
+        "title": "PLATFORM MATRIX IGNORED",
+        "condition": "Client checks ran on one emulator only, outside the Stack Lock matrix",
+        "citation": "Android compatibility definition"
+       },
+       {
+        "id": "7.9",
+        "title": "PREVIEW ENVIRONMENT LEFT RUNNING",
+        "condition": "A preview environment with test credentials still runs after its branch is closed",
+        "citation": "NIST SP 800-128"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Scope gate",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "SCOPE GATE SIGNED",
+        "condition": "Entry ticks, plan, tools, scope, environment and data groups are ticked or N/A with reason; verification owner signs `docs/verification/&lt;feature&gt;-plan.json`",
+        "citation": "IEEE 1028 · ISO/IEC/IEEE 29119-2"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: IEEE 1012-2024 (integrity levels, V&amp;V tasks) · ISO/IEC/IEEE 29119-1/-2/-3/-4 (test process, plan, design techniques) · ISO/IEC/IEEE 12207 §6.4.9 · IEEE 828 baseline · SLSA v1.2 · NIST SSDF PW.8 · Twelve-Factor X · GDPR Art. 25 · ISO/IEC 27001:2022 A.8.31 · A.8.33 · MADR 4.0 · DORA · ISO/IEC 20246 · ISO/IEC/IEEE 29119-5 · OWASP Secure Coding with AI CS · NIST SP 800-53 SC-7 · Android compatibility definition</p>",
+  "</section>",
+  ""
+ ]
+}

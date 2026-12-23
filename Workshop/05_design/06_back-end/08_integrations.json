@@ -1,0 +1,1069 @@
+{
+ "page": "05_design/06_back-end/08_integrations.json",
+ "title": "App Architecture Map — Design · Back End · Integrations",
+ "before": [
+  "<section id=\"be-integrations\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Backend Integrations</h1>",
+  "  <p class=\"lead\">6 levels: pass 1 outline (integration inventory and ownership) + signed lock 2.2 → pass 2: outbound calls (resilience) → webhooks in &amp; out → vendor change (survive upgrades) → web scraping sources (make it work) → operate &amp; ship gate. Pass 2 starts only after the lock. Sources: integration playbooks · OWASP Webhook · Stripe/GitHub practice · ACL pattern. Vendor contract document lives in <strong>Contract Stage 5</strong>.</p>",
+  "",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Integration levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('int-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Outline: integration inventory and ownership</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Inventory &amp; ownership (first) · Pass 1 lock</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('int-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Outbound calls (resilience)</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outbound calls (resilience)</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('int-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Webhooks in &amp; out</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Webhooks in &amp; out</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('int-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Vendor change (survive upgrades)</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Vendor change (survive upgrades)</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('int-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E9E6B;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Web scraping sources (make it work)</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Probe the target page first · Request like one browser session · Headless browser (only when JavaScript is needed) · Crawl &amp; pagination · Extraction · Validate &amp; store · Keep it working · Common scraping errors</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('int-lvl6').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 6</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Operate &amp; ship gate</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Operate &amp; ship gate</div>",
+  "    </div>",
+  "  </div>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "int-lvl1",
+   "title": "Level 1 — Pass 1 — Outline: integration inventory and ownership",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Every integration, its owner, risk tier, data flow and push-or-pull choice first; lock them before call, webhook and vendor-change detail.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Inventory & ownership (first)",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "INTEGRATION INVENTORY",
+        "condition": "Each vendor: purpose · direction (out / in / both) · owner · auth type recorded",
+        "citation": "ISO/IEC 27001:2022 A.5.19"
+       },
+       {
+        "id": "1.2",
+        "title": "DATA MINIMIZATION",
+        "condition": "Exact fields crossing the boundary · PII/legal basis · retention noted",
+        "citation": "GDPR Art. 5(1)(c), Art. 28"
+       },
+       {
+        "id": "1.3",
+        "title": "VENDOR READINESS",
+        "condition": "SLA · status page URL · deprecation policy · sandbox availability checked",
+        "citation": "ISO/IEC 27001:2022 A.5.22"
+       },
+       {
+        "id": "1.4",
+        "title": "ESCALATION PATH",
+        "condition": "Vendor contact + internal on-call named for this integration",
+        "citation": "ITIL 4 supplier management"
+       },
+       {
+        "id": "1.5",
+        "title": "RISK TIER",
+        "condition": "Tier 1/2/3 by data sensitivity + business criticality; review depth and cadence follow the tier",
+        "citation": "ISO/IEC 27001:2022 A.5.19 · ISO 31000"
+       },
+       {
+        "id": "1.6",
+        "title": "DEPENDENCY + FAILURE IMPACT",
+        "condition": "Which systems consume this integration · what breaks when it is down · RTO/RPO recorded if Tier 1",
+        "citation": "ISO 22301 · NIST SP 800-34"
+       },
+       {
+        "id": "1.7",
+        "title": "SPLIT OWNERS",
+        "condition": "Business owner · technical owner · security/on-call named (one “owner” is not enough)",
+        "citation": "ITIL 4 · RACI — community"
+       },
+       {
+        "id": "1.8",
+        "title": "VENDOR SECURITY EVIDENCE",
+        "condition": "SOC 2 / ISO 27001 / pen-test summary <strong>current</strong> · expiry tracked for scheduled re-review",
+        "citation": "ISO/IEC 27001:2022 A.5.20, A.5.22"
+       },
+       {
+        "id": "1.9",
+        "title": "SUBPROCESSORS LISTED",
+        "condition": "Fourth-party list on file · right to be notified of changes recorded",
+        "citation": "GDPR Art. 28(2)"
+       },
+       {
+        "id": "1.10",
+        "title": "DATA FLOW + SYSTEM OF RECORD",
+        "condition": "Ingress → process → store → delete path drawn · which system is authoritative per entity",
+        "citation": "DAMA-DMBOK2 — system of record"
+       },
+       {
+        "id": "1.11",
+        "title": "RETIREMENT/OFFBOARDING PLAN",
+        "condition": "Revoke keys · drain queues · disable webhooks · delete data · update inventory; trigger defined",
+        "citation": "OWASP API9 / exit"
+       },
+       {
+        "id": "1.12",
+        "title": "VENDOR CREDENTIALS SCOPED",
+        "condition": "Each vendor key is per environment, least-scope, stored in the secret manager and rotated; never in front-end code, CI logs or chat",
+        "citation": "OWASP Secrets Management Cheat Sheet · ISO/IEC 27001:2022 A.5.17"
+       },
+       {
+        "id": "1.13",
+        "title": "ONE WRAPPER PER VENDOR",
+        "condition": "All calls to a vendor go through one adapter module — timeouts, retries, logging and mapping live there, not scattered in services",
+        "citation": "Evans, DDD — Anti-Corruption Layer · community practice"
+       },
+       {
+        "id": "1.14",
+        "title": "DATA PROCESSING AGREEMENT",
+        "condition": "A DPA (or equivalent contract clause) is in place before personal data is sent to the vendor",
+        "citation": "GDPR Art. 28 · ISO/IEC 27001:2022 A.5.20"
+       },
+       {
+        "id": "1.15",
+        "title": "EXIT COST RECORDED",
+        "condition": "Lock-in level and the cost to switch vendors are written in the integration ADR",
+        "citation": "ISO/IEC/IEEE 42010 rationale · ISO/IEC 27001:2022 A.5.23"
+       },
+       {
+        "id": "1.16",
+        "title": "PUSH OR PULL DECIDED",
+        "condition": "For each vendor: webhooks, polling or both — chosen with the reason (latency, reliability, replay support)",
+        "citation": "Azure cloud design patterns · community practice"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Back-end lead and security reviewer walk the pass 1 records (integration inventory, owners, risk tiers, data flows, wrapper rule and exit costs); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "2.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/backend/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "2.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · FHWA Systems Engineering Guidebook outline and detailed design · SEI ADD 3.0"
+       },
+       {
+        "id": "2.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "int-lvl2",
+   "title": "Level 2 — Pass 2 — Outbound calls (resilience)",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Assume the vendor will be slow, down, or lying about success. Bound every call and every retry.",
+   "items": [
+    {
+     "group": {
+      "title": "3 · Outbound calls (resilience)",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "TIMEOUTS",
+        "condition": "Connect + response budgets written for every outbound call; no infinite waits",
+        "citation": "AWS Builders' Library — timeouts"
+       },
+       {
+        "id": "3.2",
+        "title": "BOUNDED RETRIES",
+        "condition": "Exponential backoff + jitter · retry budget · only when idempotent",
+        "citation": "Azure cloud design patterns — Retry · AWS Builders' Library"
+       },
+       {
+        "id": "3.3",
+        "title": "CIRCUIT BREAKER",
+        "condition": "Open after N failures · fail fast · half-open probe on recovery",
+        "citation": "Azure cloud design patterns — Circuit Breaker"
+       },
+       {
+        "id": "3.4",
+        "title": "RATE LIMITS",
+        "condition": "Honor 429 + Retry-After · client-side throttle · concurrency cap",
+        "citation": "RFC 6585 §4 · RFC 9110 §10.2.3"
+       },
+       {
+        "id": "3.5",
+        "title": "WRITE IDEMPOTENCY",
+        "condition": "Idempotency key or dedupe so retries never double-charge or double-write",
+        "citation": "IETF draft-ietf-httpapi-idempotency-key-header"
+       },
+       {
+        "id": "3.6",
+        "title": "ANTI-CORRUPTION ADAPTER",
+        "condition": "Vendor types never enter the domain; stable internal interface only (ACL)",
+        "citation": "Evans, DDD — Anti-Corruption Layer"
+       },
+       {
+        "id": "3.7",
+        "title": "RESPONSES VALIDATED",
+        "condition": "Schema check at the edge · keep raw vendor error code · map to internal errors",
+        "citation": "OWASP API10:2023 unsafe consumption of APIs"
+       },
+       {
+        "id": "3.8",
+        "title": "FALLBACK PATH",
+        "condition": "When vendor is down: queue · cache · feature-off · clear client error — written, not improvised",
+        "citation": "Azure cloud design patterns — Retry / Circuit Breaker fallbacks"
+       },
+       {
+        "id": "3.9",
+        "title": "BULKHEAD PER DEPENDENCY",
+        "condition": "Separate pool/concurrency per vendor; one slow vendor must not starve the others (resilience pattern set)",
+        "citation": "Azure cloud design patterns — Bulkhead"
+       },
+       {
+        "id": "3.10",
+        "title": "END-TO-END DEADLINE",
+        "condition": "Total budget wraps attempts + backoff · caller abort <strong>cancels</strong> the outbound call (no orphan work)",
+        "citation": "Google SRE — deadlines · gRPC deadlines"
+       },
+       {
+        "id": "3.11",
+        "title": "RETRY CLASSIFICATION",
+        "condition": "Retry only transient (connect fail · 429 after Retry-After · 502/503/504) · never 400/401/403/404",
+        "citation": "Azure cloud design patterns — Retry · RFC 9110"
+       },
+       {
+        "id": "3.12",
+        "title": "OUTBOUND TRANSPORT",
+        "condition": "TLS 1.2+ · disable redirects <strong>or</strong> revalidate each hop · never forward <code>Authorization</code> across hosts",
+        "citation": "OWASP SSRF/egress"
+       },
+       {
+        "id": "3.13",
+        "title": "RESPONSE SIZE CAPS",
+        "condition": "Max bytes + decompression guard · unexpected content-type rejected",
+        "citation": "OWASP API10:2023"
+       },
+       {
+        "id": "3.14",
+        "title": "PAGINATION GUARDS",
+        "condition": "Max pages · stop on empty/repeated cursor · stable-id dedupe when pulling vendor lists",
+        "citation": "OWASP API10:2023"
+       },
+       {
+        "id": "3.15",
+        "title": "RESILIENCE FAILURE TESTS",
+        "condition": "Timeout · breaker open · bulkhead full · fallback path exercised in staging",
+        "citation": "Principles of Chaos Engineering · ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "3.16",
+        "title": "VENDOR DATA IS UNTRUSTED",
+        "condition": "Vendor responses are validated and encoded like user input before they reach the database, logs or HTML — no injection via a partner",
+        "citation": "OWASP API10:2023 Unsafe Consumption of APIs"
+       },
+       {
+        "id": "3.17",
+        "title": "EGRESS CONTROLLED",
+        "condition": "Outbound calls leave through an allow-listed egress path (proxy or firewall rules); unknown hosts are blocked",
+        "citation": "OWASP SSRF Prevention Cheat Sheet · NIST SP 800-207"
+       },
+       {
+        "id": "3.18",
+        "title": "EVERY CALL LOGGED",
+        "condition": "Each vendor call logs endpoint, status, latency, attempt and the vendor's request ID — secrets and PII redacted",
+        "citation": "OWASP API10:2023 Unsafe Consumption of APIs · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "3.19",
+        "title": "VENDOR REQUEST IDs KEPT",
+        "condition": "Vendor request / trace IDs are stored with our records so support tickets can be traced end to end",
+        "citation": "community practice · W3C Trace Context"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "int-lvl3",
+   "title": "Level 3 — Pass 2 — Webhooks in & out",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Inbound: prove the sender and never process twice. Outbound: sign, allowlist, and prove delivery. (OWASP Webhook · Stripe/GitHub practice.)",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Webhooks in & out",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "HMAC VERIFY",
+        "condition": "HMAC-SHA256 over the <strong>raw body</strong> · constant-time compare · fail before parse/side effects",
+        "citation": "Standard Webhooks — community · RFC 2104 HMAC"
+       },
+       {
+        "id": "4.2",
+        "title": "TIMESTAMP WINDOW",
+        "condition": "Signed timestamp · reject outside ~5 min · reject future times · NTP-synced clocks",
+        "citation": "Standard Webhooks — community"
+       },
+       {
+        "id": "4.3",
+        "title": "DEDUPE + REPLAY STORE",
+        "condition": "Unique event id constraint · store delivery id for at least the replay window",
+        "citation": "Standard Webhooks — community"
+       },
+       {
+        "id": "4.4",
+        "title": "2XX WITHIN 5 S, THEN QUEUE",
+        "condition": "Durable store first · ack with 2xx within 5 s · process async so sender never times out mid-work",
+        "citation": "Standard Webhooks — community · Azure cloud design patterns — Queue-Based Load Leveling"
+       },
+       {
+        "id": "4.5",
+        "title": "IDEMPOTENT HANDLER",
+        "condition": "Same event twice = one effect (keyed on event id or business key)",
+        "citation": "microservices.io — idempotent consumer"
+       },
+       {
+        "id": "4.6",
+        "title": "SECRET ROTATION",
+        "condition": "Webhook signing secret rotated with overlap · old secret valid until window drains",
+        "citation": "Standard Webhooks — community · NIST SP 800-57"
+       },
+       {
+        "id": "4.7",
+        "title": "STATUS POLICY",
+        "condition": "4xx permanent (bad signature/schema) stop · 5xx temporary so sender retries",
+        "citation": "Standard Webhooks — community · RFC 9110 §15"
+       },
+       {
+        "id": "4.8",
+        "title": "OUTBOUND WEBHOOKS",
+        "condition": "Sign payloads · destination allowlist (SSRF) · delivery evidence retained",
+        "citation": "Standard Webhooks — community · OWASP SSRF Prevention Cheat Sheet"
+       },
+       {
+        "id": "4.9",
+        "title": "SCHEMA + EVENT-TYPE ALLOWLIST",
+        "condition": "Validate payload schema after signature · only known event types processed · unknown types logged and ignored safely",
+        "citation": "Standard Webhooks — community · JSON Schema"
+       },
+       {
+        "id": "4.10",
+        "title": "AT-LEAST-ONCE DOCUMENTED",
+        "condition": "Delivery guarantee written as at-least-once · never promise exactly-once · out-of-order tolerated (sequence/version if order matters)",
+        "citation": "Standard Webhooks — community · CloudEvents 1.0"
+       },
+       {
+        "id": "4.11",
+        "title": "INBOUND SIZE + CONTENT-TYPE CAPS",
+        "condition": "Max body bytes · <code>application/json</code> only · reject unexpected encodings",
+        "citation": "OWASP API4:2023"
+       },
+       {
+        "id": "4.12",
+        "title": "OUTBOUND DELIVERY STATE MACHINE",
+        "condition": "Pending → delivering → delivered / failed / dead · <strong>same event id</strong> across retries · timestamp refreshed per attempt",
+        "citation": "Standard Webhooks — community"
+       },
+       {
+        "id": "4.13",
+        "title": "OUTBOUND RETRY SCHEDULE",
+        "condition": "Multi-day backoff + jitter · stop permanent 4xx (except 429) · honor Retry-After with a safety ceiling",
+        "citation": "Standard Webhooks — community · RFC 9110 §10.2.3"
+       },
+       {
+        "id": "4.14",
+        "title": "DEAD ENDPOINT HANDLING",
+        "condition": "Sustained failure → disable endpoint + notify owner on another channel (not only email to a dead inbox)",
+        "citation": "Standard Webhooks — community"
+       },
+       {
+        "id": "4.15",
+        "title": "CONTROLLED REPLAY",
+        "condition": "Throttled redelivery for customers/operators · never unthrottled “replay all” (retry-storm risk)",
+        "citation": "Standard Webhooks — community · Azure cloud design patterns — Throttling"
+       },
+       {
+        "id": "4.16",
+        "title": "MULTI-KEY VERIFY",
+        "condition": "Check signature against the <strong>active key set</strong> (current + previous during rotation), never one hardcoded secret",
+        "citation": "Standard Webhooks — community"
+       },
+       {
+        "id": "4.17",
+        "title": "SIGNATURE-FAILURE ALERTS",
+        "condition": "Spike in failed verifications = probe or misconfig → page owner; never silent log-only",
+        "citation": "OWASP Webhook"
+       },
+       {
+        "id": "4.18",
+        "title": "OPTIONAL IP ALLOWLIST",
+        "condition": "Second layer for high-risk endpoints (payments/admin); complementary to HMAC, not a replacement",
+        "citation": "ISO/IEC 27001:2022 A.8.20"
+       },
+       {
+        "id": "4.19",
+        "title": "STANDARD WEBHOOK HEADERS",
+        "condition": "Outbound webhooks send webhook-id, webhook-timestamp and a versioned signature (v1,…); inbound verification follows the vendor's scheme exactly",
+        "citation": "Standard Webhooks spec"
+       },
+       {
+        "id": "4.20",
+        "title": "VERIFIED ON THE RAW BODY",
+        "condition": "Signatures are verified against the raw request bytes before any JSON parsing or re-serialisation",
+        "citation": "Standard Webhooks spec · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "4.21",
+        "title": "INBOUND EVENT LOG",
+        "condition": "Every received webhook is stored as received (id, type, headers, body hash, time) — our own record for replay and audit",
+        "citation": "Standard Webhooks spec · community practice"
+       },
+       {
+        "id": "4.22",
+        "title": "FETCH, DON'T TRUST, THIN EVENTS",
+        "condition": "For state changes, the handler fetches the current resource from the vendor API instead of trusting payload order or content",
+        "citation": "community practice · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "4.23",
+        "title": "RECONCILE WHEN THERE IS NO REPLAY",
+        "condition": "If the vendor offers no replay, a scheduled job polls the vendor API to find events missed during our outages",
+        "citation": "community practice · DAMA-DMBOK2 — data reconciliation"
+       },
+       {
+        "id": "4.24",
+        "title": "RECEIVER REACHABLE",
+        "condition": "Firewall / IP allow-lists and TLS certificates on the receiving endpoint are set for both sandbox and production senders",
+        "citation": "OWASP Webhook Security Cheat Sheet"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "int-lvl4",
+   "title": "Level 4 — Pass 2 — Vendor change (survive upgrades)",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Vendors change without asking. Buffer EOL dates and test only the assumptions you actually depend on.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Vendor change (survive upgrades)",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "VERSION + EOL BUFFER",
+        "condition": "Active vendor version recorded · migration lead time before announced EOL",
+        "citation": "ISO/IEC 27001:2022 A.5.22"
+       },
+       {
+        "id": "5.2",
+        "title": "CONTRACT TESTS",
+        "condition": "Scheduled checks on fields · status codes · rate headers you rely on (sandbox or recorded fixtures)",
+        "citation": "Pact — community · ISO/IEC/IEEE 29119"
+       },
+       {
+        "id": "5.3",
+        "title": "SANDBOX ≠ PROD",
+        "condition": "Differences noted (limits, latency, data) · never copy production PII into sandbox",
+        "citation": "ISO/IEC 27001:2022 A.8.31, A.8.33"
+       },
+       {
+        "id": "5.4",
+        "title": "CHANGELOG WATCH",
+        "condition": "Vendor release notes monitored · breaking-change plan (adapter + pin version) ready",
+        "citation": "ISO/IEC 27001:2022 A.5.22"
+       },
+       {
+        "id": "5.5",
+        "title": "PINNED IN CONFIG",
+        "condition": "Vendor API version + SDK pinned in repo · SDK bump is a <strong>separate</strong> risk event from an API version bump",
+        "citation": "IEEE 828 · SemVer 2.0.0"
+       },
+       {
+        "id": "5.6",
+        "title": "DEPRECATION SIGNALS",
+        "condition": "Log + alert on <strong>Sunset</strong> (RFC 8594) · <strong>Deprecation</strong> (RFC 9745) · vendor warn headers in responses",
+        "citation": "RFC 8594 · RFC 9745"
+       },
+       {
+        "id": "5.7",
+        "title": "STAGED UPGRADE ROLLOUT",
+        "condition": "Adapter/mapping changes behind a flag · canary account first · written rollback path",
+        "citation": "Fowler, Feature Toggles — community · Google SRE — canarying"
+       },
+       {
+        "id": "5.8",
+        "title": "FIXTURES OWNED + ADDITIVE-TOLERANT",
+        "condition": "Fixtures in git · deliberate updates on vendor change · <strong>unknown fields ignored</strong> so additive changes do not break CI",
+        "citation": "IEEE 828 · Postel robustness principle"
+       },
+       {
+        "id": "5.9",
+        "title": "MIGRATION OWNER + NOTICE CLAUSE",
+        "condition": "Named migration owner · contract asks for ≥ 90-day deprecation notice; a vendor refusing it is recorded as a risk",
+        "citation": "ISO/IEC 27001:2022 A.5.20"
+       },
+       {
+        "id": "5.10",
+        "title": "VERSION TELEMETRY",
+        "condition": "Which vendor version we call is monitored · alert on drift or a silent 404 spike on stable endpoints",
+        "citation": "OpenTelemetry · Google SRE monitoring"
+       },
+       {
+        "id": "5.11",
+        "title": "BREAKING-CHANGE INCIDENT PATH",
+        "condition": "Classify notice (info / review / migrate / urgent) · shared tracker · post-cutover reconcile",
+        "citation": "ITIL 4 incident management"
+       },
+       {
+        "id": "5.12",
+        "title": "VENDOR STATUS SUBSCRIBED",
+        "condition": "The team subscribes to the vendor status page and changelog feed; alerts reach the integration owner",
+        "citation": "ITIL 4 supplier management"
+       },
+       {
+        "id": "5.13",
+        "title": "SANDBOX PARITY GAPS LISTED",
+        "condition": "Known sandbox-vs-production differences (delays, missing events, limits) are written so tests do not give false confidence",
+        "citation": "vendor sandbox docs — community"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "int-lvl5",
+   "title": "Level 5 — Pass 2 — Web scraping sources (make it work)",
+   "color": "#2E9E6B",
+   "background": "#E6F5EE",
+   "note": "A scraped site is an integration with no contract. Probe how the page gets its data, fetch it the way a browser does, parse from stored pages, and prove each run by its data — not by HTTP 200.",
+   "items": [
+    {
+     "group": {
+      "title": "6 · Probe the target page first",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "RAW-HTML TEST DONE",
+        "condition": "A plain HTTP fetch of the page is searched for a value visible in the browser; found → parse HTML, not found → the page is rendered by JavaScript",
+        "citation": "scraping community practice · MDN Web Docs — View source"
+       },
+       {
+        "id": "6.2",
+        "title": "NETWORK TAB CHECKED",
+        "condition": "Browser DevTools → Network (Fetch/XHR) is inspected for the JSON endpoint that feeds the page; if one exists it is called directly instead of parsing HTML",
+        "citation": "MDN Web Docs — Network monitor · scraping community practice"
+       },
+       {
+        "id": "6.3",
+        "title": "EMBEDDED DATA CHECKED",
+        "condition": "Page is checked for ready-made data before selectors are written: JSON-LD (application/ld+json), microdata, __NEXT_DATA__ / initial-state hydration blobs",
+        "citation": "W3C JSON-LD 1.1 · schema.org"
+       },
+       {
+        "id": "6.4",
+        "title": "FETCH METHOD RECORDED",
+        "condition": "Each source records its method — plain HTML, JSON endpoint, or headless browser — with the test result that chose it",
+        "citation": "ISO/IEC/IEEE 42010 rationale"
+       },
+       {
+        "id": "6.5",
+        "title": "SAMPLE PAGES SAVED",
+        "condition": "Real pages for every page type (list, detail, empty result, not-found, error) are saved as fixtures before parsing code is written",
+        "citation": "ISO/IEC/IEEE 29119-3 test data"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Request like one browser session",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ONE SESSION PER SOURCE",
+        "condition": "One HTTP client session per source keeps cookies and connections; if the site sets cookies on its landing page, that page is visited first",
+        "citation": "RFC 6265 cookies · scraping community practice"
+       },
+       {
+        "id": "7.2",
+        "title": "CONSISTENT BROWSER HEADERS",
+        "condition": "User-Agent, Accept, Accept-Language and Referer match a real browser visit to that page; gzip / br responses are decoded",
+        "citation": "RFC 9110 · MDN Web Docs — HTTP headers"
+       },
+       {
+        "id": "7.3",
+        "title": "REDIRECTS + INTERSTITIALS HANDLED",
+        "condition": "Redirects are followed; cookie-consent, region or age pages are detected and passed the way a user would",
+        "citation": "RFC 9110 §15.4 · scraping community practice"
+       },
+       {
+        "id": "7.4",
+        "title": "ENCODING DECODED",
+        "condition": "Character set is read from the header or meta tag and decoded to UTF-8 — never assumed",
+        "citation": "WHATWG Encoding Standard · Unicode UAX #15"
+       },
+       {
+        "id": "7.5",
+        "title": "TIMEOUTS ON EVERY REQUEST",
+        "condition": "Connect and read timeouts are set on every request and every browser navigation",
+        "citation": "AWS Builders' Library — timeouts"
+       },
+       {
+        "id": "7.6",
+        "title": "RESPONSE CLASSIFIED",
+        "condition": "Each response is labelled OK · not found · blocked (403 / 429 / CAPTCHA page / login wall) · server error · layout changed; blocked stops that source and alerts instead of retrying in a loop",
+        "citation": "RFC 9110 status codes · Google SRE — handling overload"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Headless browser (only when JavaScript is needed)",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "HEADLESS TOOL CHOSEN",
+        "condition": "One headless browser tool is selected against auto-waiting, isolated contexts, network capture and failure-trace criteria and recorded in an ADR (Example: Playwright, Puppeteer, Selenium); one browser process, a fresh context per job",
+        "citation": "selected headless browser docs — browser contexts"
+       },
+       {
+        "id": "8.2",
+        "title": "WAIT FOR DATA, NOT TIME",
+        "condition": "Code waits for the target element or the data response — never a fixed sleep",
+        "citation": "selected headless browser docs — auto-waiting, locators"
+       },
+       {
+        "id": "8.3",
+        "title": "JSON RESPONSE CAPTURED",
+        "condition": "Where the page loads data by XHR, the response is captured in the browser instead of reading the rendered DOM",
+        "citation": "selected headless browser docs — network events"
+       },
+       {
+        "id": "8.4",
+        "title": "HEAVY RESOURCES BLOCKED",
+        "condition": "Images, fonts and media are blocked when not needed so pages load faster and use less memory",
+        "citation": "selected headless browser docs — route interception"
+       },
+       {
+        "id": "8.5",
+        "title": "SCROLL / LOAD-MORE HANDLED",
+        "condition": "Infinite scroll or “load more” repeats until no new items appear, with a maximum",
+        "citation": "selected headless browser docs · scraping community practice"
+       },
+       {
+        "id": "8.6",
+        "title": "FRAMES + SHADOW DOM HANDLED",
+        "condition": "Content inside iframes or shadow roots is reached with frame-aware / shadow-piercing locators",
+        "citation": "selected headless browser docs — frames, locators"
+       },
+       {
+        "id": "8.7",
+        "title": "BROWSER CLEANED UP",
+        "condition": "Pages and contexts close in a finally block; the browser restarts after a set number of pages to stop memory growth",
+        "citation": "selected headless browser docs · scraping community practice"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Crawl & pagination",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "PAGINATION TYPE KNOWN",
+        "condition": "Paging style is identified (page number, offset, cursor, next link, scroll) with an explicit stop rule: no next link, empty page, or first item repeated",
+        "citation": "Scrapy docs — following links · scraping community practice"
+       },
+       {
+        "id": "9.2",
+        "title": "URL QUEUE DEDUPLICATED",
+        "condition": "URLs are normalised (scheme, host case, sorted query, no fragments) and a visited set prevents loops",
+        "citation": "RFC 3986 normalisation · Scrapy docs — dupefilter"
+       },
+       {
+        "id": "9.3",
+        "title": "RESUME AFTER CRASH",
+        "condition": "Crawl progress is saved so a crash resumes where it stopped instead of starting again",
+        "citation": "Scrapy docs — jobs: pausing and resuming"
+       },
+       {
+        "id": "9.4",
+        "title": "MAX PAGE GUARD",
+        "condition": "Each run has a page and time ceiling so a layout bug cannot crawl forever",
+        "citation": "AWS Builders' Library — limits"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "10 · Extraction",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "10.1",
+        "title": "FETCH AND PARSE SEPARATED",
+        "condition": "The raw response is stored first (compressed, URL, status, content hash, fetched_at), then parsed in a separate step",
+        "citation": "scraping community practice — raw storage · DAMA-DMBOK2 lineage"
+       },
+       {
+        "id": "10.2",
+        "title": "SELECTOR PRIORITY",
+        "condition": "Selectors are chosen in order: structured data → id / data-* / itemprop / aria labels → text-label anchors → CSS classes last; no auto-generated class names, no absolute XPath",
+        "citation": "selected headless browser docs — locator best practices · scraping community practice"
+       },
+       {
+        "id": "10.3",
+        "title": "FALLBACK PER FIELD",
+        "condition": "Every important field has a primary and a fallback selector; fallback use is counted per run",
+        "citation": "scraping community practice"
+       },
+       {
+        "id": "10.4",
+        "title": "FIELD CLEANERS",
+        "condition": "Text is trimmed and whitespace normalised; numbers, currency and dates are parsed with an explicit locale; dates stored in UTC",
+        "citation": "ISO 8601 · ISO 4217 · Unicode CLDR"
+       },
+       {
+        "id": "10.5",
+        "title": "PARSER TESTS ON FIXTURES",
+        "condition": "Parser unit tests run against the saved sample pages in CI; a changed page becomes a new fixture",
+        "citation": "ISO/IEC/IEEE 29119"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "11 · Validate & store",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "11.1",
+        "title": "SCHEMA CHECK PER RECORD",
+        "condition": "Each record is validated (e.g. Pydantic / JSON Schema); invalid records go to a quarantine table with the reason",
+        "citation": "JSON Schema 2020-12 · ISO/IEC 25012"
+       },
+       {
+        "id": "11.2",
+        "title": "FILL-RATE THRESHOLD",
+        "condition": "Each required field has a minimum fill rate per run; below it the run is marked failed, not successful",
+        "citation": "ISO/IEC 25012 completeness · scraping community practice"
+       },
+       {
+        "id": "11.3",
+        "title": "NATURAL-KEY UPSERT",
+        "condition": "A re-scraped item updates one row (last_seen_at) — never a duplicate",
+        "citation": "DAMA-DMBOK2 · selected engine docs — INSERT … ON CONFLICT"
+       },
+       {
+        "id": "11.4",
+        "title": "PROVENANCE ON EVERY ROW",
+        "condition": "Each row keeps source, URL and fetched_at",
+        "citation": "W3C PROV-O · DAMA-DMBOK2 lineage"
+       },
+       {
+        "id": "11.5",
+        "title": "RUN RECORD",
+        "condition": "Each run stores start, end, pages fetched, items saved, items rejected, blocked count and status",
+        "citation": "Google SRE monitoring · DAMA-DMBOK2"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "12 · Keep it working",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "12.1",
+        "title": "SAME RUNTIME LOCAL + SERVER",
+        "condition": "The scraper runs in the same container image locally and on the server (browser binaries, fonts, locale, time zone) — no “works on my laptop”",
+        "citation": "Twelve-Factor X dev/prod parity · selected headless browser docs — Docker"
+       },
+       {
+        "id": "12.2",
+        "title": "RUNS AS A SCHEDULED JOB",
+        "condition": "The scraper is a background job with a timeout and a lock so two runs never overlap",
+        "citation": "Kubernetes CronJob docs · selected engine docs — advisory locks"
+       },
+       {
+        "id": "12.3",
+        "title": "CANARY PAGE",
+        "condition": "Each run first scrapes one known page and compares known values; mismatch stops the run and alerts",
+        "citation": "scraping community practice — schema canary"
+       },
+       {
+        "id": "12.4",
+        "title": "HTTP 200 IS NOT SUCCESS",
+        "condition": "Success means item count and fill rates are within the rolling baseline, not that requests returned 200",
+        "citation": "scraping community practice · Google SRE"
+       },
+       {
+        "id": "12.5",
+        "title": "DEBUG ARTIFACTS ON FAILURE",
+        "condition": "A failed page saves its HTML, a screenshot and a network trace (HAR / headless browser trace) for diagnosis",
+        "citation": "selected headless browser docs — trace viewer"
+       },
+       {
+        "id": "12.6",
+        "title": "RE-PARSE FROM STORE",
+        "condition": "After a parser fix, stored raw pages are re-parsed instead of re-fetched",
+        "citation": "scraping community practice — raw storage"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "13 · Common scraping errors — checked absent",
+      "color": "#2E9E6B",
+      "checkpoints": [
+       {
+        "id": "13.1",
+        "title": "NO PLAIN FETCH ON A JS PAGE",
+        "condition": "Checked absent: HTML parsing used on a page whose data only appears after JavaScript runs",
+        "citation": "scraping community practice"
+       },
+       {
+        "id": "13.2",
+        "title": "NO FIXED SLEEPS",
+        "condition": "Checked absent: time.sleep / waitForTimeout used instead of waiting for the element or response",
+        "citation": "selected headless browser docs — auto-waiting"
+       },
+       {
+        "id": "13.3",
+        "title": "NO FRAGILE SELECTORS",
+        "condition": "Checked absent: selectors on generated class names (e.g. css-1x2y3z) or full XPath paths",
+        "citation": "selected headless browser docs — locator best practices"
+       },
+       {
+        "id": "13.4",
+        "title": "NO NEW SESSION PER REQUEST",
+        "condition": "Checked absent: each request starting a fresh client and losing cookies",
+        "citation": "scraping community practice"
+       },
+       {
+        "id": "13.5",
+        "title": "NO EMPTY FIELDS SAVED AS SUCCESS",
+        "condition": "Checked absent: a run that stores blank values and reports success",
+        "citation": "scraping community practice — silent failures"
+       },
+       {
+        "id": "13.6",
+        "title": "NO RETRY LOOP ON BLOCKED",
+        "condition": "Checked absent: 403 / 429 / CAPTCHA responses retried again and again",
+        "citation": "RFC 9110 · Google SRE — handling overload"
+       },
+       {
+        "id": "13.7",
+        "title": "NO LEAKING BROWSER",
+        "condition": "Checked absent: browser pages or contexts left open across a long run",
+        "citation": "selected headless browser docs"
+       },
+       {
+        "id": "13.8",
+        "title": "NO DUPLICATES OR LOCAL TIMES",
+        "condition": "Checked absent: duplicate rows on re-scrape, or dates stored without a time zone",
+        "citation": "ISO 8601 · DAMA-DMBOK2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 6",
+   "anchor": "int-lvl6",
+   "title": "Level 6 — Operate & ship gate",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "An integration is done when you can see it fail, explain it, and recover it.",
+   "items": [
+    {
+     "group": {
+      "title": "14 · Operate & ship gate",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "14.1",
+        "title": "INTEGRATION METRICS",
+        "condition": "Timeout rate · retry volume · circuit state · fallback usage · vendor 4xx/5xx · quota",
+        "citation": "Google SRE — four golden signals"
+       },
+       {
+        "id": "14.2",
+        "title": "GAP ALERTS",
+        "condition": "Missing expected events (e.g. daily file absent) · latency drift · circuit open → page owner",
+        "citation": "Google SRE monitoring"
+       },
+       {
+        "id": "14.3",
+        "title": "RUNBOOKS",
+        "condition": "Vendor outage · leaked webhook secret · quarterly replay drill — written and accessible",
+        "citation": "Google SRE — runbooks"
+       },
+       {
+        "id": "14.4",
+        "title": "RECONCILIATION",
+        "condition": "Daily compare of our state vs vendor state · gaps found, owned, and fixed",
+        "citation": "DAMA-DMBOK2 — data reconciliation"
+       },
+       {
+        "id": "14.5",
+        "title": "INTEGRATION SLO",
+        "condition": "Availability/latency target on critical vendor paths · error budget reviewed (dependency SLO)",
+        "citation": "Google SRE — SLOs"
+       },
+       {
+        "id": "14.6",
+        "title": "COST + QUOTA BUDGET",
+        "condition": "Vendor spend / API quota tracked · alert near limit",
+        "citation": "FinOps"
+       },
+       {
+        "id": "14.7",
+        "title": "GAME DAY",
+        "condition": "Simulate vendor outage/timeout in staging · runbook timed and validated (beyond the replay drill)",
+        "citation": "Principles of Chaos Engineering · Google SRE"
+       },
+       {
+        "id": "14.8",
+        "title": "PROD SMOKE + OBSERVATION",
+        "condition": "After go-live: real prod endpoint/credential smoke · observation window before full trust",
+        "citation": "ITIL 4 release management"
+       },
+       {
+        "id": "14.9",
+        "title": "GO/NO-GO EVIDENCE PACK",
+        "condition": "Named decider · links to dashboards/runbooks/tests · accepted risks with owner",
+        "citation": "Stage-Gate — community · IEEE 1028"
+       },
+       {
+        "id": "14.10",
+        "title": "POST-INCIDENT LOOP",
+        "condition": "Incident → runbook + contract test + alert updated · quarterly dependency SLO review",
+        "citation": "Google SRE — postmortem culture"
+       },
+       {
+        "id": "14.11",
+        "title": "NO HARD-CODED OR LEAKED KEYS",
+        "condition": "Checked absent: vendor keys in code, front-end bundles, CI output or chat",
+        "citation": "OWASP Secrets Management Cheat Sheet"
+       },
+       {
+        "id": "14.12",
+        "title": "NO DEFAULT TIMEOUTS",
+        "condition": "Checked absent: vendor calls using the HTTP client's default (often infinite) timeout",
+        "citation": "AWS Builders' Library — timeouts"
+       },
+       {
+        "id": "14.13",
+        "title": "NO NON-IDEMPOTENT WEBHOOK HANDLER",
+        "condition": "Checked absent: a duplicate webhook creating a second order, charge or email",
+        "citation": "Standard Webhooks spec · microservices.io — idempotent consumer"
+       },
+       {
+        "id": "14.14",
+        "title": "NO BLIND TRUST IN VENDOR DATA",
+        "condition": "Checked absent: vendor fields written to the database or rendered without validation",
+        "citation": "OWASP API10:2023 Unsafe Consumption of APIs"
+       },
+       {
+        "id": "14.15",
+        "title": "NO SILENT INTEGRATION FAILURE",
+        "condition": "Checked absent: a vendor path that can stop working without an alert (no events, no files, rising 4xx)",
+        "citation": "Google SRE monitoring"
+       },
+       {
+        "id": "14.16",
+        "title": "NO VENDOR TYPES IN THE DOMAIN",
+        "condition": "Checked absent: vendor SDK classes passed into services or stored as-is",
+        "citation": "Evans, DDD — Anti-Corruption Layer"
+       },
+       {
+        "id": "14.17",
+        "title": "NO SANDBOX-ONLY TESTING",
+        "condition": "Checked absent: an integration first exercised against production on launch day",
+        "citation": "ITIL 4 release management"
+       },
+       {
+        "id": "14.18",
+        "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK — CHECKED ABSENT",
+        "condition": "Detailed-design items on this subtab dated before the pass 1 lock 2.2 = 0, and pass 1 decisions changed after the lock without a change request = 0",
+        "citation": "IEEE 828-2012 baselines · Stage-Gate"
+       },
+       {
+        "id": "14.19",
+        "title": "GATE",
+        "condition": "<strong>Gate:</strong> groups 1–13 ticked → open <strong>Errors</strong> (then Runtime → Output)",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "</section>",
+  ""
+ ]
+}
