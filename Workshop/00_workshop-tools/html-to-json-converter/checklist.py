@@ -1,4 +1,4 @@
-"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.json -> Workshop/00_other-repo-tools/tools/checklists/<phase>/NN_<tab>.json (one file per tab).
+"""Checklist phases: Workshop/<NN_phase>/NN_<tab>/*.json -> Workshop/00_other-repo-tools/tools/checklists/<NN_phase>/NN_<tab>.json (one file per tab).
 Tab and subtab names come from menu.json. Content comes from the pages.
 Stops if any checkpoint of a page is missing from the JSON."""
 import os, re, json, html, collections, sys
@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from work_order import parse as parse_work_order, SCHEMA_NO_LINKS as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT = os.path.dirname(WS)
-OUT = os.path.join(WS, "00_other-repo-tools", "tools", "checklists", PHASE)  # copy-ready project kit
+OUT = os.path.join(WS, "00_other-repo-tools", "tools", "checklists", PHASE_DIR)  # copy-ready project kit
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit, SUBTAB

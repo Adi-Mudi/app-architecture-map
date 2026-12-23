@@ -139,9 +139,8 @@ def shell_pages():
     return set(menu_pages())
 
 def kit_folder(jf):
-    """tools/checklists/design/05_database.json -> Workshop/05_design/05_database"""
     phase, tab = os.path.basename(os.path.dirname(jf)), os.path.basename(jf)[:-5]
-    return os.path.relpath(glob.glob(os.path.join(WS, "[0-9][0-9]_" + phase, tab))[0], ROOT)
+    return os.path.relpath(os.path.join(WS, phase, tab), ROOT)
 
 def check_kit():
     """KIT-PATH: the kit is copied alone into other projects, so no file may name this repository, and every file + subtab must exist in the kit."""

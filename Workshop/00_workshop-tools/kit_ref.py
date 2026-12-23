@@ -1,13 +1,13 @@
 """The kit is copied into other projects as one tools/ folder, so no kit file may name a page of this repository.
-Checklists hold checkpoints only: no links. work-order.json alone names the checklist file and subtab of each step, inside tools/."""
+Checklists hold checkpoints only: no links. sequence/work-order.json alone names the checklist file and subtab of each step, inside tools/."""
 import re
 def place(page):
-    """Workshop/06_implementation/02_stack/05_stack-lock.json -> ("checklists/implementation/02_stack.json", "05_stack-lock")"""
+    """Workshop/06_implementation/02_stack/05_stack-lock.json -> ("checklists/06_implementation/02_stack.json", "05_stack-lock")"""
     if not page: return "", ""
-    m = re.fullmatch(r"Workshop/\d+_([a-z-]+)/([^/]+)/(.+)\.json", page)
+    m = re.fullmatch(r"Workshop/(\d+_([a-z-]+))/([^/]+)/(.+)\.json", page)
     assert m, f"not a map page: {page}"
-    phase, tab, sub = m.groups()
-    return ("structure/structure.json", tab) if phase == "folders" else (f"checklists/{phase}/{tab}.json", sub)
+    folder, phase, tab, sub = m.groups()
+    return ("structure/structure.json", tab) if phase == "folders" else (f"checklists/{folder}/{tab}.json", sub)
 def to_kit(x, links=False):
     """page -> "subtab" on a checklist entry that holds levels; on every other entry dropped, or file + subtab when links is True."""
     if isinstance(x, list): return [to_kit(v, links) for v in x]
@@ -22,6 +22,6 @@ def to_kit(x, links=False):
             if links: out[k] = "#".join(place(v))
         else: out[k] = to_kit(v, links)
     return out
-FILE = {"description": "File inside this tools/ folder.", "type": "string", "pattern": r"^(checklists/[a-z]+/[0-9]{2}_[a-z-]+|structure/structure)\.json$"}
+FILE = {"description": "File inside this tools/ folder.", "type": "string", "pattern": r"^(checklists/[0-9]{2}_[a-z]+/[0-9]{2}_[a-z-]+|structure/structure)\.json$"}
 SUBTAB = {"description": "Name of one part of a checklist file.", "type": "string", "pattern": "^[0-9]{2}_[a-z0-9-]+(/[0-9]{2}_[a-z0-9-]+)?$"}
 START = {"description": "file#subtab inside this tools/ folder.", "type": "string", "pattern": r"^[a-z]+/.+\.json#[0-9]{2}_.+$"}
