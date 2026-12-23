@@ -71,7 +71,7 @@ PLACEHOLDERS = {
     "app": {"pattern": "^(?!(frontend|backend)$)[a-z0-9]+([_-][a-z0-9]+)*$", "example": "admin-site"},
     "phase": {"pattern": "^[a-z]+$", "example": "design"},
     "phase-folder": {"pattern": "^(0[1-9]|10)_[a-z]+$", "example": "05_design"},
-    "tool": {"pattern": "^(?!(structure|checklists|drawdb|master-files|templates)$)[a-z0-9]+([_-][a-z0-9]+)*$", "example": "report-builder"},
+    "tool": {"pattern": "^(?!(structure|checklists|drawdb|master-files|templates|sequence)$)[a-z0-9]+([_-][a-z0-9]+)*$", "example": "report-builder"},
     "package": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "date-utils"},
     "engine": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "pricing"},
     "module": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "tax-rules"},

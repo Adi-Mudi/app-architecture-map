@@ -1,0 +1,115 @@
+{
+  "$schema": "tools/master-files/scraping-sources.schema.json",
+  "defaults": {
+    "fetch": {
+      "requestsInParallel": 1,
+      "delaySeconds": 1,
+      "connectTimeoutSeconds": 5,
+      "readTimeoutSeconds": 30,
+      "retries": 3,
+      "maxPages": 1000,
+      "maxRunMinutes": 60,
+      "userAgent": "ExampleBot/1.0 (+https://example.org/bot)"
+    }
+  },
+  "sources": [
+    {
+      "id": "example-source",
+      "site": "https://example.org",
+      "owner": "Name, role",
+      "enabled": false,
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "purpose": "What the data is used for",
+      "officialSourceChecked": {
+        "date": "2026-01-01",
+        "result": "No API, export, feed or licence offers these fields"
+      },
+      "startUrls": [
+        "https://example.org/list"
+      ],
+      "allowedDomains": [
+        "example.org"
+      ],
+      "probe": [
+        {
+          "testedUrl": "https://example.org/list",
+          "date": "2026-01-01",
+          "tried": [
+            {
+              "step": "sitemap-or-rss",
+              "fieldsFound": false,
+              "evidence": "No sitemap or feed published"
+            },
+            {
+              "step": "structured-data",
+              "fieldsFound": false,
+              "evidence": "No JSON-LD or microdata on the page"
+            },
+            {
+              "step": "json-request",
+              "fieldsFound": false,
+              "evidence": "No data request in the network panel"
+            },
+            {
+              "step": "plain-http",
+              "fieldsFound": true,
+              "evidence": "Price visible in the raw HTML"
+            }
+          ],
+          "chosen": "plain-http"
+        }
+      ],
+      "schedule": "0 3 * * *",
+      "paging": {
+        "type": "next-link",
+        "stopRule": "No next link, or an empty page"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "selectors": [
+            "[itemprop=name]",
+            "h1"
+          ],
+          "required": true,
+          "minFillPercent": 99,
+          "personalData": false
+        },
+        {
+          "name": "price",
+          "selectors": [
+            "[data-price]"
+          ],
+          "required": true,
+          "minFillPercent": 95,
+          "personalData": false
+        }
+      ],
+      "canary": {
+        "url": "https://example.org/item/1",
+        "expected": {
+          "title": "Known title"
+        }
+      },
+      "legal": {
+        "termsReviewedOn": "2026-01-01",
+        "termsDecision": "allowed",
+        "robotsReviewedOn": "2026-01-01",
+        "reservationsChecked": true,
+        "personalData": false,
+        "signedBy": "Name, role",
+        "signedOn": "2026-01-01"
+      },
+      "retention": {
+        "rawPagesDays": 30,
+        "recordsDays": 365
+      },
+      "outputSchemaVersion": "1.0.0",
+      "consumers": [
+        "Name of the feature or team that reads the data"
+      ]
+    }
+  ]
+}
