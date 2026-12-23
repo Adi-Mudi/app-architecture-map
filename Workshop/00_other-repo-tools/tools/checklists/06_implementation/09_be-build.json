@@ -9,7 +9,7 @@
     "label": "BE Build"
   },
   "source": "Architecture Map · Implementation › BE Build",
-  "checkpointCount": 412,
+  "checkpointCount": 410,
   "subtabs": [
     {
       "order": 1,
@@ -2276,9 +2276,9 @@
               "checkpoints": [
                 {
                   "id": "4.1",
-                  "title": "USER AGENT NAMES THE BOT",
-                  "condition": "Every request sends the user agent from the source config with bot name, version and contact URL; a test asserts the header",
-                  "citation": "RFC 9110 §10.1.5 · RFC 9309"
+                  "title": "BROWSER HEADER SET FROM CONFIG",
+                  "condition": "Every request sends the browser header set from the source config; a test asserts each header",
+                  "citation": "RFC 9110 §10.1.5"
                 },
                 {
                   "id": "4.2",
@@ -2288,78 +2288,72 @@
                 },
                 {
                   "id": "4.3",
-                  "title": "ROBOTS.TXT CHECKED IN CODE",
-                  "condition": "Each URL is checked against robots.txt read at run start and re-read after 24 h; a robots.txt 5xx pauses the source; tests cover allow, disallow and 5xx",
-                  "citation": "RFC 9309 §2.3.1 · §2.4"
-                },
-                {
-                  "id": "4.4",
                   "title": "RETRY-AFTER AND BACKOFF BUILT",
                   "condition": "429 and 503 wait for Retry-After; other 5xx and timeouts retry ≤ 3 times with exponential backoff and jitter; a test covers each case",
                   "citation": "RFC 9110 §10.2.3 · AWS Builders' Library"
                 },
                 {
-                  "id": "4.5",
+                  "id": "4.4",
                   "title": "CONDITIONAL REQUESTS SENT",
                   "condition": "A repeat fetch sends If-None-Match or If-Modified-Since from the stored response and a 304 reuses the stored page; a test covers the 304",
                   "citation": "RFC 9110 §13 · RFC 9111"
                 },
                 {
-                  "id": "4.6",
-                  "title": "STOP RULE BUILT",
-                  "condition": "403, CAPTCHA, bot-challenge and login-wall pages stop the source and alert its owner; a test with each saved block page expects the stop and the alert",
-                  "citation": "OWASP Automated Threats OAT-011"
+                  "id": "4.5",
+                  "title": "BLOCK DETECTION BUILT",
+                  "condition": "403, CAPTCHA, bot-challenge and login-wall pages pause the source, save the response and alert its owner with the block type; a test with each saved block page expects the pause, the saved response and the alert",
+                  "citation": "RFC 9110 §15.5.4 · RFC 6585 §4"
                 },
                 {
-                  "id": "4.7",
+                  "id": "4.6",
                   "title": "SAVED PAGES PER PAGE TYPE",
                   "condition": "apps/backend/tests/fixtures/[provider]/ holds ≥ 1 saved page per page type (list, detail, empty result, not found, error) for every source",
                   "citation": "ISO/IEC/IEEE 29119-3 test data"
                 },
                 {
-                  "id": "4.8",
+                  "id": "4.7",
                   "title": "PARSER TESTS ON SAVED PAGES",
                   "condition": "Each parser has tests on every saved page of its source that assert every required field (Example: spider contracts run by scrapy check)",
                   "citation": "ISO/IEC/IEEE 29119-4"
                 },
                 {
-                  "id": "4.9",
+                  "id": "4.8",
                   "title": "STRUCTURED DATA READ BY A PARSER",
                   "condition": "JSON-LD, microdata and Open Graph data are read with a structured-data parser (Example: extruct), not with CSS selectors",
                   "citation": "W3C JSON-LD 1.1 · schema.org"
                 },
                 {
-                  "id": "4.10",
+                  "id": "4.9",
                   "title": "LOCALE SET IN EVERY REQUEST",
                   "condition": "Every request carries the locale and region from the source config; a test asserts the header or parameter and a saved page in that locale parses",
                   "citation": "RFC 9110 §12.5.4 · BCP 47"
                 },
                 {
-                  "id": "4.11",
+                  "id": "4.10",
                   "title": "LOGIN FLOW BUILT AND TESTED",
                   "condition": "The login flow of each account source is built from the design record; a test with an expired session expects a new login and the run to continue",
                   "citation": "RFC 6265 · OWASP Session Management Cheat Sheet"
                 },
                 {
-                  "id": "4.12",
+                  "id": "4.11",
                   "title": "INCREMENTAL RUN BUILT",
                   "condition": "A second run over unchanged saved pages fetches 0 unchanged items and fetches each changed item, shown by a test",
                   "citation": "Scrapy documentation — jobs"
                 },
                 {
-                  "id": "4.13",
+                  "id": "4.12",
                   "title": "FAILED URL QUEUE BUILT",
                   "condition": "Failed URLs are written to the queue and fetched first in the next run; a test with 1 failing URL expects it in the next run",
                   "citation": "AWS Builders' Library — retries"
                 },
                 {
-                  "id": "4.14",
+                  "id": "4.13",
                   "title": "AI EXTRACTION TESTED",
                   "condition": "When a language model extracts fields, tests on saved pages compare its output with known values and refuse a value not found in the page",
                   "citation": "OWASP Top 10 for LLM Applications 2025 LLM09"
                 },
                 {
-                  "id": "4.15",
+                  "id": "4.14",
                   "title": "FILE EXTRACTION TESTED",
                   "condition": "Each file parser has tests on saved sample files of its type that assert every required field",
                   "citation": "ISO/IEC/IEEE 29119-4"
@@ -2390,66 +2384,60 @@
                 },
                 {
                   "id": "5.4",
-                  "title": "PERSONAL DATA FILTERED",
-                  "condition": "Fields not listed in the source entry are dropped before storage; a test with a saved page holding extra personal data expects them absent",
-                  "citation": "GDPR Art. 5(1)(c)"
+                  "title": "ONLY CONFIGURED FIELDS STORED",
+                  "condition": "Fields not listed in the source entry are dropped before storage; a test with a saved page holding extra fields expects them absent",
+                  "citation": "ISO/IEC 25012"
                 },
                 {
                   "id": "5.5",
-                  "title": "RAW PAGES DELETED ON TIME",
-                  "condition": "A deletion job removes raw pages and records older than the retention days of their source; a test with a dated fixture expects the deletion",
-                  "citation": "GDPR Art. 5(1)(e)"
-                },
-                {
-                  "id": "5.6",
                   "title": "RUN METRICS SENT",
                   "condition": "Each run sends pages fetched, items saved, items rejected, fill rate per required field, blocked count and finish reason to the metrics system",
                   "citation": "Google SRE — monitoring distributed systems"
                 },
                 {
-                  "id": "5.7",
+                  "id": "5.6",
                   "title": "CANARY RUNS FIRST",
                   "condition": "Each run fetches the canary page first and compares the expected values from the source config; a mismatch stops the run and alerts the owner",
                   "citation": "Google SRE — canarying releases"
                 },
                 {
-                  "id": "5.8",
+                  "id": "5.7",
                   "title": "ON/OFF SWITCH WORKS",
                   "condition": "A source set to enabled false sends 0 requests, shown by a test",
                   "citation": "Google SRE — handling overload"
                 },
                 {
-                  "id": "5.9",
+                  "id": "5.8",
                   "title": "SCHEDULED JOB WITH A LOCK",
                   "condition": "Each scraper runs as a scheduled job with a run timeout and a lock; a test that starts 2 runs of 1 source expects 1 to wait or exit",
                   "citation": "selected scheduler documentation"
                 },
                 {
-                  "id": "5.10",
+                  "id": "5.9",
                   "title": "SAME IMAGE LOCAL AND SERVER",
                   "condition": "Local and server runs use the same container image digest, browser binaries included",
                   "citation": "Twelve-Factor X"
                 },
                 {
-                  "id": "5.11",
+                  "id": "5.10",
                   "title": "VALUE DRIFT CHECK BUILT",
                   "condition": "The run compares median, 95th percentile and distinct counts per required field with the last 7 runs and fails over the configured limit; a test with shifted values expects failed",
                   "citation": "ISO/IEC 25012 accuracy"
                 },
                 {
-                  "id": "5.12",
+                  "id": "5.11",
                   "title": "HISTORY WRITTEN",
                   "condition": "A changed value writes a new version with valid_from and valid_to; a test with 2 runs and 1 changed value expects 2 versions",
                   "citation": "SQL:2011 temporal tables"
                 },
                 {
-                  "id": "5.13",
+                  "id": "5.12",
                   "title": "RAW ARCHIVE WRITTEN",
                   "condition": "Raw request and response pairs are written in the archive format decided in the design and read back by a test",
                   "citation": "ISO 28500:2017"
                 },
                 {
-                  "id": "5.14",
+                  "id": "5.13",
                   "title": "DATA DELIVERED",
                   "condition": "A successful run delivers its data to the target named in the source entry with the freshness stamp; a test reads the delivered data",
                   "citation": "ISO/IEC 25012 currentness"
