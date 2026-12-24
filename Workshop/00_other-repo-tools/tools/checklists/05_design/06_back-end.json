@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.694",
+  "checklistVersion": "2.5.695",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Back End"
   },
   "source": "Architecture Map · Design › Back End",
-  "checkpointCount": 1095,
+  "checkpointCount": 1103,
   "subtabs": [
     {
       "order": 1,
@@ -7168,7 +7168,7 @@
                 {
                   "id": "3.1",
                   "title": "CONFIG VALIDATED AT START",
-                  "condition": "Required keys and types checked on boot; a missing value stops start-up with a clear message",
+                  "condition": "Required keys, types and allowed ranges from design/backend/settings.json checked on boot; a missing or wrong value stops start-up with exit code ≠ 0 and a message that names the key and its expected type or range; requests served before the check passes = 0",
                   "citation": "Twelve-Factor III · community practice"
                 },
                 {
@@ -7180,7 +7180,7 @@
                 {
                   "id": "3.3",
                   "title": "CONFIG DOCUMENTED",
-                  "condition": "Every key: name, meaning, default, required / optional, per-environment difference",
+                  "condition": "Every key in design/backend/settings.json has name, purpose, default, required / optional and per-environment difference; keys missing a field = 0, checked by tools/master-files/settings.schema.json on every pull request",
                   "citation": "IEEE 828 configuration identification"
                 },
                 {
@@ -7198,7 +7198,7 @@
                 {
                   "id": "3.6",
                   "title": "FLAG DEBT LIMIT",
-                  "condition": "Each flag has an expiry; expired flags are removed within a set time and their count is tracked",
+                  "condition": "Each flag has an expiry date; flags more than 30 days past expiry = 0, counted by a weekly script that opens an issue for each one",
                   "citation": "Fowler, Feature Toggles — community"
                 },
                 {
@@ -7212,6 +7212,54 @@
                   "title": "ONE SETTINGS LIST",
                   "condition": "design/backend/settings.json is the only list of settings and environment variables: name, type, unit, allowed range, default, secret yes or no, owner and the apps that read it; the .env.example of each app is built from it and holds only the variables that app reads; settings read by code and not listed = 0, listed and never read = 0; the file passes tools/master-files/settings.schema.json with 0 errors",
                   "citation": "Twelve-Factor III config · IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "3.9",
+                  "title": "VALUES THAT CHANGE BETWEEN ENVIRONMENTS ARE CONFIG",
+                  "condition": "Hosts, ports, links, secret names, timeouts, retries, limits, pool sizes, schedules, log level, region and flag defaults are read from config; literals of these kinds in code = 0, checked by a lint rule on every pull request; values the app computes itself (Example: CPU count) are not config keys",
+                  "citation": "Twelve-Factor III config · Google SRE Workbook ch. 14–15"
+                },
+                {
+                  "id": "3.10",
+                  "title": "UNKNOWN KEYS STOP START-UP",
+                  "condition": "A key found in a config file, or an environment variable with the app prefix (Example: APP_), that is not listed in design/backend/settings.json stops start-up with exit code ≠ 0 and the key named; unknown keys ignored = 0",
+                  "citation": "Google SRE Workbook ch. 15 configuration specifics"
+                },
+                {
+                  "id": "3.11",
+                  "title": "CONFIG CHECKED ON EVERY PULL REQUEST",
+                  "condition": "The config of every environment is checked against design/backend/settings.json (type, unit, allowed range, required keys) by a pipeline job on every pull request and again before every deploy; 1 failure fails the pull request or stops the deploy",
+                  "citation": "Google SRE Workbook ch. 15 · NIST SP 800-53 Rev. 5 CM-6"
+                },
+                {
+                  "id": "3.12",
+                  "title": "CONFIG CHANGES ROLLED OUT IN STAGES",
+                  "condition": "A production config change goes to ≤ 10 % of instances first, health is compared with the rest for ≥ 10 minutes, then it goes to all; a failed health check rolls back to the previous config version within 5 minutes without a person",
+                  "citation": "Google SRE Workbook ch. 14 · Tang et al., Holistic Configuration Management at Facebook, SOSP 2015 · NIST SP 800-53 Rev. 5 CM-3"
+                },
+                {
+                  "id": "3.13",
+                  "title": "ONE OVERRIDE ORDER",
+                  "condition": "Every app reads config in the same order, later wins: built-in default → config file → environment variable → command-line option; the order is written in the runtime note and a start-up test proves an environment variable overrides the file value",
+                  "citation": "Twelve-Factor III config · selected framework documentation"
+                },
+                {
+                  "id": "3.14",
+                  "title": "STARTING CONFIG RECORDED",
+                  "condition": "At start each process writes 1 log event with the config version (commit ID or SHA-256 of the resolved config) and the keys that differ from their default; secret values are masked; secret values in logs = 0",
+                  "citation": "Google SRE Workbook ch. 14 · NIST SP 800-53 Rev. 5 CM-2 · OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "3.15",
+                  "title": "RELOAD RULE PER KEY",
+                  "condition": "Every entry in design/backend/settings.json has reload = live or restart; a live key is applied without a restart; a restart key change starts a rolling restart from the deploy pipeline; entries without a reload value = 0",
+                  "citation": "Twelve-Factor III config · IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "3.16",
+                  "title": "UNIT IN THE KEY NAME",
+                  "condition": "Every duration or size key ends with its unit (Example: REQUEST_TIMEOUT_MS, MAX_UPLOAD_BYTES); duration or size keys without a unit suffix = 0, checked by a lint rule on design/backend/settings.json",
+                  "citation": "Google SRE Workbook ch. 14 · ISO/IEC 80000-1 units"
                 }
               ]
             },
