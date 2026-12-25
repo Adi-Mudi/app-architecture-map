@@ -32,9 +32,9 @@ def load(path):
 def agents(path):
     if not os.path.exists(path): return findings.append("tools/AGENTS.md missing")
     t = open(path, encoding="utf-8").read()
-    if t.count("\n") > 200 or len(t.encode()) > 16384: findings.append("tools/AGENTS.md: over 200 lines or 16 KiB")
+    if len(t.splitlines()) > 200 or len(t.encode()) > 16384: findings.append("tools/AGENTS.md: over 200 lines or 16 KiB")
     if "<!--" in t or re.search(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]", t): findings.append("tools/AGENTS.md: hidden text")
-    if re.search(r"https?:|Workshop/", t): findings.append("tools/AGENTS.md: names something outside tools/")
+    if re.search(r"https?:|file:|ftp:|Workshop/|\.\./", t): findings.append("tools/AGENTS.md: names something outside tools/")
     for p in re.findall(r"tools/([A-Za-z0-9_./-]+[A-Za-z0-9_])", t):
         if not os.path.exists(os.path.join(KIT, p)): findings.append(f"tools/AGENTS.md: missing path tools/{p}")
 
