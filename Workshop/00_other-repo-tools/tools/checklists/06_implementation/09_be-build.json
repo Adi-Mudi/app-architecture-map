@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.724",
+  "checklistVersion": "2.5.725",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -570,7 +570,7 @@
                 {
                   "id": "6.8",
                   "title": "MONEY AND TIME TYPES",
-                  "condition": "Money uses integer minor units or a decimal type; time uses a timezone-aware UTC type; floats for money = 0",
+                  "condition": "Money uses integer minor units or a decimal type; time uses a timezone-aware UTC type; floats for money = 0; minor units follow the ISO 4217 exponent of each currency (never a fixed 100), with 1 rounding mode (Example: HALF_EVEN) and tests that split amounts still add up",
                   "citation": "ISO 4217 · RFC 3339 · CWE-681"
                 }
               ]
@@ -866,7 +866,7 @@
                 {
                   "id": "6.2",
                   "title": "IDEMPOTENCY KEYS HONOURED",
-                  "condition": "Write endpoints store the key and the first response for the stated window; a repeat returns the stored response; same key with a different body returns 422",
+                  "condition": "Write endpoints store the key and the first response for the stated window; a repeat returns the stored response; same key with a different body returns 422; a duplicate while the first request runs returns 409 with Retry-After, and 5xx results are not stored",
                   "citation": "IETF Idempotency-Key draft"
                 },
                 {
@@ -932,7 +932,7 @@
                 {
                   "id": "6.13",
                   "title": "PARTIAL UPDATES BY THE RULE",
-                  "condition": "PATCH uses the declared format (Example: JSON Merge Patch) and only changes listed fields",
+                  "condition": "PATCH uses the declared format (Example: JSON Merge Patch) and only changes listed fields; an omitted field stays unchanged, an explicit null clears a nullable field, arrays are replaced whole (JSON Patch where single elements change), with a test for each",
                   "citation": "RFC 7396 · RFC 9110"
                 },
                 {
@@ -950,7 +950,7 @@
                 {
                   "id": "6.16",
                   "title": "ROUTE TIMEOUTS",
-                  "condition": "Each route has a server timeout within its latency budget",
+                  "condition": "Each route has a server timeout within its latency budget; default ≤ 10 s for synchronous routes and ≥ 1 s shorter than the gateway timeout; the deadline is passed to database and HTTP calls",
                   "citation": "Google SRE"
                 },
                 {
@@ -1139,7 +1139,7 @@
                 {
                   "id": "3.4",
                   "title": "TENANT AND OWNER SCOPE APPLIED",
-                  "condition": "Every query applies the tenant and owner scope passed by the service",
+                  "condition": "Every query applies the tenant and owner scope passed by the service; cache keys, search queries, storage paths and job payloads carry the tenant from the trusted context too, and a missing tenant fails closed",
                   "citation": "OWASP API1:2023"
                 },
                 {
@@ -1217,7 +1217,7 @@
                 {
                   "id": "4.5",
                   "title": "RETRIES ON SERIALISATION FAILURE",
-                  "condition": "Serialisation failures and deadlocks are retried ≤ 3 times with back-off",
+                  "condition": "Serialisation failures and deadlocks are retried ≤ 3 times with back-off; with jitter, and the retried block holds 0 outside effects (HTTP calls, emails, metrics)",
                   "citation": "selected engine docs · Google SRE"
                 },
                 {
@@ -1449,7 +1449,7 @@
                 {
                   "id": "3.1",
                   "title": "TOKENS VALIDATED FULLY",
-                  "condition": "Signature, issuer, audience, expiry, not-before and algorithm allow-list are checked on every token; alg none = rejected",
+                  "condition": "Signature, issuer, audience, expiry, not-before and algorithm allow-list are checked on every token; alg none = rejected; clock difference ≤ 60 s, key-type confusion (HS vs RS) rejected, jku and x5u not fetched, kid matched strictly",
                   "citation": "RFC 8725 · OWASP ASVS 5.0"
                 },
                 {
@@ -1467,7 +1467,7 @@
                 {
                   "id": "3.4",
                   "title": "PASSWORDS HASHED WHEN STORED",
-                  "condition": "If passwords are stored, they use a memory-hard hash with stated parameters (Example: Argon2id)",
+                  "condition": "If passwords are stored, they use a memory-hard hash with stated parameters (Example: Argon2id); at or above the OWASP minimum (Example: 19 MiB, 2 passes, 1 thread), settings stored in the hash, re-hash at the next sign-in when they rise",
                   "citation": "NIST SP 800-63B-4 · OWASP Password Storage CS"
                 },
                 {
@@ -1581,7 +1581,7 @@
                 {
                   "id": "5.4",
                   "title": "SSRF GUARD",
-                  "condition": "Outbound URLs from user input are checked against an allow-list; private and metadata addresses blocked",
+                  "condition": "Outbound URLs from user input are checked against an allow-list; private and metadata addresses blocked; DNS is resolved once and the checked IP pinned on connect; loopback, private, CGNAT, link-local, metadata and IPv6 local or IPv4-mapped forms are blocked; redirects are checked again",
                   "citation": "OWASP API7:2023 · CWE-918"
                 },
                 {
@@ -1623,7 +1623,7 @@
                 {
                   "id": "5.11",
                   "title": "CSRF PROTECTED WHEN COOKIES ARE USED",
-                  "condition": "If browser sessions use cookies, state-changing requests need a CSRF token or SameSite=Strict plus origin checks",
+                  "condition": "If browser sessions use cookies, state-changing requests need a CSRF token or SameSite=Strict plus origin checks; session cookies are HttpOnly, Secure, SameSite=Strict (Lax only where sign-in redirects need it), Path=/, no Domain, with the __Host- prefix, proven by a header test",
                   "citation": "CWE-352 · OWASP CSRF Prevention CS"
                 },
                 {
@@ -1852,7 +1852,7 @@
                 {
                   "id": "3.3",
                   "title": "RETRY WITH BACK-OFF AND LIMIT",
-                  "condition": "Retries use exponential back-off with jitter and a maximum count; then the message goes to a dead-letter queue",
+                  "condition": "Retries use exponential back-off with jitter and a maximum count; then the message goes to a dead-letter queue; delay capped (Example: ≤ 5 min), tries ≤ 5, and permanent errors go to the dead-letter queue at once",
                   "citation": "AWS Builders' Library · Google SRE"
                 },
                 {
@@ -1900,13 +1900,13 @@
                 {
                   "id": "3.11",
                   "title": "BACKPRESSURE",
-                  "condition": "Consumers limit in-flight work (Example: prefetch count) so a backlog cannot exhaust memory",
+                  "condition": "Consumers limit in-flight work (Example: prefetch count) so a backlog cannot exhaust memory; the visibility timeout or ack deadline is longer than the longest job time, or a heartbeat extends it",
                   "citation": "Reactive Manifesto · Google SRE"
                 },
                 {
                   "id": "3.12",
                   "title": "QUEUE LAG ALERTED",
-                  "condition": "Queue depth or age over the stated limit raises an alert",
+                  "condition": "Queue depth or age over the stated limit raises an alert; oldest-message age alerts too (Example: > 5 min for interactive queues, > 15 min for batch queues)",
                   "citation": "Google SRE"
                 },
                 {
@@ -2038,7 +2038,7 @@
                 {
                   "id": "5.1",
                   "title": "SIGNATURES VERIFIED ON RAW BODY",
-                  "condition": "Webhook signatures are verified on the raw body with a timestamp tolerance (Example: 5 minutes)",
+                  "condition": "Webhook signatures are verified on the raw body with a timestamp tolerance (Example: 5 minutes); signatures are compared in constant time and any active secret is accepted during rotation",
                   "citation": "Standard Webhooks"
                 },
                 {
@@ -2307,7 +2307,7 @@
                 {
                   "id": "4.3",
                   "title": "RETRY-AFTER AND BACKOFF BUILT",
-                  "condition": "429 and 503 wait for Retry-After; other 5xx and timeouts retry ≤ 3 times with exponential backoff and jitter; a test covers each case",
+                  "condition": "429 and 503 wait for Retry-After; other 5xx and timeouts retry ≤ 3 times with exponential backoff and jitter; a test covers each case; Retry-After is read as seconds or HTTP date, waits are capped (Example: ≤ 120 s, then the URL is re-queued) and an invalid value has a test",
                   "citation": "RFC 9110 §10.2.3 · AWS Builders' Library"
                 },
                 {
@@ -2664,7 +2664,7 @@
                 {
                   "id": "4.2",
                   "title": "TRACES ACROSS CALLS",
-                  "condition": "Trace context is extracted from requests and injected into outbound calls and messages",
+                  "condition": "Trace context is extracted from requests and injected into outbound calls and messages; inbound baggage is size-capped and never trusted for access decisions, and internal baggage is stripped from calls to outside services",
                   "citation": "W3C Trace Context · OpenTelemetry"
                 },
                 {
@@ -2736,7 +2736,7 @@
                 {
                   "id": "5.3",
                   "title": "GRACEFUL SHUTDOWN",
-                  "condition": "On stop signal: readiness turns false, new requests stop, in-flight requests finish within the grace period (Example: 30 s), then pools close",
+                  "condition": "On stop signal: readiness turns false, new requests stop, in-flight requests finish within the grace period (Example: 30 s), then pools close; telemetry exporters flush with a time limit before exit, and the platform grace period is longer than readiness delay plus drain plus flush",
                   "citation": "Twelve-Factor IX · Kubernetes docs"
                 },
                 {
@@ -2862,7 +2862,7 @@
                 {
                   "id": "6.4",
                   "title": "RESOURCE REQUESTS AND LIMITS",
-                  "condition": "CPU and memory requests and limits are set from load-test results",
+                  "condition": "CPU and memory requests and limits are set from load-test results; memory request equals limit, and CPU throttling is watched (Example: below 5 % on latency-sensitive APIs)",
                   "citation": "Kubernetes docs · Google SRE"
                 }
               ]
@@ -3137,7 +3137,7 @@
                 {
                   "id": "5.1",
                   "title": "LOAD TEST AT EXPECTED PEAK",
-                  "condition": "A load test at the NFR peak rate for 30 minutes meets the p95 and error-rate budgets; a second run at ≥ 2× that rate records which limit is reached first",
+                  "condition": "A load test at the NFR peak rate for 30 minutes meets the p95 and error-rate budgets; a second run at ≥ 2× that rate records which limit is reached first; load is generated at a fixed arrival rate (open model), a warm-up is excluded from the result, and data volume is production-size",
                   "citation": "ISO/IEC 25010 performance efficiency · Google SRE"
                 },
                 {
