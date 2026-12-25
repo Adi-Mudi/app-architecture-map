@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.711",
+  "checklistVersion": "2.5.712",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -163,7 +163,7 @@
                 {
                   "id": "3.6",
                   "title": "LOCK RECORD",
-                  "condition": "integrations/lock-record.json lists the baseline version, sign-offs and open risks at lock",
+                  "condition": "design/integration/lock-record.json lists the baseline version, sign-offs and open risks at lock",
                   "citation": "IEEE 828 · EIA-649C"
                 }
               ]
@@ -407,13 +407,13 @@
                 {
                   "id": "1.3",
                   "title": "AUTH TO THIRD PARTIES — HOW YOU PROVE IDENTITY, HOW IT ROTATES",
-                  "condition": "API key, OAuth client, or signed request — stored in the secrets manager, rotated every 90 days and immediately on suspected leak",
+                  "condition": "API key, OAuth client, or signed request — stored in the secrets manager, rotated at the days written for its key type (default ≤ 90 days) and immediately on suspected leak",
                   "citation": "OAuth 2.1 client credentials · RFC 8705 mTLS"
                 },
                 {
                   "id": "1.4",
                   "title": "SANDBOX VS PRODUCTION ENDPOINTS",
-                  "condition": "Every provider has a test/sandbox URL; local and CI runs never touch production APIs of third parties",
+                  "condition": "Every provider has a test/sandbox URL; local and CI runs never touch production APIs of third parties; app start-up and the pipeline stop when a non-production environment holds a production provider host name or live key prefix",
                   "citation": "Twelve-Factor App (backing services)"
                 },
                 {
@@ -504,7 +504,7 @@
                 {
                   "id": "2.4",
                   "title": "CIRCUIT BREAKER / DEGRADED MODE — WHAT HAPPENS WHEN IT KEEPS FAILING",
-                  "condition": "After N failures the circuit opens: fail fast instead of hammering. Each integration states its fail-open (serve stale) or fail-closed (reject) choice; one that decides on sign-in, rights or payment always fails closed",
+                  "condition": "The circuit opens at a written trip threshold (Example: 50 % failures over ≥ 20 calls in 60 s), stays open a written time (Example: 30 s) and lets a written number of test calls through (Example: 3): fail fast instead of hammering. Each integration states its fail-open (serve stale) or fail-closed (reject) choice; one that decides on sign-in, rights or payment always fails closed",
                   "citation": "Azure cloud design patterns circuit breaker"
                 },
                 {
@@ -747,13 +747,13 @@
                 {
                   "id": "1.10",
                   "title": "DATA MAPPING TABLE",
-                  "condition": "Each provider field mapped to the internal field with type, unit and transformation; unmapped fields named",
+                  "condition": "Each provider field mapped to the internal field with type, unit and transformation; unmapped fields named; the mapping states what happens with null or missing fields, unknown enum values (safe fallback and an alert, never a crash), rounding of money in minor units and time zone conversion to UTC",
                   "citation": "Domain-Driven Design (anti-corruption layer)"
                 },
                 {
                   "id": "1.11",
                   "title": "PROVIDER LIMITS RECORDED",
-                  "condition": "Rate limit, payload size, page size and daily quota of this provider written with the expected peak usage",
+                  "condition": "Rate limit, payload size, page size and daily quota of this provider written with the expected peak usage; alerts warn at 70 % and page at 90 % of each quota, and bulk calls are shed before user-facing calls reach the limit",
                   "citation": "IETF RateLimit headers draft · OWASP API Top 10 2023 API4"
                 },
                 {
@@ -893,7 +893,7 @@
                 {
                   "id": "3.9",
                   "title": "ALERTING THRESHOLD",
-                  "condition": "N consecutive failures or error-rate above X% pages someone",
+                  "condition": "A written number of consecutive failures (Example: 5) or an error rate above a written share (Example: 5 % over 5 min) pages someone",
                   "citation": "Google SRE Workbook"
                 },
                 {
@@ -979,7 +979,7 @@
                 {
                   "id": "1.3",
                   "title": "REPLAY PROTECTION",
-                  "condition": "Timestamp window plus delivery-ID dedupe table: a captured old webhook cannot be replayed into your system",
+                  "condition": "Timestamp window plus delivery-ID dedupe table: a captured old webhook cannot be replayed into your system; the unique key is provider plus event ID, kept at least as long as the provider retries (Example: ≥ 7 days), then purged by a scheduled job",
                   "citation": "Standard Webhooks spec (300 s tolerance)"
                 },
                 {
@@ -1064,7 +1064,7 @@
                 {
                   "id": "2.1",
                   "title": "EVENT SCHEMA VERSIONED",
-                  "condition": "Each published event carries a name and schema version; consumers ignore unknown fields; breaking changes get a new event version",
+                  "condition": "Each published event carries a name and schema version; consumers ignore unknown fields; breaking changes get a new event version; the envelope carries id, source, specversion, type, time in UTC, datacontenttype and dataschema (CloudEvents), and topic retention and replay window are written in days",
                   "citation": "CloudEvents 1.0 · AsyncAPI 3.0"
                 },
                 {
@@ -1289,7 +1289,7 @@
                 {
                   "id": "1.9",
                   "title": "INTEGRATION DESIGN FILES",
-                  "condition": "design/integration/ holds catalog.json, one [provider] per seam, fixtures/[provider]/ per provider version, and the lock record",
+                  "condition": "design/integration/ holds catalog.json, one [provider].json per seam, fixtures/[provider]/ per provider version, and lock-record.json",
                   "citation": "ISO/IEC 27036 · IEEE 1016-2009"
                 }
               ]
@@ -1356,7 +1356,7 @@
                 {
                   "id": "3.1",
                   "title": "NAMED LAUNCH APPROVER",
-                  "condition": "One approver who is not the implementer records the decision",
+                  "condition": "≥ 2 reviewers who are not the implementer for standard and high-risk changes, each given the same written brief, and 1 named approver records the decision; light changes may use 1 reviewer",
                   "citation": "four-eyes · readiness review · IEEE 1028"
                 },
                 {
