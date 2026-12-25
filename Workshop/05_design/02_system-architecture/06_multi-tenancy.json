@@ -1,0 +1,340 @@
+{
+ "page": "05_design/02_system-architecture/06_multi-tenancy.json",
+ "title": "App Architecture Map — Design · System Architecture · Multi-tenancy",
+ "before": [
+  "",
+  "<section id=\"sa-multi-tenancy\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>System Architecture — Multi-tenancy</h1>",
+  "  <p class=\"lead\">5 levels: entry → pass 1 (isolation model per store, tenant context from the verified token, tier limits, home region) + signed lock → pass 2: isolation that fails closed, tenant onboarding, tier moves, suspension, export, offboarding and restore, per-tenant operations → exit. Optional: marked n/a when each deployment serves one customer organisation.</p>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sa-multi-tenancy-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Tenancy confirmed · records placed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sa-multi-tenancy-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Isolation, context and tiers</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Model per store · tenant context · tiers</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sa-multi-tenancy-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 lock</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outline reviewed and signed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sa-multi-tenancy-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Data, lifecycle and operations</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Isolation proof · tenant lifecycle · per-tenant operations</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('sa-multi-tenancy-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Pass 2 dated after the lock · reviewed · gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "sa-multi-tenancy-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "QUALITY & RISKS GATE PASSED",
+        "condition": "Quality & risks gate passed; the tenancy model of the Containers subtab is recorded",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "SINGLE-TENANT RECORDED AS N/A",
+        "condition": "When the product serves 1 customer organisation per deployment, every group is marked n/a with one reason line and the gate is ticked; when ≥ 2 tenants share a deployment, groups marked n/a = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.3",
+        "title": "RECORDS IN THEIR FOLDER",
+        "condition": "Design records of this subtab are in design/architecture/, decisions in design/architecture/adr/",
+        "citation": "IEEE 828-2012 configuration identification"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "sa-multi-tenancy-lvl2",
+   "title": "Level 2 — Pass 1 — Isolation, context and tiers",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Decide how tenants are kept apart in every store before any detail.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Isolation and context",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "ISOLATION MODEL PER STORE",
+        "condition": "A decision record names silo, bridge or pool for each store: database, cache, file storage, search index, queue and vector store",
+        "citation": "AWS SaaS Lens — tenant isolation · Azure multitenant architecture guidance"
+       },
+       {
+        "id": "2.2",
+        "title": "TENANT TAKEN FROM THE VERIFIED TOKEN",
+        "condition": "The tenant ID comes from the verified session or token claim, never only from the URL, query or body; requests with no tenant context fail with 401 or 403",
+        "citation": "AWS SaaS Lens · OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "2.3",
+        "title": "TENANT CARRIED EVERYWHERE",
+        "condition": "The tenant ID travels into the database session, logs, traces, cache keys, file paths, messages and jobs through 1 shared helper",
+        "citation": "AWS SaaS Lens · W3C Baggage"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Tiers and placement",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "LIMITS PER TIER",
+        "condition": "Each tier names its request rate, parallel requests, storage bytes, seats and queue share in 1 settings record",
+        "citation": "AWS SaaS Lens — throttling and noisy neighbour · Azure multitenant architecture guidance — noisy neighbour"
+       },
+       {
+        "id": "3.2",
+        "title": "SETTINGS AND FLAGS PER TENANT",
+        "condition": "Flags and settings resolve in a fixed order (tenant override, tier default, global default) and one-off overrides carry an end date",
+        "citation": "OpenFeature specification · AWS SaaS Lens"
+       },
+       {
+        "id": "3.3",
+        "title": "HOME REGION PER TENANT WHEN REQUIRED",
+        "condition": "When data must stay in a region, each tenant has a home region and every write, file and backup goes there; cross-region writes = 0",
+        "citation": "Azure multitenant architecture guidance — deployment stamps"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "sa-multi-tenancy-lvl3",
+   "title": "Level 3 — Pass 1 lock",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Isolation model, context and tiers are locked before pass 2 starts.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "The owners walk the pass 1 records (isolation decision, tenant context rule, tier limits, region rule); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "4.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/architecture/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "4.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · SEI ADD 3.0"
+       },
+       {
+        "id": "4.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "sa-multi-tenancy-lvl4",
+   "title": "Level 4 — Pass 2 — Data, lifecycle and operations",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Every path that touches data carries the tenant, and every tenant can be added, moved and removed by a job.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Data isolation",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "POOLED TABLES FAIL CLOSED",
+        "condition": "Pooled tables enforce row-level security for the app role, and a missing tenant setting returns 0 rows, never all rows",
+        "citation": "selected database engine documentation — row security · OWASP API1:2023"
+       },
+       {
+        "id": "5.2",
+        "title": "OTHER STORES SCOPED BY TENANT",
+        "condition": "File paths, cache keys, search filters, rate-limit buckets and message topics include the tenant ID; unscoped access paths = 0, checked by an architecture test",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance"
+       },
+       {
+        "id": "5.3",
+        "title": "JOBS RESTORE AND CLEAR THE TENANT",
+        "condition": "Every message and scheduled job carries the tenant ID, sets it before work and clears it before the connection goes back to the pool",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — compute"
+       },
+       {
+        "id": "5.4",
+        "title": "TWO-TENANT TEST SUITE PLANNED",
+        "condition": "A suite plans tenant A reading, changing, deleting, exporting, searching and downloading tenant B data on 100 % of endpoints, expecting 403 or 404 and 0 leaked fields",
+        "citation": "OWASP API1:2023 · AWS SaaS Lens"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Tenant lifecycle",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "ONBOARDING IS ONE JOB",
+        "condition": "A new tenant is created by 1 repeatable job (tenant record, default roles, limits, settings, storage path, audit event) in ≤ 60 s, undone on failure",
+        "citation": "AWS SaaS Lens — tenant onboarding"
+       },
+       {
+        "id": "6.2",
+        "title": "TIER MOVE KEEPS DATA AND IDS",
+        "condition": "Moving a tenant between tiers or from pool to silo keeps IDs, changes limits in one step, copies data with a 100 % checksum match and can be rolled back",
+        "citation": "AWS SaaS Lens — tiering"
+       },
+       {
+        "id": "6.3",
+        "title": "SUSPENSION WITHIN 60 SECONDS",
+        "condition": "Suspending a tenant blocks writes and tokens ≤ 60 s, keeps read-only export open for the set days, pauses its jobs and leaves other tenants unchanged",
+        "citation": "AWS SaaS Lens — tenant lifecycle"
+       },
+       {
+        "id": "6.4",
+        "title": "ONE TENANT EXPORTED ALONE",
+        "condition": "An export packs 1 tenant's data, files and settings into a versioned archive with 0 rows of other tenants; the download link expires ≤ 24 hours",
+        "citation": "AWS SaaS Lens · ISO/IEC 27701:2025"
+       },
+       {
+        "id": "6.5",
+        "title": "OFFBOARDING DELETES EVERY COPY",
+        "condition": "Offboarding runs 1 job that deletes rows or schema, files, search entries, cache keys, vectors, tokens and queued jobs, and records the date when backups holding the tenant expire",
+        "citation": "AWS SaaS Lens — offboarding · NIST SP 800-88r2"
+       },
+       {
+        "id": "6.6",
+        "title": "ONE TENANT RESTORED ALONE",
+        "condition": "A restore brings back 1 tenant to a point in time in a separate database without rolling back other tenants, rehearsed every 180 days",
+        "citation": "AWS SaaS Lens · Google SRE Book ch. 26"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Per-tenant operations",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "TENANT IN LOGS AND TRACES, NOT IN METRIC LABELS",
+        "condition": "The tenant ID is a log and trace field; metric labels hold the tier, never the tenant ID",
+        "citation": "OpenTelemetry semantic conventions · Prometheus naming practice"
+       },
+       {
+        "id": "7.2",
+        "title": "COST PER TENANT MEASURED",
+        "condition": "Compute, storage, model tokens and messages carry the tenant or tier, so cost per tenant is reported every month",
+        "citation": "FinOps Framework · AWS SaaS Lens"
+       },
+       {
+        "id": "7.3",
+        "title": "NOISY NEIGHBOUR LOAD TEST PLANNED",
+        "condition": "A load test drives 1 tenant past its limits while others run normally; error rate for the others stays ≤ 0.5 %",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — noisy neighbour"
+       },
+       {
+        "id": "7.4",
+        "title": "SUPPORT ACCESS TIME-BOXED AND LOGGED",
+        "condition": "Support access to a tenant lasts ≤ 30 minutes, needs a reason, shows a banner, exposes 0 passwords and writes an audit entry",
+        "citation": "OWASP ASVS 5.0 V8 · AWS SaaS Lens"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "sa-multi-tenancy-lvl5",
+   "title": "Level 5 — Exit",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "Exit only when every group above is ticked.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Exit",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "PASS 2 DATED AFTER THE LOCK",
+        "condition": "Pass 2 items on this subtab dated before the pass 1 lock = 0, checked by comparing commit dates with the lock record",
+        "citation": "IEEE 828-2012 change control"
+       },
+       {
+        "id": "8.2",
+        "title": "PASS 2 REVIEWED",
+        "condition": "The owners review pass 2; open findings = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "8.3",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING",
+        "condition": "Last ID in this subtab. Groups 1–7 ticked; missing any item = not ready for Lock",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: AWS SaaS Lens · AWS SaaS Lens — offboarding · AWS SaaS Lens — tenant isolation · AWS SaaS Lens — tenant lifecycle · AWS SaaS Lens — tenant onboarding · AWS SaaS Lens — throttling and noisy neighbour · AWS SaaS Lens — tiering · Azure multitenant architecture guidance · Azure multitenant architecture guidance — compute · Azure multitenant architecture guidance — deployment stamps · Azure multitenant architecture guidance — noisy neighbour · EIA-649C · FinOps Framework · Google SRE Book ch. 26 · IEEE 1028 entry criteria · IEEE 1028 exit criteria · IEEE 1028-2008 · IEEE 1028-2008 walkthrough · IEEE 828-2012 baselines · IEEE 828-2012 change control · IEEE 828-2012 configuration identification · ISO/IEC 27701:2025 · NIST SP 800-88r2 · OWASP API1:2023 · OWASP ASVS 5.0 V8 · OpenFeature specification · OpenTelemetry semantic conventions · Prometheus naming practice · SEI ADD 3.0 · Stage-Gate · W3C Baggage · selected database engine documentation — row security</p>",
+  "</section>",
+  ""
+ ]
+}
