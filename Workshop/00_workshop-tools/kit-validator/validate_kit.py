@@ -3,10 +3,10 @@
   python3 Workshop/00_workshop-tools/kit-validator/validate_kit.py
 
 Checks the copy-ready tools/ folder: every *.schema.json is a valid JSON Schema (draft 2020-12), every data file
-passes its schema, and no JSON object holds the same name twice. All findings are shown in one run; exit code 1 on any.
+passes its schema, no JSON object holds the same name twice, and tools/AGENTS.md stays short, plain and inside tools/. All findings are shown in one run; exit code 1 on any.
 Needs the package jsonschema.
 """
-import glob, json, os, sys
+import glob, json, os, re, sys
 import jsonschema
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -27,6 +27,16 @@ def load(path):
         with open(path, encoding="utf-8") as f: return json.load(f, object_pairs_hook=once)
     except (OSError, ValueError) as e:
         findings.append(f"{os.path.relpath(path, ROOT)}: {e}")
+
+
+def agents(path):
+    if not os.path.exists(path): return findings.append("tools/AGENTS.md missing")
+    t = open(path, encoding="utf-8").read()
+    if t.count("\n") > 200 or len(t.encode()) > 16384: findings.append("tools/AGENTS.md: over 200 lines or 16 KiB")
+    if "<!--" in t or re.search(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]", t): findings.append("tools/AGENTS.md: hidden text")
+    if re.search(r"https?:|Workshop/", t): findings.append("tools/AGENTS.md: names something outside tools/")
+    for p in re.findall(r"tools/([A-Za-z0-9_./-]+[A-Za-z0-9_])", t):
+        if not os.path.exists(os.path.join(KIT, p)): findings.append(f"tools/AGENTS.md: missing path tools/{p}")
 
 
 def main():
@@ -50,6 +60,7 @@ def main():
         if "outputRule" not in d and not f.endswith(("engine-types.json", ".template.json")): findings.append(f"{os.path.relpath(f, ROOT)}: outputRule missing")
         for e in V(schema, format_checker=V.FORMAT_CHECKER).iter_errors(d):
             findings.append(f"{os.path.relpath(f, ROOT)} {e.json_path}: {e.message[:200]}")
+    agents(os.path.join(KIT, "AGENTS.md"))
     for x in sorted(set(findings)): print(x)
     print(f"schemas {len(schemas)} · data files {len(pairs)} · findings {len(set(findings))}")
     return 1 if findings else 0

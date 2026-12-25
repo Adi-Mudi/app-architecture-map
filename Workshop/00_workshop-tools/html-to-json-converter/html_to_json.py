@@ -12,6 +12,7 @@ You edit only the page files (Workshop/<phase>/<tab>/<page>.json). This tool rea
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> Workshop/00_other-repo-tools/tools/checklists/03_agents/NN_<tab>.json
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> Workshop/00_other-repo-tools/tools/sequence/work-order.json (where to start: every work-order card)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> Workshop/00_other-repo-tools/tools/sequence/implementation-flow-checklist.json (from the Implementation stage flowchart)
+  python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py agentfile      -> Workshop/00_other-repo-tools/tools/AGENTS.md (how an AI agent uses the kit)
   python3 Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if a page and the kit disagree (checkpoint count or folder tree).
 """
@@ -32,6 +33,7 @@ PHASES = {
     "maintenance":  ("checklist.py", {"PHASE": "maintenance",  "PHASE_DIR": "10_maintenance"}),
     "workorder":    ("work_order.py", {}),
     "stage":        ("stage_checklist.py", {}),  # after implementation: reads its checkpoint text
+    "agentfile":    ("agents_file.py", {}),
 }
 arg = sys.argv[1] if len(sys.argv) > 1 else ""
 if arg not in list(PHASES) + ["all"]:

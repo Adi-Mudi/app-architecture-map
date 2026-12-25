@@ -50,7 +50,7 @@ render.js                          ← draws one page JSON (the tools draw it th
 version.js                         ← single version source (rule 2)
 flowcharts.js                      ← shows each flowchart file at its full height (rule 10)
 Workshop/
-├── 00_other-repo-tools/tools/             (copy-ready project kit, generated: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<NN_phase>/ (numbered in map order since v2.5.687) + drawdb/ + sequence/ (work-order.json + implementation-flow-checklist.json, the order to follow, v2.5.687) + templates/ (7 templates to copy and fill) + master-files/ (23 hand-kept schemas: sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats · scraping-sources) · implementation flow checklist (in sequence/ since v2.5.687; v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart))
+├── 00_other-repo-tools/tools/             (copy-ready project kit, generated; AGENTS.md (v2.5.789) tells an AI agent how to use it, built by html_to_json.py agentfile, the project root AGENTS.md points to it: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<NN_phase>/ (numbered in map order since v2.5.687) + drawdb/ + sequence/ (work-order.json + implementation-flow-checklist.json, the order to follow, v2.5.687) + templates/ (7 templates to copy and fill) + master-files/ (23 hand-kept schemas: sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats · scraping-sources) · implementation flow checklist (in sequence/ since v2.5.687; v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart))
 ├── 00_flowcharts/              (one file per flowchart, same path as its page; shown at the top of that page, rule 10)
 ├── 00_workshop-tools/          (used ONLY in this repository)
 │   ├── work-order-cards/          (writes the "Where to start" work-order card on every start page; v2.5.461)
@@ -204,6 +204,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
    c. Issue → Build: Contract → DB → BE → FE
    d. Test → Review → Commit
    e. Update RTM → Verified → next feature ↺
+   Size tier first (S ≤ 1 day issue only · M ≤ 5 days short spec · L full spec, or any tier L trigger); tier S and M items of one area are children of 1 parent issue, 1 pull request per child, released together; every tier runs the same steps
 6. PER RELEASE                     — User Docs → Staging → Go/No-Go → Deploy → Watch
 7. MAINTENANCE                     — Monitor · Incidents · Patches · Backups
 ```
