@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.726",
+  "checklistVersion": "2.5.727",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "FE Build"
   },
   "source": "Architecture Map · Implementation › FE Build",
-  "checkpointCount": 448,
+  "checkpointCount": 447,
   "subtabs": [
     {
       "order": 1,
@@ -524,13 +524,13 @@
                 {
                   "id": "4.2",
                   "title": "FLAVOURS PER ENVIRONMENT",
-                  "condition": "dev, staging and prod flavours have their own app ID suffix, icon badge and API base URL",
+                  "condition": "dev, staging and prod flavours have their own app ID suffix, icon badge and API base URL; plus its own display name and separate crash, analytics and push projects, so non-production events never reach production dashboards",
                   "citation": "Flutter flavours docs · Twelve-Factor III"
                 },
                 {
                   "id": "4.3",
                   "title": "CONFIG BY DART-DEFINE",
-                  "condition": "Environment values come from --dart-define or --dart-define-from-file; secrets in the app = 0",
+                  "condition": "Environment values come from --dart-define or --dart-define-from-file; secrets in the app = 0; dart-define files hold public settings only (URLs, flavour name, public client IDs), and a pipeline check finds 0 private keys in them or in the built app",
                   "citation": "Flutter docs · OWASP MASVS v2.1 STORAGE"
                 },
                 {
@@ -706,7 +706,7 @@
                 {
                   "id": "3.1",
                   "title": "TOKENS GENERATED, NOT COPIED",
-                  "condition": "Colour, type, spacing, radius, elevation and motion values are generated from the token file into Dart; hand-typed values = 0",
+                  "condition": "Colour, type, spacing, radius, elevation and motion values are generated from design/frontend/tokens.json into lib/core/theme/app_theme.dart; hand-typed values = 0, and a hand edit fails the regenerate-and-diff check",
                   "citation": "W3C DTCG 2025.10 · IEEE 828"
                 },
                 {
@@ -736,7 +736,7 @@
                 {
                   "id": "3.6",
                   "title": "FONTS BUNDLED AND LICENSED",
-                  "condition": "Fonts are bundled with the app with their licence; runtime font downloads in release = 0 unless recorded",
+                  "condition": "Fonts are bundled with the app with their licence; runtime font downloads in release = 0 unless recorded; runtime font fetching is switched off in release (Example: GoogleFonts.config.allowRuntimeFetching = false) and every used weight and style is bundled (0 synthesised bold or italic)",
                   "citation": "Flutter fonts docs · SPDX"
                 },
                 {
@@ -765,18 +765,12 @@
                 },
                 {
                   "id": "3.11",
-                  "title": "THEME GENERATED FROM TOKENS",
-                  "condition": "lib/core/theme/app_theme.dart is generated from design/frontend/tokens.json; a hand edit fails the regenerate-and-diff check",
-                  "citation": "W3C DTCG 2025.10"
-                },
-                {
-                  "id": "3.12",
                   "title": "ICON CODE GENERATED FROM THE ICON FILE",
                   "condition": "The icon class in Dart is generated from design/frontend/icons.json; direct calls to an icon library in feature code = 0, checked by lint",
                   "citation": "Flutter assets docs · ISO/IEC 25010:2023 maintainability"
                 },
                 {
-                  "id": "3.13",
+                  "id": "3.12",
                   "title": "OUTLINE CONTRAST CHECK FAILS THE PULL REQUEST",
                   "condition": "A script reads the generated theme and calculates the contrast of the control outline against the field fill and against the surface behind it, for every state except disabled and in every theme; 1 result below 3.0:1 blocks the merge; a text contrast test alone does not count, because it does not measure outlines",
                   "citation": "WCAG 2.2 SC 1.4.11 · NIST SSDF PO.3"
@@ -875,7 +869,7 @@
                 {
                   "id": "5.2",
                   "title": "GOLDEN TESTS PER COMPONENT",
-                  "condition": "Each component has golden images for each state in light and dark at 2 text scales",
+                  "condition": "Each component has golden images for each state in light and dark at 2 text scales; the 2 scales are 1.0× and 2.0×",
                   "citation": "Flutter testing docs · ISO/IEC/IEEE 29119-4"
                 },
                 {
@@ -1205,7 +1199,7 @@
                 {
                   "id": "6.2",
                   "title": "DEEP LINKS VERIFIED",
-                  "condition": "Android App Links are verified with assetlinks.json; web URLs open the same screen",
+                  "condition": "Android App Links are verified with assetlinks.json; web URLs open the same screen; assetlinks.json returns 200 with 0 redirects and Content-Type application/json, lists the Play App Signing SHA-256 (plus upload and debug keys for testing), and the intent filter sets autoVerify",
                   "citation": "Android App Links · Flutter deep-linking docs"
                 },
                 {
@@ -1223,7 +1217,7 @@
                 {
                   "id": "6.5",
                   "title": "PREDICTIVE BACK",
-                  "condition": "Back navigation supports Android predictive back and keeps unsaved-changes prompts",
+                  "condition": "Back navigation supports Android predictive back and keeps unsaved-changes prompts; back handling uses PopScope; WillPopScope uses = 0 (lint check); predictive back is checked on Android 14 or later",
                   "citation": "Android predictive back guidance"
                 },
                 {
@@ -1404,7 +1398,7 @@
                 {
                   "id": "3.7",
                   "title": "TOKEN REFRESH SINGLE-FLIGHT",
-                  "condition": "An expired token triggers 1 refresh; parallel requests wait for it; refresh failure signs the user out",
+                  "condition": "An expired token triggers 1 refresh; parallel requests wait for it; refresh failure signs the user out; the original request is retried at most 1 time after the refresh, the refresh call itself never triggers a refresh, and sign-out happens only on an explicit auth rejection, not on a network error",
                   "citation": "OAuth 2.1 · RFC 9700"
                 },
                 {
@@ -1440,7 +1434,7 @@
                 {
                   "id": "3.13",
                   "title": "REAL-TIME RECONNECT",
-                  "condition": "WebSocket or stream connections reconnect with back-off and resume from the last message ID",
+                  "condition": "WebSocket or stream connections reconnect with back-off and resume from the last message ID; heartbeats detect silent drops, back-off has jitter and a cap (Example: ≤ 30 s), and the connection closes cleanly in the background",
                   "citation": "RFC 6455 · AsyncAPI 3.0"
                 },
                 {
@@ -1476,7 +1470,7 @@
                 {
                   "id": "4.4",
                   "title": "OFFLINE WRITES QUEUED",
-                  "condition": "Writes made offline are stored and sent when online, with the conflict rule from the contract",
+                  "condition": "Writes made offline are stored and sent when online, with the conflict rule from the contract; each queued write gets its idempotency key when queued and reuses it on every retry; the queue has a size and age cap with a visible failed state, and unsent writes are removed on sign-out or account switch",
                   "citation": "Android offline-first guidance · RFC 9110 §13"
                 },
                 {
@@ -1743,7 +1737,7 @@
                 {
                   "id": "6.1",
                   "title": "BIOMETRIC PROMPT FROM THE PLATFORM",
-                  "condition": "Biometric sign-in uses the system BiometricPrompt with a fallback",
+                  "condition": "Biometric sign-in uses the system BiometricPrompt with a fallback; a key invalidated by a new enrolment or a lock-out is handled: the key is deleted and the user signs in fully before re-enrolling, with 0 crashes",
                   "citation": "Android biometric docs · OWASP MASVS v2.1 AUTH"
                 },
                 {
@@ -1959,7 +1953,7 @@
                 {
                   "id": "4.5",
                   "title": "SEMANTICS ON FOR ASSISTIVE TECHNOLOGY",
-                  "condition": "The web semantics tree is enabled so screen readers and browser tests can read the app",
+                  "condition": "The web semantics tree is enabled so screen readers and browser tests can read the app; browser tests assert roles and labels in the DOM semantics tree",
                   "citation": "Flutter web accessibility docs · WCAG 2.2 4.1.2"
                 }
               ]
@@ -1971,7 +1965,7 @@
                 {
                   "id": "5.1",
                   "title": "SERVICE WORKER UPDATE RULE",
-                  "condition": "The service worker strategy is recorded and users get the new version within 1 reload after release",
+                  "condition": "The service worker strategy is recorded and users get the new version within 1 reload after release; an open tab that fails to load a chunk after a deploy shows a reload prompt, tested by removing a chunk hash",
                   "citation": "W3C Service Workers · Flutter web docs"
                 },
                 {
@@ -2013,7 +2007,7 @@
                 {
                   "id": "6.2",
                   "title": "CORS MATCHES THE API",
-                  "condition": "The web origin is in the API's CORS allow-list for each environment",
+                  "condition": "The web origin is in the API's CORS allow-list for each environment; .wasm files are served as application/wasm, and fonts or engine files from a CDN send matching CORS and resource-policy headers",
                   "citation": "W3C Fetch (CORS) · OWASP ASVS 5.0"
                 },
                 {
@@ -2295,7 +2289,7 @@
                 {
                   "id": "5.1",
                   "title": "ALL STRINGS IN ARB FILES",
-                  "condition": "User-facing strings come from ARB files through gen-l10n; hard-coded strings in widgets = 0",
+                  "condition": "User-facing strings come from ARB files through gen-l10n; hard-coded strings in widgets = 0; the pipeline checks placeholders match the template locale in every translation, fails on invalid ICU syntax and flags unused keys",
                   "citation": "Flutter internationalisation docs"
                 },
                 {
@@ -2521,7 +2515,7 @@
                 {
                   "id": "3.3",
                   "title": "BACKUP RULES SET",
-                  "condition": "Android backup excludes tokens and sensitive files (dataExtractionRules)",
+                  "condition": "Android backup excludes tokens and sensitive files (dataExtractionRules); either allowBackup is false or both dataExtractionRules (API 31+) and fullBackupContent (API ≤ 30) exclude tokens, keys and local databases, checked on the release manifest",
                   "citation": "OWASP MASVS v2.1 STORAGE · Android backup docs"
                 },
                 {
@@ -2581,7 +2575,7 @@
                 {
                   "id": "5.2",
                   "title": "BIOMETRICS BOUND TO A KEY",
-                  "condition": "If biometrics unlock secrets, they unlock a Keystore key, not just a yes/no check",
+                  "condition": "If biometrics unlock secrets, they unlock a Keystore key, not just a yes/no check; the prompt passes a CryptoObject backed by a Keystore key that requires user authentication; yes/no-only biometric gates = 0",
                   "citation": "OWASP MASVS v2.1 AUTH"
                 },
                 {
@@ -2611,7 +2605,7 @@
                 {
                   "id": "5.7",
                   "title": "CODE OBFUSCATED IN RELEASE",
-                  "condition": "Release builds use --obfuscate and --split-debug-info with symbols kept private",
+                  "condition": "Release builds use --obfuscate and --split-debug-info with symbols kept private; native debug symbols are stripped from the shipped bundle, and Dart symbols, the R8 mapping and native symbols are uploaded privately to crash reporting",
                   "citation": "Flutter obfuscation docs · OWASP MASVS v2.1 RESILIENCE"
                 },
                 {
@@ -2641,7 +2635,7 @@
                 {
                   "id": "6.1",
                   "title": "CONTENT SECURITY POLICY",
-                  "condition": "The web build is served with a CSP that blocks inline scripts except those the Flutter loader needs (hash or nonce)",
+                  "condition": "The web build is served with a CSP that blocks inline scripts except those the Flutter loader needs (hash or nonce); script-src holds 'self', a per-request nonce passed to the Flutter loader and 'wasm-unsafe-eval' (no 'unsafe-eval'), object-src 'none', tested first in report-only mode",
                   "citation": "W3C CSP Level 3 · OWASP ASVS 5.0"
                 },
                 {
@@ -2714,7 +2708,7 @@
                 {
                   "id": "8.1",
                   "title": "SDK INVENTORY",
-                  "condition": "Every third-party SDK in the lock file has a record in design/frontend/sdk-inventory.json with the data it collects and why; a script fails the pull request on 1 SDK without a record",
+                  "condition": "Every third-party SDK in the lock file has a record in design/frontend/sdk-inventory.json with the data it collects and why, its permissions and its network hosts; a script fails the pull request on 1 SDK without a record",
                   "citation": "Google Play Data safety · GDPR Art. 30"
                 },
                 {
@@ -2939,7 +2933,7 @@
                 {
                   "id": "3.9",
                   "title": "16 KB PAGE SIZE",
-                  "condition": "Native libraries support 16 KB memory pages for Android 15+ devices",
+                  "condition": "Native libraries support 16 KB memory pages for Android 15+ devices; built with an NDK that aligns to 16 KB, the pipeline checks every 64-bit library alignment and zipalign with 0 unaligned findings, and main flows run on a 16 KB device or emulator",
                   "citation": "Google Play 16 KB page size requirement"
                 },
                 {
@@ -3048,7 +3042,7 @@
                 {
                   "id": "5.3",
                   "title": "ANRS TRACKED",
-                  "condition": "Application-not-responding rate is tracked and under the bad-behaviour threshold",
+                  "condition": "Application-not-responding rate is tracked and under the bad-behaviour threshold; user-perceived ANR rate below 0.47 % overall and below 8 % on any device model; crash rate below 1.09 % overall, over 28 days",
                   "citation": "Android vitals"
                 },
                 {
@@ -3259,7 +3253,7 @@
                 {
                   "id": "3.4",
                   "title": "GOLDEN TESTS",
-                  "condition": "Screens and components have golden images in light, dark and 200% text, updated only by reviewed pull requests",
+                  "condition": "Screens and components have golden images in light, dark and 200% text, updated only by reviewed pull requests; goldens load the bundled app fonts (0 placeholder-font renders) and are created and checked on 1 pinned OS image and Flutter SDK",
                   "citation": "Flutter testing docs"
                 },
                 {
@@ -3529,7 +3523,7 @@
                 {
                   "id": "3.8",
                   "title": "STAGED ROLLOUT",
-                  "condition": "Production rollout starts at ≤ 5% of users (Example: 5% → 20% → 50% → 100%) with a halt rule on crash rate",
+                  "condition": "Production rollout starts at ≤ 5% of users (Example: 5% → 20% → 50% → 100%) with a halt rule on crash rate; each stage holds ≥ 24 h and stops by itself when crash-free users fall below 99.5 % or user-perceived ANR reaches 0.47 %",
                   "citation": "Google Play staged rollout · Google SRE"
                 },
                 {
