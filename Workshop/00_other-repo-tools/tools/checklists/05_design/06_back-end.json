@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.763",
+  "checklistVersion": "2.5.764",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -7966,7 +7966,7 @@
                 {
                   "id": "6.5",
                   "title": "RETRIEVAL SOURCES CHECKED BEFORE INDEXING",
-                  "condition": "Documents enter the retrieval index only from listed sources with a checksum; documents from unlisted sources = 0",
+                  "condition": "Documents enter the retrieval index only from listed sources with a checksum, after a screen for hidden instructions and unusual content; documents from unlisted sources or not screened = 0",
                   "citation": "OWASP LLM04:2025 Data and Model Poisoning"
                 }
               ]
@@ -8026,25 +8026,25 @@
                 {
                   "id": "8.2",
                   "title": "EVAL PASS MARKS FIXED",
-                  "condition": "A change fails when the eval score drops > 2 percentage points, schema-valid answers fall below 99 % or an attack case passes",
+                  "condition": "A change fails when the eval score drops > 2 percentage points, schema-valid answers fall below 99 %, an attack case passes, or, for features that answer from retrieved documents, the share of answers supported by their cited sources falls below its set mark (Example: 95 %)",
                   "citation": "NIST AI 600-1 MS-2.7"
                 },
                 {
                   "id": "8.3",
                   "title": "PROMPT INJECTION TEST SET",
-                  "condition": "A prompt-injection test set covering direct and indirect injection runs with the eval set; successful injections = 0",
+                  "condition": "The injection test set holds direct and indirect injection cases (Example: text hidden in a retrieved document or an uploaded file) and gets new cases every release; its pass mark is set in 8.2",
                   "citation": "OWASP LLM01:2025 · OWASP AI Testing Guide"
                 },
                 {
                   "id": "8.4",
                   "title": "TELEMETRY FIELDS PER CALL",
-                  "condition": "Each call records trace ID, model version, prompt version, input and output tokens, latency, fallback used and cost; prompts and answers are stored only masked, ≤ 90 days",
+                  "condition": "Each call records trace ID, model version, prompt version, input and output tokens, latency, fallback used and cost; prompts and answers are stored only masked in our telemetry store, ≤ 90 days (provider retention is set apart in 2.4)",
                   "citation": "NIST AI 600-1 MG-4 · OpenTelemetry GenAI semantic conventions"
                 },
                 {
                   "id": "8.5",
                   "title": "QUALITY WATCHED IN PRODUCTION",
-                  "condition": "Dashboards plan p95 latency, schema failures, refusals, thumbs-down rate and cost per 1,000 requests, each with an alert limit",
+                  "condition": "Dashboards plan p95 latency, schema failures, refusals, thumbs-down rate and cost per 1,000 requests, each with an alert limit; live quality is compared with the eval score at release, and the end date of the pinned model version is in the end-of-life list",
                   "citation": "NIST AI 600-1 MS-2.4 · ISO/IEC 23894:2023"
                 }
               ]
@@ -8075,7 +8075,7 @@
                 {
                   "id": "9.3",
                   "title": "GATE",
-                  "condition": "Gate: groups 1–8 ticked → open Search (then Output & gate)",
+                  "condition": "Gate: groups 1–8 ticked → open Search",
                   "citation": "IEEE 1028 exit criteria"
                 }
               ]
@@ -8228,7 +8228,7 @@
                 {
                   "id": "3.1",
                   "title": "LANGUAGE RULES PER LOCALE",
-                  "condition": "Each supported locale names its tokenizer, case folding, accent folding, stop words and stemming",
+                  "condition": "Each supported locale names its tokenizer, case folding, accent folding, stop words and stemming; fixture tests per locale prove case, accent and stemming matches",
                   "citation": "Unicode UAX #29 · Unicode UTS #10 · selected search engine documentation — analyzers"
                 },
                 {
@@ -8308,7 +8308,7 @@
                 {
                   "id": "5.2",
                   "title": "QUERY INPUT LIMITED",
-                  "condition": "Queries longer than the set length (Example: 200 characters), leading wildcards and free regular expressions are refused, and each user has a request rate limit",
+                  "condition": "Queries longer than the set length (Example: 200 characters), leading wildcards and free regular expressions are refused, query-parser syntax from users (field names, boolean operators, unmatched quotes) is escaped, and each user has a request rate limit",
                   "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
                 },
                 {
@@ -8380,7 +8380,7 @@
                 {
                   "id": "7.4",
                   "title": "SEARCH TELEMETRY PLANNED",
-                  "condition": "Each search records the masked query, result count, clicked position, latency and locale, kept ≤ 90 days; zero-result terms are listed every month",
+                  "condition": "Each search records the query with emails, phone numbers, IDs and tokens removed or hashed, the result count, clicked position, latency and locale, kept ≤ 90 days; a test with planted personal data finds 0 unmasked values in the search log; zero-result terms are listed every month",
                   "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
                 }
               ]
