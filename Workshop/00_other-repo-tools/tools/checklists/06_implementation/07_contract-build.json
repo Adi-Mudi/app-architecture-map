@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.718",
+  "checklistVersion": "2.5.719",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Contract Build"
   },
   "source": "Architecture Map · Implementation › Contract Build",
-  "checkpointCount": 334,
+  "checkpointCount": 327,
   "subtabs": [
     {
       "order": 1,
@@ -424,7 +424,7 @@
                 {
                   "id": "1.3",
                   "title": "SCREENS AVAILABLE",
-                  "condition": "Stitch screens for the feature in all 4 states (working, loading, empty, error) are linked",
+                  "condition": "Stitch screens for the feature in every state the Feature Spec names for the screen (loading, empty, error, partial, success, conflict, offline, no permission, session expired, as applicable) are linked",
                   "citation": "ISO 9241-210"
                 }
               ]
@@ -539,20 +539,20 @@
                 },
                 {
                   "id": "3.8",
-                  "title": "EVERY WRITE OPERATION STATES ITS IDEMPOTENCY BEHAVIOUR",
-                  "condition": "Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap.",
+                  "title": "EVERY WRITE OPERATION STATES ITS IDEMPOTENCY BEHAVIOUR AND ACCEPTS THE AGREED KEY",
+                  "condition": "Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap. One idempotency key name is used for all write operations; every operation that creates or changes data accepts it; the server remembers the key for the stated window and returns the first result when it sees the same key again.",
                   "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
                 },
                 {
                   "id": "3.9",
-                  "title": "AUTHENTICATION AND PERMISSION ARE STATED FOR EVERY OPERATION",
-                  "condition": "Each operation is marked open (no login required) or protected (login required). Protected operations name the permission or role required. An operation with no auth marking is treated as a gap.",
+                  "title": "AUTHENTICATION AND PERMISSION ARE STATED FOR EVERY OPERATION WITH THE AGREED NAMES",
+                  "condition": "Each operation is marked open (no login required) or protected (login required). Protected operations name the permission or role required. An operation with no auth marking is treated as a gap. The authentication scheme name and the role and permission names are taken from the agreed convention.",
                   "citation": "contract · OAuth 2.1 · OWASP API5:2023"
                 },
                 {
                   "id": "3.10",
                   "title": "EVERY LIST OPERATION STATES ITS PAGING, SORT ORDER, AND ALLOWED FILTERS",
-                  "condition": "A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap.",
+                  "condition": "A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap. One paging style is used across all list operations; no list operation uses an undeclared filter or an ad-hoc sort.",
                   "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
                 },
                 {
@@ -576,8 +576,8 @@
                 {
                   "id": "3.14",
                   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
-                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
-                  "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
+                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions. Every error shape, timestamp format, naming style and shared pattern comes from the agreed conventions; no local alias, local variant or local override is introduced in the contract file.",
+                  "citation": "shared conventions · ISO/IEC 11179 · IEEE 828 · OpenAPI 3.1 · AsyncAPI 3.0"
                 },
                 {
                   "id": "3.15",
@@ -611,90 +611,66 @@
                 },
                 {
                   "id": "4.2",
-                  "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
-                  "condition": "Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.",
-                  "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-                },
-                {
-                  "id": "4.3",
                   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
                   "condition": "When an agreed convention changes in a way that affects this contract — a renamed error code, a changed timestamp format, a new required idempotency header — the contract version is bumped and the change is recorded. No silent convention change reaches this contract.",
                   "citation": "contract · SemVer 2.0.0 · IEEE 828"
                 },
                 {
-                  "id": "4.4",
+                  "id": "4.3",
                   "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
                   "condition": "Every error response from this boundary uses the agreed error envelope — RFC 9457 problem details with a stable machine code, a human message, and the trace ID. No operation introduces a local error shape, a different field name, or an extra wrapper.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.5",
+                  "id": "4.4",
                   "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
                   "condition": "Error codes name what went wrong — invalid input, not authenticated, forbidden, not found, conflict, rate limited, server error, timeout — not the HTTP status that carries them. Each reason code of the error catalog belongs to exactly 1 of these categories. How each category maps to a transport code is decided once in the conventions.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.6",
-                  "title": "EVERY LIST OPERATION STATES ITS PAGING STYLE, SORT ORDER, PAGE SIZE LIMIT, AND ALLOWED FILTERS",
-                  "condition": "One paging style is used across all list operations. Each list operation declares its sort order, its maximum page size, and the complete set of allowed filters. No list operation uses an undeclared filter or an ad-hoc sort.",
-                  "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-                },
-                {
-                  "id": "4.7",
-                  "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
-                  "condition": "The name of the authentication scheme and the names of roles and permissions are taken from the agreed convention. Every operation is marked open or protected. A protected operation names the exact permission it requires.",
-                  "citation": "contract · OAuth 2.1 · OWASP API5:2023"
-                },
-                {
-                  "id": "4.8",
+                  "id": "4.5",
                   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
                   "condition": "The compatibility policy for this contract level is written and versioned. It states which changes are breaking, what the deprecation notice period is, and that consumers must ignore fields they do not recognise.",
                   "citation": "contract · SemVer 2.0.0 · RFC 9745"
                 },
                 {
-                  "id": "4.9",
-                  "title": "EVERY WRITE OPERATION ACCEPTS AN IDEMPOTENCY KEY WITH THE AGREED NAME AND WINDOW",
-                  "condition": "One idempotency key name is used for all write operations. Every operation that creates or changes data accepts it. The server remembers the key for the stated window and returns the first result when it sees the same key again.",
-                  "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
-                },
-                {
-                  "id": "4.10",
+                  "id": "4.6",
                   "title": "EVERY RESPONSE CARRIES A UNIQUE REQUEST ID THAT ALSO APPEARS IN THE SERVER LOG",
                   "condition": "Every response — success or error — carries a request ID. The same ID appears in the server log and in the error trace field. A test confirms the ID is present in both a success response and an error response.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.11",
+                  "id": "4.7",
                   "title": "EVERY UPDATABLE RESOURCE CARRIES A VERSION MARKER, AND A STALE MARKER RETURNS THE CONFLICT ERROR",
                   "condition": "Every resource that can be updated carries a version marker. An update request must include the marker it last read. If the marker is stale, the response is the conflict error category, not a silent overwrite.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.12",
+                  "id": "4.8",
                   "title": "SLOW OPERATIONS RETURN AN ACCEPTED RESPONSE WITH A STATUS REFERENCE RATHER THAN WAITING",
                   "condition": "Any operation that may exceed the stated latency limit returns an accepted response immediately, with a reference to a status resource. The status resource has a fixed set of states and is kept for the stated retention period.",
                   "citation": "contract · Google AIP-151 · RFC 9110 (202)"
                 },
                 {
-                  "id": "4.13",
+                  "id": "4.9",
                   "title": "RATE LIMITS AND RETRY RULES ARE STATED FOR EVERY OPERATION GROUP",
                   "condition": "Every group of operations has a stated rate limit. A rate-limited response includes a header or field saying when to retry. The conventions name which error categories are safe to retry automatically.",
                   "citation": "contract · IETF RateLimit draft · RFC 6585"
                 },
                 {
-                  "id": "4.14",
+                  "id": "4.10",
                   "title": "PERMISSION IS CHECKED PER RECORD AND PER RETURNED FIELD, INPUT SIZES ARE CAPPED, AND ERRORS EXPOSE NO INTERNALS",
                   "condition": "Permission is enforced per record and per field, not only per operation. Input sizes and list counts have stated maximums. Error responses never include stack traces, internal identifiers, or other system details. Sensitive data classes are listed and excluded from logs and events.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.15",
+                  "id": "4.11",
                   "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
                   "condition": "A new enum value is an additive change, not a breaking one. Every enum in this contract is marked as open. Consumers are tested to confirm they handle an unrecognised enum value without crashing.",
                   "citation": "contract · SemVer 2.0.0 · IEEE 828"
                 },
                 {
-                  "id": "4.16",
+                  "id": "4.12",
                   "title": "REAL-TIME AND EVENT MESSAGES CARRY A UNIQUE ID, A TYPE, A TIMESTAMP, AND AN ORDERING RULE",
                   "condition": "Every message delivered over a real-time channel carries a unique message ID, a type field, a UTC timestamp, and a stated ordering rule. Consumers are tested to confirm they handle duplicate delivery and out-of-order delivery correctly.",
                   "citation": "contract · CloudEvents 1.0 · AsyncAPI 3.0"
@@ -1098,8 +1074,8 @@
                 {
                   "id": "3.6",
                   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
-                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
-                  "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
+                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions. Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.",
+                  "citation": "shared conventions · ISO/IEC 11179 · IEEE 828 · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
                 },
                 {
                   "id": "3.7",
@@ -1127,84 +1103,78 @@
               "checkpoints": [
                 {
                   "id": "4.1",
-                  "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
-                  "condition": "Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.",
-                  "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-                },
-                {
-                  "id": "4.2",
                   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
                   "condition": "When an agreed convention changes in a way that affects this contract, the contract version is bumped and the change is recorded. No silent convention change reaches this boundary.",
                   "citation": "contract · SemVer 2.0.0 · IEEE 828"
                 },
                 {
-                  "id": "4.3",
+                  "id": "4.2",
                   "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
                   "condition": "Every error raised at this boundary uses the agreed error envelope. No service method introduces a local exception shape that differs from the envelope the controller expects.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.4",
+                  "id": "4.3",
                   "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
                   "condition": "Service-layer errors name what went wrong — invalid input, not authenticated, forbidden, not found, conflict, rate limited, server error — not the HTTP status that will carry them. The controller maps categories to transport codes; the service does not.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.5",
+                  "id": "4.4",
                   "title": "EVERY LIST METHOD STATES ITS PAGING STYLE, SORT ORDER, MAXIMUM PAGE SIZE, AND ALLOWED FILTERS",
                   "condition": "One paging style is used across all list methods at this boundary. Each list method declares its sort order, its maximum page size, and the complete set of allowed filter parameters. No list method accepts an undeclared filter.",
                   "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
                 },
                 {
-                  "id": "4.6",
+                  "id": "4.5",
                   "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
                   "condition": "Permission names and role names passed between the controller and service are taken from the agreed convention. Every service method that checks a permission names the exact permission it requires.",
                   "citation": "contract · OAuth 2.1 · OWASP API5:2023"
                 },
                 {
-                  "id": "4.7",
+                  "id": "4.6",
                   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
                   "condition": "The compatibility policy for this contract level is written and versioned. It states which changes are breaking — a removed method, a renamed parameter, a changed return type — and what the deprecation notice period is.",
                   "citation": "contract · SemVer 2.0.0 · RFC 9745"
                 },
                 {
-                  "id": "4.8",
+                  "id": "4.7",
                   "title": "EVERY WRITE METHOD ACCEPTS AN IDEMPOTENCY KEY WITH THE AGREED NAME AND WINDOW",
                   "condition": "One idempotency key name is used for all write methods. Every method that creates or changes data accepts it. The service remembers the key for the stated window and returns the first result when it sees the same key again.",
                   "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
                 },
                 {
-                  "id": "4.9",
+                  "id": "4.8",
                   "title": "EVERY RESPONSE OR RETURN VALUE CARRIES A CORRELATION ID THAT TRACES BACK TO THE ORIGINATING REQUEST",
                   "condition": "The request ID received from the controller is passed through to the service layer and appears in every log entry for that operation. Errors returned by the service include the correlation ID.",
                   "citation": "contract · W3C Trace Context · OpenTelemetry"
                 },
                 {
-                  "id": "4.10",
+                  "id": "4.9",
                   "title": "EVERY UPDATABLE DOMAIN OBJECT CARRIES A VERSION MARKER, AND A STALE MARKER RAISES THE CONFLICT ERROR",
                   "condition": "Every domain object that can be updated carries a version marker. An update call must pass the marker it last read. If the marker is stale, the service raises the conflict error, not a silent overwrite.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.11",
+                  "id": "4.10",
                   "title": "SLOW SERVICE OPERATIONS SIGNAL AN IN-PROGRESS STATE RATHER THAN BLOCKING",
                   "condition": "Any service method that may exceed the stated latency limit returns immediately with an in-progress or accepted state. The caller polls a status method. The status has a fixed set of states and is kept for the stated retention period.",
                   "citation": "contract · Google AIP-151 · RFC 9110 (202)"
                 },
                 {
-                  "id": "4.12",
+                  "id": "4.11",
                   "title": "PERMISSION IS CHECKED PER DOMAIN OBJECT AND PER RETURNED FIELD, AND ERRORS EXPOSE NO INTERNALS",
                   "condition": "Permission is enforced per object and per field, not only per method. Error return values never include stack traces, internal identifiers, or system details. Sensitive data classes are listed and excluded from log output.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.13",
+                  "id": "4.12",
                   "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
                   "condition": "A new enum value is an additive change. Every enum in service method signatures and return types is marked as open. Consumers are tested to confirm they handle an unrecognised value without crashing.",
                   "citation": "contract · Google AIP-126 · tolerant reader"
                 },
                 {
-                  "id": "4.14",
+                  "id": "4.13",
                   "title": "EVENT MESSAGES FROM THIS LAYER CARRY A UNIQUE ID, A TYPE, A TIMESTAMP, AND AN ORDERING RULE",
                   "condition": "Every domain event emitted at this boundary carries a unique message ID, a type, a UTC timestamp, and a stated ordering rule. Consumers are tested to confirm they handle duplicate and out-of-order delivery correctly.",
                   "citation": "contract · CloudEvents 1.0 · AsyncAPI 3.0"
@@ -1535,7 +1505,7 @@
                 {
                   "id": "3.6",
                   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
-                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
+                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions. Every shared pattern used at this boundary — timestamp format, naming style, error shape — comes from the agreed conventions. No local variant is introduced in the repository interface.",
                   "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
                 },
                 {
@@ -1564,48 +1534,42 @@
               "checkpoints": [
                 {
                   "id": "4.1",
-                  "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
-                  "condition": "Every shared pattern used at this boundary — timestamp format, naming style, error shape — comes from the agreed conventions. No local variant is introduced in the repository interface.",
-                  "citation": "contract · ISO/IEC 11179 · IEEE 828"
-                },
-                {
-                  "id": "4.2",
                   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
                   "condition": "When an agreed convention changes in a way that affects this boundary, the contract version is bumped and the change is recorded. No silent convention change reaches this repository interface.",
                   "citation": "contract · SemVer 2.0.0 · IEEE 828"
                 },
                 {
-                  "id": "4.3",
+                  "id": "4.2",
                   "title": "THE ERROR SHAPE RETURNED BY THIS BOUNDARY USES THE AGREED DOMAIN ERROR CATEGORIES",
                   "condition": "The repository raises domain errors using the agreed error categories — conflict, server error; a missing record is an empty result, not an error. No repository method introduces a local exception type that differs from the agreed categories.",
                   "citation": "contract · RFC 9457"
                 },
                 {
-                  "id": "4.4",
+                  "id": "4.3",
                   "title": "EVERY LIST METHOD STATES ITS PAGING STYLE, SORT ORDER, MAXIMUM PAGE SIZE, AND ALLOWED FILTERS",
                   "condition": "One paging style is used for all list methods at this boundary. Each list method declares its sort order, its maximum page size, and the complete set of allowed filter parameters.",
                   "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
                 },
                 {
-                  "id": "4.5",
+                  "id": "4.4",
                   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
                   "condition": "The compatibility policy for this contract level is written and versioned. It states which changes are breaking — a removed method, a renamed parameter, a changed return type, a removed filter — and what the deprecation notice period is.",
                   "citation": "contract · SemVer 2.0.0 · RFC 9745"
                 },
                 {
-                  "id": "4.6",
+                  "id": "4.5",
                   "title": "EVERY UPDATABLE DOMAIN OBJECT RETURNED BY THIS BOUNDARY CARRIES A VERSION MARKER",
                   "condition": "Every domain object that can be updated includes a version marker in its return type. The marker is passed back on update calls. If the marker is stale, the repository raises the conflict domain error.",
                   "citation": "contract · RFC 9110 §13 (ETag, If-Match)"
                 },
                 {
-                  "id": "4.7",
+                  "id": "4.6",
                   "title": "PERMISSION IS CHECKED PER RECORD AND PER RETURNED FIELD BEFORE DATA LEAVES THIS BOUNDARY",
                   "condition": "The repository applies the tenant and owner scope passed in by the service to every query, so only records the caller is permitted to read are returned; the permission decision itself is made in the service. Field-level permission is applied before the return value is constructed. No internal system detail appears in returned objects.",
                   "citation": "contract · OWASP API1:2023 · API3:2023"
                 },
                 {
-                  "id": "4.8",
+                  "id": "4.7",
                   "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
                   "condition": "A new enum value in a domain object is an additive change. Every enum in repository method signatures and return types is marked as open. Consumers are tested to confirm they handle an unrecognised value without crashing.",
                   "citation": "contract · Google AIP-126 · tolerant reader"
@@ -1943,8 +1907,8 @@
                 {
                   "id": "3.7",
                   "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
-                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
-                  "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
+                  "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions. Timestamp formats, naming styles, and shared column patterns follow the agreed conventions. No table introduces a local variant of an agreed convention.",
+                  "citation": "shared conventions · ISO/IEC 11179 · IEEE 828 · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
                 },
                 {
                   "id": "3.8",
@@ -1972,24 +1936,18 @@
               "checkpoints": [
                 {
                   "id": "4.1",
-                  "title": "NO CONVENTION USED IN THIS SCHEMA IS REDEFINED LOCALLY",
-                  "condition": "Timestamp formats, naming styles, and shared column patterns follow the agreed conventions. No table introduces a local variant of an agreed convention.",
-                  "citation": "schema · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-                },
-                {
-                  "id": "4.2",
                   "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A SCHEMA VERSION BUMP",
                   "condition": "When an agreed convention changes in a way that affects the schema — a renamed timestamp format, a changed ID convention — the schema version is bumped and the change is recorded as a migration.",
                   "citation": "schema · SemVer 2.0.0 · IEEE 828"
                 },
                 {
-                  "id": "4.3",
+                  "id": "4.2",
                   "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE TO THIS SCHEMA",
                   "condition": "The compatibility policy for this schema is written and versioned. It states which changes are breaking — a dropped column, a renamed column, a changed type, a removed table, a new NOT NULL constraint on existing rows — and that every breaking change requires a migration reviewed before merge.",
                   "citation": "schema · SemVer 2.0.0 · RFC 9745"
                 },
                 {
-                  "id": "4.4",
+                  "id": "4.3",
                   "title": "EVERY ENUM COLUMN IS DESIGNED TO BE OPEN: THE APPLICATION HANDLES VALUES IT DOES NOT RECOGNISE",
                   "condition": "Adding a new valid value to an enum column is an additive change. The application layer is written to handle an unrecognised enum value without crashing. The schema definition does not enforce a closed enum at the database level unless the agreed convention explicitly requires it.",
                   "citation": "schema · Google AIP-126 · tolerant reader"
@@ -2319,8 +2277,8 @@
               "checkpoints": [
                 {
                   "id": "3.1",
-                  "title": "EXECUTION RECORD FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].EXECUTION.MD",
-                  "condition": "The execution record file name starts with the feature’s stable ID, followed by its name in lowercase with hyphens, followed by .execution. It lives in the contract folder alongside the spec file. A file name that does not follow this rule is renamed before execution begins.",
+                  "title": "EXECUTION RECORD FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].EXECUTION.JSON",
+                  "condition": "The execution record file name starts with the feature’s stable ID, followed by its name in lowercase with hyphens, followed by .execution.json. It lives in the contract folder alongside the spec file and passes tools/master-files/record.schema.json. A file name that does not follow this rule is renamed before execution begins.",
                   "citation": "contract · IEEE 828"
                 },
                 {
@@ -2530,7 +2488,7 @@
                 {
                   "id": "5.5",
                   "title": "EXECUTION RECORD COMPLETE",
-                  "condition": "FEAT-NNN execution holds spec version, mock, generator, test runs and results",
+                  "condition": "FEAT-NNN-[feature-name].execution.json holds spec version, mock, generator, test runs and results",
                   "citation": "IEEE 828"
                 },
                 {
