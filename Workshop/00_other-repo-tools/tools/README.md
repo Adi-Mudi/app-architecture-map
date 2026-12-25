@@ -46,7 +46,7 @@ Start at `sequence/work-order.json` → `startHere`; each step names its cadence
 While building, follow `sequence/implementation-flow-checklist.json`: implement one step → pass its checkpoint → start the next step.
 
 - Start at step 1, checkpoint 1.1; the numbers run in file order from 1.1 to 20.8.
-- Every feature or small item gets size tier S, M or L before work starts (`sizeTiers` in both sequence files): tier S and M items of one area are children of 1 parent issue, built one at a time; children of one user-visible change are released together.
+- Every feature or small item gets size tier S, M or L before work starts (`sizeTiers` in both sequence files): tier S and M items of one area are children of 1 parent issue; independent children may be built at the same time after an independence check, shared parts merge first, children merge one at a time and are tested together after the last merge; children of one user-visible change are released together.
 - Stage `once`: steps 1–6, before the first feature. Stage `feature` is the loop: steps 7–18 for one feature, then back to step 7 with the next feature. Stage `release`: step 19, after every feature of the release has passed step 18.
 - A step starts when every step in `startsAfter` has passed. A `fail` is fixed inside the same step and checked again.
 - `everyPullRequest` (group 20) is checked before every merge.
