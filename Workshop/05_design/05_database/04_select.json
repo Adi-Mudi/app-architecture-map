@@ -111,7 +111,7 @@
     {
      "id": "2.7",
      "title": "TIMESTAMP NAMES LOCKED",
-     "condition": "Timestamps locked: created_at, updated_at, deleted_at — no createdAt, create_time, or bare timestamp",
+     "condition": "Audit and time columns locked: created_at, created_by, updated_at, updated_by, deleted_at and version — no createdAt, create_time, or bare timestamp",
      "citation": "sqlstyle.guide — community"
     },
     {
@@ -123,13 +123,13 @@
     {
      "id": "2.9",
      "title": "RESERVED WORDS BANNED",
-     "condition": "Reserved words banned: never name tables/columns name, order, group, type, value, key — rename or prefix",
+     "condition": "A pipeline lint checks every table, column, schema and constraint name against the selected engine’s reserved-word list (Example: name, order, group, type, value, key, user); a reserved name = 0",
      "citation": "selected engine docs — SQL key words · ISO/IEC 9075"
     },
     {
      "id": "2.10",
      "title": "MONEY COLUMNS LOCKED",
-     "condition": "Money columns locked: integer minor units with the unit in the name (amount_cents) plus an ISO 4217 currency_code column; numeric(p,s) only for rates and FX with the scale written — one style, never a bare amount",
+     "condition": "Money columns locked: integer minor units with the unit in the name (amount_minor, counted in the minor units of currency_code per ISO 4217) plus an ISO 4217 currency_code column; numeric(p,s) only for rates and FX with the scale written — one style, never a bare amount",
      "citation": "ISO 4217 · engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
     },
     {
@@ -153,7 +153,7 @@
     {
      "id": "2.14",
      "title": "IDENTIFIER LENGTH LIMIT",
-     "condition": "Every name fits the selected engine’s identifier limit (Example: PostgreSQL 63 bytes, MySQL 64 characters, SQL Server 128 characters) with ≥ 4 characters left for idx_ / fk_ prefixes; long names shortened by the abbreviation list, never cut silently",
+     "condition": "Every name fits the selected engine’s identifier limit (Example: PostgreSQL 63 bytes, MySQL 64 characters, SQL Server 128 characters) with ≥ 4 characters left for idx_ / fk_ prefixes; long names shortened by the abbreviation list, never cut silently; a pipeline check measures every full name, index and constraint names included, in UTF-8 bytes; names cut short silently by the engine = 0",
      "citation": "selected engine docs — identifiers"
     },
     {
@@ -250,7 +250,7 @@
     {
      "id": "3.10",
      "title": "JSON SAVED AFTER EVERY SESSION",
-     "condition": "DrawDB keeps diagrams in the browser (IndexedDB); the JSON is exported and committed after each working session so clearing the browser loses nothing",
+     "condition": "DrawDB keeps diagrams in the browser (IndexedDB); the JSON is exported and committed after each working session so clearing the browser loses nothing; the committed JSON is formatted the same way every time (key order, indentation) so a diff shows only real model changes",
      "citation": "DrawDB docs — how it works"
     },
     {
@@ -299,7 +299,7 @@
     {
      "id": "4.2",
      "title": "SOFT-DELETE POLICY LOCKED",
-     "condition": "Soft-delete default locked: deleted_at + unique-ignores-deleted, OR hard delete — one policy; per-table exceptions named later in Logical",
+     "condition": "Soft-delete default locked: deleted_at + unique-ignores-deleted, OR hard delete — one policy; per-table exceptions named later in Logical; with soft delete: unique indexes cover only rows not deleted, a default view or scope hides deleted rows, the rule for re-creating a deleted unique value (restore or new row) is written, and erasure requests remove soft-deleted personal data too",
      "citation": "GDPR Art. 17 · selected engine docs — partial indexes"
     },
     {
@@ -317,7 +317,7 @@
     {
      "id": "4.5",
      "title": "TENANCY MODEL LOCKED",
-     "condition": "Single-tenant, pooled (tenant_id + row-level security), bridge (schema per tenant) or silo (database per tenant) — one model with reason",
+     "condition": "Single-tenant, pooled (tenant_id + row-level security), bridge (schema per tenant) or silo (database per tenant) — one model with reason; pooled tables use composite keys (tenant_id, id) on foreign keys so cross-tenant references fail, row-level security is forced for the app role, and a session with no tenant set returns 0 rows",
      "citation": "AWS SaaS Lens — tenant isolation · selected engine docs — row-level security"
     }
    ]
@@ -416,7 +416,7 @@
     {
      "id": "6.8",
      "title": "TIME PRECISION LOCKED",
-     "condition": "One precision for stored times (e.g. microseconds) used by both app and database, so round-trips compare equal",
+     "condition": "One precision for stored times (e.g. microseconds) used by both app and database, so round-trips compare equal; when JavaScript clients compare times (Example: ETag or version checks) the stored precision is milliseconds or the time travels as an unchanged string",
      "citation": "SQL:2011 · selected engine docs"
     },
     {
@@ -496,13 +496,13 @@
     {
      "id": "8.1",
      "title": "TEXT TYPE RULE",
-     "condition": "Text stored as text (or varchar without a guessed length) with a CHECK for real limits; char(n) banned",
+     "condition": "Text stored as text (or varchar without a guessed length) with a CHECK for real limits; char(n) banned; the length CHECK counts the same unit as the API maxLength (Unicode code points), required text rejects blank-only values, and NUL characters are rejected",
      "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”)"
     },
     {
      "id": "8.2",
      "title": "MONEY TYPE RULE",
-     "condition": "Money stored as bigint minor units (2.10) with an ISO 4217 currency code column; numeric(p,s) only where fractions of a minor unit are needed (rates, FX); float and the engine money type banned",
+     "condition": "Money stored as bigint minor units (amount_minor, 2.10) with an ISO 4217 currency code column; numeric(p,s) only where fractions of a minor unit are needed (rates, FX); float and the engine money type banned",
      "citation": "engine antipattern guide (Example: PostgreSQL wiki “Don’t Do This”) · ISO 4217"
     },
     {
@@ -514,7 +514,7 @@
     {
      "id": "8.4",
      "title": "UUID VERSION LOCKED",
-     "condition": "If UUID keys are chosen in 4.1, UUIDv7 is the default for index locality; random v4 only for unguessable external tokens",
+     "condition": "If UUID keys are chosen in 4.1, UUIDv7 is the default for index locality; random v4 only for unguessable external tokens; stored in the native UUID type in lowercase canonical form; where the creation time inside a v7 ID must not be public, a separate random public ID is used",
      "citation": "RFC 9562"
     },
     {
@@ -526,13 +526,13 @@
     {
      "id": "8.6",
      "title": "ENUM STRATEGY LOCKED",
-     "condition": "One way to store fixed value lists: lookup table, CHECK constraint or native enum — chosen once with the reason",
+     "condition": "One way to store fixed value lists: lookup table, CHECK constraint or native enum — chosen once with the reason; the rule for adding, renaming and retiring a value is written (Example: a native enum value cannot be dropped in place, so expand and contract)",
      "citation": "selected engine docs — enumerated types · DAMA-DMBOK2 reference data"
     },
     {
      "id": "8.7",
      "title": "JSON USE RULE",
-     "condition": "The engine’s binary JSON type (Example: jsonb on PostgreSQL) is used only for parts whose keys differ per row; any field that is filtered, joined or constrained gets a real column",
+     "condition": "The engine’s binary JSON type (Example: jsonb on PostgreSQL) is used only for parts whose keys differ per row; any field that is filtered, joined or constrained gets a real column; each JSON column has a maximum size in bytes, a validation rule (JSON Schema or CHECK) and a schema_version key when its shape can change",
      "citation": "selected engine docs — JSON types"
     },
     {
