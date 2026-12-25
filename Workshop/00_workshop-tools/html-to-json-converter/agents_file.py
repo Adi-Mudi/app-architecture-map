@@ -49,6 +49,7 @@ Replacing tools/ deletes everything inside it. Filled checklist copies and proje
 
 - Children per parent, hand-coded children per developer, children built at once and AI-agent children stay within the limits the team records on the parent issue before work starts.
 - Children of 1 parent issue may be built at the same time, each in its own branch and folder, only after the parent records 0 shared parts (append-only changelog indexes and regenerated lock files excepted); shared parts merge first, children merge one at a time, each tested again on the latest main.
+- Every helper agent runs in its own visible terminal tab that a person can watch and type into; hidden helper agents = 0. The main agent tracks each helper by its terminal ID, answers a helper's permission prompt only for an action on the team's allow list inside that helper's own folder, and passes every other prompt to the user.
 - Each child brings its own tests; after the last child merges, the combined tests run with the flag on before release.
 - Size tier S, M or L is set on the issue before work starts; the limits, paths and tier L triggers are in `sizeTiers`.
 - Tier S and M items of one area are children of 1 parent issue, with 1 pull request per child; children of one user-visible change stay behind 1 flag and ship in the same release.
