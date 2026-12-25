@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.710",
+  "checklistVersion": "2.5.711",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -4305,7 +4305,7 @@
                 {
                   "id": "1.15",
                   "title": "SERVICE IDENTITY",
-                  "condition": "Service-to-service calls use workload identity (mTLS / short-lived service tokens) — never a shared user account or long-lived static key",
+                  "condition": "Service-to-service calls use workload identity (mTLS / short-lived service tokens) — never a shared user account or long-lived static key; certificates live ≤ 24 h and service tokens ≤ 15 min, rotate with 0 downtime, and each endpoint allows only named peer identities",
                   "citation": "NIST SP 800-207 zero trust · SPIFFE — community"
                 }
               ]
@@ -4390,19 +4390,19 @@
                 {
                   "id": "4.2",
                   "title": "REFRESH ROTATION",
-                  "condition": "New refresh token on every use; reuse detected → revoke session family",
+                  "condition": "New refresh token on every use; reuse detected → revoke session family; concurrent refreshes from 1 client within a written grace time (Example: ≤ 10 s) get the same new pair once; reuse after that revokes the family",
                   "citation": "OWASP"
                 },
                 {
                   "id": "4.3",
                   "title": "JWT VALIDATION ON EVERY CALL",
-                  "condition": "Signature · exp · iss · aud · nbf; reject alg:none and weak algorithms",
-                  "citation": "OWASP API2"
+                  "condition": "Signature · exp · iss · aud · nbf; reject alg:none and weak algorithms; clock difference allowed on exp and nbf is one written number (Example: ≤ 60 s) on every node, clocks are NTP-synced, iss is checked exactly against an allow-list and aud must contain this API",
+                  "citation": "OWASP API2 · RFC 7519 §4.1"
                 },
                 {
                   "id": "4.4",
                   "title": "REVOCATION PATH",
-                  "condition": "Logout / high-risk event denylists jti (or forces short TTL); password reset revokes sessions + refresh tokens",
+                  "condition": "Logout / high-risk event denylists jti (or forces short TTL); password reset revokes sessions + refresh tokens; revocation entries live in a store without eviction, expire with the token, and the rule when that store is down is written (fail closed for high-risk actions)",
                   "citation": "RFC 7009 · OWASP Session Management Cheat Sheet"
                 },
                 {
@@ -4432,7 +4432,7 @@
                 {
                   "id": "4.9",
                   "title": "JWKS ROTATION",
-                  "condition": "Resolve by kid · publish new key before signing with it · keep old key until its tokens expire · refresh cache on unknown kid · never hardcode a single key",
+                  "condition": "Resolve by kid · publish new key before signing with it · keep old key until its tokens expire · refresh cache on unknown kid · never hardcode a single key; an unknown kid triggers at most 1 key-set refresh per 60 s, and jku and x5u header URLs are refused",
                   "citation": "RFC 7517 JWKS · RFC 8725"
                 },
                 {
@@ -4444,7 +4444,7 @@
                 {
                   "id": "4.11",
                   "title": "SESSION TIMEOUTS",
-                  "condition": "Server-side idle + absolute limits documented · re-auth after idle/absolute (cookie sessions)",
+                  "condition": "Server-side idle and absolute limits are written as numbers (Example: idle ≤ 30 min for high-risk use, ≤ 2 h otherwise; absolute ≤ 24 h) · re-auth after idle/absolute (cookie sessions)",
                   "citation": "OWASP Session Management Cheat Sheet · OWASP ASVS 5.0"
                 },
                 {
@@ -4632,7 +4632,7 @@
                 {
                   "id": "6.5",
                   "title": "CORS SAFE",
-                  "condition": "Explicit origins; never * with credentials",
+                  "condition": "Explicit allow-listed origins, never * with credentials; responses send Vary: Origin, list methods and headers and set a preflight cache time",
                   "citation": "Fetch / CORS standard (WHATWG) · OWASP REST Security Cheat Sheet"
                 },
                 {
@@ -4644,14 +4644,14 @@
                 {
                   "id": "6.7",
                   "title": "SSRF GUARD ON OUTBOUND",
-                  "condition": "User-supplied URLs allowlisted (HTTPS only); block link-local/metadata IPs",
+                  "condition": "User-supplied URLs allowlisted (HTTPS only); block link-local/metadata IPs; the resolved IP is pinned at connect time (DNS rebinding), private, loopback, link-local and metadata ranges are blocked for IPv4 and IPv6 (IPv4-mapped included), and each redirect is checked again",
                   "citation": "OWASP API7"
                 },
                 {
                   "id": "6.8",
                   "title": "PASSWORD STORAGE",
-                  "condition": "Argon2id first · bcrypt legacy ≥10 · unique salt · never plaintext or bare SHA",
-                  "citation": "policy in 6.3 ≠ storage here; OWASP Password Storage"
+                  "condition": "Argon2id first · bcrypt legacy ≥10 · unique salt · never plaintext or bare SHA; Argon2id has written minimum settings (Example: 19 MiB memory, 2 passes, 1 thread), settings are stored in the hash string, a hash below the minimum is re-hashed at the next successful sign-in, and bcrypt input is limited to 72 bytes",
+                  "citation": "policy in 6.3 ≠ storage here; OWASP Password Storage · OWASP Password Storage Cheat Sheet"
                 },
                 {
                   "id": "6.9",
@@ -4710,7 +4710,7 @@
                 {
                   "id": "6.18",
                   "title": "OTP RATE LIMITS",
-                  "condition": "One-time codes have short expiry, attempt limits and resend limits",
+                  "condition": "One-time codes expire in ≤ 10 min, lock after ≤ 5 wrong tries and can be re-sent only after ≥ 30 s",
                   "citation": "OWASP Multifactor Authentication Cheat Sheet · NIST SP 800-63B-4"
                 }
               ]
@@ -4790,7 +4790,7 @@
                   "id": "7.11",
                   "title": "AUTH LIBRARY CURRENT",
                   "condition": "Auth / JWT / OAuth libraries pinned to supported versions and watched for advisories",
-                  "citation": "OWASP Top 10:2021 A06 · NIST SSDF RV.1"
+                  "citation": "OWASP Top 10:2025 A03 · NIST SSDF RV.1"
                 },
                 {
                   "id": "7.12",
@@ -5024,13 +5024,13 @@
                 {
                   "id": "3.2",
                   "title": "BOUNDED RETRIES",
-                  "condition": "Exponential backoff + jitter · retry budget · only when idempotent",
+                  "condition": "Exponential backoff + jitter · retry budget · only when idempotent; the retry budget is a number (Example: ≤ 10 % extra calls over 60 s), and a read time-out, 502 or 504 is retried only for idempotent calls or calls with the vendor’s idempotency key",
                   "citation": "Azure cloud design patterns — Retry · AWS Builders' Library"
                 },
                 {
                   "id": "3.3",
                   "title": "CIRCUIT BREAKER",
-                  "condition": "Open after N failures · fail fast · half-open probe on recovery",
+                  "condition": "Each vendor has written breaker numbers: trip threshold (Example: 50 % failures over ≥ 20 calls), open time (Example: 30 s) and half-open test calls (Example: 3); connect and read time-outs in ms sit in config; fail fast while open",
                   "citation": "Azure cloud design patterns — Circuit Breaker"
                 },
                 {
@@ -5151,13 +5151,13 @@
                 {
                   "id": "4.2",
                   "title": "TIMESTAMP WINDOW",
-                  "condition": "Signed timestamp · reject outside ~5 min · reject future times · NTP-synced clocks",
+                  "condition": "Signed timestamp · reject older than 300 s and more than 60 s in the future, with tests at both limits · NTP-synced clocks",
                   "citation": "Standard Webhooks — community"
                 },
                 {
                   "id": "4.3",
                   "title": "DEDUPE + REPLAY STORE",
-                  "condition": "Unique event id constraint · store delivery id for at least the replay window",
+                  "condition": "Unique event id constraint · store delivery id for at least the replay window; the unique key is vendor plus event ID, kept at least as long as the vendor retries (Example: ≥ 7 days)",
                   "citation": "Standard Webhooks — community"
                 },
                 {
@@ -5411,7 +5411,7 @@
                 {
                   "id": "6.4",
                   "title": "RECONCILIATION",
-                  "condition": "Daily compare of our state vs vendor state · gaps found, owned, and fixed",
+                  "condition": "Daily compare of our state vs vendor state · gaps found, owned, and fixed; money and ledger mismatches allowed = 0, each mismatch class is auto-repaired or alerted by a written rule, and a missed run raises an alert",
                   "citation": "DAMA-DMBOK2 — data reconciliation"
                 },
                 {
@@ -5653,7 +5653,7 @@
                 {
                   "id": "3.11",
                   "title": "BROWSER REQUEST REPLAYED FIRST",
-                  "condition": "The copied browser request is replayed with the HTTP client; when it returns the data, the client sends the same headers, cookies and parameters, and the cause is closed",
+                  "condition": "The copied browser request is replayed with the HTTP client; when it returns the data, the client sends the same headers, cookies and parameters, and the cause is closed; cookies, Authorization, CSRF and session tokens in the copied request are replaced with placeholders before it is stored",
                   "citation": "RFC 9110 · RFC 6265"
                 },
                 {
@@ -6075,7 +6075,7 @@
                 {
                   "id": "10.5",
                   "title": "PARSER TESTS ON FIXTURES",
-                  "condition": "Parser unit tests run against the saved sample pages in CI; a changed page becomes a new fixture",
+                  "condition": "Parser unit tests run against the saved sample pages in CI; a changed page becomes a new fixture; saved pages, HAR files and screenshots have cookies, tokens and real personal data removed, and the secret scan runs on the fixture folder",
                   "citation": "ISO/IEC/IEEE 29119"
                 },
                 {
@@ -6099,7 +6099,7 @@
                 {
                   "id": "10.9",
                   "title": "RAW PAGES IN A STANDARD ARCHIVE FORMAT",
-                  "condition": "Raw pages are kept with their request and response in a standard archive format (Example: WARC), so any page can be parsed again after a parser fix",
+                  "condition": "Raw pages are kept with their request and response in a standard archive format (Example: WARC), so any page can be parsed again after a parser fix; Authorization, Cookie and Set-Cookie headers are removed before storage, archives expire after raw_page_keep_days, and storage size has an alert",
                   "citation": "ISO 28500:2017"
                 }
               ]
@@ -6154,7 +6154,7 @@
                   "id": "11.8",
                   "title": "HISTORY KEPT PER ITEM",
                   "condition": "A changed value is stored as a new version with valid_from and valid_to, so the history of each item (Example: price over time) can be read for any date",
-                  "citation": "SQL:2011 temporal tables · DAMA-DMBOK2"
+                  "citation": "SQL:2023 (temporal tables since SQL:2011) · DAMA-DMBOK2"
                 },
                 {
                   "id": "11.9",
@@ -6599,7 +6599,7 @@
                 {
                   "id": "4.10",
                   "title": "RATE-LIMIT HEADERS ON 429",
-                  "condition": "Retry-After + X-RateLimit-* present and documented on error responses",
+                  "condition": "Retry-After + IETF RateLimit / RateLimit-Policy (X-RateLimit-* only for a named legacy consumer) present and documented on error responses",
                   "citation": "IETF RateLimit header draft · RFC 9110 §10.2.3"
                 },
                 {
@@ -6709,7 +6709,7 @@
                 {
                   "id": "6.2",
                   "title": "REDACT AT SOURCE",
-                  "condition": "Passwords, tokens, PII stripped in the logger before disk (never rely on pipeline alone)",
+                  "condition": "Passwords, tokens, PII stripped in the logger before disk (never rely on pipeline alone); a test sends sample secrets (passwords, tokens, API keys, cookies, card numbers) in nested objects, arrays and exception messages through the real logger and finds 0 in the output",
                   "citation": "OWASP Logging Cheat Sheet"
                 },
                 {
@@ -6836,7 +6836,7 @@
                 {
                   "id": "7.3",
                   "title": "SAMPLING + VOLUME CONTROL",
-                  "condition": "1 limit in log lines per second per instance is written; known noise above it (Example: 429 responses) is sampled at a stated rate, errors never; log volume is compared after each deploy",
+                  "condition": "1 limit in log lines per second per instance is written; known noise above it (Example: 429 responses) is sampled at a stated rate, errors never; log volume is compared after each deploy; metrics and alerts are counted before log sampling, and each sampled line carries its sample rate",
                   "citation": "OpenTelemetry — sampling"
                 },
                 {
@@ -7252,7 +7252,7 @@
                 {
                   "id": "3.15",
                   "title": "RELOAD RULE PER KEY",
-                  "condition": "Every entry in design/backend/settings.json has reload = live or restart; a live key is applied without a restart; a restart key change starts a rolling restart from the deploy pipeline; entries without a reload value = 0",
+                  "condition": "Every entry in design/backend/settings.json has reload = live or restart; a live key is applied without a restart; a restart key change starts a rolling restart from the deploy pipeline; entries without a reload value = 0; a live update is checked against the schema first; an invalid one is refused, the last valid value stays and a reload-failed metric rises",
                   "citation": "Twelve-Factor III config · IEEE 828-2012 configuration identification"
                 },
                 {
@@ -7343,7 +7343,7 @@
                 {
                   "id": "5.6",
                   "title": "RESOURCE LIMITS",
-                  "condition": "Memory and CPU limits plus request timeouts set; memory growth alerted",
+                  "condition": "Memory and CPU limits plus request timeouts set; memory growth alerted; memory request equals the memory limit, CPU requests come from measured peak plus headroom, and CPU throttling is alerted (Example: above 25 %)",
                   "citation": "Kubernetes docs — resource management · ISO/IEC 25010"
                 },
                 {
@@ -7824,7 +7824,7 @@
                 {
                   "id": "2.7",
                   "title": "EVIDENCE MANIFEST",
-                  "condition": "One index: artifact · version · location · owner · timestamp",
+                  "condition": "One index: artifact · version · location · owner · timestamp; the lock record states the counts: pass 1 locks signed 9 of 9, open critical or high findings 0, waivers without an owner 0",
                   "citation": "IEEE 828 configuration status accounting"
                 },
                 {
@@ -7927,7 +7927,7 @@
                 {
                   "id": "3.8",
                   "title": "REVIEWER INDEPENDENCE",
-                  "condition": "≥1 reviewer not the design author",
+                  "condition": "≥ 2 reviewers who are not the design author for standard and high-risk changes, each given the same written brief; light changes may use 1",
                   "citation": "IEEE 1028 · ISO/IEC 20246"
                 },
                 {
@@ -7957,7 +7957,7 @@
                 {
                   "id": "3.13",
                   "title": "REVIEW SLA + TIERS",
-                  "condition": "Light changes get an async review within a set time; heavy changes get a full review; a missed SLA escalates",
+                  "condition": "Review times by tier: light ≤ 1 working day, standard ≤ 2 working days, deep ≤ 5 working days; a missed time escalates to the engineering lead",
                   "citation": "architecture review board guidance — community"
                 },
                 {
