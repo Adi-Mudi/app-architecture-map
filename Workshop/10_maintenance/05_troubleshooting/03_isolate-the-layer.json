@@ -1,0 +1,365 @@
+{
+ "page": "10_maintenance/05_troubleshooting/03_isolate-the-layer.json",
+ "title": "App Architecture Map — Maintenance · Troubleshooting · Isolate the layer",
+ "flowchartScript": true,
+ "before": [
+  "",
+  "<section id=\"mt-troubleshooting-isolate-the-layer\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Troubleshooting — Isolate the layer</h1>",
+  "  <p class=\"lead\">Walk the request path hop by hop until the last working hop and the first failing hop are proven.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/10_maintenance/05_troubleshooting/03_isolate-the-layer.html\" title=\"Flowchart: Isolate the layer\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/10_maintenance/05_troubleshooting/03_isolate-the-layer.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
+  "  <div class=\"section-divider\"><span>Reference</span></div>",
+  "  <div class=\"card\" style=\"margin-bottom:1rem;overflow-x:auto;\"><table class=\"layer-table\"><thead><tr><th>Hop</th><th>Look at</th><th>Example tool</th></tr></thead><tbody><tr><td>Client (Android · Flutter · web)</td><td>Crash and ANR traces, console errors, network waterfall</td><td>Example: Android vitals, Flutter DevTools, browser developer tools</td></tr><tr><td>DNS · TLS · CDN</td><td>Answers, handshake, certificate, cache status</td><td>Example: dig, curl -v, openssl s_client</td></tr><tr><td>Gateway · service</td><td>Status class, restarts, timeouts, running config</td><td>Example: traces, platform events</td></tr><tr><td>Database · cache</td><td>Pool, locks, plans, lag, evictions</td><td>Example: engine statistics views, EXPLAIN</td></tr><tr><td>Queue · jobs</td><td>Oldest message age, dead letters, missed runs</td><td>Example: broker console</td></tr><tr><td>Vendor · infrastructure</td><td>Our outbound log against vendor and cloud status</td><td>Example: vendor status page</td></tr></tbody></table></div>",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Checkpoints — levels</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('mt-troubleshooting-isolate-the-layer-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">The isolation may start</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('mt-troubleshooting-isolate-the-layer-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Request path</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Find the failing hop</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('mt-troubleshooting-isolate-the-layer-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Safeguards &amp; exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Every rule holds, then the exit</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "mt-troubleshooting-isolate-the-layer-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm first.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "EVIDENCE EXIT TICKED",
+        "condition": "The Evidence &amp; what changed exit is ticked for this case",
+        "citation": "Google SRE book ch. 12 — effective troubleshooting"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "mt-troubleshooting-isolate-the-layer-lvl2",
+   "title": "Level 2 — Request path",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Each line = true for every case.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Divide and conquer",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "PATH WRITTEN HOP BY HOP",
+        "condition": "The failing request path is listed: client, DNS, TLS, CDN, gateway, service, cache, database, queue, vendor and infrastructure",
+        "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+       },
+       {
+        "id": "2.2",
+        "title": "LAST WORKING AND FIRST FAILING HOP NAMED",
+        "condition": "The record names the last working hop and the first failing hop, each with probe evidence (status, latency or trace span)",
+        "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer) · Google SRE book ch. 12 — effective troubleshooting"
+       },
+       {
+        "id": "2.3",
+        "title": "MIDDLE HOP PROBED FIRST",
+        "condition": "On a path of ≥ 4 hops the middle hop is probed first, and the failing half is halved again",
+        "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+       },
+       {
+        "id": "2.4",
+        "title": "KNOWN INPUT INJECTED",
+        "condition": "A known test request is sent in at one hop and checked at the next",
+        "citation": "Google SRE book ch. 12 — effective troubleshooting"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Network &amp; edge",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "DNS ANSWER CHECKED",
+        "condition": "Authoritative and cached answers, TTL and IPv4 and IPv6 records are compared (Example: dig)",
+        "citation": "RFC 1034 · Evans — networking debugging guides"
+       },
+       {
+        "id": "3.2",
+        "title": "CONNECTION AND TLS PHASES TIMED",
+        "condition": "Connect, TLS handshake, first byte and download are timed, and the certificate chain, expiry, name, SNI, ALPN protocol and IPv4 against IPv6 fallback are checked (Example: curl -v timing, openssl s_client)",
+        "citation": "RFC 8446 · RFC 6066 · RFC 7301 · RFC 8305 · Evans — networking debugging guides"
+       },
+       {
+        "id": "3.3",
+        "title": "CDN AND PROXY RESPONSES READ",
+        "condition": "Cache status headers, firewall block pages and CORS preflight responses are read for the failing request, and the exact values are copied into the record (Example: Cache-Control, Age, ETag, cache HIT or MISS header, Access-Control-Allow-Origin)",
+        "citation": "RFC 9111 · W3C Fetch standard"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Gateway &amp; service",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "STATUS CLASS READ",
+        "condition": "4xx and 5xx are split, and 429 limit, 401 / 403 auth or clock, 502 crash and 504 timeout are told apart",
+        "citation": "RFC 9110"
+       },
+       {
+        "id": "4.2",
+        "title": "RESTARTS AND EXIT CODES CHECKED",
+        "condition": "Restart count, exit code and out-of-memory kills are read per instance",
+        "citation": "Google SRE book ch. 22 · platform documentation"
+       },
+       {
+        "id": "4.3",
+        "title": "TIMEOUT CHAIN COMPARED",
+        "condition": "Each hop's timeout is shorter than its caller's, and every mismatch is recorded",
+        "citation": "Google SRE book ch. 22 — cascading failures"
+       },
+       {
+        "id": "4.4",
+        "title": "RUNNING CONFIG CHECKED",
+        "condition": "Config values, environment variables, secret versions and flags are read from the live instance and compared with the expected values",
+        "citation": "Twelve-Factor App III — config"
+       },
+       {
+        "id": "4.5",
+        "title": "CIRCUIT BREAKERS AND RETRY STORMS CHECKED",
+        "condition": "Circuit breaker states, shed load and retry counts per caller are read to see whether they keep errors up after the dependency recovered",
+        "citation": "Google SRE book ch. 22 — cascading failures · AWS Builders' Library — timeouts, retries and backoff with jitter"
+       },
+       {
+        "id": "4.6",
+        "title": "CONTAINER THROTTLING AND MEMORY LIMIT CHECKED",
+        "condition": "CPU throttled time against the CPU quota and memory in use against the container memory limit are read per instance",
+        "citation": "Gregg — USE method (containers) · platform documentation — resource management"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Data layer",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "POOL SATURATION CHECKED",
+        "condition": "Active, idle and waiting connections are compared with the pool maximum",
+        "citation": "Engine documentation — monitoring · Gregg — USE method"
+       },
+       {
+        "id": "5.2",
+        "title": "BLOCKING CHAIN CAPTURED",
+        "condition": "Blocking and waiting sessions, long-running queries and idle-in-transaction sessions are captured",
+        "citation": "Engine documentation — lock monitoring (Example: PostgreSQL pg_locks)"
+       },
+       {
+        "id": "5.3",
+        "title": "QUERY PLAN COMPARED",
+        "condition": "The query plan before and after onset is compared with row counts (Example: EXPLAIN ANALYZE)",
+        "citation": "Engine documentation — query planning"
+       },
+       {
+        "id": "5.4",
+        "title": "REPLICATION LAG AND STORAGE CHECKED",
+        "condition": "Replica lag, free disk, IOPS and log write rate are read for the onset window",
+        "citation": "Engine documentation — high availability · Google SRE book ch. 12"
+       },
+       {
+        "id": "5.5",
+        "title": "CACHE HIT RATE AND EVICTIONS CHECKED",
+        "condition": "Hit rate, evictions and mass key expiry at one moment are read for the onset window",
+        "citation": "AWS Builders' Library — caching challenges"
+       },
+       {
+        "id": "5.6",
+        "title": "MIGRATION LOCK AND SCHEMA VERSION CHECKED",
+        "condition": "The migration lock record, half-applied changes and the app version against the schema version are checked after a deploy (Example: Liquibase DATABASECHANGELOGLOCK)",
+        "citation": "Liquibase documentation · Fowler — parallel change"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Async &amp; vendors",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "QUEUE AGE AND DEAD LETTERS READ",
+        "condition": "Oldest message age, dead-letter count, error class counts and producer rate against consumer rate are recorded",
+        "citation": "Hohpe, Woolf — Enterprise Integration Patterns · Google SRE Workbook"
+       },
+       {
+        "id": "6.2",
+        "title": "POISON MESSAGES AND DUPLICATES CHECKED",
+        "condition": "Messages retried in a loop, duplicate deliveries and outbox relay lag are checked",
+        "citation": "Hohpe, Woolf — Enterprise Integration Patterns"
+       },
+       {
+        "id": "6.3",
+        "title": "SCHEDULED JOB RUNS CHECKED",
+        "condition": "Overlapping runs, missed runs and clock or daylight-saving shifts are checked for the window",
+        "citation": "Google SRE book ch. 24 — distributed cron"
+       },
+       {
+        "id": "6.4",
+        "title": "VENDOR CALLS COMPARED WITH VENDOR STATUS",
+        "condition": "Our outbound log (time, status, latency, request ID) is compared with the vendor status page and quota headers",
+        "citation": "AWS Well-Architected reliability pillar · ITIL 4 supplier management"
+       },
+       {
+        "id": "6.5",
+        "title": "INFRASTRUCTURE HEALTH CHECKED",
+        "condition": "Cloud zone and region health, node pressure and outbound address and port limits are checked for the window",
+        "citation": "AWS Well-Architected reliability pillar"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Clients",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ANR CAUSE FOUND FROM EXIT RECORDS",
+        "condition": "ANR exit records (REASON_ANR from getHistoricalProcessExitReasons) and their thread traces (getTraceInputStream) are read, including synchronous binder and platform-channel calls on the main thread,, and the blocking main-thread frame is named before a fix is written",
+        "citation": "Android developers — diagnose and fix ANRs · ApplicationExitInfo"
+       },
+       {
+        "id": "7.2",
+        "title": "ANDROID CRASH SYMBOLICATED WITH THE BUILD'S FILES",
+        "condition": "The crash trace is decoded with the mapping file and native symbols of the exact build, and maps to file, line and commit",
+        "citation": "Android developers — deobfuscate stack traces"
+       },
+       {
+        "id": "7.3",
+        "title": "FLUTTER PERFORMANCE PROFILED IN PROFILE MODE",
+        "condition": "Jank and memory cases are profiled in profile mode on a real device of the lowest supported tier, with UI and raster frame times, the CPU profiler call tree for main-isolate stalls and the memory view heap diff recorded, and the trace exported",
+        "citation": "Flutter documentation — performance profiling · DevTools"
+       },
+       {
+        "id": "7.4",
+        "title": "FLUTTER STACK SYMBOLIZED",
+        "condition": "Obfuscated Dart traces are decoded with the symbols file of that build and target (flutter symbolize)",
+        "citation": "Flutter documentation — obfuscating Dart code"
+       },
+       {
+        "id": "7.5",
+        "title": "WEB REPRO PACK COMPLETE",
+        "condition": "Browser and version, viewport, zoom, console error with stack, network waterfall, redacted HAR, service worker version and a performance trace for slow screens are attached (Example: Chrome DevTools)",
+        "citation": "MDN Web Docs — developer tools · W3C HAR"
+       },
+       {
+        "id": "7.6",
+        "title": "WEB STACK MAPPED WITH PRIVATE SOURCE MAPS",
+        "condition": "Minified frames are mapped to file and line by release ID in the error platform",
+        "citation": "ECMA-426 source map format"
+       },
+       {
+        "id": "7.7",
+        "title": "STORE VITALS CLUSTERS CROSS-CHECKED",
+        "condition": "ANR and crash clusters in the store console are compared by device, OS and app version with the case cohort",
+        "citation": "Android vitals"
+       },
+       {
+        "id": "7.8",
+        "title": "SERVICE WORKER AND STALE FILES CHECKED",
+        "condition": "Active and waiting service worker versions, an old cached index page loading missing hashed files (chunk load errors) and storage quota errors are checked",
+        "citation": "MDN Web Docs — service worker lifecycle · MDN Web Docs — storage quotas"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "mt-troubleshooting-isolate-the-layer-lvl3",
+   "title": "Level 3 — Safeguards &amp; exit",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Each line = true, checked in the record.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Safeguards — every rule holds",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "EVERY LAYER BLAMED WITH PROBES",
+        "condition": "A layer is named as failing only with probe output for it and for the hop before it",
+        "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+       },
+       {
+        "id": "8.2",
+        "title": "FLEET OR SINGLE INSTANCE PROVEN",
+        "condition": "The record states whether 1 instance, 1 zone or the whole fleet fails, with the per-instance split as proof",
+        "citation": "Google SRE book ch. 22"
+       },
+       {
+        "id": "8.3",
+        "title": "PERFORMANCE JUDGED ON PROFILE OR RELEASE BUILDS ONLY",
+        "condition": "Performance verdicts taken from debug builds = 0",
+        "citation": "Flutter documentation — Flutter build modes"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "9 · Exit",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "ISOLATE THE LAYER EXIT TICKED",
+        "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the case owner signs with date and case ID",
+        "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: AWS Builders' Library — caching challenges · AWS Well-Architected reliability pillar · Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer) · Android developers — deobfuscate stack traces · Android developers — diagnose and fix ANRs · Android vitals · ApplicationExitInfo · DevTools · ECMA-426 source map format · Engine documentation — high availability · Engine documentation — lock monitoring (Example: PostgreSQL pg_locks) · Engine documentation — monitoring · Engine documentation — query planning · Evans — networking debugging guides · Flutter documentation — Flutter build modes · Flutter documentation — obfuscating Dart code · Flutter documentation — performance profiling · Google SRE Workbook · Google SRE book ch. 12 · Google SRE book ch. 12 — effective troubleshooting · Google SRE book ch. 22 · Google SRE book ch. 22 — cascading failures · Google SRE book ch. 24 — distributed cron · Gregg — USE method · Hohpe, Woolf — Enterprise Integration Patterns · ISO/IEC 20000-1:2018 §8.6.3 · ITIL 4 problem management · ITIL 4 supplier management · MDN Web Docs — developer tools · RFC 1034 · RFC 8446 · RFC 9110 · RFC 9111 · Twelve-Factor App III — config · W3C Fetch standard · W3C HAR · platform documentation</p>",
+  "</section>",
+  ""
+ ]
+}

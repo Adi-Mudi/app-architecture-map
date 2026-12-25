@@ -155,13 +155,14 @@ card("Workshop/10_maintenance/01_overview/01_phase-map-boundary.json", "phase", 
       T("maintenance", "Monitor Setup", "Once, at go-live; again when a live part is added"),
       T("maintenance", "Monitoring", "Every month after go-live", "Step 2 exit ticked"),
       T("maintenance", "Incident Management", "Every incident", "Step 1 exit ticked and an incident is declared"),
+      T("maintenance", "Troubleshooting", "Every incident or defect whose cause is not yet known", "Step 4 users made safe, or a defect or user report needs a cause"),
       T("maintenance", "Support & Feedback", "Every month after go-live", "Step 1 exit ticked"),
       T("maintenance", "Patch Management", "Every month after go-live", "Step 1 exit ticked"),
       T("maintenance", "Backup & Restore", "Every month; restore drill every 90 days", "Step 2 exit ticked"),
       T("maintenance", "Contract Monitoring", "Every month after go-live", "Step 2 exit ticked"),
-      T("maintenance", "Service Review", "Every month after go-live", "Exits of steps 3 to 8 ticked for the month"),
+      T("maintenance", "Service Review", "Every month after go-live", "Exits of steps 3 to 9 ticked for the month"),
       T("maintenance", "Retirement", "Every retirement", "A service review chose to retire a feature or the app"),
-      T("maintenance", "Maintenance Gate", "Every month after go-live", "Exits of steps 3 to 9 ticked for the month")])
+      T("maintenance", "Maintenance Gate", "Every month after go-live", "Exits of steps 3 to 10 ticked for the month")])
 
 # ---------- tab cards: secondary overviews + first subtab of tabs without one ----------
 for phase in ["agents", "requirements", "design", "implementation", "testing", "review", "release", "maintenance"]:
@@ -187,6 +188,8 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
         if phase == "requirements" and t["label"] in ("Feature Spec", "Handoff Checklist"):
             cad = FEAT
         ov = {}
+        if t["label"] == "Build Order":
+            ov = {"A/B experiments": ("Per feature, only when its launch is an A/B test", None)}
         if t["label"] == "Database":
             ov = {"Inputs · Path A": ("Once per project, only if Path A (direct) is chosen at 1.1", "Step 1 exit ticked; Path A chosen, so step 3 is skipped"),
                   "Inputs · Path B": ("Once per project, only if Path B (with requirements) is chosen at 1.1", "Step 1 exit ticked; Path B chosen, so step 2 is skipped"),
@@ -216,6 +219,8 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
                 ("Operations & Resilience — pass 2: mechanisms", pg["Operations & Resilience"], ONCE, None, ""),
                 ("Migrations — pass 2: pipeline and safe change", pg["Migrations"], ONCE, None, ""),
                 ("Verification", pg["Verification"], ONCE, None, ""),
+                ("Data pipelines — pass 1: data contracts, freshness and extraction", pg["Data pipelines"], "Once per project, only when data moves into reports, analytics tables or exports", None, "", 1),
+                ("Data pipelines — pass 2: runs, quality checks and operations", pg["Data pipelines"], "Once per project, only when data moves into reports, analytics tables or exports", None, ""),
                 ("Schema Lock", pg["Schema Lock"], ONCE, None, "")]
             card(host, "tab", "Where to start — Database work order: every pass 1 (outline) is locked before its pass 2 (detail) starts (work order differs from subtab order)",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
@@ -237,7 +242,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
         if t["label"] == "System Architecture":
             pg = dict((l, p) for p, l in t["pages"])
             two = [k for k in pg if k not in ("Overview", "Lock")]
-            ol = dict(zip(two, ["system, actors, externals and boundary", "container list, data owners and edges", "decision list and the 8 mandatory decisions", "top quality goals and top risks"]))
+            ol = dict(zip(two, ["system, actors, externals and boundary", "container list, data owners and edges", "decision list and the 8 mandatory decisions", "top quality goals and top risks", "isolation model per store, tenant context and tier limits"]))
             rows = [("Overview", pg["Overview"], ONCE, None, "")]
             for k, st in enumerate(two):
                 rows.append((f"{st} — pass 1: {ol[st]}", pg[st], ONCE, "Step 1 exit ticked" if k == 0 else None, "", 1))
@@ -251,7 +256,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
             two = [k for k in pg if k not in ("Overview", "Inputs", "Output & gate")]
             hl = {k: v for k, v in zip(two, ["layer count, rules and slices", "scope, consumers, style and resource outline",
                   "transaction, concurrency, query and cache strategy", "async inventory, tool and queues", "auth method and authorisation model",
-                  "integration inventory and ownership", "sources, permission, fetch method ladder and tools", "error model and logging standard", "configuration and process model"])}
+                  "integration inventory and ownership", "sources, permission, fetch method ladder and tools", "error model and logging standard", "configuration and process model", "model, data sent, limits and fallback", "engine, index fields, language and ranking rules"])}
             rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, "")]
             for k, st in enumerate(two):
                 rows.append((f"{st} — pass 1: {hl[st]}", pg[st], ONCE, "Step 2 exit ticked" if k == 0 else None, "", 1))
