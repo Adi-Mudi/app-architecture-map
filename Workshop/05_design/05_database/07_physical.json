@@ -26,7 +26,7 @@
   "    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"fields\": [",
   "        { \"name\": \"customer_id\", \"type\": \"&lt;identifier type&gt;\", \"notNull\": true, \"comment\": \"domain: identifier\" },",
   "        { \"name\": \"placed_at\", \"type\": \"&lt;instant type&gt;\", \"notNull\": true, \"comment\": \"domain: instant\" } ],",
-  "      \"indices\": [ { \"name\": \"ix_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed",
+  "      \"indices\": [ { \"name\": \"idx_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed",
   "    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"fields\": [",
   "        { \"name\": \"unit_price_minor\", \"type\": \"&lt;amount type&gt;\", \"notNull\": true, \"check\": \"unit_price_minor &gt;= 0\", \"comment\": \"domain: amount\" } ] }",
   "  ],",
@@ -38,7 +38,7 @@
   "",
   "design/db/physical/ — index list row (one per index)",
   "  name | table | columns | query it serves | unique | partial condition",
-  "  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —</pre></div>",
+  "  idx_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —</pre></div>",
   "  <div class=\"card card-accent-blue\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-blue\">Reference</div><h4>Engine types per domain — every DrawDB engine, none chosen</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Physical types allowed for each Logical domain, per DrawDB engine name (from DrawDB source type lists). Use the column of the engine locked in Select 9.1. Machine copy: <code>tools/drawdb/engine-types.json</code>.</p><table class=\"layer-table engine-types\"><thead><tr><th>Domain</th><th>mysql</th><th>postgresql</th><th>sqlite</th><th>transactsql</th><th>oraclesql</th><th>mariadb</th></tr></thead><tbody><tr class=\"level-row\"><td><strong>identifier</strong> — surrogate or business key value</td><td>BIGINT · INTEGER · BINARY · CHAR</td><td>BIGINT · INTEGER · UUID</td><td>INTEGER · TEXT · BLOB</td><td>BIGINT · INTEGER · UNIQUEIDENTIFIER</td><td>NUMBER · INTEGER · RAW</td><td>BIGINT · INTEGER · UUID · BINARY · CHAR</td></tr><tr class=\"level-row\"><td><strong>code</strong> — short coded value from a fixed list (status, currency code)</td><td>VARCHAR · CHAR</td><td>TEXT · VARCHAR · CHAR</td><td>TEXT · VARCHAR</td><td>NVARCHAR · VARCHAR · NCHAR · CHAR</td><td>VARCHAR2 · NVARCHAR2 · CHAR</td><td>VARCHAR · CHAR</td></tr><tr class=\"level-row\"><td><strong>text</strong> — free text</td><td>VARCHAR · TEXT</td><td>TEXT · VARCHAR</td><td>TEXT · VARCHAR</td><td>NVARCHAR · VARCHAR</td><td>VARCHAR2 · NVARCHAR2 · CLOB</td><td>VARCHAR · TEXT</td></tr><tr class=\"level-row\"><td><strong>amount</strong> — money in integer minor units (ISO 4217 exponent) — exact, never binary float</td><td>BIGINT · INTEGER · DECIMAL · NUMERIC</td><td>BIGINT · INTEGER · NUMERIC · DECIMAL</td><td>INTEGER</td><td>BIGINT · INTEGER · DECIMAL · NUMERIC</td><td>NUMBER · INTEGER</td><td>BIGINT · INTEGER · DECIMAL · NUMERIC</td></tr><tr class=\"level-row\"><td><strong>decimal</strong> — exact decimal such as a rate or percentage — never binary float</td><td>DECIMAL · NUMERIC</td><td>NUMERIC · DECIMAL</td><td>TEXT · INTEGER</td><td>DECIMAL · NUMERIC</td><td>NUMBER</td><td>DECIMAL · NUMERIC</td></tr><tr class=\"level-row\"><td><strong>count</strong> — whole number</td><td>TINYINT · SMALLINT · MEDIUMINT · INTEGER · BIGINT</td><td>SMALLINT · INTEGER · BIGINT</td><td>INTEGER</td><td>TINYINT · SMALLINT · INTEGER · BIGINT</td><td>NUMBER · INTEGER</td><td>TINYINT · SMALLINT · MEDIUMINT · INTEGER · BIGINT</td></tr><tr class=\"level-row\"><td><strong>date</strong> — calendar date without time (ISO 8601 date)</td><td>DATE</td><td>DATE</td><td>DATE · TEXT</td><td>DATE</td><td>DATE</td><td>DATE</td></tr><tr class=\"level-row\"><td><strong>instant</strong> — point in time stored in UTC with zone handling (ISO 8601 / RFC 3339)</td><td>TIMESTAMP · DATETIME</td><td>TIMESTAMPTZ</td><td>DATETIME · TIMESTAMP · INTEGER</td><td>DATETIMEOFFSET</td><td>TIMESTAMP</td><td>TIMESTAMP · DATETIME</td></tr><tr class=\"level-row\"><td><strong>boolean</strong> — true / false</td><td>BOOLEAN</td><td>BOOLEAN</td><td>BOOLEAN · INTEGER</td><td>BIT</td><td>BOOLEAN · NUMBER</td><td>BOOLEAN</td></tr><tr class=\"level-row\"><td><strong>binary</strong> — bytes (files, hashes)</td><td>VARBINARY · BLOB</td><td>BYTEA</td><td>BLOB</td><td>VARBINARY</td><td>BLOB · RAW</td><td>VARBINARY · BLOB</td></tr><tr class=\"level-row\"><td><strong>document</strong> — JSON document — only where Select 8.7 (JSON use rule) allows it</td><td>JSON</td><td>JSONB · JSON</td><td>TEXT</td><td>JSON · NVARCHAR</td><td>JSON</td><td>JSON</td></tr></tbody></table><p style=\"font-size:.8rem;color:var(--fg-muted);margin:.6rem 0 0;\">mysql: TIMESTAMP is stored in UTC; DATETIME has no zone and is allowed only with the Select UTC lock. sqlite: No native date or zone type: date stored as ISO 8601 text or DATE affinity; instant stored in UTC (DATETIME text or INTEGER epoch) per the Select UTC lock; decimal stored as exact text or scaled INTEGER — REAL never. oraclesql: DrawDB lists TIMESTAMP only: an instant column is stored in UTC per the Select UTC lock. mariadb: TIMESTAMP is stored in UTC; DATETIME has no zone and is allowed only with the Select UTC lock.</p></div>",
   "  <div class=\"card\" style=\"margin-bottom:1.25rem;border:2px solid #C0392B;background:#FBEDEB;\"><div class=\"pill\" style=\"background:#C0392B;color:#fff;\">Bad example</div><h4>Bad example — what a Physical file must not contain</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Each ✗ mark matches one checkpoint in group 9. Same file: tools/drawdb/examples/physical.bad.json.</p><pre style=\"font-size:.76rem;line-height:1.45;overflow-x:auto;margin:0;\">{",
   "  \"database\": \"generic\",                                        ✗ B1 Generic left on the physical diagram",
@@ -74,8 +74,8 @@
   "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
   "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.6)</span></div>",
-  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Transformation (engine types, constraints)</span> <span style=\"color:var(--fg-muted);\">2 Engine &amp; real types (2.1&ndash;2.23) &middot; 3 Constraints in DDL (3.1&ndash;3.15) &middot; 4 Pass 1 lock (4.1&ndash;4.8)</span></div>",
-  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 3 · Pass 2 — Tuned (indexes, scale, storage)</span> <span style=\"color:var(--fg-muted);\">5 Indexes (5.1&ndash;5.16) &middot; 6 Scale &amp; concurrency (6.1&ndash;6.12)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Transformation (engine types, constraints)</span> <span style=\"color:var(--fg-muted);\">2 Engine &amp; real types (2.1&ndash;2.23) &middot; 3 Constraints in DDL (3.1&ndash;3.19) &middot; 4 Pass 1 lock (4.1&ndash;4.8)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 3 · Pass 2 — Tuned (indexes, scale, storage)</span> <span style=\"color:var(--fg-muted);\">5 Indexes (5.1&ndash;5.19) &middot; 6 Scale &amp; concurrency (6.1&ndash;6.12)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 4 · Validation against real use</span> <span style=\"color:var(--fg-muted);\">7 Validation against real use (7.1&ndash;7.6)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#1F8A5B;font-weight:700;\">Level 5 · Format check: must include, must not include</span> <span style=\"color:var(--fg-muted);\">8 Must include (8.1&ndash;8.10) &middot; 9 Must not include (9.1&ndash;9.15)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 6 · Common errors</span> <span style=\"color:var(--fg-muted);\">10 Common errors (10.1&ndash;10.4)</span></div>",
@@ -155,7 +155,7 @@
     {
      "id": "2.2",
      "title": "IDENTIFIER TYPE CONCRETE",
-     "condition": "Identifier type concrete: BIGINT identity · UUID/UUIDv7 · natural key — per the Select key-type rule, same style everywhere",
+     "condition": "Identifier type concrete: BIGINT identity · UUID/UUIDv7 · natural key — per the Select key-type rule, same style everywhere; sequences and identity columns are NO CYCLE and an alert fires at 80 % of the maximum value",
      "citation": "RFC 9562 · selected engine docs — identity columns"
     },
     {
@@ -185,7 +185,7 @@
     {
      "id": "2.7",
      "title": "AUDIT COLUMNS TYPED",
-     "condition": "Audit columns typed: created_at, updated_at (and deleted_at if soft-delete) — same time type as 2.5",
+     "condition": "Audit columns typed: created_at, updated_at and deleted_at (if soft-delete) use the time type of 2.5; created_by and updated_by use the user ID type; version is an integer",
      "citation": "ISO/IEC 27001:2022 A.8.15"
     },
     {
@@ -209,7 +209,7 @@
     {
      "id": "2.11",
      "title": "GENERATED COLUMNS CONTROLLED",
-     "condition": "Generated/computed columns only if Logical allowed them — stored vs virtual recorded; no silent derivations",
+     "condition": "Generated/computed columns only if Logical allowed them — stored vs virtual recorded; no silent derivations; generated expressions are deterministic (no current time, random values or time-zone dependent casts), and adding a stored one to a table of ≥ 1 million rows records the rewrite lock time",
      "citation": "selected engine docs — generated columns"
     },
     {
@@ -221,13 +221,13 @@
     {
      "id": "2.13",
      "title": "CASE-INSENSITIVE COLUMNS MAPPED",
-     "condition": "Columns named in the Select case-insensitive match rule use the locked method (lower(value) unique index or a case-insensitive collation or type)",
+     "condition": "Columns named in the Select case-insensitive match rule use the locked method (lower(value) unique index or a case-insensitive collation or type); the database default collation is pinned (Example: built-in C.UTF-8, or an ICU version recorded) and indexes on text are checked after an operating-system or library upgrade changes the collation version",
      "citation": "selected engine docs — collation"
     },
     {
      "id": "2.14",
      "title": "LARGE OBJECT RULE",
-     "condition": "Files and images over 1 MB are stored outside the table (object storage) with path, size and checksum in the row; text over 1 MB relies on the engine’s out-of-line storage (Example: TOAST on PostgreSQL) with a size cap written in characters",
+     "condition": "Files and images over a written size (Example: 64 KB) are stored outside the table (object storage) with object key, content type, size in bytes, SHA-256 and owning row in the table, and a job removes stored files with no row; text over 1 MB relies on the engine’s out-of-line storage (Example: TOAST on PostgreSQL) with a size cap written in characters",
      "citation": "selected engine docs — large-value storage"
     },
     {
@@ -318,7 +318,7 @@
     {
      "id": "3.4",
      "title": "CHECK IN DDL",
-     "condition": "CHECK constraints declared for domain rules from the Logical check rules (status set, amount ≥ 0)",
+     "condition": "CHECK constraints declared for domain rules from the Logical check rules (status set, amount ≥ 0); a column whose CHECK must reject NULL is also NOT NULL (a CHECK passes NULL), and a CHECK added to a live table of ≥ 1 million rows is added NOT VALID, then validated",
      "citation": "ISO/IEC 9075 check constraints"
     },
     {
@@ -336,7 +336,7 @@
     {
      "id": "3.7",
      "title": "DEFAULTS MATCH LOGICAL",
-     "condition": "Defaults present only where the Logical defaults allowed them — same values in DDL",
+     "condition": "Defaults present only where the Logical defaults allowed them — same values in DDL; time and token defaults state whether the database or the app sets them; a volatile default added to a live table of ≥ 1 million rows is recorded as a rewrite",
      "citation": "DAMA-DMBOK2 data quality"
     },
     {
@@ -348,7 +348,7 @@
     {
      "id": "3.9",
      "title": "NULLS IN UNIQUE RULES",
-     "condition": "Where a NULL must count only once in a unique rule, NULLS NOT DISTINCT is declared where the engine supports it (Example: PostgreSQL 15+) or a partial / filtered unique index is used",
+     "condition": "Where a NULL must count only once in a unique rule, NULLS NOT DISTINCT is declared where the engine supports it (Example: PostgreSQL 15+) or a partial / filtered unique index is used; a multi-column unique index with deleted_at states whether 2 live rows with NULL in a nullable column collide",
      "citation": "selected engine docs — unique indexes"
     },
     {
@@ -366,7 +366,7 @@
     {
      "id": "3.12",
      "title": "ROW-LEVEL SECURITY FOR TENANTS",
-     "condition": "With pooled tenancy, RLS policies on every tenant table filter by tenant_id, and the app role cannot bypass them",
+     "condition": "With pooled tenancy, RLS policies on every tenant table filter by tenant_id in both USING and WITH CHECK, FORCE ROW LEVEL SECURITY is set, tenant context is set per transaction on pooled connections, and a missing context returns 0 rows",
      "citation": "selected engine docs — row security policies · OWASP Database Security CS"
     },
     {
@@ -427,7 +427,7 @@
     {
      "id": "4.1",
      "title": "TRANSFORMATION FILE HOLDS NO TUNING",
-     "condition": "Indexes named ix_, partial indexes and storage settings = 0; uq_ entries for unique constraints are allowed",
+     "condition": "Indexes named idx_, partial indexes and storage settings = 0; uq_ entries for unique constraints are allowed",
      "citation": "ISO/IEC/IEEE 31320-2:2012 IDEF1X transformation model"
     },
     {
@@ -489,7 +489,7 @@
     {
      "id": "5.1",
      "title": "FK COLUMNS INDEXED",
-     "condition": "Every FK column indexed, because most engines do not create it automatically (Example: PostgreSQL does not; MySQL InnoDB does) — join/delete path covered",
+     "condition": "Every FK column indexed, because most engines do not create it automatically (Example: PostgreSQL does not; MySQL InnoDB does) — join/delete path covered; the index leads with the foreign key columns in their order; an existing primary, unique or query index with the same leading columns counts, so a second copy = 0",
      "citation": "selected engine docs — foreign keys"
     },
     {
@@ -501,7 +501,7 @@
     {
      "id": "5.3",
      "title": "COMPOSITE ORDER",
-     "condition": "Composite index column order: equality/selective columns first — written with the query it serves",
+     "condition": "Composite index column order: equality/selective columns first — written with the query it serves; in equality, then sort, then range order unless a measured plan shows otherwise",
      "citation": "Use The Index, Luke — community"
     },
     {
@@ -555,7 +555,7 @@
     {
      "id": "5.12",
      "title": "COVERING COLUMNS ONLY FOR NAMED SCANS",
-     "condition": "INCLUDE columns added only for a named index-only scan; key columns only for filter and sort",
+     "condition": "INCLUDE columns added only for a named index-only scan; key columns only for filter and sort; INCLUDE columns are narrow scalar columns (no unbounded text, JSON or binary)",
      "citation": "Use The Index, Luke — community · selected engine docs"
     },
     {
@@ -622,7 +622,7 @@
     {
      "id": "6.2",
      "title": "PARTITIONING DECIDED",
-     "condition": "Partitioning decided: needed or not — if yes, key (time/tenant) and boundary written; if no, reason = scale below threshold",
+     "condition": "Partitioning decided: needed or not — if yes, key (time/tenant) and boundary written; if no, reason = scale below threshold; if yes: a job creates ≥ 2 future partitions ahead with an alert when one is missing, the default-partition rule is written, and old partitions are detached and dropped by the retention rule",
      "citation": "selected engine docs — table partitioning"
     },
     {
@@ -652,7 +652,7 @@
     {
      "id": "6.7",
      "title": "SIZE ESTIMATES WRITTEN",
-     "condition": "Table and index size estimates written (rows × row-width class) — PDM is incomplete without sizes",
+     "condition": "Table and index size estimates written in GB at launch, at 12 months and at 36 months, including all indexes and a bloat multiplier (Example: 1.5×) — PDM is incomplete without sizes",
      "citation": "ISO/IEC 25010 capacity · selected engine docs — disk usage"
     },
     {
@@ -770,7 +770,7 @@
     {
      "id": "8.4",
      "title": "EVERY CONSTRAINT AND INDEX NAMED BY RULE",
-     "condition": "Primary, foreign, unique, check and index names follow the Select pk_ / fk_ / uq_ / chk_ / ix_ rule; names outside the rule = 0",
+     "condition": "Primary, foreign, unique, check and index names follow the Select pk_ / fk_ / uq_ / chk_ / idx_ rule; names outside the rule = 0",
      "citation": "Physical 3.6 · Hoberman Data Model Scorecard"
     },
     {
@@ -973,7 +973,7 @@
     {
      "id": "11.2",
      "title": "INDEX LIST COMPLETE",
-     "condition": "Index list complete: name · table · columns · query reason · unique/partial — matches group 3",
+     "condition": "Index list complete: name · table · columns · query reason · unique/partial — matches group 5",
      "citation": "DAMA-DMBOK2 metadata"
     },
     {
@@ -1088,7 +1088,7 @@
      "id": "11.21",
      "title": "HISTORY AND AUDIT STORAGE DEFINED",
      "condition": "History tables or system-versioned tables, the append-only security audit log and their retention jobs are defined for every entity whose history level requires them",
-     "citation": "SQL:2011 · ISO/IEC 27001:2022 A.8.15 · GDPR Art. 5(1)(e)"
+     "citation": "SQL:2023 (temporal tables since SQL:2011) · ISO/IEC 27001:2022 A.8.15 · GDPR Art. 5(1)(e)"
     },
     {
      "id": "11.22",
