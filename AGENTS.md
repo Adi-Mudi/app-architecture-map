@@ -204,7 +204,7 @@ Workshop/06_implementation/   (one folder per secondary tab · one file per subt
    c. Issue → Build: Contract → DB → BE → FE
    d. Test → Review → Commit
    e. Update RTM → Verified → next feature ↺
-   Size tier first (S ≤ 1 day issue only · M ≤ 5 days short spec · L full spec, or any tier L trigger); tier S and M items of one area are children of 1 parent issue, 1 pull request per child, released together; every tier runs the same steps
+   Size tier first (S ≤ 1 day issue only · M ≤ 5 days short spec · L full spec, or any tier L trigger); tier S and M items of one area are children of 1 parent issue, 1 pull request per child, children of one user-visible change released together; every tier runs the same steps
 6. PER RELEASE                     — User Docs → Staging → Go/No-Go → Deploy → Watch
 7. MAINTENANCE                     — Monitor · Incidents · Patches · Backups
 ```
