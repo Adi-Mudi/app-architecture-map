@@ -161,13 +161,13 @@
        {
         "id": "2.4",
         "title": "MESSAGING PROPAGATION",
-        "condition": "Context written into message headers (CloudEvents distributed-tracing extension where CloudEvents are used); consumer spans link to the producer",
+        "condition": "Context written into message headers (CloudEvents distributed-tracing extension where CloudEvents are used); consumer spans link to the producer; traceparent and tracestate are stored in outbox rows and kept unchanged through retry topics, dead-letter envelopes and manual replay",
         "citation": "OpenTelemetry messaging semconv · CloudEvents 1.0"
        },
        {
         "id": "2.5",
         "title": "CLIENT TO SERVER",
-        "condition": "Web and Android clients start the trace and send traceparent to the API; CORS allows the header",
+        "condition": "Web and Android clients start the trace and send traceparent to the API; CORS allows the header; CORS Access-Control-Allow-Headers lists traceparent and tracestate, and clients send them only to a written list of first-party origins",
         "citation": "OpenTelemetry client instrumentation · W3C Trace Context"
        },
        {
@@ -287,7 +287,7 @@
        {
         "id": "4.1",
         "title": "PIPELINE STAGES",
-        "condition": "receive → process (memory limit, batch, redact, sample) → export, written per signal",
+        "condition": "receive → process (memory_limiter, redact, sample) → export (sending-queue batching and retry), written per signal",
         "citation": "OpenTelemetry Collector docs"
        },
        {
@@ -305,13 +305,13 @@
        {
         "id": "4.4",
         "title": "LIMITS AND RETRY",
-        "condition": "memory_limiter processor first; batching done in the exporter sending queue (the batch processor is deprecated); queued retry on export",
+        "condition": "memory_limiter processor first; batching done in the exporter sending queue (the batch processor is deprecated); queued retry on export; queue size is counted in items or requests when queue batching is on, retry max elapsed time covers the planned outage window, and the Collector memory limit (Example: GOMEMLIMIT) sits below the container limit",
         "citation": "OpenTelemetry Collector docs · OpenTelemetry 2026 batch processor deprecation"
        },
        {
         "id": "4.5",
         "title": "PERSISTENT QUEUE",
-        "condition": "File-backed sending queue for signals that must survive a backend outage or Collector restart (audit, security)",
+        "condition": "File-backed sending queue for signals that must survive a backend outage or Collector restart (audit, security); the queue sits on a local disk with a size cap (never network storage); alerts fire when queue use passes 80 % or exports fail",
         "citation": "OpenTelemetry Collector docs exporter helper"
        },
        {
@@ -403,7 +403,7 @@
        {
         "id": "5.4",
         "title": "FLUSH ON SHUTDOWN",
-        "condition": "SDK and Collector flush buffered telemetry on graceful shutdown within a set timeout",
+        "condition": "SDK and Collector flush buffered telemetry on graceful shutdown within a set timeout; with a written timeout (Example: ≤ 10 s) at least 5 s shorter than the platform grace period",
         "citation": "OpenTelemetry SDK specification"
        },
        {
