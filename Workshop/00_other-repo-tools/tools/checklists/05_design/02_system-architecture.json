@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.766",
+  "checklistVersion": "2.5.767",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -1012,7 +1012,7 @@
                 {
                   "id": "6.3",
                   "title": "TENANCY MODEL",
-                  "condition": "Single, pooled or siloed tenants and how their data is isolated; plus the region of each store per container (database, replicas, backups, caches, queues, files, logs and traces) and per-tenant rate and storage limits in pooled containers",
+                  "condition": "Single tenant, or silo, bridge (schema per tenant) or pool for multi-tenant and how their data is isolated; plus the region of each store per container (database, replicas, backups, caches, queues, files, logs and traces) and per-tenant rate and storage limits in pooled containers",
                   "citation": "AWS SaaS Lens"
                 },
                 {
@@ -2177,7 +2177,7 @@
                 {
                   "id": "5.1",
                   "title": "POOLED TABLES FAIL CLOSED",
-                  "condition": "Pooled tables enforce row-level security for the app role, and a missing tenant setting returns 0 rows, never all rows",
+                  "condition": "Pooled tables have row-level security on every tenant table, forced so the table owner cannot bypass it, with policies for both reading (USING) and writing (WITH CHECK); the app role cannot bypass it, and a missing tenant setting returns 0 rows, never all rows",
                   "citation": "selected database engine documentation — row security · OWASP API1:2023"
                 },
                 {
@@ -2189,13 +2189,13 @@
                 {
                   "id": "5.3",
                   "title": "JOBS RESTORE AND CLEAR THE TENANT",
-                  "condition": "Every message and scheduled job carries the tenant ID, sets it before work and clears it before the connection goes back to the pool",
+                  "condition": "Every message and scheduled job carries the tenant ID and sets it per transaction (Example: SET LOCAL), so it clears on commit or rollback; with session settings, it is reset in a finally block before the connection goes back to the pool",
                   "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — compute"
                 },
                 {
                   "id": "5.4",
                   "title": "TWO-TENANT TEST SUITE PLANNED",
-                  "condition": "A suite plans tenant A reading, changing, deleting, exporting, searching and downloading tenant B data on 100 % of endpoints, expecting 403 or 404 and 0 leaked fields",
+                  "condition": "A suite plans tenant A reading, changing, deleting, exporting, searching and downloading tenant B data on 100 % of endpoints, expecting 404 (so the existence of the object is not revealed) and 0 leaked fields",
                   "citation": "OWASP API1:2023 · AWS SaaS Lens"
                 }
               ]
@@ -2231,7 +2231,7 @@
                 {
                   "id": "6.5",
                   "title": "OFFBOARDING DELETES EVERY COPY",
-                  "condition": "Offboarding runs 1 job that deletes rows or schema, files, search entries, cache keys, vectors, tokens and queued jobs, and records the date when backups holding the tenant expire",
+                  "condition": "Offboarding runs 1 job that deletes, ≤ 30 days after the request, rows or schema, files, search entries, cache keys, vectors, tokens and queued jobs, and records the date when backups holding the tenant expire",
                   "citation": "AWS SaaS Lens — offboarding · NIST SP 800-88r2"
                 },
                 {
