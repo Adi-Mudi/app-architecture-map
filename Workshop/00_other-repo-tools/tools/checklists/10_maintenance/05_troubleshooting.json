@@ -1,0 +1,1603 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "2.5.758",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
+  "phase": "maintenance",
+  "tab": {
+    "order": 5,
+    "id": "mt-troubleshooting",
+    "label": "Troubleshooting"
+  },
+  "source": "Architecture Map · Maintenance › Troubleshooting",
+  "checkpointCount": 142,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Overview & triage",
+      "subtab": "01_overview-triage",
+      "title": "Troubleshooting — Overview & triage",
+      "lead": "Troubleshooting starts with users made safe and the facts written down, never with a guess.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry & readiness",
+          "title": "Entry & readiness",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "TROUBLESHOOTING STARTS FROM A SIGNAL",
+                  "condition": "Work starts from an alert, an incident, a defect or a user report, and the troubleshooting record links that ID",
+                  "citation": "ITIL 4 incident management · ISO/IEC 20000-1:2018 §8.6.1"
+                },
+                {
+                  "id": "1.2",
+                  "title": "ONE TROUBLESHOOTING RECORD PER CASE",
+                  "condition": "One issue or incident ticket holds the symptom, timeline, hypotheses, evidence links and outcome; investigation facts kept only in chat = 0",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "INCIDENT AND PROBLEM KEPT APART",
+                  "condition": "Restoring service runs under the incident; finding a cause still unknown after service is restored runs under a problem record",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Readiness",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "ACCESS READY BEFORE IT IS NEEDED",
+                  "condition": "Every on-call responder has read access to logs, metrics, traces, error reports and the change feed, tested every 90 days; break-glass write access is logged",
+                  "citation": "NIST SP 800-61r3 · Google SRE book ch. 11"
+                },
+                {
+                  "id": "2.2",
+                  "title": "DEPENDENCY MAP LINKED FROM EVERY RUNBOOK",
+                  "condition": "Each production service runbook links its current container diagram, config source and the owners of its datastores and queues; broken links = 0",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 1 (understand the system)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "DEBUG SYMBOLS KEPT PER RELEASE",
+                  "condition": "Android mapping files, native symbols, Flutter split-debug-info symbols and web source maps are stored per build ID for every release still installed; public source map URLs return 404 or 403",
+                  "citation": "Flutter documentation — obfuscating Dart code · ECMA-426 · OWASP WSTG-INFO-05"
+                },
+                {
+                  "id": "2.4",
+                  "title": "ONE TROUBLESHOOTING DASHBOARD PER SERVICE",
+                  "condition": "Each service has 1 dashboard with latency p50 / p95 / p99, traffic, errors and saturation on one time axis, split by app version and region",
+                  "citation": "Google SRE book ch. 6 — four golden signals"
+                },
+                {
+                  "id": "2.5",
+                  "title": "CHANGE FEED IN ONE PLACE",
+                  "condition": "Deploys, config edits, flag changes, migrations, dependency updates and certificate and DNS changes are listed in 1 time-ordered feed with UTC times",
+                  "citation": "Google SRE book ch. 12 · ITIL 4 change enablement"
+                },
+                {
+                  "id": "2.6",
+                  "title": "RUNTIME DEBUG CONTROLS READY",
+                  "condition": "Log level, trace sampling and profiling can be changed per route, user or instance at runtime without a deploy, and each change carries an expiry time",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering ch. 8"
+                },
+                {
+                  "id": "2.7",
+                  "title": "KNOWN ERRORS SEARCHED FIRST",
+                  "condition": "The known error records are searched by error code and message at the start of every case, and the search result is noted in the record",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Triage & stabilise",
+          "title": "Triage & stabilise",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Triage",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "IMPACT STATED FIRST",
+                  "condition": "Users affected (count or share), features affected, start time in UTC and severity SEV1–4 are written before diagnosis starts",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting · ITIL 4 incident management"
+                },
+                {
+                  "id": "3.2",
+                  "title": "USERS MADE SAFE BEFORE THE CAUSE IS FOUND",
+                  "condition": "During active impact the fastest reversible step (rollback, flag off, traffic shift, load shedding, scale out) is decided and its time recorded before code debugging starts",
+                  "citation": "Google SRE book ch. 12 and ch. 14"
+                },
+                {
+                  "id": "3.3",
+                  "title": "EVIDENCE SAVED BEFORE A RESTART",
+                  "condition": "Before a failing instance is restarted or removed, its logs, thread or heap dump and database lock snapshot are saved, or automatic capture is confirmed",
+                  "citation": "NIST SP 800-61r3 §3"
+                },
+                {
+                  "id": "3.4",
+                  "title": "BASIC CHECKS DONE FIRST",
+                  "condition": "Environment, account, build digest, config, flag state, quota, credential expiry, free disk and memory and network reach are ticked before any deeper theory",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 7 (check the plug)"
+                },
+                {
+                  "id": "3.5",
+                  "title": "GOLDEN SIGNALS READ TOGETHER",
+                  "condition": "Latency, traffic, errors and saturation are read over one window before, during and after onset, and the symptom is classed as overload, errors, slowness or lost traffic",
+                  "citation": "Google SRE book ch. 6 — four golden signals"
+                },
+                {
+                  "id": "3.6",
+                  "title": "IMPACT SPLIT BY COHORT",
+                  "condition": "Impact is split by app version, OS version, region, instance, tenant and device tier, and the record states whether 1 cohort or all are hit",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering · Android vitals"
+                },
+                {
+                  "id": "3.7",
+                  "title": "SYMPTOM STATEMENT WRITTEN",
+                  "condition": "One sentence states what fails, for whom, where, since when, and expected against actual behaviour",
+                  "citation": "Kepner-Tregoe problem analysis — IS / IS NOT"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Fresh eyes & escalation",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "TIME LIMIT BEFORE FRESH EYES",
+                  "condition": "When no hypothesis is confirmed or ruled out for 15 minutes on SEV1 or SEV2, or 45 minutes otherwise, a second engineer joins with a summary of facts and ruled-out causes",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 8 (get a fresh view)"
+                },
+                {
+                  "id": "4.2",
+                  "title": "ONE SHARED CHANNEL",
+                  "condition": "A case with more than 1 person runs in 1 shared channel with a named lead and a note-taker; findings held only in private messages = 0",
+                  "citation": "PagerDuty incident response guide · Atlassian incident management handbook"
+                },
+                {
+                  "id": "4.3",
+                  "title": "HANDOFF NOTE ON SHIFT CHANGE",
+                  "condition": "The handoff note lists the current hypothesis, open experiments, active debug overrides and the next step",
+                  "citation": "Google SRE book ch. 14"
+                },
+                {
+                  "id": "4.4",
+                  "title": "ESCALATION PATH TESTED",
+                  "condition": "Acknowledge, secondary and specialist timeouts are written (Example: 5 and 15 minutes) and tested by a test page every 90 days",
+                  "citation": "PagerDuty incident response guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Safeguards & exit",
+          "title": "Safeguards & exit",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Safeguards — every rule holds",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "MITIGATION BEFORE ROOT-CAUSE HUNT",
+                  "condition": "The timeline shows the mitigation decision time before the first code change for every case with active impact; checked in the case review",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "5.2",
+                  "title": "CAPTURE BEFORE EVERY RESTART",
+                  "condition": "Restarts without saved evidence or confirmed automatic capture = 0, checked in the case review",
+                  "citation": "NIST SP 800-61r3"
+                },
+                {
+                  "id": "5.3",
+                  "title": "EVERY CHART CHECKED BEFORE USE",
+                  "condition": "Time zone, granularity, cohort filter and data freshness (≤ 2 scrape intervals old) are confirmed before a chart is used as evidence",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — common pitfalls"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Exit",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "OVERVIEW & TRIAGE EXIT TICKED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the case owner signs with date and case ID",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "source": "Triage",
+          "whatItDoes": "Who is hurt, and how do we make them safe now?",
+          "point": "Overview & triage"
+        },
+        {
+          "source": "Examine",
+          "whatItDoes": "What changed, and what do the raw signals show?",
+          "point": "Evidence & what changed"
+        },
+        {
+          "source": "Isolate",
+          "whatItDoes": "Which hop is the first one that fails?",
+          "point": "Isolate the layer"
+        },
+        {
+          "source": "Diagnose",
+          "whatItDoes": "Which written guess survives a one-change test?",
+          "point": "Hypotheses & experiments"
+        },
+        {
+          "source": "Treat & learn",
+          "whatItDoes": "Is the fix proven, and can the next responder find it?",
+          "point": "Cause, fix & known errors"
+        },
+        {
+          "source": "Four golden signals",
+          "whatItDoes": "First look: latency, traffic, errors, saturation",
+          "point": "Google SRE book ch. 6"
+        },
+        {
+          "source": "RED",
+          "whatItDoes": "Request-driven services: rate, errors, duration",
+          "point": "Wilkie"
+        },
+        {
+          "source": "USE",
+          "whatItDoes": "Every resource: utilisation, saturation, errors",
+          "point": "Gregg"
+        },
+        {
+          "source": "IS / IS NOT",
+          "whatItDoes": "Narrowing where, when and how far the problem reaches",
+          "point": "Kepner-Tregoe"
+        },
+        {
+          "source": "Divide and conquer · bisect",
+          "whatItDoes": "Finding the failing hop or the commit that broke it",
+          "point": "Agans rule 4 · Git"
+        },
+        {
+          "source": "5 Whys · fishbone · fault tree",
+          "whatItDoes": "Contributing factors after service is restored",
+          "point": "ITIL 4 · IEC 61025"
+        }
+      ],
+      "standardsBasis": [
+        "Agans, Debugging: 9 Indispensable Rules — rule 1 (understand the system)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 7 (check the plug)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 8 (get a fresh view)",
+        "Android vitals",
+        "Atlassian incident management handbook",
+        "ECMA-426",
+        "Flutter documentation — obfuscating Dart code",
+        "Google SRE book ch. 11",
+        "Google SRE book ch. 12",
+        "Google SRE book ch. 12 and ch. 14",
+        "Google SRE book ch. 12 — effective troubleshooting",
+        "Google SRE book ch. 12 — effective troubleshooting — common pitfalls",
+        "Google SRE book ch. 14",
+        "Google SRE book ch. 6 — four golden signals",
+        "ISO/IEC 20000-1:2018 §8.6.1",
+        "ISO/IEC 20000-1:2018 §8.6.3",
+        "ITIL 4 change enablement",
+        "ITIL 4 incident management",
+        "ITIL 4 problem management",
+        "Kepner-Tregoe problem analysis — IS / IS NOT",
+        "Majors, Fong-Jones, Miranda — Observability Engineering",
+        "Majors, Fong-Jones, Miranda — Observability Engineering ch. 8",
+        "NIST SP 800-61r3",
+        "NIST SP 800-61r3 §3",
+        "OWASP WSTG-INFO-05",
+        "PagerDuty incident response guide"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Troubleshooting work order",
+          "beforeStep1": "Maintenance Overview exit ticked",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Overview & triage",
+              "exitGate": "6.1",
+              "cadence": "Every month after go-live",
+              "startsWhen": "Maintenance Overview exit ticked",
+              "doneWhen": "Exit 6.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Evidence & what changed",
+              "exitGate": "8.1",
+              "cadence": "Every month after go-live",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 8.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Isolate the layer",
+              "exitGate": "9.1",
+              "cadence": "Every month after go-live",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 9.1 ticked"
+            },
+            {
+              "step": 4,
+              "work": "Hypotheses & experiments",
+              "exitGate": "8.1",
+              "cadence": "Every month after go-live",
+              "startsWhen": "Step 3 exit ticked",
+              "doneWhen": "Exit 8.1 ticked"
+            },
+            {
+              "step": 5,
+              "work": "Cause, fix & known errors",
+              "exitGate": "7.1",
+              "cadence": "Every month after go-live",
+              "startsWhen": "Step 4 exit ticked",
+              "doneWhen": "Exit 7.1 ticked"
+            },
+            {
+              "step": 6,
+              "work": "Troubleshooting gate",
+              "exitGate": "5.1",
+              "cadence": "Every month after go-live",
+              "startsWhen": "Step 5 exit ticked",
+              "doneWhen": "Exit 5.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Evidence & what changed",
+      "subtab": "02_evidence-what-changed",
+      "title": "Troubleshooting — Evidence & what changed",
+      "lead": "Look before you think: the change feed, the timeline and the raw errors decide where the cause can be.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "TRIAGE EXIT TICKED",
+                  "condition": "The Overview & triage exit is ticked for this case, and its record ID is noted",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Evidence",
+          "title": "Evidence",
+          "groups": [
+            {
+              "group": 2,
+              "title": "What changed",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "CHANGE WINDOW PULLED",
+                  "condition": "Every change from 24 hours before onset to now is listed: app deploys with digest, config, flags, migrations, dependencies, infrastructure, certificates, DNS, vendor changes, traffic spikes and scheduled jobs",
+                  "citation": "Google SRE book ch. 12 — examine · ITIL 4 change enablement"
+                },
+                {
+                  "id": "2.2",
+                  "title": "CHANGES ALIGNED TO THE ONSET MINUTE",
+                  "condition": "Each change has its UTC time compared with the onset minute, and changes in the 30 minutes before onset are checked first",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "2.3",
+                  "title": "OUTSIDE CHANGES INCLUDED",
+                  "condition": "Vendor status pages, cloud provider health and platform releases (OS, browser, store) in the window are checked and noted",
+                  "citation": "AWS Well-Architected reliability pillar · Google SRE book ch. 12"
+                },
+                {
+                  "id": "2.4",
+                  "title": "TOP SUSPECT REVERTED FIRST",
+                  "condition": "When safe, the most recent matching change is reverted or flagged off as the first experiment, and the result is recorded",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Observe before guessing",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "EVERY CLAIM CITES AN ARTIFACT",
+                  "condition": "Each diagnosis statement names ≥ 1 trace ID, log line, metric timestamp, HTTP capture or stack frame; guesses recorded as facts = 0",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 3 (quit thinking and look)"
+                },
+                {
+                  "id": "3.2",
+                  "title": "ONE UTC TIMELINE",
+                  "condition": "Onset, alerts, user reports, changes, tests, escalations and mitigations sit in 1 timeline with RFC 3339 UTC times, source and evidence link; gaps over 15 minutes during active impact = 0",
+                  "citation": "PagerDuty incident response guide · RFC 3339"
+                },
+                {
+                  "id": "3.3",
+                  "title": "CLOCK SKEW MEASURED",
+                  "condition": "When two sources disagree on time, the skew between them is measured and written before events are put in order",
+                  "citation": "Google SRE book ch. 12 · RFC 3339"
+                },
+                {
+                  "id": "3.4",
+                  "title": "FAILING REQUEST TRACED END TO END",
+                  "condition": "From a request ID or user report, logs, metric exemplars and the trace lead to the build SHA, route and failing span in ≤ 2 queries",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering ch. 8 · W3C Trace Context"
+                },
+                {
+                  "id": "3.5",
+                  "title": "RAW ERROR READ IN FULL",
+                  "condition": "The full error message, status code, response body and stack trace are read at their source, not from an alert summary",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 3 (quit thinking and look)"
+                },
+                {
+                  "id": "3.6",
+                  "title": "USER REPORT TURNED INTO FACTS",
+                  "condition": "A user report is turned into device, app version, OS, time, account pseudonym and steps; a screenshot or recording is attached when the user gave one",
+                  "citation": "ISO/IEC/IEEE 29119-3 incident report"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "IS / IS NOT",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "IS / IS NOT TABLE FILLED",
+                  "condition": "For SEV1, SEV2 or cases open over 1 working day, What, Where, When and Extent are filled for both IS and IS NOT",
+                  "citation": "Kepner-Tregoe problem analysis — IS / IS NOT"
+                },
+                {
+                  "id": "4.2",
+                  "title": "DISTINCTIONS LISTED",
+                  "condition": "Every fact true only on the IS side is listed as a distinction",
+                  "citation": "Kepner-Tregoe problem analysis — IS / IS NOT"
+                },
+                {
+                  "id": "4.3",
+                  "title": "CHANGES MATCHED TO DISTINCTIONS",
+                  "condition": "Each distinction is checked against the change feed, and the matching changes become the first hypotheses",
+                  "citation": "Kepner-Tregoe problem analysis — IS / IS NOT"
+                },
+                {
+                  "id": "4.4",
+                  "title": "CAUSE EXPLAINS BOTH COLUMNS",
+                  "condition": "A candidate cause is kept only when it explains every IS fact and every IS NOT fact",
+                  "citation": "Kepner-Tregoe problem analysis — IS / IS NOT"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Signal methods",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "RED PER ENDPOINT",
+                  "condition": "Rate, errors and duration per route and per dependency name the degraded operations",
+                  "citation": "Wilkie — RED method"
+                },
+                {
+                  "id": "5.2",
+                  "title": "USE FOR EVERY RESOURCE ON THE PATH",
+                  "condition": "Utilisation, saturation and errors are recorded for CPU, memory, disk, network, file handles, thread and connection pools and locks; saturation above 0 or errors above 0 are flagged",
+                  "citation": "Gregg — USE method"
+                },
+                {
+                  "id": "5.3",
+                  "title": "SPLIT PER INSTANCE AND ZONE",
+                  "condition": "Error rate and latency per instance and per zone are compared to find a single failing instance or zone",
+                  "citation": "Google SRE book ch. 22 — cascading failures"
+                },
+                {
+                  "id": "5.4",
+                  "title": "FAILURES SLICED BY REQUEST FIELDS",
+                  "condition": "Failures are broken down by app version, region, tenant, device tier and flag state to find the cohort that fails",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering ch. 8"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Evidence handling",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "EVIDENCE STORED WITH ACCESS LIMITS",
+                  "condition": "Dumps, HAR files and snapshots sit in a store limited to the case team, each with an expiry ≤ 90 days",
+                  "citation": "NIST SP 800-61r3 · ISO/IEC 27001:2022 A.5.28"
+                },
+                {
+                  "id": "6.2",
+                  "title": "SECRETS AND PERSONAL DATA REMOVED",
+                  "condition": "Tokens, passwords, cookies and full personal payloads in tickets or chat = 0, checked by the secret scanner",
+                  "citation": "OWASP Logging Cheat Sheet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Safeguards & exit",
+          "title": "Safeguards & exit",
+          "groups": [
+            {
+              "group": 7,
+              "title": "Safeguards — every rule holds",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "CAUSE CONFIRMED, NOT ASSUMED FROM TIMING",
+                  "condition": "A change near onset counts as the cause only after a revert or a test confirms it",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — common pitfalls"
+                },
+                {
+                  "id": "7.2",
+                  "title": "COHORTS CHECKED BEFORE \"NO CHANGE\"",
+                  "condition": "\"No change seen\" is written only after the breakdown by version and zone is checked",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering"
+                }
+              ]
+            },
+            {
+              "group": 8,
+              "title": "Exit",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "EVIDENCE & WHAT CHANGED EXIT TICKED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the case owner signs with date and case ID",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "AWS Well-Architected reliability pillar",
+        "Agans, Debugging: 9 Indispensable Rules — rule 3 (quit thinking and look)",
+        "Google SRE book ch. 12",
+        "Google SRE book ch. 12 — effective troubleshooting",
+        "Google SRE book ch. 12 — effective troubleshooting — common pitfalls",
+        "Google SRE book ch. 12 — examine",
+        "Google SRE book ch. 22 — cascading failures",
+        "Gregg — USE method",
+        "ISO/IEC 20000-1:2018 §8.6.3",
+        "ISO/IEC 27001:2022 A.5.28",
+        "ISO/IEC/IEEE 29119-3 incident report",
+        "ITIL 4 change enablement",
+        "ITIL 4 problem management",
+        "Kepner-Tregoe problem analysis — IS / IS NOT",
+        "Majors, Fong-Jones, Miranda — Observability Engineering",
+        "Majors, Fong-Jones, Miranda — Observability Engineering ch. 8",
+        "NIST SP 800-61r3",
+        "OWASP Logging Cheat Sheet",
+        "PagerDuty incident response guide",
+        "RFC 3339",
+        "W3C Trace Context",
+        "Wilkie — RED method"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Isolate the layer",
+      "subtab": "03_isolate-the-layer",
+      "title": "Troubleshooting — Isolate the layer",
+      "lead": "Walk the request path hop by hop until the last working hop and the first failing hop are proven.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "EVIDENCE EXIT TICKED",
+                  "condition": "The Evidence & what changed exit is ticked for this case",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Request path",
+          "title": "Request path",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Divide and conquer",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "PATH WRITTEN HOP BY HOP",
+                  "condition": "The failing request path is listed: client, DNS, TLS, CDN, gateway, service, cache, database, queue, vendor and infrastructure",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "LAST WORKING AND FIRST FAILING HOP NAMED",
+                  "condition": "The record names the last working hop and the first failing hop, each with probe evidence (status, latency or trace span)",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer) · Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "2.3",
+                  "title": "MIDDLE HOP PROBED FIRST",
+                  "condition": "On a path of ≥ 4 hops the middle hop is probed first, and the failing half is halved again",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "KNOWN INPUT INJECTED",
+                  "condition": "A known test request is sent in at one hop and checked at the next",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Network & edge",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "DNS ANSWER CHECKED",
+                  "condition": "Authoritative and cached answers, TTL and IPv4 and IPv6 records are compared (Example: dig)",
+                  "citation": "RFC 1034 · Evans — networking debugging guides"
+                },
+                {
+                  "id": "3.2",
+                  "title": "CONNECTION AND TLS PHASES TIMED",
+                  "condition": "Connect, TLS handshake, first byte and download are timed, and the certificate chain, expiry and name are checked (Example: curl -v timing, openssl s_client)",
+                  "citation": "RFC 8446 · Evans — networking debugging guides"
+                },
+                {
+                  "id": "3.3",
+                  "title": "CDN AND PROXY RESPONSES READ",
+                  "condition": "Cache status headers, firewall block pages and CORS preflight responses are read for the failing request",
+                  "citation": "RFC 9111 · W3C Fetch standard"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Gateway & service",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "STATUS CLASS READ",
+                  "condition": "4xx and 5xx are split, and 429 limit, 401 / 403 auth or clock, 502 crash and 504 timeout are told apart",
+                  "citation": "RFC 9110"
+                },
+                {
+                  "id": "4.2",
+                  "title": "RESTARTS AND EXIT CODES CHECKED",
+                  "condition": "Restart count, exit code and out-of-memory kills are read per instance",
+                  "citation": "Google SRE book ch. 22 · platform documentation"
+                },
+                {
+                  "id": "4.3",
+                  "title": "TIMEOUT CHAIN COMPARED",
+                  "condition": "Each hop's timeout is shorter than its caller's, and every mismatch is recorded",
+                  "citation": "Google SRE book ch. 22 — cascading failures"
+                },
+                {
+                  "id": "4.4",
+                  "title": "RUNNING CONFIG CHECKED",
+                  "condition": "Config values, environment variables, secret versions and flags are read from the live instance and compared with the expected values",
+                  "citation": "Twelve-Factor App III — config"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Data layer",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "POOL SATURATION CHECKED",
+                  "condition": "Active, idle and waiting connections are compared with the pool maximum",
+                  "citation": "Engine documentation — monitoring · Gregg — USE method"
+                },
+                {
+                  "id": "5.2",
+                  "title": "BLOCKING CHAIN CAPTURED",
+                  "condition": "Blocking and waiting sessions, long-running queries and idle-in-transaction sessions are captured",
+                  "citation": "Engine documentation — lock monitoring (Example: PostgreSQL pg_locks)"
+                },
+                {
+                  "id": "5.3",
+                  "title": "QUERY PLAN COMPARED",
+                  "condition": "The query plan before and after onset is compared with row counts (Example: EXPLAIN ANALYZE)",
+                  "citation": "Engine documentation — query planning"
+                },
+                {
+                  "id": "5.4",
+                  "title": "REPLICATION LAG AND STORAGE CHECKED",
+                  "condition": "Replica lag, free disk, IOPS and log write rate are read for the onset window",
+                  "citation": "Engine documentation — high availability · Google SRE book ch. 12"
+                },
+                {
+                  "id": "5.5",
+                  "title": "CACHE HIT RATE AND EVICTIONS CHECKED",
+                  "condition": "Hit rate, evictions and mass key expiry at one moment are read for the onset window",
+                  "citation": "AWS Builders' Library — caching challenges"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Async & vendors",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "QUEUE AGE AND DEAD LETTERS READ",
+                  "condition": "Oldest message age, dead-letter count, error class counts and producer rate against consumer rate are recorded",
+                  "citation": "Hohpe, Woolf — Enterprise Integration Patterns · Google SRE Workbook"
+                },
+                {
+                  "id": "6.2",
+                  "title": "POISON MESSAGES AND DUPLICATES CHECKED",
+                  "condition": "Messages retried in a loop, duplicate deliveries and outbox relay lag are checked",
+                  "citation": "Hohpe, Woolf — Enterprise Integration Patterns"
+                },
+                {
+                  "id": "6.3",
+                  "title": "SCHEDULED JOB RUNS CHECKED",
+                  "condition": "Overlapping runs, missed runs and clock or daylight-saving shifts are checked for the window",
+                  "citation": "Google SRE book ch. 24 — distributed cron"
+                },
+                {
+                  "id": "6.4",
+                  "title": "VENDOR CALLS COMPARED WITH VENDOR STATUS",
+                  "condition": "Our outbound log (time, status, latency, request ID) is compared with the vendor status page and quota headers",
+                  "citation": "AWS Well-Architected reliability pillar · ITIL 4 supplier management"
+                },
+                {
+                  "id": "6.5",
+                  "title": "INFRASTRUCTURE HEALTH CHECKED",
+                  "condition": "Cloud zone and region health, node pressure and outbound address and port limits are checked for the window",
+                  "citation": "AWS Well-Architected reliability pillar"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Clients",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "ANR CAUSE FOUND FROM EXIT RECORDS",
+                  "condition": "ANR exit records (REASON_ANR) and their thread traces are read, and the blocking main-thread frame is named before a fix is written",
+                  "citation": "Android developers — diagnose and fix ANRs · ApplicationExitInfo"
+                },
+                {
+                  "id": "7.2",
+                  "title": "ANDROID CRASH SYMBOLICATED WITH THE BUILD'S FILES",
+                  "condition": "The crash trace is decoded with the mapping file and native symbols of the exact build, and maps to file, line and commit",
+                  "citation": "Android developers — deobfuscate stack traces"
+                },
+                {
+                  "id": "7.3",
+                  "title": "FLUTTER PERFORMANCE PROFILED IN PROFILE MODE",
+                  "condition": "Jank and memory cases are profiled in profile mode on a real device of the lowest supported tier, with UI and raster frame times recorded and the trace exported",
+                  "citation": "Flutter documentation — performance profiling · DevTools"
+                },
+                {
+                  "id": "7.4",
+                  "title": "FLUTTER STACK SYMBOLIZED",
+                  "condition": "Obfuscated Dart traces are decoded with the symbols file of that build and target (flutter symbolize)",
+                  "citation": "Flutter documentation — obfuscating Dart code"
+                },
+                {
+                  "id": "7.5",
+                  "title": "WEB REPRO PACK COMPLETE",
+                  "condition": "Browser and version, viewport, zoom, console error with stack, network waterfall, redacted HAR, service worker version and a performance trace for slow screens are attached (Example: Chrome DevTools)",
+                  "citation": "MDN Web Docs — developer tools · W3C HAR"
+                },
+                {
+                  "id": "7.6",
+                  "title": "WEB STACK MAPPED WITH PRIVATE SOURCE MAPS",
+                  "condition": "Minified frames are mapped to file and line by release ID in the error platform",
+                  "citation": "ECMA-426 source map format"
+                },
+                {
+                  "id": "7.7",
+                  "title": "STORE VITALS CLUSTERS CROSS-CHECKED",
+                  "condition": "ANR and crash clusters in the store console are compared by device, OS and app version with the case cohort",
+                  "citation": "Android vitals"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Safeguards & exit",
+          "title": "Safeguards & exit",
+          "groups": [
+            {
+              "group": 8,
+              "title": "Safeguards — every rule holds",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "EVERY LAYER BLAMED WITH PROBES",
+                  "condition": "A layer is named as failing only with probe output for it and for the hop before it",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+                },
+                {
+                  "id": "8.2",
+                  "title": "FLEET OR SINGLE INSTANCE PROVEN",
+                  "condition": "The record states whether 1 instance, 1 zone or the whole fleet fails, with the per-instance split as proof",
+                  "citation": "Google SRE book ch. 22"
+                },
+                {
+                  "id": "8.3",
+                  "title": "PERFORMANCE JUDGED ON PROFILE OR RELEASE BUILDS ONLY",
+                  "condition": "Performance verdicts taken from debug builds = 0",
+                  "citation": "Flutter documentation — Flutter build modes"
+                }
+              ]
+            },
+            {
+              "group": 9,
+              "title": "Exit",
+              "checkpoints": [
+                {
+                  "id": "9.1",
+                  "title": "ISOLATE THE LAYER EXIT TICKED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the case owner signs with date and case ID",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "source": "Client (Android · Flutter · web)",
+          "whatItDoes": "Crash and ANR traces, console errors, network waterfall",
+          "point": "Example: Android vitals, Flutter DevTools, browser developer tools"
+        },
+        {
+          "source": "DNS · TLS · CDN",
+          "whatItDoes": "Answers, handshake, certificate, cache status",
+          "point": "Example: dig, curl -v, openssl s_client"
+        },
+        {
+          "source": "Gateway · service",
+          "whatItDoes": "Status class, restarts, timeouts, running config",
+          "point": "Example: traces, platform events"
+        },
+        {
+          "source": "Database · cache",
+          "whatItDoes": "Pool, locks, plans, lag, evictions",
+          "point": "Example: engine statistics views, EXPLAIN"
+        },
+        {
+          "source": "Queue · jobs",
+          "whatItDoes": "Oldest message age, dead letters, missed runs",
+          "point": "Example: broker console"
+        },
+        {
+          "source": "Vendor · infrastructure",
+          "whatItDoes": "Our outbound log against vendor and cloud status",
+          "point": "Example: vendor status page"
+        }
+      ],
+      "standardsBasis": [
+        "AWS Builders' Library — caching challenges",
+        "AWS Well-Architected reliability pillar",
+        "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)",
+        "Android developers — deobfuscate stack traces",
+        "Android developers — diagnose and fix ANRs",
+        "Android vitals",
+        "ApplicationExitInfo",
+        "DevTools",
+        "ECMA-426 source map format",
+        "Engine documentation — high availability",
+        "Engine documentation — lock monitoring (Example: PostgreSQL pg_locks)",
+        "Engine documentation — monitoring",
+        "Engine documentation — query planning",
+        "Evans — networking debugging guides",
+        "Flutter documentation — Flutter build modes",
+        "Flutter documentation — obfuscating Dart code",
+        "Flutter documentation — performance profiling",
+        "Google SRE Workbook",
+        "Google SRE book ch. 12",
+        "Google SRE book ch. 12 — effective troubleshooting",
+        "Google SRE book ch. 22",
+        "Google SRE book ch. 22 — cascading failures",
+        "Google SRE book ch. 24 — distributed cron",
+        "Gregg — USE method",
+        "Hohpe, Woolf — Enterprise Integration Patterns",
+        "ISO/IEC 20000-1:2018 §8.6.3",
+        "ITIL 4 problem management",
+        "ITIL 4 supplier management",
+        "MDN Web Docs — developer tools",
+        "RFC 1034",
+        "RFC 8446",
+        "RFC 9110",
+        "RFC 9111",
+        "Twelve-Factor App III — config",
+        "W3C Fetch standard",
+        "W3C HAR",
+        "platform documentation"
+      ]
+    },
+    {
+      "order": 4,
+      "label": "Hypotheses & experiments",
+      "subtab": "04_hypotheses-experiments",
+      "title": "Troubleshooting — Hypotheses & experiments",
+      "lead": "Each guess is written, predicts something and is tested by changing one thing at a time.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ISOLATION EXIT TICKED",
+                  "condition": "The Isolate the layer exit is ticked, or the failing layer is still open and stated as a hypothesis",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Diagnose",
+          "title": "Diagnose",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Hypothesis log",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "HYPOTHESIS LOG KEPT",
+                  "condition": "For cases over 30 minutes or with more than 1 person, each hypothesis has claim, prediction, test, result, verdict, owner and UTC time",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail) · Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "2.2",
+                  "title": "EVERY HYPOTHESIS PREDICTS AN OBSERVATION",
+                  "condition": "Each hypothesis states what would be seen if it is true and what would be seen if it is false",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — diagnose"
+                },
+                {
+                  "id": "2.3",
+                  "title": "RULED-OUT CAUSES KEPT WITH EVIDENCE",
+                  "condition": "Each ruled-out cause stays in the log with the evidence that ruled it out",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — negative results"
+                },
+                {
+                  "id": "2.4",
+                  "title": "DISTINGUISHING TEST CHOSEN",
+                  "condition": "When ≥ 2 hypotheses fit, the next test is one whose result separates them",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — test and treat"
+                },
+                {
+                  "id": "2.5",
+                  "title": "TESTS ORDERED BY COST AND LIKELIHOOD",
+                  "condition": "Tests run in order of likelihood and cost, and the order is written",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "2.6",
+                  "title": "AT LEAST 2 HYPOTHESES BEFORE THE FIRST FIX",
+                  "condition": "≥ 2 hypotheses are listed before the first fix is tried",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — common pitfalls"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Experiments",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "ONE CHANGE PER EXPERIMENT",
+                  "condition": "Each experiment changes 1 variable and logs measurements before and after",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 5 (change one thing at a time)"
+                },
+                {
+                  "id": "3.2",
+                  "title": "FAILED EXPERIMENTS REVERTED",
+                  "condition": "An experiment that did not help is reverted before the next one starts",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 5 (change one thing at a time)"
+                },
+                {
+                  "id": "3.3",
+                  "title": "OBSERVATION WINDOW STATED",
+                  "condition": "Each experiment states how long it runs before it is judged (Example: 10 minutes or 1,000 requests)",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "3.4",
+                  "title": "BLAST RADIUS STATED",
+                  "condition": "An experiment runs first on a canary, 1 instance, a header-scoped route or a staging copy, and the users it can touch are stated",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — test and treat"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Reproduce",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "FAILURE REPRODUCED OUTSIDE PRODUCTION",
+                  "condition": "The failure is reproduced with synthetic or anonymised data, a fixed clock and a fixed seed",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 2 (make it fail)"
+                },
+                {
+                  "id": "4.2",
+                  "title": "REDUCED REPRODUCTION CASE STORED",
+                  "condition": "The reproduction is cut to the fewest steps that still fail and stored as a failing automated test",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 2 (make it fail) · ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "4.3",
+                  "title": "INTERMITTENT FAILURES MEASURED",
+                  "condition": "An intermittent failure has its reproduction rate (Example: 3 failures in 100 runs) and conditions recorded and is not closed as cannot reproduce",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 2 (make it fail) · IEEE 1044-2009"
+                },
+                {
+                  "id": "4.4",
+                  "title": "PRODUCTION-ONLY DIFFERENCES LISTED",
+                  "condition": "When it fails only in production, data volume, config, versions, traffic and network are compared with the test environment and each difference is listed",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Narrow it down",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "WORKING AND FAILING COMPARED SIDE BY SIDE",
+                  "condition": "≥ 1 working and ≥ 1 failing example are compared across headers, payload, token claims, flags, config, data rows and dependency versions, and the differing fields are marked",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting · Kepner-Tregoe problem analysis — IS / IS NOT"
+                },
+                {
+                  "id": "5.2",
+                  "title": "REGRESSION LOCATED WITH BISECT",
+                  "condition": "Between the last working tag and the first failing build, git bisect run with an exit-code test script names the commit that introduced the failure",
+                  "citation": "Git documentation — git-bisect"
+                },
+                {
+                  "id": "5.3",
+                  "title": "BISECT ON MERGE HISTORY USES FIRST PARENT",
+                  "condition": "On merge-based history bisect uses --first-parent, and skipped commits that do not build are listed",
+                  "citation": "Git documentation — git-bisect"
+                },
+                {
+                  "id": "5.4",
+                  "title": "DEPENDENCY AND CONFIG CHANGES HALVED TOO",
+                  "condition": "When code is unchanged, the dependency version changes and config changes in the window are halved the same way until 1 remains",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Debugging in production",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "PRODUCTION DEBUG CHANGES SCOPED AND EXPIRING",
+                  "condition": "Each production debug change (log level, sampling, profiler, trace rule) has a scope filter, an overhead cap, an owner and an expiry ≤ 60 minutes",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering"
+                },
+                {
+                  "id": "6.2",
+                  "title": "NO PAUSING DEBUGGERS ON LIVE TRAFFIC",
+                  "condition": "Breakpoints that pause a live process = 0; only non-pausing profilers and snapshots are used",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                },
+                {
+                  "id": "6.3",
+                  "title": "READ-ONLY ACCESS FOR INVESTIGATION",
+                  "condition": "Investigation queries run with a read-only role or on a replica; write fixes go through the change process",
+                  "citation": "ISO/IEC 27001:2022 A.8.2 · ITIL 4 change enablement"
+                },
+                {
+                  "id": "6.4",
+                  "title": "DATA FIXES BACKED UP AND REVIEWED",
+                  "condition": "A production data fix runs in a transaction, after a backup ≤ 15 minutes old, with a second reviewer",
+                  "citation": "ITIL 4 change enablement · ISO/IEC 27001:2022 A.8.13"
+                },
+                {
+                  "id": "6.5",
+                  "title": "DEBUG OUTPUT HOLDS NO SECRETS",
+                  "condition": "Debug logging leaves out tokens, passwords and personal data fields, checked by the log scanner",
+                  "citation": "OWASP Logging Cheat Sheet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Safeguards & exit",
+          "title": "Safeguards & exit",
+          "groups": [
+            {
+              "group": 7,
+              "title": "Safeguards — every rule holds",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "ONE VARIABLE PER CHANGE DURING TRIAGE",
+                  "condition": "Experiments that changed more than 1 variable = 0, checked in the hypothesis log",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting — common pitfalls · Agans, Debugging: 9 Indispensable Rules — rule 5 (change one thing at a time)"
+                },
+                {
+                  "id": "7.2",
+                  "title": "DEBUG OVERRIDES REMOVED",
+                  "condition": "Temporary log levels, sampling overrides, diagnostic flags and scratch accounts still active after the case = 0",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail)"
+                }
+              ]
+            },
+            {
+              "group": 8,
+              "title": "Exit",
+              "checkpoints": [
+                {
+                  "id": "8.1",
+                  "title": "HYPOTHESES & EXPERIMENTS EXIT TICKED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the case owner signs with date and case ID",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Agans, Debugging: 9 Indispensable Rules — rule 2 (make it fail)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 4 (divide and conquer)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 5 (change one thing at a time)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail)",
+        "Git documentation — git-bisect",
+        "Google SRE book ch. 12 — effective troubleshooting",
+        "Google SRE book ch. 12 — effective troubleshooting — common pitfalls",
+        "Google SRE book ch. 12 — effective troubleshooting — diagnose",
+        "Google SRE book ch. 12 — effective troubleshooting — negative results",
+        "Google SRE book ch. 12 — effective troubleshooting — test and treat",
+        "IEEE 1044-2009",
+        "ISO/IEC 20000-1:2018 §8.6.3",
+        "ISO/IEC 27001:2022 A.8.13",
+        "ISO/IEC 27001:2022 A.8.2",
+        "ISO/IEC/IEEE 29119-4",
+        "ITIL 4 change enablement",
+        "ITIL 4 problem management",
+        "Kepner-Tregoe problem analysis — IS / IS NOT",
+        "Majors, Fong-Jones, Miranda — Observability Engineering",
+        "OWASP Logging Cheat Sheet"
+      ]
+    },
+    {
+      "order": 5,
+      "label": "Cause, fix & known errors",
+      "subtab": "05_cause-fix-known-errors",
+      "title": "Troubleshooting — Cause, fix & known errors",
+      "lead": "A case closes only when the mechanism is explained, the fix is proven and the next responder can find what we learned.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "EXPERIMENTS EXIT TICKED",
+                  "condition": "The Hypotheses & experiments exit is ticked for this case",
+                  "citation": "Google SRE book ch. 12 — effective troubleshooting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Cause & fix",
+          "title": "Cause & fix",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Fix verified",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "MECHANISM EXPLAINED",
+                  "condition": "The record states how the cause produces each observed symptom",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 9 (if you didn't fix it, it ain't fixed)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "FIX VERIFIED WITH THE SAME SIGNAL",
+                  "condition": "The signal that showed the failure (metric, error rate or test) shows recovery after the fix",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 9 (if you didn't fix it, it ain't fixed)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "REPRODUCTION TEST PASSES AFTER THE FIX",
+                  "condition": "The reproduction test failed before the fix, passes after it and is merged with it",
+                  "citation": "ISO/IEC/IEEE 29119-2 · Google engineering practices"
+                },
+                {
+                  "id": "2.4",
+                  "title": "WATCH WINDOW WITH 0 RECURRENCE",
+                  "condition": "After the fix, recurrences = 0 over the stated window (Example: 7 days or 2 traffic peaks)",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 9 (if you didn't fix it, it ain't fixed)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "RESTART IS NOT A FIX",
+                  "condition": "A case whose symptoms stopped after a restart stays open as a problem record with added diagnostics",
+                  "citation": "IEEE 1044-2009 · ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Contributing factors",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "AT LEAST 2 CONTRIBUTING FACTORS",
+                  "condition": "The analysis names ≥ 2 contributing factors across technical, detection, process and context; \"human error\" as the final cause = 0",
+                  "citation": "Cook — How Complex Systems Fail · Google SRE book ch. 15 · Howie post-incident guide"
+                },
+                {
+                  "id": "3.2",
+                  "title": "ANALYSIS TOOL FITS THE CASE",
+                  "condition": "5 Whys with branches is used for a single defect, a fishbone (code, config, data, infrastructure, process, monitoring, vendor) for several factors, and a fault tree for availability-critical failures",
+                  "citation": "IEC 61025 · ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                },
+                {
+                  "id": "3.3",
+                  "title": "EVERY BRANCH ENDS IN A CONTROL",
+                  "condition": "Each analysis branch ends in a change to a system, check or guard, never in a person",
+                  "citation": "Google SRE book ch. 15 · Howie post-incident guide"
+                },
+                {
+                  "id": "3.4",
+                  "title": "DEFECT CLASSIFIED",
+                  "condition": "IEEE 1044 type, insertion phase and detection phase are recorded",
+                  "citation": "IEEE 1044-2009"
+                },
+                {
+                  "id": "3.5",
+                  "title": "DETECTION GAP RECORDED",
+                  "condition": "Time from onset to detection is recorded with the signal that would have caught it sooner",
+                  "citation": "Google SRE book ch. 15 · NIST SP 800-61r3"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Known errors",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "KNOWN ERROR RECORD FOR EVERY UNFIXED CAUSE",
+                  "condition": "Each cause without a shipped fix has a known error record with symptom fingerprint, error signature, affected versions, workaround, risk, fix issue link and review date ≤ 90 days",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                },
+                {
+                  "id": "4.2",
+                  "title": "WORKAROUND TESTED BEFORE PUBLISHING",
+                  "condition": "Each published workaround was tested and the test result is linked",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                },
+                {
+                  "id": "4.3",
+                  "title": "KNOWN ERRORS FOUND BY SIGNATURE",
+                  "condition": "A responder finds the record by error code or message text in 1 search",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                },
+                {
+                  "id": "4.4",
+                  "title": "KNOWN ERROR CLOSED WHEN THE FIX SHIPS",
+                  "condition": "The known error record closes with the release that ships the fix, and the release is linked",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                },
+                {
+                  "id": "4.5",
+                  "title": "RUNBOOK UPDATED",
+                  "condition": "The service runbook gets the new check or step within 5 working days",
+                  "citation": "Google SRE book ch. 11 · ITIL 4 knowledge management"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Vendors & follow-up",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "VENDOR TICKET HAS 7 FIELDS",
+                  "condition": "The vendor ticket holds UTC window, versions, region or environment, request IDs, redacted status and headers, reduced reproduction and impact; secrets = 0",
+                  "citation": "ITIL 4 supplier management · ITIL 4 incident management"
+                },
+                {
+                  "id": "5.2",
+                  "title": "VENDOR TICKET TRACKED IN OUR RECORD",
+                  "condition": "The vendor ticket ID, status and response times are kept in our record",
+                  "citation": "ITIL 4 supplier management"
+                },
+                {
+                  "id": "5.3",
+                  "title": "UPSTREAM BUG REPORTED WITH REPRODUCTION",
+                  "condition": "A defect in an outside open source project is reported in its tracker with versions and reproduction, and the link is in our record",
+                  "citation": "OpenSSF Concise Guide for Developing More Secure Software · ITIL 4 problem management"
+                },
+                {
+                  "id": "5.4",
+                  "title": "POSTMORTEM OPENED WHEN TRIGGERED",
+                  "condition": "SEV1, SEV2, data loss or a rollback opens a postmortem published ≤ 5 working days later",
+                  "citation": "Google SRE book ch. 15"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Safeguards & exit",
+          "title": "Safeguards & exit",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Safeguards — every rule holds",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "EVERY \"CANNOT REPRODUCE\" CLOSE HAS A NEXT STEP",
+                  "condition": "Cases closed without a cause each have added logging or alerting for the next occurrence or a linked problem record",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 2 (make it fail) · IEEE 1044-2009"
+                },
+                {
+                  "id": "6.2",
+                  "title": "CAUSES NAME SYSTEMS, NOT PEOPLE",
+                  "condition": "Analyses ending at a named person = 0",
+                  "citation": "Google SRE book ch. 15"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Exit",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "CAUSE, FIX & KNOWN ERRORS EXIT TICKED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the case owner signs with date and case ID",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Agans, Debugging: 9 Indispensable Rules — rule 2 (make it fail)",
+        "Agans, Debugging: 9 Indispensable Rules — rule 9 (if you didn't fix it, it ain't fixed)",
+        "Cook — How Complex Systems Fail",
+        "Google SRE book ch. 11",
+        "Google SRE book ch. 12 — effective troubleshooting",
+        "Google SRE book ch. 15",
+        "Google engineering practices",
+        "Howie post-incident guide",
+        "IEC 61025",
+        "IEEE 1044-2009",
+        "ISO/IEC 20000-1:2018 §8.6.3",
+        "ISO/IEC/IEEE 29119-2",
+        "ITIL 4 incident management",
+        "ITIL 4 knowledge management",
+        "ITIL 4 problem management",
+        "ITIL 4 supplier management",
+        "NIST SP 800-61r3",
+        "OpenSSF Concise Guide for Developing More Secure Software"
+      ]
+    },
+    {
+      "order": 6,
+      "label": "Troubleshooting gate",
+      "subtab": "06_troubleshooting-gate",
+      "title": "Troubleshooting — Troubleshooting gate",
+      "lead": "Each case is closed against one list, and every month the cases show what the team must get better at.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry",
+          "title": "Entry",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ALL FIVE PAGE EXITS TICKED",
+                  "condition": "The exits of Overview & triage, Evidence & what changed, Isolate the layer, Hypotheses & experiments and Cause, fix & known errors are ticked for the case",
+                  "citation": "Stage-Gate · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Close & learn",
+          "title": "Close & learn",
+          "groups": [
+            {
+              "group": 2,
+              "title": "Case closed",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "RECORD COMPLETE",
+                  "condition": "The record holds symptom statement, timeline, change list, hypothesis log, cause, fix, verification and links to evidence",
+                  "citation": "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "USERS TOLD",
+                  "condition": "Users or support received the outcome when they reported the case, and the reply is linked",
+                  "citation": "ITIL 4 service desk"
+                },
+                {
+                  "id": "2.3",
+                  "title": "FOLLOW-UP ISSUES OWNED",
+                  "condition": "Every follow-up action has an issue with an owner and a due date",
+                  "citation": "Google SRE book ch. 15"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Monthly review",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "REPEATED SIGNATURES COUNTED",
+                  "condition": "Cases are grouped by error signature each month, and any signature seen ≥ 2 times opens a problem record",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                },
+                {
+                  "id": "3.2",
+                  "title": "TIME TO IDENTIFY MEASURED",
+                  "condition": "Median time from case start to confirmed cause is reported each month by severity",
+                  "citation": "DORA — failed deployment recovery time · Google SRE Workbook"
+                },
+                {
+                  "id": "3.3",
+                  "title": "DIAGNOSTIC GAPS FIXED",
+                  "condition": "Each case where missing logs, metrics or traces slowed the work has an observability issue, and those issues are closed within 30 days",
+                  "citation": "Majors, Fong-Jones, Miranda — Observability Engineering"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Readiness drills",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "TROUBLESHOOTING DRILL EVERY 90 DAYS",
+                  "condition": "Every 90 days the on-call team works a planted fault in staging end to end with this tab, and the time to find the cause is recorded",
+                  "citation": "Google SRE book ch. 28 — wheel of misfortune"
+                },
+                {
+                  "id": "4.2",
+                  "title": "SYMBOL COVERAGE 100 %",
+                  "condition": "Debug symbols and source maps exist for 100 % of releases still installed, checked every month",
+                  "citation": "Flutter documentation — obfuscating Dart code · Android developers — deobfuscate stack traces"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Level 3 — Exit",
+          "title": "Exit",
+          "groups": [
+            {
+              "group": 5,
+              "title": "Troubleshooting exit",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "TROUBLESHOOTING GATE PASSED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the operations owner signs with date and case or month ID",
+                  "citation": "ITIL 4 problem management · ISO/IEC 20000-1:2018 §8.6.3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Agans, Debugging: 9 Indispensable Rules — rule 6 (keep an audit trail)",
+        "Android developers — deobfuscate stack traces",
+        "DORA — failed deployment recovery time",
+        "Flutter documentation — obfuscating Dart code",
+        "Google SRE Workbook",
+        "Google SRE book ch. 15",
+        "Google SRE book ch. 28 — wheel of misfortune",
+        "ISO/IEC 20000-1:2018 §8.6.3",
+        "ITIL 4 problem management",
+        "ITIL 4 service desk",
+        "Majors, Fong-Jones, Miranda — Observability Engineering",
+        "Stage-Gate"
+      ]
+    }
+  ]
+}
