@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(WS, "00_workshop-tools"))
 from map_version import map_version
 from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE, MAX_ANSWER
 from kit_ref import place
+from size_tiers import SCHEMA as TIERS_SCHEMA, checked as tiers_checked
 KIT = os.path.join(WS, "00_other-repo-tools", "tools")
 CHART = "Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
 text = open(os.path.join(WS, "..", CHART), encoding="utf-8").read()
@@ -61,9 +62,10 @@ assert need == set(seen), f"steps no later step waits for, so they could be skip
 doc = {"$schema": "./implementation-flow-checklist.schema.json", "checklistVersion": map_version(), "outputRule": OUTPUT_RULE,
        "title": "Implementation flow checklist — implement one step, pass its checkpoint, then start the next step",
        "source": "Architecture Map · Implementation flow",
-       "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again. Steps 1 to 6 run once per project, steps 7 to 18 loop once per feature, step 19 runs once per release; group 20 (everyPullRequest) is checked before every merge.",
+       "rule": "A step starts when every step in startsAfter has passed. A step passes when each of its checkpoints is pass, or n/a with a reason. A fail is fixed inside the same step and checked again. Steps 1 to 6 run once per project, steps 7 to 18 loop once per feature, step 19 runs once per release; group 20 (everyPullRequest) is checked before every merge. Every feature or small item carries a size tier (sizeTiers); all tiers run the same steps, and tier S and M items of one area are children of 1 parent issue.",
        "stepCount": len(seen), "checkpointCount": len(pr) + sum(len(s["checkpoints"]) for g in stages for s in g["steps"]),
        "startAt": "Part A, step 1, checkpoint 1.1",
+       "sizeTiers": tiers_checked(KIT),
        "stages": stages,
        "everyPullRequest": {"part": A(etag, "data-title"), "group": len(seen) + 1, "cadence": "Every pull request", "repeat": A(etag, "data-repeat"), "checkpoints": pr}}
 order = [c["id"] for g in stages for s in g["steps"] for c in s["checkpoints"]] + [c["id"] for c in pr]
@@ -80,7 +82,7 @@ schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "imp
                  "tailoredFrom": {"description": "Project copies only: the checklistVersion this copy was taken from.", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
                  "feature": {"description": "Project copies only: the feature ID, in the copy made for one feature.", "type": "string", "minLength": 1},
                  "title": T, "source": T, "rule": T, "stepCount": {"type": "integer", "minimum": 1}, "checkpointCount": {"type": "integer", "minimum": 1},
-                 "startAt": T, "stages": {"type": "array", "minItems": 1, "items": obj({"part": T, "stage": {"enum": ["once", "feature", "release"]}, "cadence": T, "repeat": T,
+                 "startAt": T, "sizeTiers": TIERS_SCHEMA, "stages": {"type": "array", "minItems": 1, "items": obj({"part": T, "stage": {"enum": ["once", "feature", "release"]}, "cadence": T, "repeat": T,
                  "steps": {"type": "array", "minItems": 1, "items": step}})},
                  "everyPullRequest": obj({"part": T, "group": {"type": "integer", "minimum": 1}, "cadence": T, "repeat": T, "checkpoints": CP})}, ("tailoredFrom", "feature")),
           "$defs": {"text": {"type": "string", "minLength": 1}, "checkpoint": cp}}
