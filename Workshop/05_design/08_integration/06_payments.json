@@ -1,0 +1,299 @@
+{
+ "page": "05_design/08_integration/06_payments.json",
+ "title": "App Architecture Map — Design · Integration Design · Payments",
+ "before": [
+  "",
+  "<section id=\"id-payments\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Payments</h1>",
+  "  <p class=\"lead\">One-time purchases, subscriptions and credits on web and Android: card data kept out of our systems, the route per platform, money as integer minor units, one entitlement table and the subscription states, then idempotent money writes, a double-entry ledger, Google Play verification and daily reconciliation. Optional: marked n/a when the product takes no money.</p>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-payments-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Payments traced · records placed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-payments-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Decisions</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Card data scope · providers · money format · states</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-payments-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Detail</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Money writes · provider events · checks</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-payments-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">All groups accounted for · gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "id-payments-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Notifications gate passed (or marked n/a); the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "EVERY PAID ITEM TRACED TO A REQUIREMENT",
+        "condition": "Every product, plan, credit pack and fee traces to ≥ 1 requirement ID that names its price rule, currency and platform; paid items without an ID = 0",
+        "citation": "ISO/IEC/IEEE 29148:2018"
+       },
+       {
+        "id": "1.3",
+        "title": "NO PAYMENTS RECORDED AS N/A",
+        "condition": "When the product takes no money, every group is marked n/a with one reason line and the gate is ticked; when ≥ 1 paid item exists, groups marked n/a = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.4",
+        "title": "PAYMENT DESIGN FILE",
+        "condition": "<code>design/integration/payments.json</code> lists every paid item with its ID, type (one-time, subscription, consumable), platforms, provider product IDs and entitlement, valid against its schema",
+        "citation": "IEEE 828-2012 configuration identification · JSON Schema 2020-12"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "id-payments-lvl2",
+   "title": "Level 2 — Decisions",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Decide the money model before any checkout screen is built.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Scope and providers",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "CARD DATA NEVER REACHES OUR SYSTEMS",
+        "condition": "Card number, security code and track data reach 0 of our servers, logs and databases; checkout uses provider-hosted pages or fields, and every script on the payment page is listed with an integrity check",
+        "citation": "PCI DSS v4.0.1 req. 6.4.3 and 11.6.1"
+       },
+       {
+        "id": "2.2",
+        "title": "PAYMENT ROUTE PER PLATFORM CHECKED",
+        "condition": "Each paid item names its route per platform (Android in-app billing or the web provider) and the platform rule that decides it, checked against the current Google Play payments policy",
+        "citation": "Google Play payments policy · Google Play Billing documentation"
+       },
+       {
+        "id": "2.3",
+        "title": "PAYMENT PROVIDER SELECTED",
+        "condition": "The web provider is chosen by written criteria (methods and currencies, hosted fields, webhooks, idempotency support, payout reports, sandbox) and recorded in a decision record",
+        "citation": "MADR 4.0 · ISO/IEC 25010:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Money and entitlements",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "MONEY STORED AS INTEGER MINOR UNITS",
+        "condition": "Amounts are integers in minor units with an ISO 4217 currency code and a named rounding mode; floating-point money fields = 0",
+        "citation": "ISO 4217 · IEEE 754 limits"
+       },
+       {
+        "id": "3.2",
+        "title": "SERVER SETS THE PRICE",
+        "condition": "Checkout requests carry product ID and quantity only; price, discount, tax and currency are computed on the server; amounts trusted from the client = 0",
+        "citation": "OWASP API6:2023 Unrestricted Access to Sensitive Business Flows"
+       },
+       {
+        "id": "3.3",
+        "title": "TAX STORED AS FIELDS",
+        "condition": "Each charge stores net amount, tax rate, tax amount, tax region code and gross amount as separate fields; tax rates written in code = 0",
+        "citation": "ISO 4217 · ISO 3166-1"
+       },
+       {
+        "id": "3.4",
+        "title": "ONE ENTITLEMENT TABLE FOR ALL PLATFORMS",
+        "condition": "Web and Google Play purchases map to 1 entitlement record per user or tenant; 2 active subscriptions for the same plan raise an alert",
+        "citation": "Google Play Billing — subscriptions · ISO/IEC 25012 consistency"
+       },
+       {
+        "id": "3.5",
+        "title": "SUBSCRIPTION STATES WRITTEN",
+        "condition": "The subscription state list and allowed moves are written (Example: trial, active, grace period, on hold, paused, cancelled, expired, refunded); an illegal move is refused and logged",
+        "citation": "Google Play Billing documentation — subscription lifecycle"
+       },
+       {
+        "id": "3.6",
+        "title": "GRACE PERIOD AND RETRY PLAN",
+        "condition": "A failed renewal keeps access for a set grace period (Example: 7 days), retries on a set schedule, tells the user, then moves to on hold or expired",
+        "citation": "Google Play Billing documentation — grace period and account hold"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "id-payments-lvl3",
+   "title": "Level 3 — Detail",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Every money write is safe to retry and leaves a balanced record.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Money writes",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "IDEMPOTENCY KEY ON EVERY MONEY CALL",
+        "condition": "Every charge, capture, refund and subscription change sends an idempotency key and stores the request hash and response; duplicate charges after a retry or a double tap = 0",
+        "citation": "IETF draft-ietf-httpapi-idempotency-key-header · OWASP API6:2023"
+       },
+       {
+        "id": "4.2",
+        "title": "APPEND-ONLY DOUBLE-ENTRY LEDGER",
+        "condition": "Every money movement writes balanced debit and credit entries (sum per transaction and currency = 0); update and delete rights on ledger entries = 0, and corrections write reversing entries",
+        "citation": "double-entry bookkeeping · ISO/IEC 27001:2022 A.8.15"
+       },
+       {
+        "id": "4.3",
+        "title": "REFUNDS LIMITED TO WHAT WAS CAPTURED",
+        "condition": "A refund is allowed only up to captured minus already refunded, writes reversing ledger entries and adjusts the entitlement",
+        "citation": "OWASP API6:2023 · double-entry bookkeeping"
+       },
+       {
+        "id": "4.4",
+        "title": "CREDITS GRANTED ONCE",
+        "condition": "Consuming a purchase and adding its credits happen in 1 database transaction, so a crash or retry never grants credits twice",
+        "citation": "Google Play Billing documentation — consumable products · ISO/IEC 9075 transactions"
+       },
+       {
+        "id": "4.5",
+        "title": "RECEIPT NUMBERS NEVER CHANGE",
+        "condition": "Each receipt or invoice has a unique number, UTC time, lines, currency, tax lines and the provider reference; an issued receipt is never overwritten, only reversed",
+        "citation": "ISO 8601 · double-entry bookkeeping"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Provider events",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "PLAY PURCHASES VERIFIED AND ACKNOWLEDGED BY THE SERVER",
+        "condition": "Each Google Play purchase token is verified with the Play Developer API on the server and acknowledged ≤ 3 days after purchase; purchases acknowledged only on the device = 0",
+        "citation": "Google Play Billing documentation — fight fraud and abuse · acknowledge purchases"
+       },
+       {
+        "id": "5.2",
+        "title": "PLAY REAL-TIME NOTIFICATIONS HANDLED",
+        "condition": "The server receives Google Play real-time developer notifications for purchase, renewal, cancel, on hold, grace period, revoke and pause, handles each once, and reads the current state from the Developer API before changing access",
+        "citation": "Google Play Billing documentation — real-time developer notifications"
+       },
+       {
+        "id": "5.3",
+        "title": "EVENTS IN ANY ORDER GIVE THE SAME RESULT",
+        "condition": "Provider events are deduplicated by event ID and applied after reading current provider state, so late or reordered events leave the same entitlement",
+        "citation": "Standard Webhooks · OWASP Webhook Security Cheat Sheet"
+       },
+       {
+        "id": "5.4",
+        "title": "DISPUTES OPEN A CASE",
+        "condition": "A dispute or chargeback event opens a case ≤ 1 hour later, stops automatic refunds on that charge and keeps the receipt, usage log and times for the answer",
+        "citation": "selected payment provider documentation — disputes"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Checks",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "DAILY THREE-WAY RECONCILIATION",
+        "condition": "A daily job compares the ledger, the entitlements and the provider payout report; any difference alerts the owner ≤ 4 hours later",
+        "citation": "Google SRE Book ch. 26 data integrity"
+       },
+       {
+        "id": "6.2",
+        "title": "TEST AND LIVE KEYS KEPT APART",
+        "condition": "At start-up the service checks that its key mode matches its environment; production refuses test-mode keys and events, staging refuses live keys",
+        "citation": "PCI DSS v4.0.1 req. 6.5 · Twelve-Factor III"
+       },
+       {
+        "id": "6.3",
+        "title": "EDGE AMOUNT TESTS PLANNED",
+        "condition": "Tests are planned for negative and zero amounts, refund above balance, currency mismatch, 2 refunds at once and a replayed event; each must fail safely with 0 balance change",
+        "citation": "OWASP API6:2023 · ISO/IEC/IEEE 29119-4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "id-payments-lvl4",
+   "title": "Level 4 — Exit",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "Exit only when every group above is ticked.",
+   "items": [
+    {
+     "group": {
+      "title": "7 · Exit",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "ALL GROUPS ACCOUNTED FOR",
+        "condition": "Every group above is ticked or marked not applicable with a one-line reason",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "7.2",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING PAYMENTS",
+        "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Integration Lock",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Google Play Billing documentation · Google Play Billing documentation — consumable products · Google Play Billing documentation — fight fraud and abuse · Google Play Billing documentation — grace period and account hold · Google Play Billing documentation — real-time developer notifications · Google Play Billing documentation — subscription lifecycle · Google Play Billing — subscriptions · Google Play payments policy · Google SRE Book ch. 26 data integrity · IEEE 1028 · IEEE 1028 entry criteria · IEEE 1028 exit criteria · IEEE 1028-2008 · IEEE 754 limits · IEEE 828-2012 configuration identification · IETF draft-ietf-httpapi-idempotency-key-header · ISO 3166-1 · ISO 4217 · ISO 8601 · ISO/IEC 25010:2023 · ISO/IEC 25012 consistency · ISO/IEC 27001:2022 A.8.15 · ISO/IEC 9075 transactions · ISO/IEC/IEEE 29119-4 · ISO/IEC/IEEE 29148:2018 · JSON Schema 2020-12 · MADR 4.0 · OWASP API6:2023 · OWASP API6:2023 Unrestricted Access to Sensitive Business Flows · OWASP Webhook Security Cheat Sheet · PCI DSS v4.0.1 req. 6.4.3 and 11.6.1 · PCI DSS v4.0.1 req. 6.5 · Standard Webhooks · Twelve-Factor III · acknowledge purchases · double-entry bookkeeping · selected payment provider documentation — disputes</p>",
+  "</section>",
+  ""
+ ]
+}
