@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.704",
+  "checklistVersion": "2.5.705",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -246,13 +246,13 @@
                 {
                   "id": "2.14",
                   "title": "FOUR CONTRACT LEVELS PER FEATURE HAVE FIXED HOMES",
-                  "condition": "Level 1 (Front End ↔ Controller): contracts/paths/FEAT-NNN-[feature-name].openapi.json. Level 2 (Controller ↔ Service): FEAT-NNN-[feature-name].dto.[ext] in the back end feature folder. Level 3 (Service ↔ Repository): FEAT-NNN-[feature-name].repository.[ext] in the same feature folder. Level 4 (Repository ↔ Database): YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql in db/changelog/. The build record is contracts/execution/FEAT-NNN-[feature-name].execution. Every file uses the same FEAT-NNN ID as the feature spec",
+                  "condition": "Level 1 (Front End ↔ Controller): contracts/paths/FEAT-NNN-[feature-name].openapi.json. Level 2 (Controller ↔ Service): FEAT-NNN-[feature-name].dto.[ext] in the back end feature folder. Level 3 (Service ↔ Repository): FEAT-NNN-[feature-name].repository.[ext] in the same feature folder. Level 4 (Repository ↔ Database): YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql in db/changelog/. The build record is contracts/execution/FEAT-NNN-[feature-name].execution.json. Every file uses the same FEAT-NNN ID as the feature spec",
                   "citation": "consumer-driven contracts · OpenAPI 3.1"
                 },
                 {
                   "id": "2.15",
                   "title": "CONTRACT DESIGN FILES",
-                  "condition": "layers.json, components.json, vendors.json, errors.json, catalog.json, .spectral.yaml, CHANGELOG.md and lock-record.json sit in contracts/, one each",
+                  "condition": "layers.json, components.json, vendors.json, errors.json, catalog.json, conventions.json, .spectral.yaml, CHANGELOG.md and lock-record.json sit in contracts/, one each",
                   "citation": "OpenAPI 3.1 · RFC 9457 · IEEE 828-2012"
                 },
                 {
@@ -355,7 +355,7 @@
                 {
                   "id": "4.4",
                   "title": "DATE & TIME",
-                  "condition": "Every timestamp is RFC 3339 in UTC with offset; dates use full-date; durations ISO 8601",
+                  "condition": "Every timestamp is RFC 3339 in UTC ending in Z, with a separate IANA zone field where the local zone matters; dates use full-date; durations ISO 8601",
                   "citation": "RFC 3339 · ISO 8601"
                 },
                 {
@@ -385,7 +385,7 @@
                 {
                   "id": "4.9",
                   "title": "UNKNOWN FIELDS",
-                  "condition": "Server rejects or ignores unknown request fields by one written rule; clients always ignore unknown response fields (tolerant reader)",
+                  "condition": "Unknown request fields are rejected with the one validation status recorded in conventions.json and the field name; clients always ignore unknown response fields (tolerant reader)",
                   "citation": "Zalando robustness principle · Fowler Tolerant Reader"
                 },
                 {
@@ -493,7 +493,7 @@
                 {
                   "id": "6.4",
                   "title": "ALL VALIDATION ERRORS AT ONCE",
-                  "condition": "Validation failures return an errors[] list, each with a JSON Pointer to the field and a detail",
+                  "condition": "Validation failures return an errors[] list, each with a JSON Pointer to the field and a detail; the item schema holds pointer, code and detail and never echoes secret or personal input values; instance links to the trace ID; a pipeline check fails when a problem type in the spec is missing from errors.json",
                   "citation": "RFC 9457 · RFC 6901 JSON Pointer"
                 },
                 {
@@ -553,7 +553,7 @@
                 {
                   "id": "7.1",
                   "title": "LIST PATTERN",
-                  "condition": "Cursor pagination with page size max and next-page token; one filter syntax and one order-by syntax for all lists",
+                  "condition": "Cursor pagination with page size max and next-page token; one filter syntax and one order-by syntax for all lists; cursors are opaque with a lifetime and an invalid or expired cursor returns 400; sorting has a unique tie-breaker (Example: created_at then id); filters use an allow-list of fields and operators with a maximum clause count",
                   "citation": "Google AIP-132 / AIP-158 / AIP-160"
                 },
                 {
@@ -565,7 +565,7 @@
                 {
                   "id": "7.3",
                   "title": "OPTIMISTIC CONCURRENCY",
-                  "condition": "Updates carry ETag + If-Match; mismatch returns 412 so two users cannot overwrite each other",
+                  "condition": "Updates carry ETag + If-Match; mismatch returns 412 so two users cannot overwrite each other; ETags used for If-Match are strong (never W/), and a 304 response has no body but keeps ETag, Cache-Control and Vary",
                   "citation": "RFC 9110 §13"
                 },
                 {
@@ -626,7 +626,7 @@
                 {
                   "id": "8.2",
                   "title": "DIFF TOOL PER FORMAT",
-                  "condition": "oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR",
+                  "condition": "oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR; each custom lint rule has ≥ 1 passing and ≥ 1 failing test file run in the pipeline, and the diff compares with the last tagged or deployed contract",
                   "citation": "oasdiff · buf · GraphQL Inspector"
                 },
                 {
@@ -644,13 +644,13 @@
                 {
                   "id": "8.5",
                   "title": "DEPRECATION SIGNALLED IN-BAND",
-                  "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as a future HTTP date not earlier than the deprecation date; deprecated: true is set in the spec",
+                  "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as a future HTTP date not earlier than the deprecation date; deprecated: true is set in the spec; plus a Link header with rel=\"deprecation\" to the migration guide and rel=\"successor-version\" where one exists; deprecated fields set deprecated: true and name their replacement",
                   "citation": "RFC 9745 §2.1, §4 · RFC 8594 §3 · RFC 9651"
                 },
                 {
                   "id": "8.6",
                   "title": "DEPRECATION WINDOW",
-                  "condition": "Minimum notice period written, consumers told directly, usage watched down to zero before removal",
+                  "condition": "Minimum notice period written, consumers told directly, usage watched down to zero before removal; (≥ 12 months for public and partner APIs; a private API used by 1 team records its own window)",
                   "citation": "Zalando deprecation rules · Google AIP-185"
                 },
                 {
@@ -801,7 +801,7 @@
                 {
                   "id": "10.8",
                   "title": "MONEY IS EXACT AND TIME CARRIES AN OFFSET",
-                  "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 with an offset; a lint rule fails the pull request on a floating-point money field or a time field without format date-time",
+                  "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 in UTC ending in Z; a lint rule fails the pull request on a floating-point money field or a time without Z",
                   "citation": "ISO 4217 · RFC 3339"
                 },
                 {
@@ -1911,7 +1911,7 @@
                   "id": "1.9",
                   "title": "COMPLIANCE / LEGAL ISOLATION",
                   "condition": "Record: any regulation, data-residency or isolation rule that forces a service split? Yes / No + which rule",
-                  "citation": "GDPR Art. 44 · PCI DSS 4.0 scope"
+                  "citation": "GDPR Art. 44 · PCI DSS v4.0.1 scope"
                 },
                 {
                   "id": "1.10",
@@ -2044,7 +2044,7 @@
                   "id": "2.12",
                   "title": "COMPLIANCE SPLIT JUSTIFIED",
                   "condition": "If 1.9 forces isolation, the isolated boundary and its data class are named",
-                  "citation": "PCI DSS 4.0 scope · GDPR"
+                  "citation": "PCI DSS v4.0.1 scope · GDPR"
                 },
                 {
                   "id": "2.13",
@@ -2513,7 +2513,7 @@
                 {
                   "id": "4.9",
                   "title": "IDEMPOTENCY POLICY",
-                  "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided",
+                  "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided; keys are scoped by caller or tenant, method, path and key, compared by a hash of the canonical body (RFC 8785), 5xx failures are never stored as the replay answer, and a replayed response carries a marker header",
                   "citation": "IETF Idempotency-Key header field draft · Stripe API"
                 },
                 {
@@ -2525,7 +2525,7 @@
                 {
                   "id": "4.11",
                   "title": "LONG-RUNNING RULE",
-                  "condition": "Work longer than the agreed threshold returns 202 + an operation resource to poll",
+                  "condition": "Work longer than the threshold recorded in conventions.json (Example: 5 s) returns 202 + an operation resource to poll",
                   "citation": "Azure REST API Guidelines LRO · Google AIP-151"
                 },
                 {
@@ -2579,7 +2579,7 @@
                 {
                   "id": "5.6",
                   "title": "PAGINATION SHAPE",
-                  "condition": "Every list endpoint defines its pagination shape (fields returned, page size default)",
+                  "condition": "Every list endpoint defines its pagination shape (fields returned, page size default); an empty or missing next-page token means the end of the list, so a client never sends a probe request past the last page",
                   "citation": "Google AIP-158"
                 },
                 {
@@ -2615,7 +2615,7 @@
                 {
                   "id": "5.12",
                   "title": "CONSTRAINTS ON EVERY FIELD",
-                  "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply",
+                  "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply; maxLength counts Unicode code points, the matching UTF-8 byte limit is stated for database columns, and a test sends a multi-byte string at the limit end to end",
                   "citation": "JSON Schema 2020-12 · OWASP API4:2023"
                 },
                 {
@@ -2633,7 +2633,7 @@
                 {
                   "id": "5.15",
                   "title": "MONEY & BIG NUMBERS",
-                  "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings",
+                  "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings; decimal strings state their pattern, digits before the point, decimal places and rounding mode (Example: half-even); conventions.json records trimming, Unicode NFC and whether an empty string counts as missing",
                   "citation": "ISO 4217 · RFC 8259 §6"
                 },
                 {
@@ -2645,7 +2645,7 @@
                 {
                   "id": "5.17",
                   "title": "REQUEST STRICTNESS",
-                  "condition": "Unknown request fields rejected with 400 and the field name, in the body and in the query; additionalProperties set to match",
+                  "condition": "Unknown request fields are rejected with the one validation status recorded in conventions.json and the field name, in the body and in the query; additionalProperties set to match",
                   "citation": "JSON Schema 2020-12 · Zalando robustness"
                 },
                 {
@@ -2826,7 +2826,7 @@
                 {
                   "id": "7.2",
                   "title": "SCOPES LISTED",
-                  "condition": "Scopes or permission list is documented",
+                  "condition": "Scopes are named resource:action (Example: orders:read) and every operation that needs sign-in lists its exact scopes in its security requirement; a lint rule fails on an empty or wildcard scope; public operations are marked public on purpose",
                   "citation": "OAuth 2.1 · OWASP API5:2023"
                 },
                 {
@@ -2922,7 +2922,7 @@
                 {
                   "id": "8.2",
                   "title": "RATE LIMIT HEADERS",
-                  "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it)",
+                  "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it); each limit states its key (user, tenant or API key; IP with device for public calls), its sustained and burst windows, and the headers are documented in the spec",
                   "citation": "IETF RateLimit header fields draft"
                 },
                 {
@@ -3012,7 +3012,7 @@
                 {
                   "id": "9.3",
                   "title": "DEPRECATION WINDOW",
-                  "condition": "Deprecation window is written — minimum 12 months — and signalled with Deprecation and Sunset headers",
+                  "condition": "Deprecation window is written — ≥ 12 months for public and partner APIs, a recorded window for a private API used by 1 team — and signalled with Deprecation and Sunset headers",
                   "citation": "RFC 9745 · RFC 8594"
                 },
                 {
@@ -3103,7 +3103,7 @@
                 {
                   "id": "10.3",
                   "title": "ERROR EXAMPLES",
-                  "condition": "Example error response exists for every endpoint",
+                  "condition": "Example error response exists for every endpoint; named examples also cover an empty list, an explicit null, omitted optional fields, a string at the maximum length and several validation errors at once",
                   "citation": "OpenAPI examples · RFC 9457"
                 },
                 {
@@ -3157,13 +3157,13 @@
                 {
                   "id": "10.12",
                   "title": "MOCK READY",
-                  "condition": "A Prism mock generated from the spec is available for the front end",
+                  "condition": "A Prism mock generated from the spec is available for the front end; the pipeline starts the mock on the bundled spec and checks 0 unresolved $ref and 1 successful sample call",
                   "citation": "Prism"
                 },
                 {
                   "id": "10.13",
                   "title": "CLIENT GENERATION PLANNED",
-                  "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase",
+                  "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase; the generator version is pinned and the pipeline fails when generating again changes committed client code",
                   "citation": "OpenAPI Generator"
                 },
                 {
@@ -3265,7 +3265,7 @@
                 {
                   "id": "11.12",
                   "title": "EVERY REQUIRED HEADER IS IN THE CONTRACT",
-                  "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes",
+                  "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes; shared header definitions cover Accept, Content-Type with charset, Accept-Language, app version, Location on 201, Content-Disposition on downloads and Retry-After",
                   "citation": "OpenAPI parameter object"
                 },
                 {
@@ -3500,13 +3500,13 @@
                 {
                   "id": "4.4",
                   "title": "VALIDATION SPLIT",
-                  "condition": "Shape and syntax checked at the controller (schema); business rules in the service; integrity constraints in the database",
+                  "condition": "Shape and syntax checked at the controller (schema); business rules in the service; integrity constraints in the database; validation errors raised in the service carry a JSON Pointer, reason code and detail, so the error handler returns the same errors[] shape as schema validation",
                   "citation": "OWASP Input Validation Cheat Sheet"
                 },
                 {
                   "id": "4.5",
                   "title": "TRANSACTION OWNER",
-                  "condition": "The service owns the unit of work; repositories never commit",
+                  "condition": "The service owns the unit of work; repositories never commit; each service transaction states its isolation level, statement and lock time-out in ms, that nested service calls join the outer transaction (never a second connection), and how many times a deadlock is retried",
                   "citation": "Fowler Unit of Work"
                 },
                 {
@@ -3596,7 +3596,7 @@
                 {
                   "id": "5.10",
                   "title": "DTO MAPPING AT THE EDGE",
-                  "condition": "Request DTO → service input and domain result → response DTO mapped in the controller layer only",
+                  "condition": "Request DTO → service input and domain result → response DTO mapped in the controller layer only; mappers handle missing vs null fields on PATCH, defaults and unknown enum values, and a mapping test proves no internal or secret field (Example: password hash) reaches a response",
                   "citation": "Fowler Data Transfer Object"
                 },
                 {
@@ -4235,13 +4235,13 @@
                 {
                   "id": "5.3",
                   "title": "CAPACITY & QUOTA",
-                  "condition": "Expected calls per second per consumer, and the limit the provider enforces",
+                  "condition": "Expected calls per second per consumer, and the limit the provider enforces; plus the most calls in flight, the queue size and wait limit, and the shed answer (503 with Retry-After or RESOURCE_EXHAUSTED) sent before the caller deadline passes",
                   "citation": "Google SRE Handling Overload · OWASP API4:2023"
                 },
                 {
                   "id": "5.4",
                   "title": "DEADLINE PER LINK",
-                  "condition": "Timeout value per link written and shorter than the caller's own",
+                  "condition": "Timeout value per link written and shorter than the caller's own; plus the maximum message size, the clock difference allowed (≤ 60 s) and connection keep-alive with DNS refresh when instances change",
                   "citation": "gRPC deadlines guide"
                 },
                 {
@@ -4458,7 +4458,7 @@
                 {
                   "id": "8.7",
                   "title": "PROVIDER STATES",
-                  "condition": "Provider states named for every interaction",
+                  "condition": "Provider states named for every interaction; each state uses its own seeded data, can run again with the same result and cleans up after itself, so interactions pass in any order",
                   "citation": "Pact provider states"
                 },
                 {
