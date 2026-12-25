@@ -103,9 +103,15 @@ card("Workshop/04_requirements/01_overview/01_requirements-overview.json", "phas
       P("requirements", D, "Issues & Gate", FEAT, work="Documentation › Issues & Gate"),
       P("requirements", D, "User Docs", REL, "Release scope fixed, before staging", work="Documentation › User Docs")])
 
-card("Workshop/05_design/01_overview/01_design-overview.json", "phase", "Where to start — Design work order (tab order = work order)",
-     "Requirements foundations baselined (Requirements steps 1–8)",
-     [T("design", t["label"], ONCE) for t in TABS["design"]])
+DR = []
+for t in TABS["design"]:
+    if t["label"] == "System Architecture":
+        DR.append(P("design", "System Architecture", "Decisions", ONCE, work="System Architecture baseline (Context, Containers, Decisions)")); continue
+    if t["label"] == "Design Gate":
+        DR.append(T("design", "System Architecture", ONCE, work="System Architecture Quality & risks and Lock"))
+    DR.append(T("design", t["label"], ONCE))
+card("Workshop/05_design/01_overview/01_design-overview.json", "phase", "Where to start — Design work order (tab order = work order; System Architecture Quality & risks and Lock finalised before the Design Gate)",
+     "Requirements foundations baselined (Requirements steps 1–8)", DR)
 
 IM = "Workshop/06_implementation/01_overview/01_phase-map.json"
 card(IM, "phase", "Where to start — Implementation work order", "Design Gate exit ticked and Requirements › Documentation › Handoff exit ticked",

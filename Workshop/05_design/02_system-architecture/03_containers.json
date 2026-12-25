@@ -94,7 +94,7 @@
        {
         "id": "2.1",
         "title": "DATA OWNERSHIP — WHO OWNS WHICH DATA",
-        "condition": "Exactly one container owns each piece of data. Others ask through the owner’s interface — ownership is never copied",
+        "condition": "Exactly one container owns each piece of data. Others ask through the owner’s interface — ownership is never copied; each derived store (cache, replica, search index, bucket) names the owner of its source, its lag target and the job that rebuilds it from the source",
         "citation": "database-per-service practice"
        },
        {
@@ -182,7 +182,7 @@
        {
         "id": "5.2",
         "title": "CONFIG AND SECRETS",
-        "condition": "Config from the environment; secrets from a secret manager, per container",
+        "condition": "Config from the environment; secrets from a secret manager, per container; each container checks its config against a schema at start and on every pull request, with one override order, units in the key names and a stop on unknown or missing keys; each container has its own identity that reads only its own secrets, and start-up stops when the secret store cannot be reached",
         "citation": "Twelve-Factor III · OWASP Secrets Management Cheat Sheet"
        },
        {
@@ -220,13 +220,13 @@
        {
         "id": "6.2",
         "title": "CACHING STRATEGY",
-        "condition": "What is cached where, with TTL, invalidation and stale tolerance",
+        "condition": "What is cached where, with TTL, invalidation and stale tolerance; plus stampede protection (request coalescing or jittered TTL), a memory limit with its eviction rule, and Cache-Control: private, no-store on personal responses",
         "citation": "RFC 9111 · AWS caching best practices"
        },
        {
         "id": "6.3",
         "title": "TENANCY MODEL",
-        "condition": "Single, pooled or siloed tenants and how their data is isolated",
+        "condition": "Single, pooled or siloed tenants and how their data is isolated; plus the region of each store per container (database, replicas, backups, caches, queues, files, logs and traces) and per-tenant rate and storage limits in pooled containers",
         "citation": "AWS SaaS Lens"
        },
        {
@@ -240,6 +240,12 @@
         "title": "DATA LIFECYCLE",
         "condition": "Retention and deletion rule per store",
         "citation": "GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "6.6",
+        "title": "CONNECTION POOLS FIT THE DATABASE LIMIT",
+        "condition": "Each container that connects to a database states its pool size so that instances × pool maximum ≤ database connection limit minus the admin reserve, or names the pooler it uses",
+        "citation": "AWS Well-Architected Reliability · Release It! (Nygard)"
        }
       ]
      }
@@ -354,8 +360,8 @@
        {
         "id": "9.1",
         "title": "FAILURE PATHS DESCRIBED",
-        "condition": "Runtime flows cover critical journeys, failure paths (dependency down, timeout, backlog — timeout, fallback, retry, DLQ) and startup / shutdown / initialization sequences — designed, not improvised",
-        "citation": "arc42 §6"
+        "condition": "Runtime flows cover critical journeys, failure paths (dependency down, timeout, backlog — timeout, fallback, retry, DLQ) and startup / shutdown / initialization sequences — designed, not improvised; each server container has separate start-up, liveness and readiness checks with period, time-out and failure count, liveness checks the process only (0 database or outside calls), and on SIGTERM a worker stops taking jobs, finishes or returns active ones within the grace time",
+        "citation": "arc42 §6 · Kubernetes probes documentation"
        },
        {
         "id": "9.2",
@@ -366,13 +372,13 @@
        {
         "id": "9.3",
         "title": "TIMEOUT BUDGET",
-        "condition": "The end-to-end deadline is split across hops; every outbound call has a timeout shorter than its caller’s",
+        "condition": "The end-to-end deadline is split across hops; every outbound call has a timeout shorter than its caller’s; each outbound call lists connect, read and total time-outs in ms",
         "citation": "Google SRE book Ch.22 · Release It! (Nygard)"
        },
        {
         "id": "9.4",
         "title": "RETRY POLICY",
-        "condition": "Only idempotent operations retried, with exponential backoff, jitter and a retry budget",
+        "condition": "Only idempotent operations retried, with exponential backoff, jitter and a retry budget; with ≤ 3 tries, a retry budget (Example: ≤ 10 % of traffic) and 0 retries of non-idempotent writes",
         "citation": "AWS Builders’ Library · Google SRE book Ch.22"
        },
        {
