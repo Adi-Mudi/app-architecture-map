@@ -1,0 +1,358 @@
+{
+ "page": "05_design/05_database/12_data-pipelines.json",
+ "title": "App Architecture Map — Design · Database · Data pipelines",
+ "before": [
+  "",
+  "<section id=\"db-pipelines\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Database — Data pipelines</h1>",
+  "  <p class=\"lead\">5 levels: entry → pass 1 (data contract and freshness per dataset, extraction off the primary database, tools) + signed lock → pass 2: safe repeatable runs, quality checks on every run, lineage, cost and erasure → exit. Optional: marked n/a when no data moves into reports, analytics tables or exports. The application database stays the source; every pipeline run is safe to repeat.</p>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('db-pipelines-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Datasets traced · records placed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('db-pipelines-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Datasets, sources and targets</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Data contract · extraction · freshness · tools</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('db-pipelines-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 lock</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outline reviewed and signed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('db-pipelines-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Runs, quality and operations</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Safe runs · quality checks · lineage and cost</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('db-pipelines-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Pass 2 dated after the lock · reviewed · gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "db-pipelines-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "VERIFICATION GO RECORDED",
+        "condition": "Database Verification gate passed with GO before this subtab starts",
+        "citation": "IEEE 1012 · IEEE 1028"
+       },
+       {
+        "id": "1.2",
+        "title": "EVERY DATASET TRACED TO A REQUIREMENT",
+        "condition": "Every report, export and analytics table fed by a pipeline traces to ≥ 1 requirement ID that names its fields, its freshness and its consumers; datasets without an ID = 0",
+        "citation": "ISO/IEC/IEEE 29148:2018"
+       },
+       {
+        "id": "1.3",
+        "title": "NO PIPELINES RECORDED AS N/A",
+        "condition": "When the product moves no data into reports, analytics tables or exports, every group is marked n/a with one reason line and the gate is ticked; when ≥ 1 pipeline exists, groups marked n/a = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.4",
+        "title": "RECORDS IN THEIR FOLDERS",
+        "condition": "Design records of this subtab are in design/db/pipelines/, tool decisions in design/db/adr/",
+        "citation": "IEEE 828-2012 configuration identification"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "db-pipelines-lvl2",
+   "title": "Level 2 — Pass 1 — Datasets, sources and targets",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Decide what each dataset holds and how fresh it is before any job is written.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Datasets",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "DATA CONTRACT PER DATASET",
+        "condition": "Every dataset has a versioned data contract with schema, types, nullability, key, owner, retention days and freshness target, valid against its schema",
+        "citation": "Open Data Contract Standard v3 · DAMA-DMBOK2 ch. 8"
+       },
+       {
+        "id": "2.2",
+        "title": "FRESHNESS TARGET PER DATASET",
+        "condition": "Each dataset names its maximum lag (Example: ≤ 15 minutes streaming, ≤ 6 hours hourly, ≤ 24 hours daily)",
+        "citation": "ISO/IEC 25012 currentness"
+       },
+       {
+        "id": "2.3",
+        "title": "EVENT NAMES IN ONE VERSIONED LIST",
+        "condition": "Product tracking events stand in 1 versioned list with name, version, property types, units and allowed values; properties holding personal data = 0",
+        "citation": "DAMA-DMBOK2 ch. 12 metadata"
+       },
+       {
+        "id": "2.4",
+        "title": "PERSONAL DATA MASKED BEFORE ANALYTICS",
+        "condition": "Emails, phone numbers and national IDs are removed, hashed or tokenised at ingestion; raw personal data columns in analytics tables = 0",
+        "citation": "DAMA-DMBOK2 ch. 7 · ISO/IEC 27701:2025"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Sources and tools",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "EXTRACTION OFF THE PRIMARY DATABASE",
+        "condition": "Pipelines read from a replica, a change data capture stream or an export, never with unbounded scans on the primary database",
+        "citation": "DAMA-DMBOK2 ch. 8 · Google SRE Book ch. 26"
+       },
+       {
+        "id": "3.2",
+        "title": "ORCHESTRATOR AND TRANSFORM TOOL SELECTED",
+        "condition": "The scheduler and transform tool are chosen by written criteria (retries, backfill, lineage events, tests, hosting, cost) and recorded in a decision record (Example: Airflow, Dagster, dbt)",
+        "citation": "MADR 4.0 · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "3.3",
+        "title": "EVENT TIME AND LATE DATA RULE",
+        "condition": "Each time-window job names its event-time column in UTC, its late-data window (Example: 72 hours) and what happens to events after it",
+        "citation": "DAMA-DMBOK2 ch. 8 · ISO 8601"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "db-pipelines-lvl3",
+   "title": "Level 3 — Pass 1 lock",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Datasets, sources and tools are locked before pass 2 starts.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "The owners walk the pass 1 records (data contracts, freshness targets, event list, extraction method, tool decision); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "4.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/db/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "4.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · SEI ADD 3.0"
+       },
+       {
+        "id": "4.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "db-pipelines-lvl4",
+   "title": "Level 4 — Pass 2 — Runs, quality and operations",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "Every run is safe to repeat and never shows half-written data.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Safe runs",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "RUNS SAFE TO REPEAT",
+        "condition": "Re-running a job for the same partition replaces or merges by key; a double-run test finds 0 duplicate rows",
+        "citation": "DAMA-DMBOK2 ch. 8"
+       },
+       {
+        "id": "5.2",
+        "title": "WRITE, CHECK, THEN PUBLISH",
+        "condition": "Output is written to a staging table, passes its quality checks and is switched in one step; half-written results seen by consumers = 0",
+        "citation": "write-audit-publish pattern · DAMA-DMBOK2 ch. 13"
+       },
+       {
+        "id": "5.3",
+        "title": "BACKFILL IN RESUMABLE CHUNKS",
+        "condition": "Backfills take a UTC start and end, run in resumable chunks (Example: 1 day or 10,000 rows), limit load on the source and report progress",
+        "citation": "DAMA-DMBOK2 ch. 8"
+       },
+       {
+        "id": "5.4",
+        "title": "CURSORS STORED DURABLY",
+        "condition": "Incremental cursors and watermarks are stored durably with a backup and a written reset step; losing a cursor never drops or double-counts rows",
+        "citation": "DAMA-DMBOK2 ch. 6"
+       },
+       {
+        "id": "5.5",
+        "title": "TIMEOUT, RETRIES AND NO OVERLAP",
+        "condition": "Every task has a timeout, ≤ 3 retries with backoff and jitter, and 1 active run per partition",
+        "citation": "AWS Builders' Library · DAMA-DMBOK2 ch. 6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Quality",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "QUALITY CHECKS ON EVERY RUN",
+        "condition": "Every run checks completeness (null share), uniqueness (duplicate keys = 0), validity (ranges and allowed values), consistency (cross-table totals) and timeliness",
+        "citation": "ISO/IEC 25012 · DAMA-DMBOK2 ch. 13"
+       },
+       {
+        "id": "6.2",
+        "title": "VOLUME CHANGE STOPS THE RUN",
+        "condition": "A row count or key sum that moves > 20 % (or the set limit) from the 7-day median for the same weekday holds the output and alerts the owner",
+        "citation": "DAMA-DMBOK2 ch. 13"
+       },
+       {
+        "id": "6.3",
+        "title": "BAD ROWS QUARANTINED",
+        "condition": "Rows that break the contract go to a quarantine table with raw value, rule ID and UTC time; silently dropped rows = 0",
+        "citation": "DAMA-DMBOK2 ch. 8 and ch. 13"
+       },
+       {
+        "id": "6.4",
+        "title": "BREAKING SCHEMA CHANGES BLOCKED",
+        "condition": "The pipeline check fails renamed columns, narrowed types and removed fields unless a new major dataset version and a notice window (Example: ≥ 30 days) are recorded",
+        "citation": "Open Data Contract Standard v3 · SemVer 2.0.0"
+       },
+       {
+        "id": "6.5",
+        "title": "TOTALS RECONCILED WITH THE SOURCE",
+        "condition": "A weekly check compares source totals (Example: orders, active users) with the dataset; differences above the set limit (Example: 0 rows for counts) alert the owner",
+        "citation": "DAMA-DMBOK2 ch. 13"
+       },
+       {
+        "id": "6.6",
+        "title": "EDGE CASES TESTED",
+        "condition": "Transform tests run on 0 rows, 1 row, duplicate keys, empty optional fields, a daylight-saving change and malformed UTF-8",
+        "citation": "ISO/IEC/IEEE 29119-4 · DAMA-DMBOK2 ch. 13"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Operations plan",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "LINEAGE EVENT PER RUN",
+        "condition": "Each run emits input datasets, output datasets, job version, run ID and row counts to the lineage store",
+        "citation": "OpenLineage specification · DAMA-DMBOK2 ch. 12"
+       },
+       {
+        "id": "7.2",
+        "title": "FRESHNESS BREACH ALERTS THE OWNER",
+        "condition": "A dataset past its freshness target alerts its owner ≤ 15 minutes later",
+        "citation": "ISO/IEC 25012 currentness · Google SRE Book ch. 6"
+       },
+       {
+        "id": "7.3",
+        "title": "COST TAG AND BUDGET PER PIPELINE",
+        "condition": "Each job carries owner and dataset tags and a cost alert (Example: > 120 % of the 7-day average)",
+        "citation": "FinOps Framework"
+       },
+       {
+        "id": "7.4",
+        "title": "ERASURE REACHES EVERY COPY",
+        "condition": "An erasure request removes matching rows from staging, curated tables and snapshots within the retention deadline (Example: ≤ 30 days)",
+        "citation": "DAMA-DMBOK2 ch. 7 · ISO/IEC 27701:2025"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "db-pipelines-lvl5",
+   "title": "Level 5 — Exit",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "Exit only when every group above is ticked.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Exit",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "PASS 2 DATED AFTER THE LOCK",
+        "condition": "Pass 2 items on this subtab dated before the pass 1 lock = 0, checked by comparing commit dates with the lock record",
+        "citation": "IEEE 828-2012 change control"
+       },
+       {
+        "id": "8.2",
+        "title": "PASS 2 REVIEWED",
+        "condition": "The owners review pass 2; open findings = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "8.3",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING",
+        "condition": "Last ID in this subtab. Groups 1–7 ticked; missing any item = not ready for Schema Lock",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: AWS Builders' Library · DAMA-DMBOK2 ch. 12 · DAMA-DMBOK2 ch. 12 metadata · DAMA-DMBOK2 ch. 13 · DAMA-DMBOK2 ch. 6 · DAMA-DMBOK2 ch. 7 · DAMA-DMBOK2 ch. 8 · DAMA-DMBOK2 ch. 8 and ch. 13 · EIA-649C · FinOps Framework · Google SRE Book ch. 26 · Google SRE Book ch. 6 · IEEE 1012 · IEEE 1028 · IEEE 1028 exit criteria · IEEE 1028-2008 · IEEE 1028-2008 walkthrough · IEEE 828-2012 baselines · IEEE 828-2012 change control · IEEE 828-2012 configuration identification · ISO 8601 · ISO/IEC 25010:2023 · ISO/IEC 25012 · ISO/IEC 25012 currentness · ISO/IEC 27701:2025 · ISO/IEC/IEEE 29119-4 · ISO/IEC/IEEE 29148:2018 · MADR 4.0 · Open Data Contract Standard v3 · OpenLineage specification · SEI ADD 3.0 · SemVer 2.0.0 · Stage-Gate · write-audit-publish pattern</p>",
+  "</section>",
+  ""
+ ]
+}
