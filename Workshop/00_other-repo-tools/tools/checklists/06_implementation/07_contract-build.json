@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.721",
+  "checklistVersion": "2.5.722",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -66,7 +66,7 @@
                 {
                   "id": "1.7",
                   "title": "API STYLE GUIDE IN FORCE",
-                  "condition": "The API style guide and its lint ruleset from Contract Design governance are committed and used by the linter",
+                  "condition": "The API style guide and its lint ruleset from Contract Design governance are committed and used by the linter; the ruleset file is version-pinned, rejects nullable: true in OpenAPI 3.1 specs (type arrays instead) and fails on any unresolved $ref",
                   "citation": "API governance practice · OpenAPI 3.1"
                 }
               ]
@@ -479,7 +479,7 @@
                 {
                   "id": "2.7",
                   "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
-                  "condition": "This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.",
+                  "condition": "This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently; checked again when the contract is complete; operations or fields of a second feature are split into their own contract file",
                   "citation": "contract file · ISO/IEC/IEEE 29148"
                 }
               ]
@@ -540,7 +540,7 @@
                 {
                   "id": "3.8",
                   "title": "EVERY WRITE OPERATION STATES ITS IDEMPOTENCY BEHAVIOUR AND ACCEPTS THE AGREED KEY",
-                  "condition": "Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap. One idempotency key name is used for all write operations; every operation that creates or changes data accepts it; the server remembers the key for the stated window and returns the first result when it sees the same key again.",
+                  "condition": "Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap. One idempotency key name is used for all write operations; every operation that creates or changes data accepts it; the server remembers the key for the stated window and returns the first result when it sees the same key again; reusing a key with another request body returns 422, and a duplicate while the first request is still running returns 409",
                   "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
                 },
                 {
@@ -552,7 +552,7 @@
                 {
                   "id": "3.10",
                   "title": "EVERY LIST OPERATION STATES ITS PAGING, SORT ORDER, AND ALLOWED FILTERS",
-                  "condition": "A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap. One paging style is used across all list operations; no list operation uses an undeclared filter or an ad-hoc sort.",
+                  "condition": "A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap. One paging style is used across all list operations; no list operation uses an undeclared filter or an ad-hoc sort; cursors are opaque, every sort ends with a unique tie-breaker (Example: id) so rows never skip or repeat, and a malformed cursor returns 400",
                   "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
                 },
                 {
@@ -648,7 +648,7 @@
                 {
                   "id": "4.8",
                   "title": "SLOW OPERATIONS RETURN AN ACCEPTED RESPONSE WITH A STATUS REFERENCE RATHER THAN WAITING",
-                  "condition": "Any operation that may exceed the stated latency limit returns an accepted response immediately, with a reference to a status resource. The status resource has a fixed set of states and is kept for the stated retention period.",
+                  "condition": "Any operation that may exceed the stated latency limit returns an accepted response immediately, with a reference to a status resource. The status resource has a fixed set of states and is kept for the stated retention period; the latency limit is a number below the gateway timeout (Example: ≤ 10 s), the status states are fixed (pending, running, succeeded, failed, canceled) and the retention period is written in hours",
                   "citation": "contract · Google AIP-151 · RFC 9110 (202)"
                 },
                 {
@@ -684,7 +684,7 @@
                 {
                   "id": "5.1",
                   "title": "INPUT CLOSED TO UNKNOWN FIELDS",
-                  "condition": "Request schemas reject unknown properties; read-only fields (id, created time, owner) are marked readOnly and rejected on input",
+                  "condition": "Request schemas reject unknown properties; read-only fields (id, created time, owner) are marked readOnly and rejected on input; request objects set additionalProperties: false (unevaluatedProperties: false with allOf or oneOf), and a contract test sends an unknown field and a read-only field to every write and expects 400 or 422",
                   "citation": "OWASP API3:2023 (mass assignment) · JSON Schema 2020-12"
                 },
                 {
@@ -750,7 +750,7 @@
                 {
                   "id": "5.12",
                   "title": "DIFF AGAINST THE LAST RELEASE",
-                  "condition": "CI compares the spec with the last released version; breaking changes = 0 unless the major version changes",
+                  "condition": "CI compares the spec with the last released version; breaking changes = 0 unless the major version changes; the diff tool (Example: oasdiff breaking) runs against the last released tag and fails on a breaking change or a removal before its sunset date; a waiver names an owner and an end date",
                   "citation": "SemVer 2.0.0 · IEEE 828"
                 },
                 {
@@ -1200,7 +1200,7 @@
                 {
                   "id": "5.3",
                   "title": "NO PERSISTENCE ENTITIES ABOVE THE SERVICE",
-                  "condition": "Database or ORM entities never reach the controller; mapping happens in the service or a mapper",
+                  "condition": "Database or ORM entities never reach the controller; mapping happens in the service or a mapper; mapper tests assert every field round-trips (nulls, UTC times, money units, unknown enum fallback) with 0 dropped or renamed fields",
                   "citation": "Fowler PoEAA · ISO/IEC 25010:2023"
                 },
                 {
@@ -1224,7 +1224,7 @@
                 {
                   "id": "5.7",
                   "title": "SIDE EFFECTS AFTER COMMIT",
-                  "condition": "Emails, events and outbound calls run after the transaction commits; events that must not be lost use an outbox",
+                  "condition": "Emails, events and outbound calls run after the transaction commits; events that must not be lost use an outbox; each outbox states its relay (polling ≤ 5 s or change data capture), its clean-up of published rows (Example: after 7 days) and consumer de-duplication by message ID",
                   "citation": "Transactional outbox · Enterprise Integration Patterns"
                 },
                 {
@@ -1254,7 +1254,7 @@
                 {
                   "id": "5.12",
                   "title": "IDEMPOTENCY STORE STATED",
-                  "condition": "Where idempotency keys are stored, for how long and how a concurrent duplicate is answered is stated",
+                  "condition": "Where idempotency keys are stored, for how long and how a concurrent duplicate is answered is stated; (Example: database or cache store with an atomic lock, kept ≥ 24 h; 422 on a different body, 409 while in flight)",
                   "citation": "IETF Idempotency-Key draft"
                 },
                 {
@@ -1595,7 +1595,7 @@
                 {
                   "id": "5.3",
                   "title": "INDEX FOR EVERY FILTER AND SORT",
-                  "condition": "Each allowed filter and sort uses an index; the query plan is attached for every list method",
+                  "condition": "Each allowed filter and sort uses an index; the query plan is attached for every list method; plans are captured with actual timings on seeded production-size row counts, not empty tables",
                   "citation": "Use The Index Luke · selected engine docs"
                 },
                 {
@@ -1619,7 +1619,7 @@
                 {
                   "id": "5.7",
                   "title": "DRIVER ERRORS TRANSLATED",
-                  "condition": "Unique and foreign-key violations become the conflict domain error; driver exceptions never leave the repository",
+                  "condition": "Unique and foreign-key violations become the conflict domain error; driver exceptions never leave the repository; deadlock and serialization failures map to a retryable conflict (≤ 3 tries with jitter in the service), and a statement timeout maps to its own timeout error",
                   "citation": "RFC 9457 · Fowler PoEAA"
                 },
                 {
@@ -1667,7 +1667,7 @@
                 {
                   "id": "5.15",
                   "title": "READ CONSISTENCY STATED",
-                  "condition": "Methods that read from a replica or cache state the allowed staleness in seconds",
+                  "condition": "Methods that read from a replica or cache state the allowed staleness in seconds; (Example: ≤ 5 s); permission checks, balance or payment reads and reads right after a write go to the primary",
                   "citation": "Google SRE · ISO/IEC 25010:2023"
                 },
                 {
@@ -1967,7 +1967,7 @@
                 {
                   "id": "5.2",
                   "title": "APPLIED CHANGESETS NEVER EDITED",
-                  "condition": "Checksums of applied changesets never change; checksum overrides = 0",
+                  "condition": "Checksums of applied changesets never change; checksum overrides = 0; a mismatch is fixed by restoring the applied file and adding a new changeset; clearCheckSums and validCheckSum are not used in shared environments",
                   "citation": "Liquibase docs · IEEE 828"
                 },
                 {
@@ -1997,13 +1997,13 @@
                 {
                   "id": "5.7",
                   "title": "LOCK-SAFE DDL",
-                  "condition": "Index builds and changes on big tables use the engine's non-blocking option and a lock timeout (Example: CREATE INDEX CONCURRENTLY, lock_timeout 5 s)",
+                  "condition": "Index builds and changes on big tables use the engine's non-blocking option and a lock timeout (Example: CREATE INDEX CONCURRENTLY, lock_timeout 5 s); each such changeset sets runInTransaction: false, holds 1 statement, and an invalid index left by a failed build is dropped before the retry",
                   "citation": "selected engine docs"
                 },
                 {
                   "id": "5.8",
                   "title": "BACKFILL TIMED",
-                  "condition": "Data backfills run in batches and are timed on production-size data",
+                  "condition": "Data backfills run in batches and are timed on production-size data; batch size is written (Example: 1,000–5,000 rows, commit per batch), progress is stored to resume, and batches pause while replica lag is above the limit",
                   "citation": "ISO/IEC 25010:2023"
                 },
                 {
@@ -2229,7 +2229,7 @@
                 {
                   "id": "2.3",
                   "title": "CONTRACT VERIFICATION TOOL NAMED",
-                  "condition": "The selected tool is named (Example: Dredd, Schemathesis). The tool runs the real back end against the spec file on every pull request. A failure blocks the merge. The check is automatic — it does not run only when someone remembers to run it.",
+                  "condition": "The selected tool is named (Example: Schemathesis, Prism validation proxy); the tool is maintained and supports OpenAPI 3.1. The tool runs the real back end against the spec file on every pull request. A failure blocks the merge. The check is automatic — it does not run only when someone remembers to run it.",
                   "citation": "contract · ISO/IEC/IEEE 29119-4 · consumer-driven contracts"
                 },
                 {
@@ -2259,7 +2259,7 @@
                 {
                   "id": "2.8",
                   "title": "GENERATED OUTPUT TREATED AS A REVIEWABLE SNAPSHOT",
-                  "condition": "Generated documents, HTML docs, SDK stubs, and similar artefacts are build outputs derived from the spec file. The spec file is the authority. Generated outputs are not committed as source of truth, are not edited directly, and are regenerated whenever the spec changes. If generated docs have drifted from the spec, the docs are wrong — not the spec.",
+                  "condition": "Generated documents, HTML docs, SDK stubs, and similar artefacts are build outputs derived from the spec file. The spec file is the authority. Generated outputs are never the source of truth, are not edited directly, and are regenerated whenever the spec changes; whether they are committed follows the generated-code ADR, and when committed the pipeline regenerates them and the diff = 0. If generated docs have drifted from the spec, the docs are wrong — not the spec.",
                   "citation": "contract · OpenAPI 3.1 · IEEE 828"
                 }
               ]
@@ -2285,7 +2285,7 @@
                   "id": "3.2",
                   "title": "THE SPEC FILE IS LINTED AND STATUS IS LOCKED BEFORE ANY CODE GENERATION RUNS",
                   "condition": "Code generated from a spec that is still Draft or has lint errors will embed those errors into the codebase. The lint step and the status check are gates: neither the mock server nor the code generator runs until both pass.",
-                  "citation": "contract · RFC 9457"
+                  "citation": "OpenAPI 3.1 · NIST SSDF PW.7"
                 },
                 {
                   "id": "3.3",
@@ -2356,7 +2356,7 @@
                 {
                   "id": "4.1",
                   "title": "CONSUMER-DRIVEN CONTRACT TESTS",
-                  "condition": "The Flutter client's expectations are recorded as consumer contracts and verified against the back end in CI (Example: Pact); results are published",
+                  "condition": "The Flutter client's expectations are recorded as consumer contracts and verified against the back end in CI (Example: Pact); results are published; a newly published consumer contract triggers provider verification by webhook, contracts are selected for deployed or released versions and the main branch, and every provider state has its test data set-up",
                   "citation": "Consumer-driven contracts · ISO/IEC/IEEE 29119-4"
                 },
                 {
@@ -2386,7 +2386,7 @@
                 {
                   "id": "4.6",
                   "title": "SPEC-BASED FUZZING",
-                  "condition": "A property-based or fuzz run from the spec makes ≥ 100 calls per operation on each pull request; server errors = 0",
+                  "condition": "A property-based or fuzz run from the spec makes ≥ 100 calls per operation on each pull request; server errors = 0; runs use valid test credentials so protected routes are reached, log the seed for replay, and may target only test hosts",
                   "citation": "ISO/IEC/IEEE 29119-4 · OWASP WSTG"
                 },
                 {
@@ -2404,7 +2404,7 @@
                 {
                   "id": "4.9",
                   "title": "MOCK SERVES ERROR EXAMPLES",
-                  "condition": "The mock serves the spec examples and ≥ 1 error example per operation for front-end error states",
+                  "condition": "The mock serves the spec examples and ≥ 1 error example per operation for front-end error states; the mock validates requests against the spec (RFC 9457 errors on mismatch) and answers CORS preflight",
                   "citation": "OpenAPI 3.1 · ISO 9241-110"
                 },
                 {
