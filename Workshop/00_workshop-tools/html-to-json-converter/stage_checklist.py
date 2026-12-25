@@ -1,4 +1,4 @@
-"""Implementation stage flowchart -> tools/implementation-flow-checklist.json (+ schema): a complete checklist, no links.
+"""Implementation stage flowchart -> tools/sequence/implementation-flow-checklist.json (+ schema): a complete checklist, no links.
 Each checkpoint line of the chart (Workshop/00_flowcharts/06_implementation/01_overview/01_phase-map.html) names its source checkpoint
 in data-check; title, pass condition and citation are read from there. data-title / data-condition replace the text where the source
 speaks about its own page (Example: "Groups 1-4 ticked"). IDs are step.item; the last group is checked on every pull request.
@@ -85,5 +85,5 @@ schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "imp
                  "everyPullRequest": obj({"part": T, "group": {"type": "integer", "minimum": 1}, "cadence": T, "repeat": T, "checkpoints": CP})}, ("tailoredFrom", "feature")),
           "$defs": {"text": {"type": "string", "minLength": 1}, "checkpoint": cp}}
 for name, data in (("implementation-flow-checklist.json", doc), ("implementation-flow-checklist.schema.json", schema)):
-    with open(os.path.join(KIT, name), "w", encoding="utf-8") as fh: json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
+    with open(os.path.join(KIT, "sequence", name), "w", encoding="utf-8") as fh: json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
 print(f"{doc['stepCount']} steps · {doc['checkpointCount']} checkpoints · {len(pr)} on every pull request")

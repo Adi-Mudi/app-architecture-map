@@ -1,0 +1,684 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "scraping-sources.schema.json",
+ "title": "Web scraping sources",
+ "description": "One file for every scraped source. Links and selectors live here, never in code. Secrets and deploy settings never live here.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "defaults",
+  "sources"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "Path of this schema"
+  },
+  "defaults": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fetch"
+   ],
+   "properties": {
+    "fetch": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "requestsInParallel",
+      "delaySeconds",
+      "connectTimeoutSeconds",
+      "readTimeoutSeconds",
+      "retries",
+      "maxPages",
+      "maxRunMinutes",
+      "userAgent"
+     ],
+     "properties": {
+      "requestsInParallel": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "Requests in parallel per domain"
+      },
+      "delaySeconds": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Delay between requests"
+      },
+      "connectTimeoutSeconds": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "readTimeoutSeconds": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "retries": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3
+      },
+      "maxPages": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "maxRunMinutes": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "userAgent": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "description": "Bot name, version and contact URL"
+      },
+      "maxResponseBytes": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "Largest response after decompression"
+      }
+     }
+    }
+   }
+  },
+  "sources": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "site",
+     "owner",
+     "enabled",
+     "requirementIds",
+     "purpose",
+     "officialSourceChecked",
+     "startUrls",
+     "allowedDomains",
+     "probe",
+     "schedule",
+     "paging",
+     "fields",
+     "canary",
+     "consumers"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 60
+     },
+     "site": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "maxLength": 2000
+     },
+     "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "requirementIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      }
+     },
+     "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "officialSourceChecked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "date",
+       "result"
+      ],
+      "properties": {
+       "date": {
+        "type": "string",
+        "format": "date"
+       },
+       "result": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      }
+     },
+     "startUrls": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "format": "uri",
+       "pattern": "^https?://",
+       "maxLength": 2000
+      }
+     },
+     "allowedDomains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9.-]+$",
+       "maxLength": 253
+      }
+     },
+     "probe": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "testedUrl",
+        "date",
+        "tried",
+        "chosen"
+       ],
+       "properties": {
+        "testedUrl": {
+         "type": "string",
+         "format": "uri",
+         "pattern": "^https?://",
+         "maxLength": 2000
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "tried": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "step",
+           "fieldsFound",
+           "evidence"
+          ],
+          "properties": {
+           "step": {
+            "enum": [
+             "official-api-or-feed",
+             "sitemap-or-rss",
+             "structured-data",
+             "json-request",
+             "plain-http",
+             "headless-browser",
+             "adaptive"
+            ]
+           },
+           "fieldsFound": {
+            "type": "boolean"
+           },
+           "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+           },
+           "blockType": {
+            "enum": [
+             "none",
+             "rate-limit",
+             "address-reputation",
+             "header-check",
+             "challenge",
+             "client-fingerprint",
+             "behaviour",
+             "captcha",
+             "login-wall",
+             "region"
+            ]
+           }
+          }
+         }
+        },
+        "chosen": {
+         "enum": [
+          "official-api-or-feed",
+          "sitemap-or-rss",
+          "structured-data",
+          "json-request",
+          "plain-http",
+          "headless-browser",
+          "adaptive"
+         ]
+        },
+        "pageType": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 60,
+         "description": "Set when the step differs per page type"
+        }
+       }
+      }
+     },
+     "fetch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "requestsInParallel": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Requests in parallel per domain"
+       },
+       "delaySeconds": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Delay between requests"
+       },
+       "connectTimeoutSeconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "readTimeoutSeconds": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "retries": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
+       },
+       "maxPages": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "maxRunMinutes": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "userAgent": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "Bot name, version and contact URL"
+       },
+       "maxResponseBytes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Largest response after decompression"
+       }
+      },
+      "description": "Only the values that differ from defaults.fetch"
+     },
+     "schedule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Cron expression in UTC"
+     },
+     "paging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "type",
+       "stopRule"
+      ],
+      "properties": {
+       "type": {
+        "enum": [
+         "none",
+         "page-number",
+         "offset",
+         "cursor",
+         "next-link",
+         "scroll",
+         "sitemap"
+        ]
+       },
+       "stopRule": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      }
+     },
+     "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "selectors",
+        "required"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[a-z][a-zA-Z0-9_]*$",
+         "maxLength": 60
+        },
+        "selectors": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 3,
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "description": "Primary first, then fallbacks"
+        },
+        "required": {
+         "type": "boolean"
+        },
+        "minFillPercent": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        }
+       }
+      }
+     },
+     "canary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "url",
+       "expected"
+      ],
+      "properties": {
+       "url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://",
+        "maxLength": 2000
+       },
+       "expected": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number",
+          "boolean"
+         ]
+        }
+       }
+      }
+     },
+     "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rawPagesDays"
+      ],
+      "properties": {
+       "rawPagesDays": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "description": "Days raw pages are kept for re-parsing"
+     },
+     "outputSchemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+     },
+     "consumers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      }
+     },
+     "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "description": "BCP 47 language tag sent as Accept-Language"
+     },
+     "region": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 country the data is fetched from"
+     },
+     "login": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "loginUrl",
+       "secretName"
+      ],
+      "properties": {
+       "loginUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2000
+       },
+       "secretName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       },
+       "csrfField": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
+      }
+     },
+     "forms": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "url",
+        "method",
+        "params"
+       ],
+       "properties": {
+        "url": {
+         "type": "string",
+         "format": "uri",
+         "maxLength": 2000
+        },
+        "method": {
+         "enum": [
+          "GET",
+          "POST"
+         ]
+        },
+        "params": {
+         "type": "object",
+         "additionalProperties": {
+          "type": [
+           "string",
+           "number",
+           "boolean"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "maxDepth": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "incremental": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "method"
+      ],
+      "properties": {
+       "method": {
+        "enum": [
+         "sitemap-lastmod",
+         "highest-id",
+         "newest-first",
+         "full"
+        ]
+       },
+       "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
+      }
+     },
+     "driftLimitPercent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "target"
+      ],
+      "properties": {
+       "target": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "format": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       }
+      }
+     },
+     "accessPath": {
+      "enum": [
+       "scrape",
+       "api-or-feed",
+       "access-agreement",
+       "licensed-provider",
+       "managed-scraping-service"
+      ]
+     },
+     "throughput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "pagesPerRun",
+       "runMinutes"
+      ],
+      "properties": {
+       "pagesPerRun": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "runMinutes": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     },
+     "proxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "type",
+       "secretName"
+      ],
+      "properties": {
+       "type": {
+        "enum": [
+         "data-centre",
+         "residential",
+         "mobile"
+        ]
+       },
+       "country": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+       },
+       "sessionMinutes": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "secretName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
+      }
+     },
+     "headers": {
+      "type": "object",
+      "description": "Browser header set copied from a real browser request",
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 2000
+      }
+     },
+     "endpoints": {
+      "type": "array",
+      "description": "Data endpoints found behind the pages",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "url",
+        "method"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        },
+        "url": {
+         "type": "string",
+         "format": "uri",
+         "maxLength": 2000
+        },
+        "method": {
+         "enum": [
+          "GET",
+          "POST"
+         ]
+        },
+        "params": {
+         "type": "object",
+         "additionalProperties": {
+          "type": [
+           "string",
+           "number",
+           "boolean"
+          ]
+         }
+        },
+        "pageParam": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

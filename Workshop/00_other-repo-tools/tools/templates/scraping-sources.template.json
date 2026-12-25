@@ -1,0 +1,140 @@
+{
+  "$schema": "tools/master-files/scraping-sources.schema.json",
+  "defaults": {
+    "fetch": {
+      "requestsInParallel": 1,
+      "delaySeconds": 1,
+      "connectTimeoutSeconds": 5,
+      "readTimeoutSeconds": 30,
+      "retries": 3,
+      "maxPages": 1000,
+      "maxRunMinutes": 60,
+      "userAgent": "ExampleBot/1.0 (+https://example.org/bot)",
+      "maxResponseBytes": 10485760
+    }
+  },
+  "sources": [
+    {
+      "id": "example-source",
+      "site": "https://example.org",
+      "owner": "Name, role",
+      "enabled": false,
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "purpose": "What the data is used for",
+      "officialSourceChecked": {
+        "date": "2026-01-01",
+        "result": "No API, export, feed or licence offers these fields"
+      },
+      "startUrls": [
+        "https://example.org/list"
+      ],
+      "allowedDomains": [
+        "example.org"
+      ],
+      "probe": [
+        {
+          "testedUrl": "https://example.org/list",
+          "date": "2026-01-01",
+          "tried": [
+            {
+              "step": "sitemap-or-rss",
+              "fieldsFound": false,
+              "evidence": "No sitemap or feed published",
+              "blockType": "none"
+            },
+            {
+              "step": "structured-data",
+              "fieldsFound": false,
+              "evidence": "No JSON-LD or microdata on the page",
+              "blockType": "none"
+            },
+            {
+              "step": "json-request",
+              "fieldsFound": false,
+              "evidence": "No data request in the network panel",
+              "blockType": "none"
+            },
+            {
+              "step": "plain-http",
+              "fieldsFound": true,
+              "evidence": "Price visible in the raw HTML",
+              "blockType": "none"
+            }
+          ],
+          "chosen": "plain-http"
+        }
+      ],
+      "schedule": "0 3 * * *",
+      "paging": {
+        "type": "next-link",
+        "stopRule": "No next link, or an empty page"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "selectors": [
+            "[itemprop=name]",
+            "h1"
+          ],
+          "required": true,
+          "minFillPercent": 99
+        },
+        {
+          "name": "price",
+          "selectors": [
+            "[data-price]"
+          ],
+          "required": true,
+          "minFillPercent": 95
+        }
+      ],
+      "canary": {
+        "url": "https://example.org/item/1",
+        "expected": {
+          "title": "Known title"
+        }
+      },
+      "retention": {
+        "rawPagesDays": 30
+      },
+      "outputSchemaVersion": "1.0.0",
+      "consumers": [
+        "Name of the feature or team that reads the data"
+      ],
+      "locale": "en-GB",
+      "region": "GB",
+      "maxDepth": 2,
+      "incremental": {
+        "method": "sitemap-lastmod"
+      },
+      "driftLimitPercent": 20,
+      "delivery": {
+        "target": "Name of the table, API or file the data goes to",
+        "format": "JSON"
+      },
+      "accessPath": "scrape",
+      "throughput": {
+        "pagesPerRun": 500,
+        "runMinutes": 10
+      },
+      "headers": {
+        "User-Agent": "Copied from the browser request",
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "en-GB,en;q=0.9"
+      },
+      "endpoints": [
+        {
+          "name": "item-list",
+          "url": "https://example.org/api/items",
+          "method": "GET",
+          "params": {
+            "sort": "newest"
+          },
+          "pageParam": "page"
+        }
+      ]
+    }
+  ]
+}
