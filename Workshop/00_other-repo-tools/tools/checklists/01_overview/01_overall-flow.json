@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.696",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "overview",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Overall Flow"
   },
   "source": "Architecture Map · Overview › Overall Flow",
-  "checkpointCount": 116,
+  "checkpointCount": 128,
   "subtabs": [
     {
       "order": 1,
@@ -232,7 +232,7 @@
                 {
                   "id": "1.1",
                   "title": "EVERY CHANGE HAS AN ISSUE",
-                  "condition": "Every change has 1 issue with its type set: feature, modification, bug fix, configuration, dependency or documentation only; pull requests without an issue = 0",
+                  "condition": "Every change has 1 issue with its type set: feature, modification, bug fix, configuration, dependency or documentation only; pull requests without an issue = 0; the issue-link check in 4.1 fails a pull request without one",
                   "citation": "ISO/IEC/IEEE 14764:2022 modification request · ITIL 4 change enablement"
                 },
                 {
@@ -250,7 +250,7 @@
                 {
                   "id": "1.4",
                   "title": "LOCKED RECORDS REOPENED BY CHANGE REQUEST",
-                  "condition": "A locked record named in the impact list changes only through a change request and a new version tag; locked records edited without one = 0",
+                  "condition": "A locked record named in the impact list changes only through a change request and a new version tag; locked records edited without one = 0; a pipeline check fails a pull request that changes a file in a locks folder without a linked change-request issue",
                   "citation": "IEEE 828-2012 · EIA-649C"
                 },
                 {
@@ -264,6 +264,12 @@
                   "title": "EMERGENCY CHANGE RECORDS WITHIN 2 WORKING DAYS",
                   "condition": "A change merged as an emergency carries the emergency label, and its records are updated in a follow-up pull request linked to the same issue within 2 working days; open emergency record gaps older than 2 working days = 0",
                   "citation": "ITIL 4 change enablement — emergency changes"
+                },
+                {
+                  "id": "1.7",
+                  "title": "EMERGENCY CHANGE GETS ITS REGRESSION TEST",
+                  "condition": "Within 5 working days of an emergency merge, a test that reproduces the incident is merged, the issue records the outcome and side effects, and each temporary workaround is removed or has its own issue; emergency issues closed without the test link = 0",
+                  "citation": "ITIL 4 change enablement — emergency changes · ISO/IEC/IEEE 29119-3"
                 }
               ]
             },
@@ -280,7 +286,7 @@
                 {
                   "id": "2.2",
                   "title": "RULES COVER EVERY CHANGE KIND",
-                  "condition": "The rules hold at least these rows: screen → front-end design page and component inventory · API operation → contract description and contract changelog · table or column → migration, logical and physical model and DrawDB diagram · business rule → feature spec rule · setting → settings record and .env.example · vendor or external system → interface inventory and contract catalog · job or event → event catalog · user-visible change → user docs and release note · operation step → runbook · architecture choice → decision record · new or renamed domain word → glossary.json, enforced by the terms check",
+                  "condition": "The rules hold at least these rows: screen → front-end design page and component inventory · API operation → contract description and contract changelog · table or column → migration, logical and physical model and DrawDB diagram · business rule → feature spec rule · setting → settings record and .env.example · vendor or external system → interface inventory and contract catalog · job or event → event catalog · user-visible change → user docs and release note · operation step → runbook · architecture choice → decision record · new or renamed domain word → glossary.json, enforced by the terms check; role, permission or auth rule → docs/security/access.json and its negative access test · error code or message text → contracts/errors.json and the text keys · feature flag → design/backend/flags.json",
                   "citation": "ISO/IEC/IEEE 29148 §6.5 · IEEE 828-2012"
                 },
                 {
@@ -318,6 +324,24 @@
                   "title": "CHECK PROVEN BY A PLANTED CHANGE",
                   "condition": "A test pull request or a fixture test that changes a mapped code path without its record fails the check, run on every change to the rule file and before each release; the rule file itself is owned in CODEOWNERS",
                   "citation": "IEEE 1012-2024 · GitHub documentation — CODEOWNERS"
+                },
+                {
+                  "id": "2.9",
+                  "title": "DEAD RULES FAIL THE CHECK",
+                  "condition": "Every path or glob in the rule file matches ≥ 1 file in the repository; a rename or deletion that leaves a rule matching 0 files fails the pull request until the rule is moved or removed",
+                  "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "2.10",
+                  "title": "CHECK READS THE WHOLE PULL REQUEST",
+                  "condition": "The changed-paths check compares the pull request head with its merge base on the target branch, never only the last commit; a push after the no-docs label was set removes the label, so the reason is given again for the new commits",
+                  "citation": "GitHub documentation — pull request comparisons · Danger documentation"
+                },
+                {
+                  "id": "2.11",
+                  "title": "NO-DOCS REASON CHECKED AGAINST THE DIFF",
+                  "condition": "The reviewer confirms the no-docs reason matches the diff on the pull request (Example: tests only holds when 0 production files changed); the review checklist item fails on a mismatch, and the pipeline fails tests only or build or pipeline only when a production file changed",
+                  "citation": "Danger documentation — skip tags · ISO/IEC 20246"
                 }
               ]
             }
@@ -361,6 +385,12 @@
                   "title": "REFACTOR WITH NO VISIBLE CHANGE SAYS SO",
                   "condition": "A preventive change with 0 user-visible change uses the no-docs label with the reason no visible change, and its tests pass unchanged",
                   "citation": "ISO/IEC/IEEE 14764:2022 preventive maintenance"
+                },
+                {
+                  "id": "3.6",
+                  "title": "REMOVED SETTINGS, FLAGS AND FIELDS CLEANED UP",
+                  "condition": "A pull request that removes a setting, flag or API field removes it from the settings record, .env.example, flag list and contract in the same pull request; a field still read by clients is first marked deprecated with a sunset date and removed only when its usage = 0",
+                  "citation": "RFC 8594 Sunset · Fowler parallel change"
                 }
               ]
             },
@@ -397,6 +427,12 @@
                   "title": "DEFECT, FIX AND TEST LINKED",
                   "condition": "Each defect issue links its fix pull request and the test that reproduces it; defects closed without both links = 0",
                   "citation": "IEC 62304:2006+A1:2015 §9 · IEEE 1044-2009"
+                },
+                {
+                  "id": "4.6",
+                  "title": "PULL REQUEST TITLE CARRIES THE ISSUE ID",
+                  "condition": "When squash merge is on, the pull request title holds the issue ID in the commit format, because the title becomes the commit on the main branch; a pipeline check fails a title without it",
+                  "citation": "Conventional Commits 1.0.0 · GitHub documentation — squash merging"
                 }
               ]
             }
@@ -414,13 +450,13 @@
                 {
                   "id": "5.1",
                   "title": "EVERY RECORD FOLDER HAS AN OWNER",
-                  "condition": "CODEOWNERS names an owner for every records folder, and the branch rules require that owner's review",
+                  "condition": "CODEOWNERS names an owner for every records folder, and the branch rules require that owner's review; a CODEOWNERS check fails the pull request on a syntax error or an owner that is not an active user or team",
                   "citation": "GitHub documentation — CODEOWNERS"
                 },
                 {
                   "id": "5.2",
                   "title": "LAST-REVIEWED DATE ON EVERY RECORD",
-                  "condition": "Every design record, runbook and user doc carries a lastReviewed date and an owner field; a pipeline check fails on a record without both fields",
+                  "condition": "Every design record, runbook and user doc carries a lastReviewed date and an owner field; a pipeline check fails on a record without both fields; lastReviewed is an ISO 8601 date (YYYY-MM-DD) not in the future and owner is an active user or team; an invalid date or unknown owner fails the check",
                   "citation": "Microsoft hve-core documentation maintenance · ISO/IEC/IEEE 26514"
                 },
                 {
@@ -597,7 +633,7 @@
           "groups": [
             {
               "group": 2,
-              "title": "1 · Define the need",
+              "title": "Step 1 — Define the need",
               "checkpoints": [
                 {
                   "id": "2.1",
@@ -615,7 +651,7 @@
             },
             {
               "group": 3,
-              "title": "2 · Find what is available",
+              "title": "Step 2 — Find what is available",
               "checkpoints": [
                 {
                   "id": "3.1",
@@ -639,7 +675,7 @@
             },
             {
               "group": 4,
-              "title": "3 · Screen — hard pass / fail",
+              "title": "Step 3 — Screen — hard pass / fail",
               "checkpoints": [
                 {
                   "id": "4.1",
@@ -694,7 +730,7 @@
           "groups": [
             {
               "group": 5,
-              "title": "4 · Evaluate — score the survivors",
+              "title": "Step 4 — Evaluate — score the survivors",
               "checkpoints": [
                 {
                   "id": "5.1",
@@ -723,7 +759,7 @@
                 {
                   "id": "5.5",
                   "title": "SECURITY RECORD SCORED",
-                  "condition": "OpenSSF Scorecard result, Best Practices badge level, security policy present, and days from report to fix for the last 3 vulnerabilities recorded",
+                  "condition": "OpenSSF Scorecard result, Best Practices badge level, security policy present, and days from report to fix for the last 3 vulnerabilities recorded; a Scorecard score below the threshold set in the decision matrix (Example: below 6 of 10) needs a risk line in the ADR",
                   "citation": "OpenSSF Scorecard · OpenSSF Best Practices Badge · ISO/IEC 30111"
                 },
                 {
@@ -760,7 +796,7 @@
             },
             {
               "group": 6,
-              "title": "5 · Verify — spike",
+              "title": "Step 5 — Verify — spike",
               "checkpoints": [
                 {
                   "id": "6.1",
@@ -771,13 +807,13 @@
                 {
                   "id": "6.2",
                   "title": "SIZE MEASURED",
-                  "condition": "App size (flutter build apk --analyze-size) and web build size measured before and after; the change stays inside the budget",
+                  "condition": "Android download size of the app bundle (Example: flutter build appbundle --analyze-size) and the compressed web transfer size (gzip or brotli bytes) measured before and after; the change stays inside the budget",
                   "citation": "Android vitals · web.dev performance budgets"
                 },
                 {
                   "id": "6.3",
                   "title": "SPEED MEASURED",
-                  "condition": "Start-up time and frame time measured before and after; both stay inside the NFR budgets",
+                  "condition": "Cold start time on the reference Android device named in the NFR and frame time measured before and after, median of ≥ 5 runs in release mode; both stay inside the NFR budgets",
                   "citation": "Android vitals · ISO/IEC 25010:2023 performance efficiency"
                 },
                 {
@@ -803,12 +839,18 @@
                   "title": "SPIKE CODE NOT MERGED",
                   "condition": "Spike code is deleted or rewritten; it never merges as feature code",
                   "citation": "Thoughtworks spike practice"
+                },
+                {
+                  "id": "6.8",
+                  "title": "SPIKE RUN IN RELEASE MODE",
+                  "condition": "The spike runs as a release build with code shrinking on (Example: R8) on Android and as a production web build; native libraries pass the 16 KB page-size alignment check, and the merged manifest diff lists every added activity, service, receiver and provider",
+                  "citation": "Google Play 16 KB page size requirement · Android documentation — app shrinking · OWASP MASVS-PLATFORM"
                 }
               ]
             },
             {
               "group": 7,
-              "title": "6 · Decide and record",
+              "title": "Step 6 — Decide and record",
               "checkpoints": [
                 {
                   "id": "7.1",
@@ -839,7 +881,7 @@
           "groups": [
             {
               "group": 8,
-              "title": "7 · Add to the project",
+              "title": "Step 7 — Add to the project",
               "checkpoints": [
                 {
                   "id": "8.1",
@@ -882,12 +924,18 @@
                   "title": "SETTINGS FROM CONFIGURATION",
                   "condition": "Keys, URLs and options come from configuration; values in code = 0",
                   "citation": "Twelve-Factor App III · OWASP Secrets Management Cheat Sheet"
+                },
+                {
+                  "id": "8.8",
+                  "title": "INSTALL SCRIPTS OFF AND DUPLICATE MAJORS CHECKED",
+                  "condition": "The pipeline installs with package install scripts disabled, except an allow-list of reviewed packages; the lock file holding 2 major versions of the same package fails the pull request unless the ADR names the reason",
+                  "citation": "OpenSSF S2C2F · OpenSSF Concise Guide"
                 }
               ]
             },
             {
               "group": 9,
-              "title": "8 · Pass the gates",
+              "title": "Step 8 — Pass the gates",
               "checkpoints": [
                 {
                   "id": "9.1",
@@ -930,6 +978,12 @@
                   "title": "RECORDS UPDATED",
                   "condition": "docs/stack/stack-register.json and docs/planning/component-inventory.json list the library, version, owner and ADR",
                   "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "9.8",
+                  "title": "LOCKED PACKAGES CACHED IN THE PROXY",
+                  "condition": "The proxy keeps a copy of every locked package version, so a pipeline build with an empty package cache passes when the upstream registry removes the version; internal package names resolve only from the internal registry, public fallback for them = 0",
+                  "citation": "OpenSSF S2C2F ING-2 · OWASP SCVS 4.15"
                 }
               ]
             }
@@ -954,7 +1008,7 @@
             },
             {
               "group": 11,
-              "title": "9 · Keep healthy, upgrade, replace or remove",
+              "title": "Step 9 — Keep healthy, upgrade, replace or remove",
               "checkpoints": [
                 {
                   "id": "11.1",
@@ -965,7 +1019,7 @@
                 {
                   "id": "11.2",
                   "title": "DAILY SCAN AND FIX DEADLINES",
-                  "condition": "Dependencies are scanned every day; fixes meet the deadlines in Secure Build (critical or KEV-listed ≤ 7 days)",
+                  "condition": "Dependencies are scanned every day; fixes meet the deadlines in Secure Build (critical or KEV-listed ≤ 7 days); high ≤ 30 days; when no fix exists or the vulnerable code is unreachable, a signed VEX statement or waiver with an end date ≤ 90 days is recorded",
                   "citation": "NIST SSDF RV.1 · EU CRA Annex I"
                 },
                 {
@@ -1013,8 +1067,26 @@
                 {
                   "id": "11.10",
                   "title": "REMOVAL IS COMPLETE",
-                  "condition": "Removing a library removes its manifest entry, lock entry, wrapper and tests in 1 pull request and supersedes its ADR",
+                  "condition": "Removing a library removes its manifest entry, lock entry, wrapper and tests in 1 pull request and supersedes its ADR; it also removes its settings and secret names, shrinker keep rules, Gradle verification entries, Android permissions it added and its licence notice; leftovers found by search = 0",
                   "citation": "NIST SSDF PW.4 · IEEE 828-2012"
+                },
+                {
+                  "id": "11.11",
+                  "title": "COOLDOWN EXCEPTION FOR ONE SECURITY FIX",
+                  "condition": "A version younger than 7 days passes the proxy or pipeline only through an allow-list entry naming that 1 version, its advisory ID, the approver and an expiry ≤ 14 days; turning the cooldown off for all packages = 0",
+                  "citation": "OpenSSF malicious packages guidance · OpenSSF S2C2F"
+                },
+                {
+                  "id": "11.12",
+                  "title": "MAJOR UPGRADE TESTED ON OLD DATA",
+                  "condition": "For a storage, serialisation or sign-in library, the major upgrade pull request runs a test on data written by the previous version and records the rollback steps (lock file reverted, data still readable)",
+                  "citation": "SemVer 2.0.0 · ISO/IEC/IEEE 29119-4 · OWASP MASVS-STORAGE"
+                },
+                {
+                  "id": "11.13",
+                  "title": "UPDATE BOT WITH LEAST PRIVILEGE",
+                  "condition": "The update bot can only open pull requests (no push to protected branches, no deploy secrets in its pipeline runs); auto-merge of manifest or lock-file changes without the approvals of 9.2 = 0",
+                  "citation": "OpenSSF Scorecard Token-Permissions · OpenSSF SCM best practices"
                 }
               ]
             }
@@ -1087,7 +1159,7 @@
                   "id": "13.4",
                   "title": "EVERY VERSION EXACT AND LOCKED",
                   "condition": "Every dependency has an exact version in its manifest and an entry in the committed lock file; a manifest check fails the pull request on any version range, and the pipeline installs in locked mode and fails on a missing or mismatched lock entry",
-                  "citation": "NIST SSDF PW.4.1 · PW.4.4"
+                  "citation": "NIST SSDF PW.4.1 · PW.4.4 · PS.3"
                 },
                 {
                   "id": "13.5",
@@ -1098,13 +1170,13 @@
                 {
                   "id": "13.6",
                   "title": "EVERY DEPENDENCY CHANGE APPROVED BY A PERSON",
-                  "condition": "Every pull request that changes a dependency manifest or lock file, AI-agent pull requests included, is approved by ≥ 1 person; branch protection with code-owner rules on those files refuses the merge without that approval",
+                  "condition": "Every pull request that changes a dependency manifest or lock file, AI-agent pull requests included, is approved by the supply-chain owner and the code owner, neither of them the author; branch protection with code-owner rules on those files refuses the merge without both approvals",
                   "citation": "OpenSSF AI code assistant guide · OWASP LLM03:2025"
                 },
                 {
                   "id": "13.7",
                   "title": "EVERY LIBRARY IN USE STILL SUPPORTED",
-                  "condition": "Every library in use had commits and a release within the previous 12 months and is before its end-of-life, or links an open replacement issue; the daily scan fails when a discontinued, archived, end-of-life or inactive library has no open replacement issue",
+                  "condition": "Every library in use had a release within the previous 12 months, has 2 or more maintainers or a verified publisher and is before its end-of-life, or links an open replacement issue; the daily scan fails when a discontinued, archived, end-of-life or inactive library has no open replacement issue",
                   "citation": "OpenSSF Concise Guide for Evaluating Open Source Software · ISO/IEC/IEEE 14764:2022"
                 }
               ]
