@@ -252,7 +252,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
             two = [k for k in pg if k not in ("Overview", "Inputs", "Output & gate")]
             hl = {k: v for k, v in zip(two, ["layer count, rules and slices", "scope, consumers, style and resource outline",
                   "transaction, concurrency, query and cache strategy", "async inventory, tool and queues", "auth method and authorisation model",
-                  "integration inventory and ownership", "sources, permission, fetch method ladder and tools", "error model and logging standard", "configuration and process model"])}
+                  "integration inventory and ownership", "sources, permission, fetch method ladder and tools", "error model and logging standard", "configuration and process model", "model, data sent, limits and fallback", "engine, index fields, language and ranking rules"])}
             rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, "")]
             for k, st in enumerate(two):
                 rows.append((f"{st} — pass 1: {hl[st]}", pg[st], ONCE, "Step 2 exit ticked" if k == 0 else None, "", 1))
