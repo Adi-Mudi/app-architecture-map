@@ -155,13 +155,14 @@ card("Workshop/10_maintenance/01_overview/01_phase-map-boundary.json", "phase", 
       T("maintenance", "Monitor Setup", "Once, at go-live; again when a live part is added"),
       T("maintenance", "Monitoring", "Every month after go-live", "Step 2 exit ticked"),
       T("maintenance", "Incident Management", "Every incident", "Step 1 exit ticked and an incident is declared"),
+      T("maintenance", "Troubleshooting", "Every incident or defect whose cause is not yet known", "Step 4 users made safe, or a defect or user report needs a cause"),
       T("maintenance", "Support & Feedback", "Every month after go-live", "Step 1 exit ticked"),
       T("maintenance", "Patch Management", "Every month after go-live", "Step 1 exit ticked"),
       T("maintenance", "Backup & Restore", "Every month; restore drill every 90 days", "Step 2 exit ticked"),
       T("maintenance", "Contract Monitoring", "Every month after go-live", "Step 2 exit ticked"),
-      T("maintenance", "Service Review", "Every month after go-live", "Exits of steps 3 to 8 ticked for the month"),
+      T("maintenance", "Service Review", "Every month after go-live", "Exits of steps 3 to 9 ticked for the month"),
       T("maintenance", "Retirement", "Every retirement", "A service review chose to retire a feature or the app"),
-      T("maintenance", "Maintenance Gate", "Every month after go-live", "Exits of steps 3 to 9 ticked for the month")])
+      T("maintenance", "Maintenance Gate", "Every month after go-live", "Exits of steps 3 to 10 ticked for the month")])
 
 # ---------- tab cards: secondary overviews + first subtab of tabs without one ----------
 for phase in ["agents", "requirements", "design", "implementation", "testing", "review", "release", "maintenance"]:
