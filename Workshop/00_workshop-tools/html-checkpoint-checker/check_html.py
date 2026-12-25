@@ -194,6 +194,7 @@ def check_folder_paths(pages):
                 if path + "/" in exact: add("FOLDER-PATH", "error", rel, cid, f"folder named without its /: {path}")
 
 GLANCE_RX = re.compile(r"(?<![\d.])(\d+) ([^()<>]*?) \((\d+\.\d+)(?:&ndash;|–|-)(\d+\.\d+)\)")
+SPAN_RX = re.compile(r">(\d+)\.1 (?:&ndash;|–) \1\.(\d+)</span>")
 def check_glance(pages):
     for path in pages:
         d = json.load(open(path, encoding="utf-8")); rel = os.path.relpath(path, ROOT)
@@ -201,6 +202,11 @@ def check_glance(pages):
         cps = [c for lv in d.get("levels", []) for it in lv["items"] if it.get("group") for c in it["group"]["checkpoints"]]
         cps += [c for it in d.get("items", []) if it.get("checkpoints") for c in it["checkpoints"]]
         for c in cps: rng.setdefault(c["id"].split(".")[0], []).append(c["id"])
+        for line in d.get("before", []) + [x for it in d.get("items", []) for x in ([it["html"]] if isinstance(it.get("html"), str) else it.get("html") or [])]:
+            for m in SPAN_RX.finditer(line):
+                g = m.group(1)
+                if g in rng and (g + ".1", g + "." + m.group(2)) != (rng[g][0], rng[g][-1]):
+                    add("GLANCE-RANGE", "error", rel, f"group {g}", f"range card shows {g}.1–{g}.{m.group(2)}, the group holds {rng[g][0]}–{rng[g][-1]}")
         on = False
         for line in d.get("before", []):
             if "At a glance" in line: on = True; continue
