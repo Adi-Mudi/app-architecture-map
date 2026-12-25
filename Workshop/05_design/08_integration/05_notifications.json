@@ -1,0 +1,333 @@
+{
+ "page": "05_design/08_integration/05_notifications.json",
+ "title": "App Architecture Map — Design · Integration Design · Notifications",
+ "before": [
+  "",
+  "<section id=\"id-notifications\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Notifications</h1>",
+  "  <p class=\"lead\">Push, email, SMS and in-app messages: classes and channels, the provider per channel, user preferences and quiet hours, then sending, email authentication, push tokens, SMS limits and delivery tracking. Optional: marked n/a when the product sends no messages. Every message leaves through one send service.</p>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-notifications-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Messages traced · records placed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-notifications-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Decisions</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Channels · classes · provider · preferences</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-notifications-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Detail</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Sending · email · push · SMS · delivery tracking</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('id-notifications-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">All groups accounted for · gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "id-notifications-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ENTRY TICKS",
+        "condition": "Webhooks & events gate passed; the inputs this subtab needs are present and versioned",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.2",
+        "title": "EVERY MESSAGE TRACED TO A REQUIREMENT",
+        "condition": "Every planned push, email, SMS and in-app message traces to ≥ 1 requirement or interface ID that names its trigger, its audience and its channel; messages without an ID = 0",
+        "citation": "ISO/IEC/IEEE 29148:2018"
+       },
+       {
+        "id": "1.3",
+        "title": "NO MESSAGES RECORDED AS N/A",
+        "condition": "When the product sends no push, email, SMS or in-app message, every group is marked n/a with one reason line and the gate is ticked; when ≥ 1 message exists, groups marked n/a = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.4",
+        "title": "NOTIFICATION DESIGN FILE",
+        "condition": "<code>design/integration/notifications.json</code> lists every message with its ID, trigger event, class, channels, template ID, locales and owner, valid against its schema",
+        "citation": "IEEE 828-2012 configuration identification · JSON Schema 2020-12"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "id-notifications-lvl2",
+   "title": "Level 2 — Decisions",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Decide once for every message, before templates are written.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Channels and classes",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "CLASS SET PER MESSAGE",
+        "condition": "Each message is transactional (security, account, order) or promotional (news, offers, digests); promotional messages go only to users who switched them on, and transactional ones ignore the promotional mute",
+        "citation": "Gmail and Yahoo bulk sender requirements (2024) · RFC 8058"
+       },
+       {
+        "id": "2.2",
+        "title": "CHANNEL ORDER PER MESSAGE",
+        "condition": "Each message names its first channel and its fallback channel (Example: push, then in-app inbox); messages sent on every channel at once without a reason = 0",
+        "citation": "Enterprise Integration Patterns — message router"
+       },
+       {
+        "id": "2.3",
+        "title": "PROVIDER PER CHANNEL SELECTED",
+        "condition": "Each channel provider is chosen by written criteria (delivery rate, regions, price per 1,000 messages, webhook support, sandbox) and recorded in a decision record (Example: an email API, a push service, an SMS gateway)",
+        "citation": "MADR 4.0 · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "2.4",
+        "title": "ONE SEND SERVICE",
+        "condition": "Every message leaves through 1 send service that applies preferences, quiet hours, deduplication and logging; sends from other code = 0, checked by an architecture test",
+        "citation": "Enterprise Integration Patterns — messaging gateway"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · User control",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "PREFERENCES PER CATEGORY AND CHANNEL",
+        "condition": "Users switch each non-security category on or off per channel; the send service reads the preference just before each send and stores the change time in UTC",
+        "citation": "RFC 8058 · ISO/IEC 27701:2025"
+       },
+       {
+        "id": "3.2",
+        "title": "QUIET HOURS AND DAILY CAPS",
+        "condition": "Non-urgent messages wait for the end of quiet hours in the user time zone (Example: 22:00–08:00) and stop at a daily cap per user (Example: ≤ 3 promotional pushes)",
+        "citation": "Android notification design guidance · ISO 9241-110:2020"
+       },
+       {
+        "id": "3.3",
+        "title": "NO PERSONAL DATA ON THE LOCK SCREEN",
+        "condition": "Push text and email subjects hold 0 secrets, 0 one-time codes in previews where the platform hides them, and 0 personal details beyond the first name; links carry 0 tokens in the query string",
+        "citation": "OWASP MASVS-STORAGE-2 · RFC 3986"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "id-notifications-lvl3",
+   "title": "Level 3 — Detail",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Design how each message is sent, retried, stopped and tracked.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Sending",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "SEND IS IDEMPOTENT",
+        "condition": "Each send carries a key built from event ID, user ID, channel and template version, kept ≥ 24 hours; duplicate sends after a retry = 0",
+        "citation": "Enterprise Integration Patterns — idempotent receiver · AWS Builders' Library"
+       },
+       {
+        "id": "4.2",
+        "title": "RETRIES WITH BACKOFF AND A DEAD-LETTER QUEUE",
+        "condition": "Temporary provider errors retry ≤ 5 times with exponential backoff and jitter, then go to a dead-letter queue; permanent errors do not retry and use the fallback channel",
+        "citation": "AWS Builders' Library — timeouts, retries and backoff with jitter"
+       },
+       {
+        "id": "4.3",
+        "title": "TEMPLATES VERSIONED AND LOCALISED",
+        "condition": "Templates per locale stand in versioned files with a fallback locale; a render test runs every template with sample data in every locale; user text written in code = 0",
+        "citation": "W3C Internationalization · Unicode CLDR"
+       },
+       {
+        "id": "4.4",
+        "title": "TEST ENVIRONMENTS SEND TO A SINK",
+        "condition": "Development and staging send only to a catch-all sink or an allow-list of test accounts; messages from them reaching real users = 0",
+        "citation": "Twelve-Factor X dev/prod parity · NIST SP 800-53 CM-2"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Email",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "SENDER DOMAIN AUTHENTICATED",
+        "condition": "The sending domain publishes SPF with ≤ 10 DNS lookups, DKIM with a ≥ 2048-bit key and DMARC aligned with the visible From domain",
+        "citation": "RFC 7208 · RFC 6376 · RFC 7489 · Gmail and Yahoo bulk sender requirements (2024)"
+       },
+       {
+        "id": "5.2",
+        "title": "ONE-CLICK UNSUBSCRIBE ON PROMOTIONAL MAIL",
+        "condition": "Every promotional email carries List-Unsubscribe and List-Unsubscribe-Post: List-Unsubscribe=One-Click plus a visible link; the opt-out takes effect ≤ 2 days later",
+        "citation": "RFC 8058 · Gmail and Yahoo bulk sender requirements (2024)"
+       },
+       {
+        "id": "5.3",
+        "title": "HTML AND PLAIN TEXT PARTS",
+        "condition": "Every email has an HTML part and a plain text part, UTF-8, and a subject ≤ 78 characters",
+        "citation": "RFC 5322 · RFC 2046 multipart/alternative"
+       },
+       {
+        "id": "5.4",
+        "title": "BOUNCES AND COMPLAINTS SUPPRESSED",
+        "condition": "Hard bounces and spam complaints add the address to a suppression list checked before every send; sends to suppressed addresses = 0",
+        "citation": "RFC 5321 · Gmail and Yahoo bulk sender requirements (2024)"
+       },
+       {
+        "id": "5.5",
+        "title": "SPAM COMPLAINT RATE LIMITS",
+        "condition": "The reported spam rate is read every day; a warning at ≥ 0.1 % and promotional sending paused at ≥ 0.3 %",
+        "citation": "Gmail and Yahoo bulk sender requirements (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Push and in-app",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "PUSH TOKENS KEPT CLEAN",
+        "condition": "Push tokens are stored per user and device, replaced on refresh, deleted on sign-out, removed on an unregistered or 404 / 410 answer, and pruned after 90 days of no use",
+        "citation": "RFC 8030 Web Push · selected push service documentation"
+       },
+       {
+        "id": "6.2",
+        "title": "ANDROID PERMISSION ASKED AT THE RIGHT MOMENT",
+        "condition": "On Android 13 and later the notification permission is asked after a user action that needs it, never at first launch; a refusal is respected without asking again in the same session, and each message type has its own notification channel",
+        "citation": "Android developer documentation — notification runtime permission"
+       },
+       {
+        "id": "6.3",
+        "title": "WEB PUSH KEYS ROTATED",
+        "condition": "Web push uses VAPID keys from the secret store with an overlap window when rotated; expired subscriptions are removed on 404 / 410",
+        "citation": "RFC 8292 VAPID · RFC 8030"
+       },
+       {
+        "id": "6.4",
+        "title": "IN-APP INBOX SYNCED AND EXPIRED",
+        "condition": "The in-app inbox pages with a cursor, keeps read state the same on web and Android, and deletes items after a set age (Example: 180 days)",
+        "citation": "ISO 9241-110:2020 · OWASP API4:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · SMS",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "SMS SEGMENTS COUNTED PER LOCALE",
+        "condition": "A test counts segments for every SMS template in every locale (GSM-7: 160 characters, UCS-2: 70 characters) and fails above the set maximum (Example: 2 segments)",
+        "citation": "3GPP TS 23.038"
+       },
+       {
+        "id": "7.2",
+        "title": "SMS ABUSE LIMITS",
+        "condition": "SMS sending has limits per IP, phone number, device and country prefix, a country allow-list, a bot check on spikes and a daily spend cap",
+        "citation": "OWASP API4:2023 · OWASP Automated Threats OAT-009 · NIST SP 800-63B-4"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "8 · Delivery tracking",
+      "color": "#BF2D6E",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "DELIVERY EVENTS RECORDED",
+        "condition": "Signed provider events for delivered, bounced, complained, opened and clicked update the message status, and a daily delivery rate per channel and provider is reported",
+        "citation": "Standard Webhooks · ITIL 4 monitoring and event management"
+       },
+       {
+        "id": "8.2",
+        "title": "SEND LOG PER MESSAGE",
+        "condition": "Each send records message ID, template version, channel, provider ID, status and time, without message bodies that hold personal data",
+        "citation": "OWASP Logging Cheat Sheet"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "id-notifications-lvl4",
+   "title": "Level 4 — Exit",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "Exit only when every group above is ticked.",
+   "items": [
+    {
+     "group": {
+      "title": "9 · Exit",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "9.1",
+        "title": "ALL GROUPS ACCOUNTED FOR",
+        "condition": "Every group above is ticked or marked not applicable with a one-line reason",
+        "citation": "IEEE 1028"
+       },
+       {
+        "id": "9.2",
+        "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING NOTIFICATIONS",
+        "condition": "Last ID in this subtab. Every group above ticked; any missing item = not ready for Payments",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: 3GPP TS 23.038 · AWS Builders' Library · AWS Builders' Library — timeouts, retries and backoff with jitter · Android developer documentation — notification runtime permission · Android notification design guidance · Enterprise Integration Patterns — idempotent receiver · Enterprise Integration Patterns — message router · Enterprise Integration Patterns — messaging gateway · Gmail and Yahoo bulk sender requirements (2024) · IEEE 1028 · IEEE 1028 entry criteria · IEEE 1028 exit criteria · IEEE 1028-2008 · IEEE 828-2012 configuration identification · ISO 9241-110:2020 · ISO/IEC 25010:2023 · ISO/IEC 27701:2025 · ISO/IEC/IEEE 29148:2018 · ITIL 4 monitoring and event management · JSON Schema 2020-12 · MADR 4.0 · NIST SP 800-53 CM-2 · NIST SP 800-63B-4 · OWASP API4:2023 · OWASP Automated Threats OAT-009 · OWASP Logging Cheat Sheet · OWASP MASVS-STORAGE-2 · RFC 2046 multipart/alternative · RFC 3986 · RFC 5321 · RFC 5322 · RFC 6376 · RFC 7208 · RFC 7489 · RFC 8030 · RFC 8030 Web Push · RFC 8058 · RFC 8292 VAPID · Standard Webhooks · Twelve-Factor X dev/prod parity · Unicode CLDR · W3C Internationalization · selected push service documentation</p>",
+  "</section>",
+  ""
+ ]
+}
