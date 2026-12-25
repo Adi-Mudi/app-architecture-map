@@ -26,6 +26,7 @@ Rules (id · severity · what it checks):
   WORK-ORDER     error    every primary-tab start page and the first page of every multi-page tab carries a "Where to start"
                           work-order card: steps 1..n, every tab / subtab of its scope covered, each exit gate ID = the last
                           checkpoint ID of its page, no vague word (ETVX entry-task-verification-exit · ISO/IEC/IEEE 24774)
+  GLANCE-RANGE   error    every "N Name (a–b)" range in an "At a glance" box equals the first and last checkpoint ID of group N
 """
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
@@ -192,6 +193,24 @@ def check_folder_paths(pages):
             for path in RXB.findall(t):   # a listed folder named without its "/" reads as a file: the record has no home
                 if path + "/" in exact: add("FOLDER-PATH", "error", rel, cid, f"folder named without its /: {path}")
 
+GLANCE_RX = re.compile(r"(?<![\d.])(\d+) ([^()<>]*?) \((\d+\.\d+)(?:&ndash;|–|-)(\d+\.\d+)\)")
+def check_glance(pages):
+    for path in pages:
+        d = json.load(open(path, encoding="utf-8")); rel = os.path.relpath(path, ROOT)
+        rng = {}
+        cps = [c for lv in d.get("levels", []) for it in lv["items"] if it.get("group") for c in it["group"]["checkpoints"]]
+        cps += [c for it in d.get("items", []) if it.get("checkpoints") for c in it["checkpoints"]]
+        for c in cps: rng.setdefault(c["id"].split(".")[0], []).append(c["id"])
+        on = False
+        for line in d.get("before", []):
+            if "At a glance" in line: on = True; continue
+            if not on: continue
+            if "Level" not in line and "&ndash;" not in line: on = False; continue
+            for m in GLANCE_RX.finditer(line):
+                g = m.group(1)
+                if g in rng and (m.group(3), m.group(4)) != (rng[g][0], rng[g][-1]):
+                    add("GLANCE-RANGE", "error", rel, f"group {g}", f"At a glance shows {m.group(3)}–{m.group(4)}, the group holds {rng[g][0]}–{rng[g][-1]}")
+
 def check_flowcharts(pages, only):
     """FLOWCHART: every flowchart is its own file in 00_flowcharts/ and is shown once, right under the page lead."""
     used = collections.Counter()
@@ -222,6 +241,7 @@ def main():
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     check_flowcharts(pages, only)
+    check_glance(pages)
     if not only: check_kit(); check_folder_paths(pages)
     listed = shell_pages(); files = set(counts)
     if not only:

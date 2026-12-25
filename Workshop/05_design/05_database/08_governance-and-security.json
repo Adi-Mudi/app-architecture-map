@@ -9,7 +9,7 @@
   "  <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
   "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.4)</span></div>",
-  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#4F5BD5;font-weight:700;\">Level 2 · Pass 1 — Entity-level policy (owners, processing, residency, reference data, retention)</span> <span style=\"color:var(--fg-muted);\">2 Ownership, processing and residency (2.1&ndash;2.3) &middot; 3 Reference &amp; master data (3.1&ndash;3.4) &middot; 4 Minimise &amp; retain (4.1&ndash;4.6) &middot; 5 Pass 1 lock (5.1&ndash;5.4)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#4F5BD5;font-weight:700;\">Level 2 · Pass 1 — Entity-level policy (owners, processing, residency, reference data, retention)</span> <span style=\"color:var(--fg-muted);\">2 Ownership, processing and residency (2.1&ndash;2.3) &middot; 3 Reference &amp; master data (3.1&ndash;3.4) &middot; 4 Minimise &amp; retain (4.1&ndash;4.7) &middot; 5 Pass 1 lock (5.1&ndash;5.4)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 3 · Pass 2 — Column-level controls (classification, erasure, access, encryption, quality, audit)</span> <span style=\"color:var(--fg-muted);\">6 Classification &amp; metadata (6.1&ndash;6.4) &middot; 7 Erasure, rights &amp; disposal (7.1&ndash;7.6) &middot; 8 Roles &amp; tenant isolation (8.1&ndash;8.8) &middot; 9 Encryption, masking &amp; hardening (9.1&ndash;9.9) &middot; 10 Data quality (10.1&ndash;10.5) &middot; 11 History &amp; audit tables (11.1&ndash;11.5)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 4 · Common errors</span> <span style=\"color:var(--fg-muted);\">12 Common errors (12.1&ndash;12.4)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 5 · Output &amp; gate</span> <span style=\"color:var(--fg-muted);\">13 Output &amp; gate (13.1&ndash;13.11)</span></div>",
@@ -150,7 +150,7 @@
     {
      "id": "4.3",
      "title": "RETENTION PER TABLE",
-     "condition": "Each table takes its retention period from the data class it belongs to and has an automated purge or archive job that enforces it",
+     "condition": "Each table takes its retention period from the data class it belongs to and has an automated purge or archive job that enforces it; purge jobs delete in batches (Example: 1,000–10,000 rows per transaction) with a pause between batches, children before parents",
      "citation": "GDPR Art. 5(1)(e) · ISO/IEC 27001:2022 A.8.10"
     },
     {
@@ -323,7 +323,7 @@
     {
      "id": "8.2",
      "title": "GRANTS PER ROLE",
-     "condition": "Table and column privileges written per role — least privilege, nothing granted to PUBLIC",
+     "condition": "Table and column privileges written per role — least privilege, nothing granted to PUBLIC; default privileges give new tables and sequences the same grants, and CREATE on the public schema is revoked from PUBLIC",
      "citation": "ISO/IEC 27001:2022 A.8.2 / A.8.3 · CIS Benchmark for the selected engine"
     },
     {
@@ -335,7 +335,7 @@
     {
      "id": "8.4",
      "title": "ROW-LEVEL SECURITY FOR SHARED TABLES",
-     "condition": "Pooled tenants: RLS policy on every tenant table, FORCE ROW LEVEL SECURITY set so the owner cannot bypass it, tenant context set on every pooled connection",
+     "condition": "Pooled tenants: RLS policy on every tenant table, FORCE ROW LEVEL SECURITY set so the owner cannot bypass it, tenant context set on every pooled connection; policies have both USING and WITH CHECK, context is set per transaction (never per session under transaction pooling), and a missing context returns 0 rows",
      "citation": "selected engine docs — row-level security · AWS Prescriptive Guidance"
     },
     {
@@ -384,7 +384,7 @@
     {
      "id": "9.2",
      "title": "FIELD-LEVEL ENCRYPTION FOR RESTRICTED DATA",
-     "condition": "Restricted columns encrypted or tokenised; keys held in a key manager, not the database, with rotation",
+     "condition": "Restricted columns encrypted or tokenised; keys held in a key manager, not the database, with rotation; each encrypted column states how it is searched (a separate keyed hash, never a plain copy), the key scope (per tenant or per person where key deletion erases data), and values never appear in logs",
      "citation": "ISO/IEC 27001:2022 A.8.24 · NIST SP 800-57"
     },
     {
@@ -414,7 +414,7 @@
     {
      "id": "9.7",
      "title": "SECRETS MANAGED",
-     "condition": "Database credentials live in a secrets manager, rotate every 90 days, and never appear in code, git or logs",
+     "condition": "Database credentials live in a secrets manager, rotate every 90 days, and never appear in code, git or logs; old and new credentials stay valid together until every instance has switched, so rotation causes 0 downtime",
      "citation": "OWASP Secrets Management Cheat Sheet"
     },
     {
@@ -489,18 +489,18 @@
      "id": "11.1",
      "title": "HISTORY MODEL PER TABLE",
      "condition": "System-versioned history (what the database recorded when), application-time (what was true when), both, or none — chosen per table with the reason",
-     "citation": "SQL:2011, ISO/IEC 9075-2 temporal tables"
+     "citation": "SQL:2023 (temporal tables since SQL:2011), ISO/IEC 9075-2 temporal tables"
     },
     {
      "id": "11.2",
      "title": "ENGINE SUPPORT CHECKED",
      "condition": "If the engine lacks native temporal tables (Example: PostgreSQL has no native system-versioned tables; SQL Server and MariaDB do), the trigger or history-table pattern is written down",
-     "citation": "SQL:2011 · selected engine docs"
+     "citation": "SQL:2023 (temporal tables since SQL:2011) · selected engine docs"
     },
     {
      "id": "11.3",
      "title": "AUDIT TABLE SHAPE",
-     "condition": "Who, when, action, old value, new value, request ID; append-only; retention set",
+     "condition": "Who, when, action, old value, new value, request ID; append-only; retention set; secrets (passwords, hashes, tokens, card data) are left out of old and new values, proven by a test; the audit table is partitioned by time; erased people are pseudonymised in it",
      "citation": "ISO/IEC 27001:2022 A.8.15 · OWASP Logging Cheat Sheet"
     },
     {
@@ -570,7 +570,7 @@
     {
      "id": "13.1",
      "title": "GOVERNANCE RECORD IN REPO",
-     "condition": "Classification, roles, retention, erasure map, quality rules and control map kept in <code>design/db/governance/</code> (classification.json · access-roles · retention-and-erasure.json · quality-rules · control-map)",
+     "condition": "Classification, roles, retention, erasure map, quality rules and control map kept in <code>design/db/governance/</code> (classification.json · access-roles.json · retention-and-erasure.json · quality-rules.json · control-map.json)",
      "citation": "DAMA-DMBOK2 metadata management"
     },
     {
