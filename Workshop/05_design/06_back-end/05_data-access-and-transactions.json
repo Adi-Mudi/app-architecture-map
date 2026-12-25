@@ -163,7 +163,7 @@
        {
         "id": "3.2",
         "title": "SERIALIZATION RETRY",
-        "condition": "Use cases at REPEATABLE READ / SERIALIZABLE retry on serialization failure (Example: SQLSTATE 40001) ≤ 3 times with back-off, then return an error",
+        "condition": "Use cases at REPEATABLE READ / SERIALIZABLE retry on serialization failure (Example: SQLSTATE 40001) ≤ 3 times with back-off, then return an error; the retried block opens a new transaction, waits with jittered back-off and keeps outside effects out of the retry (outbox or after commit)",
         "citation": "PostgreSQL docs, transaction isolation"
        },
        {
@@ -285,7 +285,7 @@
        {
         "id": "5.2",
         "title": "NO N+1",
-        "condition": "List endpoints load related rows with a join, eager load or one batched IN query; query count per request does not grow with page size",
+        "condition": "List endpoints load related rows with a join, eager load or one batched IN query; query count per request does not grow with page size; a test counts SQL statements for each list endpoint at 2 and at 20 rows and fails when the count grows with the page size",
         "citation": "community practice · Use The Index, Luke — community"
        },
        {
@@ -339,7 +339,7 @@
        {
         "id": "5.11",
         "title": "NO EXACT COUNT ON BIG TABLES",
-        "condition": "Lists over tables of ≥ 100,000 rows do not run count(*) per page; use has-more, a cursor, or an estimate",
+        "condition": "Lists over tables of ≥ 10,000 rows do not run count(*) per page; use has-more, a cursor, or an estimate",
         "citation": "selected engine docs — count estimates wiki"
        },
        {
@@ -371,7 +371,7 @@
        {
         "id": "6.2",
         "title": "POOL TIMEOUTS",
-        "condition": "Connection acquire timeout, statement_timeout and idle_in_transaction_session_timeout set",
+        "condition": "Connection acquire timeout, statement_timeout and idle_in_transaction_session_timeout set; with written values (Example: acquire 2–5 s, statement 5–15 s, lock 2–5 s and shorter than statement, idle in transaction 30–60 s)",
         "citation": "selected engine docs — client connection defaults"
        },
        {
@@ -389,7 +389,7 @@
        {
         "id": "6.5",
         "title": "READ REPLICA RULES",
-        "condition": "If reads go to a replica, the queries that tolerate lag are listed; read-your-own-write paths stay on the primary",
+        "condition": "If reads go to a replica, the queries that tolerate lag are listed; read-your-own-write paths stay on the primary; reads fall back to the primary when lag is above a written limit (Example: 2–5 s), and a user’s reads stay on the primary for a written time after their own write (Example: 10 s)",
         "citation": "selected engine docs — hot standby"
        },
        {
@@ -461,19 +461,19 @@
        {
         "id": "7.3",
         "title": "STAMPEDE GUARD",
-        "condition": "Hot keys use a single-flight lock, stale-while-revalidate or early refresh so one miss sends at most 1 query per key to the database",
+        "condition": "Hot keys use a single-flight lock, stale-while-revalidate or early refresh so one miss sends at most 1 query per key to the database; the lock has a lease longer than the p99 query time and is released only by its owner token; waiting callers stop after a written time (Example: ≤ 500 ms) and serve stale data or go to the source",
         "citation": "AWS Builders' Library — caching challenges · RFC 5861"
        },
        {
         "id": "7.4",
         "title": "KEY NAMING + SCOPE",
-        "condition": "Cache keys follow one written pattern with a version and tenant / user scope — no cross-tenant key",
+        "condition": "Cache keys follow one written pattern with a version and tenant / user scope — no cross-tenant key; variable parts (search text, links) are hashed with SHA-256 and keys stay ≤ 256 bytes; locks, idempotency keys and sessions live in a store without eviction",
         "citation": "OWASP API1:2023 BOLA · AWS SaaS Lens"
        },
        {
         "id": "7.5",
         "title": "NO SECRETS OR RAW PII IN CACHE",
-        "condition": "Sensitive data is not cached, or is cached encrypted with the same retention as its source",
+        "condition": "Secrets, passwords, tokens, keys and full payment or ID numbers in a shared cache = 0; other personal data is cached encrypted with a TTL ≤ 15 minutes",
         "citation": "ISO/IEC 27001:2022 A.8.11 · GDPR Art. 5(1)(e)"
        },
        {
