@@ -80,19 +80,19 @@
        {
         "id": "2.3",
         "title": "SECRETS KEPT OUT OF CONTEXT",
-        "condition": ".env and key files excluded from what the agent can read or send",
-        "citation": "NIST SSDF PS.1"
+        "condition": ".env, .env.*, local.properties, *.pem, *.p12, *.key, keystores and the home-folder credential files of cloud, SSH and package tools are on the agent read deny list; the agent shell receives only the environment variables allow-listed for local build and test (deploy and cloud keys unset), and commands that print the whole environment are refused",
+        "citation": "NIST SSDF PS.1 · OpenSSF AI code assistant guide · OWASP LLM02:2025"
        },
        {
         "id": "2.4",
         "title": "NETWORK ACCESS LIMITED",
-        "condition": "Outbound calls limited to approved package and documentation sources",
+        "condition": "Outbound calls go only to hosts listed in the egress allow-list in <code>.agents/settings/</code> (package registries and approved documentation); an unlisted host fails closed",
         "citation": "ENISA AI advisory"
        },
        {
         "id": "2.5",
         "title": "SESSIONS LOGGED",
-        "condition": "Agent session logs or transcripts kept ≥ 90 days for traceability",
+        "condition": "Agent session logs or transcripts kept ≥ 90 days; each action record holds UTC time, operator, CLI and version, model ID, tool or command, exit code, changed files and commit SHA, in an append-only store; a CLI without its own export runs through a capturing wrapper",
         "citation": "NIST AI RMF MANAGE 4 · ISO/IEC 42001:2023"
        },
        {
@@ -216,6 +216,12 @@
         "title": "BROWSER USE LIMITED",
         "condition": "If the agent can drive a browser, it visits only allow-listed sites and never uses a logged-in personal session",
         "citation": "OWASP Top 10 for Agentic Applications 2026 ASI02 · ASI03"
+       },
+       {
+        "id": "3.15",
+        "title": "UNTRUSTED REPOSITORIES OPENED WITH AUTO-LOAD OFF",
+        "condition": "A fork, an outside repository or an unreviewed pull request checkout is opened with agent rule loading, tool hooks and tool servers off until a person has read its rule files, .agents/, hooks and editor settings for unsafe commands or hidden instructions",
+        "citation": "OpenSSF AI code assistant guide · OWASP Top 10 for Agentic Applications 2026 ASI05"
        }
       ]
      }
@@ -234,7 +240,7 @@
        {
         "id": "4.2",
         "title": "VERSIONS PINNED",
-        "condition": "Each tool server is pinned by version and checksum; updates go through review",
+        "condition": "Each tool server, CLI plugin and third-party agent skill is pinned by version or commit and SHA-256 checksum in <code>docs/ai/tool-register.json</code> with its source, owner and review date; unlisted or changed files fail the pipeline check, and every update goes through review",
         "citation": "OWASP Top 10 for Agentic Applications 2026 ASI04 · SLSA v1.2"
        },
        {
@@ -266,6 +272,30 @@
         "title": "AGENT-TO-AGENT HAND-OFFS",
         "condition": "If agents call other agents, each has its own permissions and every message between them is logged",
         "citation": "OWASP Top 10 for Agentic Applications 2026 ASI07"
+       },
+       {
+        "id": "4.8",
+        "title": "TOOL LIST PINNED BY HASH AT SESSION START",
+        "condition": "The SHA-256 of each approved tool server’s tool list (names, descriptions, input and output schemas) is stored in the register; at session start a different hash blocks that server until it is reviewed and pinned again",
+        "citation": "OWASP Top 10 for Agentic Applications 2026 ASI04 · Model Context Protocol security best practices"
+       },
+       {
+        "id": "4.9",
+        "title": "REMOTE TOOL SERVERS CHECK TOKENS AND ADDRESSES",
+        "condition": "A remote tool server accepts only tokens issued for it (audience checked, token passthrough = 0) and fetches only HTTPS addresses; private ranges, loopback and cloud metadata addresses are blocked",
+        "citation": "Model Context Protocol security best practices · OWASP Top 10 for Agentic Applications 2026 ASI03 · OWASP API7:2023"
+       },
+       {
+        "id": "4.10",
+        "title": "TOOL SERVER CREDENTIALS FROM THE SECRET STORE",
+        "condition": "Every tool server and plugin reads its credential when it connects from the secret store or an environment variable named in <code>.agents/settings/</code>; credential values in <code>.agents/</code> and in generated tool settings = 0, checked by the secret scan",
+        "citation": "OWASP Secrets Management Cheat Sheet · NIST SSDF PS.1"
+       },
+       {
+        "id": "4.11",
+        "title": "AGENT-TO-AGENT MESSAGES CHECKED AND DEPTH CAPPED",
+        "condition": "Messages between agents follow a fixed schema with the sender named, free text in them is treated as untrusted data, and a delegation depth limit (Example: 2) stops recursive agent starts",
+        "citation": "OWASP Top 10 for Agentic Applications 2026 ASI07 · ASI08"
        }
       ]
      }
@@ -302,7 +332,7 @@
        {
         "id": "5.5",
         "title": "HIDDEN TEXT STRIPPED",
-        "condition": "Issue and comment text is passed to the agent with HTML comments and invisible characters removed",
+        "condition": "Text from issues, comments, pull request titles and diffs, commit messages, fetched web pages, package readmes and changelogs, tool results and logs is passed to the agent with HTML comments and invisible characters removed and wrapped in untrusted-data markers",
         "citation": "OWASP LLM01:2025 · Unicode TR #36"
        },
        {
