@@ -1,6 +1,6 @@
 """Work-order cards ("Where to start") -> JSON.
 parse(html) is used by checklist.py and folders.py for each page's "workOrder".
-Run as a phase (html_to_json.py workorder) it writes Workshop/00_other-repo-tools/tools/work-order.json:
+Run as a phase (html_to_json.py workorder) it writes Workshop/00_other-repo-tools/tools/sequence/work-order.json:
 every work-order card of the map in shell order (map -> phase -> tab), the one place that says where to start.
 Card format (reference card on top of an overview or first subtab page): ETVX entry -> task -> verification -> exit."""
 import os, re, sys, json, html
@@ -75,7 +75,7 @@ if __name__ == "__main__":
     for c in cards:
         for s in c["steps"]:
             if s["page"]: assert os.path.exists(os.path.join(ROOT, s["page"])), s["page"]
-    kit = os.path.join(WS, "00_other-repo-tools", "tools")
+    kit = os.path.join(WS, "00_other-repo-tools", "tools", "sequence")
     doc = {"$schema": "./work-order.schema.json", "title": "Where to start — work order of the Architecture Map",
            "source": "Architecture Map · work order", "outputRule": OUTPUT_RULE,
            "startHere": cards[0]["startHere"] if cards else "", "cardCount": len(cards),
