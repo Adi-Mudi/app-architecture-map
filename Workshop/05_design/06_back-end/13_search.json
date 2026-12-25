@@ -1,0 +1,538 @@
+{
+ "page": "05_design/06_back-end/13_search.json",
+ "title": "App Architecture Map — Design · Back End · Search",
+ "before": [
+  "",
+  "<section id=\"be-search\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Backend Search</h1>",
+  "  <p class=\"lead\">5 levels: entry → pass 1 (engine, index fields, language and ranking rules) + signed lock → pass 2: query limits, access filters, relevance tests and reindex → exit. Optional: used only when the product has text search. The database stays the source of truth; the index is rebuilt from it.</p>",
+  "",
+  "  <div style=\"font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin:0 0 .5rem;\">Levels — do in this order</div>",
+  "  <div class=\"card-row cols-3\" style=\"margin-bottom:1.5rem;\">",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('be-search-lvl1').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7C5CFC;margin-bottom:.4rem;\">Level 1</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Entry</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Need traced · records placed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('be-search-lvl2').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0D7FBF;margin-bottom:.4rem;\">Level 2</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 — Engine, fields and language</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Engine chosen · index fields · language rules</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('be-search-lvl3').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF2D6E;margin-bottom:.4rem;\">Level 3</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 1 lock</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Outline reviewed and signed</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('be-search-lvl4').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#BF6C0D;margin-bottom:.4rem;\">Level 4</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Pass 2 — Queries, safety and quality</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Limits · access filters · relevance tests · reindex</div>",
+  "    </div>",
+  "    <div class=\"card\" style=\"cursor:pointer;\" onclick=\"document.getElementById('be-search-lvl5').scrollIntoView({behavior:'smooth'})\">",
+  "      <div style=\"font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5;margin-bottom:.4rem;\">Level 5</div>",
+  "      <strong style=\"display:block;margin-bottom:.35rem;\">Exit</strong>",
+  "      <div style=\"font-size:.85rem;color:var(--fg-muted);\">Pass 2 dated after the lock · reviewed · gate</div>",
+  "    </div>",
+  "  </div>"
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "be-search-lvl1",
+   "title": "Level 1 — Entry",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "note": "Each line = confirm with the named record.",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Entry ticks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "SEARCH NEED TRACED TO A REQUIREMENT",
+        "condition": "Search boxes and filters without a requirement ID that names what is searched, by whom, the result size and the response time = 0",
+        "citation": "ISO/IEC/IEEE 29148:2018"
+       },
+       {
+        "id": "1.2",
+        "title": "DATABASE SEARCH TRIED FIRST",
+        "condition": "The database full-text or trigram index is measured on the real data size before any separate search engine is chosen",
+        "citation": "MADR 4.0 · ISO/IEC 25010:2023 performance efficiency"
+       },
+       {
+        "id": "1.3",
+        "title": "NO SEARCH RECORDED AS N/A",
+        "condition": "When the product has no text search, every group of this subtab is marked n/a with one reason line and the gate is ticked",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.4",
+        "title": "RECORDS IN THEIR FOLDERS",
+        "condition": "Design records of this subtab are in design/backend/search/",
+        "citation": "IEEE 828-2012 configuration identification"
+       },
+       {
+        "id": "1.5",
+        "title": "SEPARATE ENGINE ONLY AFTER A RECORDED FAILURE",
+        "condition": "A separate search engine is chosen only with a recorded failure of a written limit (Example: p95 > 250 ms at 1 million rows)",
+        "citation": "MADR 4.0 · ISO/IEC 25010:2023 performance efficiency"
+       },
+       {
+        "id": "1.6",
+        "title": "N/A NOT USED WHEN SEARCH EXISTS",
+        "condition": "When ≥ 1 search exists, groups of this subtab marked n/a = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.7",
+        "title": "ENGINE DECISIONS IN THE DECISION FOLDER",
+        "condition": "Search engine decisions are in design/backend/adr/",
+        "citation": "IEEE 828-2012 configuration identification"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 2",
+   "anchor": "be-search-lvl2",
+   "title": "Level 2 — Pass 1 — Engine, fields and language",
+   "color": "#0D7FBF",
+   "background": "#E6F3FA",
+   "note": "Choose the engine the way the stack is chosen: select, record, trial, pin.",
+   "items": [
+    {
+     "group": {
+      "title": "2 · Engine and index",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "ENGINE DECISION RECORDED",
+        "condition": "A decision record compares database search with ≥ 2 search engines on data size, queries per second, index rebuild time, language support and running cost (Example: PostgreSQL full-text, OpenSearch, Meilisearch)",
+        "citation": "MADR 4.0 · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "2.2",
+        "title": "INDEX FIELDS LISTED WITH TYPES",
+        "condition": "Each indexed field is listed with its type, whether it is searched, filtered, sorted or shown, and its source column",
+        "citation": "selected search engine documentation — explicit mappings"
+       },
+       {
+        "id": "2.3",
+        "title": "SOURCE OF TRUTH STAYS THE DATABASE",
+        "condition": "Data that exists only in the index and not in the database = 0",
+        "citation": "DAMA-DMBOK2 · Google SRE Book ch. 26"
+       },
+       {
+        "id": "2.4",
+        "title": "LIVE INDEX LAG TARGET SET",
+        "condition": "The time from a database commit to a searchable result for live updates has a target (Example: p95 ≤ 5 s)",
+        "citation": "ISO/IEC 25012 currentness"
+       },
+       {
+        "id": "2.5",
+        "title": "NO FIELDS ADDED AUTOMATICALLY",
+        "condition": "Fields in the index that are not in the field list = 0",
+        "citation": "selected search engine documentation — explicit mappings"
+       },
+       {
+        "id": "2.6",
+        "title": "INDEX REBUILDS FROM THE DATABASE",
+        "condition": "A full rebuild test from the database restores 100 % of indexed documents",
+        "citation": "DAMA-DMBOK2 · Google SRE Book ch. 26"
+       },
+       {
+        "id": "2.7",
+        "title": "BATCH INDEX LAG TARGET SET",
+        "condition": "The time from a batch load to searchable results has a target (Example: ≤ 5 minutes)",
+        "citation": "ISO/IEC 25012 currentness"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Language and matching",
+      "color": "#0D7FBF",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "LANGUAGE RULES PER LOCALE",
+        "condition": "Each supported locale names its tokenizer, case folding, accent folding, stop words and stemming",
+        "citation": "Unicode UAX #29 · Unicode UTS #10 · selected search engine documentation — analyzers"
+       },
+       {
+        "id": "3.2",
+        "title": "TYPO TOLERANCE BOUNDED",
+        "condition": "Fuzzy matching allows 0 edits for terms ≤ 2 characters, 1 for 3–5 and 2 for ≥ 6, with the first character fixed",
+        "citation": "Lucene fuzzy query documentation (Example) · selected search engine documentation"
+       },
+       {
+        "id": "3.3",
+        "title": "SYNONYMS IN ONE VERSIONED LIST",
+        "condition": "Synonyms stand in 1 versioned list",
+        "citation": "Turnbull & Berryman, Relevant Search ch. 4"
+       },
+       {
+        "id": "3.4",
+        "title": "RANKING RULE WRITTEN",
+        "condition": "The ranking rule names field weights, the exact-match and phrase boost, the recency rule and the tie-break",
+        "citation": "Robertson & Zaragoza, BM25 · Turnbull & Berryman, Relevant Search"
+       },
+       {
+        "id": "3.5",
+        "title": "FIXTURE TESTS PER LOCALE",
+        "condition": "Each supported locale has fixture tests for case, accent and stemming matches; failing fixture tests = 0",
+        "citation": "Unicode UAX #29 · Unicode UTS #10 · selected search engine documentation — analyzers"
+       },
+       {
+        "id": "3.6",
+        "title": "TEST PER SYNONYM ENTRY",
+        "condition": "Every synonym entry has a test that shows its one-way or two-way match",
+        "citation": "Turnbull & Berryman, Relevant Search ch. 4"
+       },
+       {
+        "id": "3.7",
+        "title": "RANKING CHANGES ONLY BY PULL REQUEST",
+        "condition": "Ranking rule changes merged without a pull request = 0",
+        "citation": "Robertson & Zaragoza, BM25 · Turnbull & Berryman, Relevant Search"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 3",
+   "anchor": "be-search-lvl3",
+   "title": "Level 3 — Pass 1 lock",
+   "color": "#BF2D6E",
+   "background": "#FCEEF4",
+   "note": "Engine, fields and language rules are locked before pass 2 starts.",
+   "items": [
+    {
+     "group": {
+      "title": "4 · Pass 1 lock — outline design reviewed and locked",
+      "color": "#1A1D23",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PASS 1 WALKTHROUGH HELD",
+        "condition": "Back-end lead and the feature owner walk the pass 1 records (engine decision, field list, language rules, ranking rule); every finding is recorded and open findings = 0",
+        "citation": "IEEE 1028-2008 walkthrough"
+       },
+       {
+        "id": "4.2",
+        "title": "PASS 1 LOCKED",
+        "condition": "A lock record in design/backend/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+        "citation": "IEEE 828-2012 baselines · EIA-649C"
+       },
+       {
+        "id": "4.3",
+        "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+        "condition": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+        "citation": "Stage-Gate · SEI ADD 3.0"
+       },
+       {
+        "id": "4.4",
+        "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+        "condition": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+        "citation": "IEEE 828-2012 change control"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 4",
+   "anchor": "be-search-lvl4",
+   "title": "Level 4 — Pass 2 — Queries, safety and quality",
+   "color": "#BF6C0D",
+   "background": "#FAF2E6",
+   "note": "A search request is a query on all data: limit it, filter it and measure its quality.",
+   "items": [
+    {
+     "group": {
+      "title": "5 · Query limits and access",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "QUERY TIMEOUT SET",
+        "condition": "Each query has a timeout (Example: ≤ 2 s); a forced slow-query test returns a timeout error within the limit",
+        "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
+       },
+       {
+        "id": "5.2",
+        "title": "LONG QUERIES REFUSED",
+        "condition": "Queries longer than the set length (Example: 200 characters) are refused",
+        "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+       },
+       {
+        "id": "5.3",
+        "title": "TENANT FILTER BEFORE SCORING",
+        "condition": "Tenant filters run as required filters before scoring; a 2-tenant test finds 0 results from the other tenant",
+        "citation": "OWASP API1:2023 Broken Object Level Authorization"
+       },
+       {
+        "id": "5.4",
+        "title": "DELETES AND ERASURES REACH THE INDEX",
+        "condition": "A test that deletes, hides or erases a record finds it in 0 results after the lag target time",
+        "citation": "OWASP API1:2023 · ISO/IEC 27701:2025"
+       },
+       {
+        "id": "5.5",
+        "title": "PAGE SIZE LIMITED",
+        "condition": "Each query has a page size limit (Example: ≤ 100)",
+        "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
+       },
+       {
+        "id": "5.6",
+        "title": "KEYSET PAGING PAST 1,000 RESULTS",
+        "condition": "Paging past the first 1,000 results uses keyset paging; offset pages past 1,000 = 0",
+        "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
+       },
+       {
+        "id": "5.7",
+        "title": "WILDCARDS AND REGULAR EXPRESSIONS REFUSED",
+        "condition": "Queries with leading wildcards or free regular expressions are refused",
+        "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+       },
+       {
+        "id": "5.8",
+        "title": "USER QUERY SYNTAX ESCAPED",
+        "condition": "Query-parser syntax from users (Example: field names, boolean operators, unmatched quotes) is escaped; an injection test with that syntax returns 0 parser errors",
+        "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+       },
+       {
+        "id": "5.9",
+        "title": "SEARCH RATE LIMIT PER USER",
+        "condition": "Each user has a search request rate limit (Example: 10 per second)",
+        "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+       },
+       {
+        "id": "5.10",
+        "title": "FACET COUNTS FILTERED BY TENANT",
+        "condition": "A 2-tenant test finds 0 facet counts from the other tenant",
+        "citation": "OWASP API1:2023 Broken Object Level Authorization"
+       },
+       {
+        "id": "5.11",
+        "title": "PERMISSION FILTER BEFORE SCORING",
+        "condition": "Permission filters run as required filters before scoring; a 2-role test finds 0 results the lower role may not read",
+        "citation": "OWASP API1:2023 Broken Object Level Authorization"
+       },
+       {
+        "id": "5.12",
+        "title": "FACET COUNTS FILTERED BY PERMISSION",
+        "condition": "A 2-role test finds 0 facet counts from records the lower role may not read",
+        "citation": "OWASP API1:2023 Broken Object Level Authorization"
+       },
+       {
+        "id": "5.13",
+        "title": "OVER-LIMIT SEARCHES GET 429",
+        "condition": "A test sending searches above the rate limit receives 429 for every request over it",
+        "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Relevance quality",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "JUDGED QUERY SET",
+        "condition": "Each locale has a versioned set of ≥ 50 real queries with graded answers 0–3, including ≥ 10 from the 100 most frequent queries, ≥ 5 searched ≤ 2 times a month, ≥ 5 misspelt and ≥ 5 no-result queries",
+        "citation": "TREC evaluation practice · Turnbull & Berryman, Relevant Search"
+       },
+       {
+        "id": "6.2",
+        "title": "RELEVANCE MEASURED ON EVERY RANKING CHANGE",
+        "condition": "Each change to the ranking rule, language rules or synonyms reports NDCG@10 and MRR on the judged set",
+        "citation": "Järvelin & Kekäläinen, NDCG · TREC evaluation practice"
+       },
+       {
+        "id": "6.3",
+        "title": "NO-RESULT PAGE SUGGESTS A SPELLING",
+        "condition": "A search with 0 results shows a spelling suggestion",
+        "citation": "Nielsen Norman Group — search with no results · ISO 9241-110:2020"
+       },
+       {
+        "id": "6.4",
+        "title": "SEARCH AS YOU TYPE WAITS",
+        "condition": "Suggestions are requested 200–300 ms after the last key",
+        "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+       },
+       {
+        "id": "6.5",
+        "title": "RELEVANCE DROP FAILS THE PULL REQUEST",
+        "condition": "An NDCG@10 or MRR drop > 2 % on the judged set fails the pull request",
+        "citation": "Järvelin & Kekäläinen, NDCG · TREC evaluation practice"
+       },
+       {
+        "id": "6.6",
+        "title": "NO-RESULT PAGE REMOVES FILTERS",
+        "condition": "A search with 0 results shows a control to remove the active filters",
+        "citation": "Nielsen Norman Group — search with no results · ISO 9241-110:2020"
+       },
+       {
+        "id": "6.7",
+        "title": "NO-RESULT PAGE LINKS TO BROWSE",
+        "condition": "A search with 0 results shows a link to browse",
+        "citation": "Nielsen Norman Group — search with no results · ISO 9241-110:2020"
+       },
+       {
+        "id": "6.8",
+        "title": "REPLACED SUGGESTION REQUESTS CANCELLED",
+        "condition": "A new suggestion request cancels the request it replaces",
+        "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+       },
+       {
+        "id": "6.9",
+        "title": "SUGGESTIONS WAIT FOR COMPOSITION",
+        "condition": "Suggestions are not requested while input-method composition is active",
+        "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+       },
+       {
+        "id": "6.10",
+        "title": "SUGGESTION LIST CAPPED",
+        "condition": "The suggestion list shows ≤ 10 items",
+        "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "7 · Reindex and operations plan",
+      "color": "#BF6C0D",
+      "checkpoints": [
+       {
+        "id": "7.1",
+        "title": "REINDEX INTO A NEW VERSIONED INDEX",
+        "condition": "A field or language change builds a new versioned index filled from the database",
+        "citation": "selected search engine documentation — index aliases"
+       },
+       {
+        "id": "7.2",
+        "title": "PREVIOUS INDEX KEPT FOR ROLLBACK",
+        "condition": "The previous index is kept ≥ 24 hours after a switch",
+        "citation": "Google SRE Book ch. 8 · selected search engine documentation — index aliases"
+       },
+       {
+        "id": "7.3",
+        "title": "INDEX COMPARED WITH THE DATABASE",
+        "condition": "A scheduled job compares record counts and a checksum sample (Example: 1,000 random records) between database and index every day",
+        "citation": "Google SRE Book ch. 26 · DAMA-DMBOK2"
+       },
+       {
+        "id": "7.4",
+        "title": "SEARCH TELEMETRY PLANNED",
+        "condition": "Each search records the masked query, the result count, the clicked position, latency and locale",
+        "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+       },
+       {
+        "id": "7.5",
+        "title": "COUNT MATCH BEFORE THE SWITCH",
+        "condition": "The new index matches ≥ 99.9 % of the database document count before the switch",
+        "citation": "selected search engine documentation — index aliases"
+       },
+       {
+        "id": "7.6",
+        "title": "READ ALIAS MOVES IN ONE STEP",
+        "condition": "The read alias moves to the new index in 1 atomic step",
+        "citation": "selected search engine documentation — index aliases"
+       },
+       {
+        "id": "7.7",
+        "title": "ALIAS ROLLBACK IN 60 SECONDS",
+        "condition": "Moving the read alias back to the previous index takes ≤ 60 seconds",
+        "citation": "Google SRE Book ch. 8 · selected search engine documentation — index aliases"
+       },
+       {
+        "id": "7.8",
+        "title": "INDEX DIFFERENCE ALERTS",
+        "condition": "A difference > 0.1 % between database and index alerts the owner",
+        "citation": "Google SRE Book ch. 26 · DAMA-DMBOK2"
+       },
+       {
+        "id": "7.9",
+        "title": "INDEX DIFFERENCE STARTS A RE-SYNC",
+        "condition": "A difference > 0.1 % starts a targeted re-sync of the differing records",
+        "citation": "Google SRE Book ch. 26 · DAMA-DMBOK2"
+       },
+       {
+        "id": "7.10",
+        "title": "PERSONAL DATA REMOVED FROM SEARCH LOGS",
+        "condition": "A test with planted emails, phone numbers, IDs and tokens finds 0 unmasked values in the search log",
+        "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+       },
+       {
+        "id": "7.11",
+        "title": "SEARCH LOGS KEPT 90 DAYS OR LESS",
+        "condition": "Search log entries are deleted ≤ 90 days after they are written",
+        "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+       },
+       {
+        "id": "7.12",
+        "title": "ZERO-RESULT TERMS LISTED",
+        "condition": "Every 30 days the zero-result search terms are listed for the feature owner",
+        "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "level": "Level 5",
+   "anchor": "be-search-lvl5",
+   "title": "Level 5 — Exit",
+   "color": "#4F5BD5",
+   "background": "#EEF0FD",
+   "note": "Exit only when every group above is ticked.",
+   "items": [
+    {
+     "group": {
+      "title": "8 · Pass 2 exit",
+      "color": "#4F5BD5",
+      "checkpoints": [
+       {
+        "id": "8.1",
+        "title": "PASS 2 DATED AFTER THE LOCK",
+        "condition": "Pass 2 items on this subtab dated before the pass 1 lock = 0, and pass 1 decisions changed after the lock without a change request = 0, checked by comparing commit dates with the lock record",
+        "citation": "IEEE 828-2012 change control"
+       },
+       {
+        "id": "8.2",
+        "title": "PASS 2 REVIEWED",
+        "condition": "Back-end lead and the feature owner review pass 2; open findings = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "8.3",
+        "title": "GATE",
+        "condition": "<strong>Gate:</strong> groups 1–7 ticked → open <strong>Output &amp; gate</strong>",
+        "citation": "IEEE 1028 exit criteria"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: DAMA-DMBOK2 · EIA-649C · Google SRE Book ch. 26 · Google SRE Book ch. 8 · IEEE 1028 exit criteria · IEEE 1028-2008 · IEEE 1028-2008 walkthrough · IEEE 828-2012 baselines · IEEE 828-2012 change control · IEEE 828-2012 configuration identification · ISO 9241-110:2020 · ISO/IEC 25010:2023 · ISO/IEC 25010:2023 performance efficiency · ISO/IEC 25012 currentness · ISO/IEC 27701:2025 · ISO/IEC/IEEE 29148:2018 · Järvelin & Kekäläinen, NDCG · Lucene fuzzy query documentation (Example) · MADR 4.0 · Nielsen Norman Group — search with no results · OWASP API1:2023 · OWASP API1:2023 Broken Object Level Authorization · OWASP API4:2023 · OWASP API4:2023 Unrestricted Resource Consumption · OWASP ASVS 5.0 V2 · OWASP Logging Cheat Sheet · OpenTelemetry · Robertson & Zaragoza, BM25 · SEI ADD 3.0 · Stage-Gate · TREC evaluation practice · Turnbull & Berryman, Relevant Search · Turnbull & Berryman, Relevant Search ch. 4 · Unicode UAX #29 · Unicode UTS #10 · W3C UI Events — composition events · selected search engine documentation · selected search engine documentation — analyzers · selected search engine documentation — explicit mappings · selected search engine documentation — index aliases</p>",
+  "</section>",
+  ""
+ ]
+}
