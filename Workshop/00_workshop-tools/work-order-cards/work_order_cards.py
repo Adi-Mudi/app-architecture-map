@@ -178,6 +178,8 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
         cad = {"implementation": FEAT, "testing": REL, "review": REL, "release": REL, "maintenance": "Every month after go-live"}.get(phase, ONCE)
         if phase == "implementation" and t["label"] in ("Overview", "Stack", "Foundation", "Source & Branching", "Coding Standards & Review", "Secure Build & Supply Chain"):
             cad = ONCE
+        if phase == "requirements" and t["label"] in ("Feature Spec", "Handoff Checklist"):
+            cad = FEAT
         ov = {}
         if t["label"] == "Database":
             ov = {"Inputs · Path A": ("Once per project, only if Path A (direct) is chosen at 1.1", "Step 1 exit ticked; Path A chosen, so step 3 is skipped"),
