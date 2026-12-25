@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.765",
+  "checklistVersion": "2.5.766",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Integration Design"
   },
   "source": "Architecture Map · Design › Integration Design",
-  "checkpointCount": 254,
+  "checkpointCount": 255,
   "subtabs": [
     {
       "order": 1,
@@ -1354,7 +1354,7 @@
                 {
                   "id": "3.3",
                   "title": "NO PERSONAL DATA ON THE LOCK SCREEN",
-                  "condition": "Push text and email subjects hold 0 secrets, 0 one-time codes in previews where the platform hides them, and 0 personal details beyond the first name; links carry 0 tokens in the query string",
+                  "condition": "Push text and email subjects hold 0 secrets, 0 one-time codes in previews where the platform hides them, and 0 personal details beyond the first name; links carry 0 tokens in the query string; notification links open only listed in-app routes and refuse other schemes and hosts",
                   "citation": "OWASP MASVS-STORAGE-2 · RFC 3986"
                 }
               ]
@@ -1403,13 +1403,13 @@
                 {
                   "id": "5.1",
                   "title": "SENDER DOMAIN AUTHENTICATED",
-                  "condition": "The sending domain publishes SPF with ≤ 10 DNS lookups, DKIM with a ≥ 2048-bit key and DMARC aligned with the visible From domain",
+                  "condition": "The sending domain publishes SPF with ≤ 10 DNS lookups, DKIM with a ≥ 2048-bit key and DMARC aligned with the visible From domain at policy quarantine or reject (none only as a ramp with an end date); sending hosts have matching forward and reverse DNS and send over TLS",
                   "citation": "RFC 7208 · RFC 6376 · RFC 7489 · Gmail and Yahoo bulk sender requirements (2024)"
                 },
                 {
                   "id": "5.2",
                   "title": "ONE-CLICK UNSUBSCRIBE ON PROMOTIONAL MAIL",
-                  "condition": "Every promotional email carries List-Unsubscribe and List-Unsubscribe-Post: List-Unsubscribe=One-Click plus a visible link; the opt-out takes effect ≤ 2 days later",
+                  "condition": "Every promotional email carries List-Unsubscribe and List-Unsubscribe-Post: List-Unsubscribe=One-Click plus a visible link; the opt-out takes effect ≤ 2 days later; the one-click POST link works without sign-in or a confirmation page and answers 2xx",
                   "citation": "RFC 8058 · Gmail and Yahoo bulk sender requirements (2024)"
                 },
                 {
@@ -1427,7 +1427,7 @@
                 {
                   "id": "5.5",
                   "title": "SPAM COMPLAINT RATE LIMITS",
-                  "condition": "The reported spam rate is read every day; a warning at ≥ 0.1 % and promotional sending paused at ≥ 0.3 %",
+                  "condition": "The reported spam rate is read every day: a warning at ≥ 0.1 % and promotional sending paused at ≥ 0.3 %; a hard-bounce rate ≥ 2 % alerts the owner, and DMARC aggregate reports are read every month",
                   "citation": "Gmail and Yahoo bulk sender requirements (2024)"
                 }
               ]
@@ -1475,7 +1475,7 @@
                 {
                   "id": "7.2",
                   "title": "SMS ABUSE LIMITS",
-                  "condition": "SMS sending has limits per IP, phone number, device and country prefix, a country allow-list, a bot check on spikes and a daily spend cap",
+                  "condition": "SMS sending has limits per IP, phone number, device and country prefix, a country allow-list, a bot check on spikes and a daily spend cap; reaching the cap blocks SMS other than security codes and alerts the owner ≤ 15 minutes later",
                   "citation": "OWASP API4:2023 · OWASP Automated Threats OAT-009 · NIST SP 800-63B-4"
                 }
               ]
@@ -1629,7 +1629,7 @@
                 {
                   "id": "2.1",
                   "title": "CARD DATA NEVER REACHES OUR SYSTEMS",
-                  "condition": "Card number, security code and track data reach 0 of our servers, logs and databases; checkout uses provider-hosted pages or fields, and every script on the payment page is listed with an integrity check",
+                  "condition": "Card number, security code and track data reach 0 of our servers, logs and databases; checkout uses provider-hosted pages or fields, and every script on the payment page is listed with an integrity check; a change-and-tamper check on the payment page headers and content runs at least every 7 days and alerts on a change",
                   "citation": "PCI DSS v4.0.1 req. 6.4.3 and 11.6.1"
                 },
                 {
@@ -1643,6 +1643,12 @@
                   "title": "PAYMENT PROVIDER SELECTED",
                   "condition": "The web provider is chosen by written criteria (methods and currencies, hosted fields, webhooks, idempotency support, payout reports, sandbox) and recorded in a decision record",
                   "citation": "MADR 4.0 · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "2.4",
+                  "title": "WEB PAYMENT REQUEST FALLS BACK",
+                  "condition": "When web checkout uses the Payment Request API, browsers without it fall back to the hosted checkout, and the server verification is the same on both paths",
+                  "citation": "W3C Payment Request API"
                 }
               ]
             },
@@ -1683,7 +1689,7 @@
                 {
                   "id": "3.6",
                   "title": "GRACE PERIOD AND RETRY PLAN",
-                  "condition": "A failed renewal keeps access for a set grace period (Example: 7 days), retries on a set schedule, tells the user, then moves to on hold or expired",
+                  "condition": "A failed renewal keeps access for a set grace period (Example: 7 days), retries on a set schedule, tells the user, then moves to on hold or expired; a permanent decline (Example: card reported stolen or closed) stops automatic retries at once and asks the user for a new payment method",
                   "citation": "Google Play Billing documentation — grace period and account hold"
                 }
               ]
@@ -1727,7 +1733,7 @@
                   "id": "4.5",
                   "title": "RECEIPT NUMBERS NEVER CHANGE",
                   "condition": "Each receipt or invoice has a unique number, UTC time, lines, currency, tax lines and the provider reference; an issued receipt is never overwritten, only reversed",
-                  "citation": "ISO 8601 · double-entry bookkeeping"
+                  "citation": "RFC 3339 · double-entry bookkeeping"
                 }
               ]
             },
@@ -1738,7 +1744,7 @@
                 {
                   "id": "5.1",
                   "title": "PLAY PURCHASES VERIFIED AND ACKNOWLEDGED BY THE SERVER",
-                  "condition": "Each Google Play purchase token is verified with the Play Developer API on the server and acknowledged ≤ 3 days after purchase; purchases acknowledged only on the device = 0",
+                  "condition": "Each Google Play purchase token is verified with the Play Developer API on the server and acknowledged ≤ 3 days after purchase (≤ 5 minutes for licence-tester purchases in testing); purchases acknowledged only on the device = 0",
                   "citation": "Google Play Billing documentation — fight fraud and abuse · acknowledge purchases"
                 },
                 {
@@ -1749,8 +1755,8 @@
                 },
                 {
                   "id": "5.3",
-                  "title": "EVENTS IN ANY ORDER GIVE THE SAME RESULT",
-                  "condition": "Provider events are deduplicated by event ID and applied after reading current provider state, so late or reordered events leave the same entitlement",
+                  "title": "OLD EVENTS NEVER UNDO A NEWER STATE",
+                  "condition": "Provider events are deduplicated by event ID and applied only after reading the current provider state; a test replays an old event after a newer one and finds the newer entitlement unchanged",
                   "citation": "Standard Webhooks · OWASP Webhook Security Cheat Sheet"
                 },
                 {
@@ -1768,7 +1774,7 @@
                 {
                   "id": "6.1",
                   "title": "DAILY THREE-WAY RECONCILIATION",
-                  "condition": "A daily job compares the ledger, the entitlements and the provider payout report; any difference alerts the owner ≤ 4 hours later",
+                  "condition": "A daily job compares the ledger, the entitlements and the provider payout report; any difference alerts the owner ≤ 4 hours later; a missed or failed run also alerts the owner ≤ 4 hours later",
                   "citation": "Google SRE Book ch. 26 data integrity"
                 },
                 {
@@ -1873,7 +1879,7 @@
                 {
                   "id": "1.1",
                   "title": "ENTRY TICKS",
-                  "condition": "Payments gate passed, or Notifications and Payments marked n/a with a reason; the inputs this subtab needs are present and versioned",
+                  "condition": "Notifications and Payments gates passed, each marked n/a with a reason when it does not apply; the inputs this subtab needs are present and versioned",
                   "citation": "IEEE 1028 entry criteria"
                 },
                 {

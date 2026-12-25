@@ -90,7 +90,7 @@
        {
         "id": "2.1",
         "title": "CARD DATA NEVER REACHES OUR SYSTEMS",
-        "condition": "Card number, security code and track data reach 0 of our servers, logs and databases; checkout uses provider-hosted pages or fields, and every script on the payment page is listed with an integrity check",
+        "condition": "Card number, security code and track data reach 0 of our servers, logs and databases; checkout uses provider-hosted pages or fields, and every script on the payment page is listed with an integrity check; a change-and-tamper check on the payment page headers and content runs at least every 7 days and alerts on a change",
         "citation": "PCI DSS v4.0.1 req. 6.4.3 and 11.6.1"
        },
        {
@@ -104,6 +104,12 @@
         "title": "PAYMENT PROVIDER SELECTED",
         "condition": "The web provider is chosen by written criteria (methods and currencies, hosted fields, webhooks, idempotency support, payout reports, sandbox) and recorded in a decision record",
         "citation": "MADR 4.0 · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "2.4",
+        "title": "WEB PAYMENT REQUEST FALLS BACK",
+        "condition": "When web checkout uses the Payment Request API, browsers without it fall back to the hosted checkout, and the server verification is the same on both paths",
+        "citation": "W3C Payment Request API"
        }
       ]
      }
@@ -146,7 +152,7 @@
        {
         "id": "3.6",
         "title": "GRACE PERIOD AND RETRY PLAN",
-        "condition": "A failed renewal keeps access for a set grace period (Example: 7 days), retries on a set schedule, tells the user, then moves to on hold or expired",
+        "condition": "A failed renewal keeps access for a set grace period (Example: 7 days), retries on a set schedule, tells the user, then moves to on hold or expired; a permanent decline (Example: card reported stolen or closed) stops automatic retries at once and asks the user for a new payment method",
         "citation": "Google Play Billing documentation — grace period and account hold"
        }
       ]
@@ -195,7 +201,7 @@
         "id": "4.5",
         "title": "RECEIPT NUMBERS NEVER CHANGE",
         "condition": "Each receipt or invoice has a unique number, UTC time, lines, currency, tax lines and the provider reference; an issued receipt is never overwritten, only reversed",
-        "citation": "ISO 8601 · double-entry bookkeeping"
+        "citation": "RFC 3339 · double-entry bookkeeping"
        }
       ]
      }
@@ -208,7 +214,7 @@
        {
         "id": "5.1",
         "title": "PLAY PURCHASES VERIFIED AND ACKNOWLEDGED BY THE SERVER",
-        "condition": "Each Google Play purchase token is verified with the Play Developer API on the server and acknowledged ≤ 3 days after purchase; purchases acknowledged only on the device = 0",
+        "condition": "Each Google Play purchase token is verified with the Play Developer API on the server and acknowledged ≤ 3 days after purchase (≤ 5 minutes for licence-tester purchases in testing); purchases acknowledged only on the device = 0",
         "citation": "Google Play Billing documentation — fight fraud and abuse · acknowledge purchases"
        },
        {
@@ -219,8 +225,8 @@
        },
        {
         "id": "5.3",
-        "title": "EVENTS IN ANY ORDER GIVE THE SAME RESULT",
-        "condition": "Provider events are deduplicated by event ID and applied after reading current provider state, so late or reordered events leave the same entitlement",
+        "title": "OLD EVENTS NEVER UNDO A NEWER STATE",
+        "condition": "Provider events are deduplicated by event ID and applied only after reading the current provider state; a test replays an old event after a newer one and finds the newer entitlement unchanged",
         "citation": "Standard Webhooks · OWASP Webhook Security Cheat Sheet"
        },
        {
@@ -240,7 +246,7 @@
        {
         "id": "6.1",
         "title": "DAILY THREE-WAY RECONCILIATION",
-        "condition": "A daily job compares the ledger, the entitlements and the provider payout report; any difference alerts the owner ≤ 4 hours later",
+        "condition": "A daily job compares the ledger, the entitlements and the provider payout report; any difference alerts the owner ≤ 4 hours later; a missed or failed run also alerts the owner ≤ 4 hours later",
         "citation": "Google SRE Book ch. 26 data integrity"
        },
        {
