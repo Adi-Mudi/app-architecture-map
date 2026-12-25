@@ -47,8 +47,8 @@ Replacing tools/ deletes everything inside it. Filled checklist copies and proje
 
 ## One feature at a time, small items grouped
 
-- 1 developer works on 1 feature, or 1 child of a parent issue, at a time.
-- Children of 1 parent issue may be built at the same time only after the parent records 0 shared parts; shared parts merge first, children merge one at a time, each tested again on the latest main.
+- 1 developer codes 1 feature, or 1 child of a parent issue, by hand at a time; AI agents build more children only within the changes that developer can review the same day.
+- Children of 1 parent issue may be built at the same time, each in its own branch and folder, only after the parent records 0 shared parts; shared parts merge first, children merge one at a time, each tested again on the latest main.
 - Each child brings its own tests; after the last child merges, the combined tests run with the flag on before release.
 - Size tier S, M or L is set on the issue before work starts; the limits, paths and tier L triggers are in `sizeTiers`.
 - Tier S and M items of one area are children of 1 parent issue, with 1 pull request per child; children of one user-visible change stay behind 1 flag and ship in the same release.
