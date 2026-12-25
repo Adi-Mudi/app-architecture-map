@@ -53,19 +53,37 @@
        {
         "id": "1.1",
         "title": "QUALITY & RISKS GATE PASSED",
-        "condition": "Quality & risks gate passed; the tenancy model of the Containers subtab is recorded",
+        "condition": "The Quality & risks gate is passed",
         "citation": "IEEE 1028 entry criteria"
        },
        {
         "id": "1.2",
         "title": "SINGLE-TENANT RECORDED AS N/A",
-        "condition": "When the product serves 1 customer organisation per deployment, every group is marked n/a with one reason line and the gate is ticked; when ≥ 2 tenants share a deployment, groups marked n/a = 0",
+        "condition": "When the product serves 1 customer organisation per deployment, every group is marked n/a with one reason line and the gate is ticked",
         "citation": "IEEE 1028-2008"
        },
        {
         "id": "1.3",
         "title": "RECORDS IN THEIR FOLDER",
-        "condition": "Design records of this subtab are in design/architecture/, decisions in design/architecture/adr/",
+        "condition": "Design records of this subtab are in <code>design/architecture/</code>",
+        "citation": "IEEE 828-2012 configuration identification"
+       },
+       {
+        "id": "1.4",
+        "title": "CONTAINERS TENANCY MODEL RECORDED",
+        "condition": "The tenancy model of the Containers subtab is recorded",
+        "citation": "IEEE 1028 entry criteria"
+       },
+       {
+        "id": "1.5",
+        "title": "N/A NOT USED WHEN TENANTS SHARE A DEPLOYMENT",
+        "condition": "When ≥ 2 tenants share a deployment, groups of this subtab marked n/a = 0",
+        "citation": "IEEE 1028-2008"
+       },
+       {
+        "id": "1.6",
+        "title": "DECISIONS IN THE DECISION FOLDER",
+        "condition": "Tenancy decisions are in <code>design/architecture/adr/</code>",
         "citation": "IEEE 828-2012 configuration identification"
        }
       ]
@@ -95,13 +113,25 @@
        {
         "id": "2.2",
         "title": "TENANT TAKEN FROM THE VERIFIED TOKEN",
-        "condition": "The tenant ID comes from the verified session or token claim, never only from the URL, query or body; requests with no tenant context fail with 401 or 403",
+        "condition": "The tenant ID comes from the verified session or token claim; tenant IDs taken only from the URL, query or body = 0",
         "citation": "AWS SaaS Lens · OWASP ASVS 5.0 V8"
        },
        {
         "id": "2.3",
         "title": "TENANT CARRIED EVERYWHERE",
-        "condition": "The tenant ID travels into the database session, logs, traces, cache keys, file paths, messages and jobs through 1 shared helper",
+        "condition": "The tenant ID travels into the database session, logs, traces, cache keys, file paths, messages and jobs",
+        "citation": "AWS SaaS Lens · W3C Baggage"
+       },
+       {
+        "id": "2.4",
+        "title": "NO TENANT CONTEXT FAILS",
+        "condition": "A request with no tenant context fails with 401 or 403",
+        "citation": "AWS SaaS Lens · OWASP ASVS 5.0 V8"
+       },
+       {
+        "id": "2.5",
+        "title": "ONE SHARED TENANT HELPER",
+        "condition": "Tenant context is set through 1 shared helper; code setting it another way = 0, checked by an architecture test",
         "citation": "AWS SaaS Lens · W3C Baggage"
        }
       ]
@@ -115,19 +145,37 @@
        {
         "id": "3.1",
         "title": "LIMITS PER TIER",
-        "condition": "Each tier names its request rate, parallel requests, storage bytes, seats and queue share in 1 settings record",
+        "condition": "Each tier names its request rate, parallel requests, storage bytes, seats and queue share",
         "citation": "AWS SaaS Lens — throttling and noisy neighbour · Azure multitenant architecture guidance — noisy neighbour"
        },
        {
         "id": "3.2",
         "title": "SETTINGS AND FLAGS PER TENANT",
-        "condition": "Flags and settings resolve in a fixed order (tenant override, tier default, global default) and one-off overrides carry an end date",
+        "condition": "Flags and settings resolve in the fixed order tenant override, tier default, global default",
         "citation": "OpenFeature specification · AWS SaaS Lens"
        },
        {
         "id": "3.3",
         "title": "HOME REGION PER TENANT WHEN REQUIRED",
-        "condition": "When data must stay in a region, each tenant has a home region and every write, file and backup goes there; cross-region writes = 0",
+        "condition": "When data must stay in a region, each tenant has a home region",
+        "citation": "Azure multitenant architecture guidance — deployment stamps"
+       },
+       {
+        "id": "3.4",
+        "title": "TIER LIMITS IN ONE SETTINGS RECORD",
+        "condition": "Every tier limit stands in 1 settings record",
+        "citation": "AWS SaaS Lens — throttling and noisy neighbour · Azure multitenant architecture guidance — noisy neighbour"
+       },
+       {
+        "id": "3.5",
+        "title": "ONE-OFF OVERRIDES CARRY AN END DATE",
+        "condition": "Every one-off tenant override carries an end date",
+        "citation": "OpenFeature specification · AWS SaaS Lens"
+       },
+       {
+        "id": "3.6",
+        "title": "WRITES STAY IN THE HOME REGION",
+        "condition": "Writes, files and backups of a tenant outside its home region = 0",
         "citation": "Azure multitenant architecture guidance — deployment stamps"
        }
       ]
@@ -192,26 +240,80 @@
       "checkpoints": [
        {
         "id": "5.1",
-        "title": "POOLED TABLES FAIL CLOSED",
-        "condition": "Pooled tables have row-level security on every tenant table, forced so the table owner cannot bypass it, with policies for both reading (USING) and writing (WITH CHECK); the app role cannot bypass it, and a missing tenant setting returns 0 rows, never all rows",
+        "title": "ROW-LEVEL SECURITY ON POOLED TABLES",
+        "condition": "Every pooled tenant table has row-level security",
         "citation": "selected database engine documentation — row security · OWASP API1:2023"
        },
        {
         "id": "5.2",
         "title": "OTHER STORES SCOPED BY TENANT",
-        "condition": "File paths, cache keys, search filters, rate-limit buckets and message topics include the tenant ID; unscoped access paths = 0, checked by an architecture test",
+        "condition": "File paths, cache keys, search filters, rate-limit buckets and message topics include the tenant ID",
         "citation": "AWS SaaS Lens · Azure multitenant architecture guidance"
        },
        {
         "id": "5.3",
-        "title": "JOBS RESTORE AND CLEAR THE TENANT",
-        "condition": "Every message and scheduled job carries the tenant ID and sets it per transaction (Example: SET LOCAL), so it clears on commit or rollback; with session settings, it is reset in a finally block before the connection goes back to the pool",
+        "title": "MESSAGES AND JOBS CARRY THE TENANT",
+        "condition": "Every message and scheduled job carries the tenant ID",
         "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — compute"
        },
        {
         "id": "5.4",
         "title": "TWO-TENANT TEST SUITE PLANNED",
-        "condition": "A suite plans tenant A reading, changing, deleting, exporting, searching and downloading tenant B data on 100 % of endpoints, expecting 404 (so the existence of the object is not revealed) and 0 leaked fields",
+        "condition": "A suite plans tenant A reading, changing, deleting, exporting, searching and downloading tenant B data on 100 % of endpoints",
+        "citation": "OWASP API1:2023 · AWS SaaS Lens"
+       },
+       {
+        "id": "5.5",
+        "title": "ROW-LEVEL SECURITY FORCED",
+        "condition": "Row-level security is forced, so the table owner cannot bypass it",
+        "citation": "selected database engine documentation — row security · OWASP API1:2023"
+       },
+       {
+        "id": "5.6",
+        "title": "READ AND WRITE POLICIES",
+        "condition": "Every pooled table has a read policy (USING) and a write policy (WITH CHECK)",
+        "citation": "selected database engine documentation — row security · OWASP API1:2023"
+       },
+       {
+        "id": "5.7",
+        "title": "APP ROLE CANNOT BYPASS",
+        "condition": "The app role holds 0 rights to bypass row-level security",
+        "citation": "selected database engine documentation — row security · OWASP API1:2023"
+       },
+       {
+        "id": "5.8",
+        "title": "MISSING TENANT RETURNS 0 ROWS",
+        "condition": "A query with no tenant setting returns 0 rows",
+        "citation": "selected database engine documentation — row security · OWASP API1:2023"
+       },
+       {
+        "id": "5.9",
+        "title": "UNSCOPED ACCESS PATHS FOUND BY TEST",
+        "condition": "Unscoped access paths found by the architecture test = 0",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance"
+       },
+       {
+        "id": "5.10",
+        "title": "TENANT SET PER TRANSACTION",
+        "condition": "Jobs set the tenant per transaction (Example: SET LOCAL), so it clears on commit or rollback",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — compute"
+       },
+       {
+        "id": "5.11",
+        "title": "SESSION TENANT RESET BEFORE POOL RETURN",
+        "condition": "Where a session setting is used, the tenant is reset in a finally block before the connection goes back to the pool",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — compute"
+       },
+       {
+        "id": "5.12",
+        "title": "CROSS-TENANT ACCESS ANSWERS 404",
+        "condition": "Every cross-tenant request in the suite expects 404",
+        "citation": "OWASP API1:2023 · AWS SaaS Lens"
+       },
+       {
+        "id": "5.13",
+        "title": "NO LEAKED FIELDS",
+        "condition": "Fields of tenant B in any answer to tenant A = 0",
         "citation": "OWASP API1:2023 · AWS SaaS Lens"
        }
       ]
@@ -225,37 +327,103 @@
        {
         "id": "6.1",
         "title": "ONBOARDING IS ONE JOB",
-        "condition": "A new tenant is created by 1 repeatable job (tenant record, default roles, limits, settings, storage path, audit event) in ≤ 60 s, undone on failure",
+        "condition": "A new tenant is created by 1 repeatable job that writes the tenant record, default roles, limits, settings, storage path and audit event",
         "citation": "AWS SaaS Lens — tenant onboarding"
        },
        {
         "id": "6.2",
         "title": "TIER MOVE KEEPS DATA AND IDS",
-        "condition": "Moving a tenant between tiers or from pool to silo keeps IDs, changes limits in one step, copies data with a 100 % checksum match and can be rolled back",
+        "condition": "Moving a tenant between tiers or from pool to silo keeps every ID",
         "citation": "AWS SaaS Lens — tiering"
        },
        {
         "id": "6.3",
         "title": "SUSPENSION WITHIN 60 SECONDS",
-        "condition": "Suspending a tenant blocks writes and tokens ≤ 60 s, keeps read-only export open for the set days, pauses its jobs and leaves other tenants unchanged",
+        "condition": "Suspending a tenant blocks writes and tokens ≤ 60 s",
         "citation": "AWS SaaS Lens — tenant lifecycle"
        },
        {
         "id": "6.4",
         "title": "ONE TENANT EXPORTED ALONE",
-        "condition": "An export packs 1 tenant's data, files and settings into a versioned archive with 0 rows of other tenants; the download link expires ≤ 24 hours",
+        "condition": "An export packs 1 tenant's data, files and settings into a versioned archive with 0 rows of other tenants",
         "citation": "AWS SaaS Lens · ISO/IEC 27701:2025"
        },
        {
         "id": "6.5",
         "title": "OFFBOARDING DELETES EVERY COPY",
-        "condition": "Offboarding runs 1 job that deletes, ≤ 30 days after the request, rows or schema, files, search entries, cache keys, vectors, tokens and queued jobs, and records the date when backups holding the tenant expire",
+        "condition": "Offboarding runs 1 job that deletes, ≤ 30 days after the request, rows or schema, files, search entries, cache keys, vectors, tokens and queued jobs",
         "citation": "AWS SaaS Lens — offboarding · NIST SP 800-88r2"
        },
        {
         "id": "6.6",
         "title": "ONE TENANT RESTORED ALONE",
-        "condition": "A restore brings back 1 tenant to a point in time in a separate database without rolling back other tenants, rehearsed every 180 days",
+        "condition": "A restore brings back 1 tenant to a point in time in a separate database without rolling back other tenants",
+        "citation": "AWS SaaS Lens · Google SRE Book ch. 26"
+       },
+       {
+        "id": "6.7",
+        "title": "ONBOARDING IN 60 SECONDS",
+        "condition": "The onboarding job finishes ≤ 60 s",
+        "citation": "AWS SaaS Lens — tenant onboarding"
+       },
+       {
+        "id": "6.8",
+        "title": "FAILED ONBOARDING UNDONE",
+        "condition": "A failed onboarding job leaves 0 partial records",
+        "citation": "AWS SaaS Lens — tenant onboarding"
+       },
+       {
+        "id": "6.9",
+        "title": "LIMITS CHANGE IN ONE STEP",
+        "condition": "A tier move changes the tenant limits in 1 step",
+        "citation": "AWS SaaS Lens — tiering"
+       },
+       {
+        "id": "6.10",
+        "title": "MOVED DATA CHECKSUM MATCHES",
+        "condition": "Moved data matches the source by checksum for 100 % of records",
+        "citation": "AWS SaaS Lens — tiering"
+       },
+       {
+        "id": "6.11",
+        "title": "TIER MOVE CAN BE ROLLED BACK",
+        "condition": "A tier move has a rollback step rehearsed before the move",
+        "citation": "AWS SaaS Lens — tiering"
+       },
+       {
+        "id": "6.12",
+        "title": "EXPORT OPEN DURING SUSPENSION",
+        "condition": "A suspended tenant keeps read-only export for the set days (Example: 30 days)",
+        "citation": "AWS SaaS Lens — tenant lifecycle"
+       },
+       {
+        "id": "6.13",
+        "title": "JOBS PAUSED ON SUSPENSION",
+        "condition": "Suspension pauses every job of that tenant",
+        "citation": "AWS SaaS Lens — tenant lifecycle"
+       },
+       {
+        "id": "6.14",
+        "title": "OTHER TENANTS UNCHANGED BY SUSPENSION",
+        "condition": "A suspension test finds 0 changes for other tenants",
+        "citation": "AWS SaaS Lens — tenant lifecycle"
+       },
+       {
+        "id": "6.15",
+        "title": "EXPORT LINK EXPIRES IN 24 HOURS",
+        "condition": "The export download link expires ≤ 24 hours after it is made",
+        "citation": "AWS SaaS Lens · ISO/IEC 27701:2025"
+       },
+       {
+        "id": "6.16",
+        "title": "BACKUP EXPIRY DATE RECORDED",
+        "condition": "Offboarding records the date when backups holding the tenant expire",
+        "citation": "AWS SaaS Lens — offboarding · NIST SP 800-88r2"
+       },
+       {
+        "id": "6.17",
+        "title": "SINGLE-TENANT RESTORE REHEARSED",
+        "condition": "A single-tenant restore is rehearsed every 180 days",
         "citation": "AWS SaaS Lens · Google SRE Book ch. 26"
        }
       ]
@@ -269,25 +437,67 @@
        {
         "id": "7.1",
         "title": "TENANT IN LOGS AND TRACES, NOT IN METRIC LABELS",
-        "condition": "The tenant ID is a log and trace field; metric labels hold the tier, never the tenant ID",
+        "condition": "The tenant ID is a field of every log entry and trace",
         "citation": "OpenTelemetry semantic conventions · Prometheus naming practice"
        },
        {
         "id": "7.2",
         "title": "COST PER TENANT MEASURED",
-        "condition": "Compute, storage, model tokens and messages carry the tenant or tier, so cost per tenant is reported every month",
+        "condition": "Compute, storage, model tokens and messages carry the tenant or tier",
         "citation": "FinOps Framework · AWS SaaS Lens"
        },
        {
         "id": "7.3",
         "title": "NOISY NEIGHBOUR LOAD TEST PLANNED",
-        "condition": "A load test drives 1 tenant past its limits while others run normally; error rate for the others stays ≤ 0.5 %",
+        "condition": "A load test drives 1 tenant past its limits while others run normally",
         "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — noisy neighbour"
        },
        {
         "id": "7.4",
         "title": "SUPPORT ACCESS TIME-BOXED AND LOGGED",
-        "condition": "Support access to a tenant lasts ≤ 30 minutes, needs a reason, shows a banner, exposes 0 passwords and writes an audit entry",
+        "condition": "Support access to a tenant lasts ≤ 30 minutes",
+        "citation": "OWASP ASVS 5.0 V8 · AWS SaaS Lens"
+       },
+       {
+        "id": "7.5",
+        "title": "NO TENANT ID IN METRIC LABELS",
+        "condition": "Metric labels holding the tenant ID = 0; labels hold the tier",
+        "citation": "OpenTelemetry semantic conventions · Prometheus naming practice"
+       },
+       {
+        "id": "7.6",
+        "title": "COST PER TENANT REPORTED MONTHLY",
+        "condition": "Cost per tenant is reported every 30 days",
+        "citation": "FinOps Framework · AWS SaaS Lens"
+       },
+       {
+        "id": "7.7",
+        "title": "OTHERS KEEP 0.5 % ERRORS",
+        "condition": "The error rate for the other tenants stays ≤ 0.5 % during the test",
+        "citation": "AWS SaaS Lens · Azure multitenant architecture guidance — noisy neighbour"
+       },
+       {
+        "id": "7.8",
+        "title": "SUPPORT ACCESS NEEDS A REASON",
+        "condition": "Every support access records a reason before it starts",
+        "citation": "OWASP ASVS 5.0 V8 · AWS SaaS Lens"
+       },
+       {
+        "id": "7.9",
+        "title": "SUPPORT ACCESS SHOWS A BANNER",
+        "condition": "Support access shows a visible banner for its whole time",
+        "citation": "OWASP ASVS 5.0 V8 · AWS SaaS Lens"
+       },
+       {
+        "id": "7.10",
+        "title": "SUPPORT ACCESS SHOWS NO PASSWORDS",
+        "condition": "Passwords exposed during support access = 0",
+        "citation": "OWASP ASVS 5.0 V8 · AWS SaaS Lens"
+       },
+       {
+        "id": "7.11",
+        "title": "SUPPORT ACCESS AUDITED",
+        "condition": "Every support access writes an audit entry",
         "citation": "OWASP ASVS 5.0 V8 · AWS SaaS Lens"
        }
       ]
