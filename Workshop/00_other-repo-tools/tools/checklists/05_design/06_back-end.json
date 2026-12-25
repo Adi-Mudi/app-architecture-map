@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.769",
+  "checklistVersion": "2.5.770",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Back End"
   },
   "source": "Architecture Map · Design › Back End",
-  "checkpointCount": 1228,
+  "checkpointCount": 1257,
   "subtabs": [
     {
       "order": 1,
@@ -8407,25 +8407,43 @@
                 {
                   "id": "1.1",
                   "title": "SEARCH NEED TRACED TO A REQUIREMENT",
-                  "condition": "Every search box and filter traces to ≥ 1 requirement ID that names what is searched, by whom, the result size and the response time; search features without a requirement ID = 0",
+                  "condition": "Search boxes and filters without a requirement ID that names what is searched, by whom, the result size and the response time = 0",
                   "citation": "ISO/IEC/IEEE 29148:2018"
                 },
                 {
                   "id": "1.2",
                   "title": "DATABASE SEARCH TRIED FIRST",
-                  "condition": "The database full-text or trigram index is measured on the real data size first; a separate search engine is chosen only with a recorded failure of a written limit (Example: p95 > 250 ms at 1 million rows)",
+                  "condition": "The database full-text or trigram index is measured on the real data size before any separate search engine is chosen",
                   "citation": "MADR 4.0 · ISO/IEC 25010:2023 performance efficiency"
                 },
                 {
                   "id": "1.3",
                   "title": "NO SEARCH RECORDED AS N/A",
-                  "condition": "When the product has no text search, every group of this subtab is marked n/a with one reason line and the gate is ticked; when ≥ 1 search exists, groups marked n/a = 0",
+                  "condition": "When the product has no text search, every group of this subtab is marked n/a with one reason line and the gate is ticked",
                   "citation": "IEEE 1028-2008"
                 },
                 {
                   "id": "1.4",
                   "title": "RECORDS IN THEIR FOLDERS",
-                  "condition": "Design records of this subtab are in design/backend/search/, engine decisions in design/backend/adr/",
+                  "condition": "Design records of this subtab are in design/backend/search/",
+                  "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "1.5",
+                  "title": "SEPARATE ENGINE ONLY AFTER A RECORDED FAILURE",
+                  "condition": "A separate search engine is chosen only with a recorded failure of a written limit (Example: p95 > 250 ms at 1 million rows)",
+                  "citation": "MADR 4.0 · ISO/IEC 25010:2023 performance efficiency"
+                },
+                {
+                  "id": "1.6",
+                  "title": "N/A NOT USED WHEN SEARCH EXISTS",
+                  "condition": "When ≥ 1 search exists, groups of this subtab marked n/a = 0",
+                  "citation": "IEEE 1028-2008"
+                },
+                {
+                  "id": "1.7",
+                  "title": "ENGINE DECISIONS IN THE DECISION FOLDER",
+                  "condition": "Search engine decisions are in design/backend/adr/",
                   "citation": "IEEE 828-2012 configuration identification"
                 }
               ]
@@ -8450,19 +8468,37 @@
                 {
                   "id": "2.2",
                   "title": "INDEX FIELDS LISTED WITH TYPES",
-                  "condition": "Each indexed field is listed with its type, whether it is searched, filtered, sorted or shown, and its source column; fields added automatically = 0",
+                  "condition": "Each indexed field is listed with its type, its use (searched, filtered, sorted or shown) and its source column",
                   "citation": "selected search engine documentation — explicit mappings"
                 },
                 {
                   "id": "2.3",
                   "title": "SOURCE OF TRUTH STAYS THE DATABASE",
-                  "condition": "The index is built only from the database and can be rebuilt from it; data that exists only in the index = 0",
+                  "condition": "Data that exists only in the index and not in the database = 0",
                   "citation": "DAMA-DMBOK2 · Google SRE Book ch. 26"
                 },
                 {
                   "id": "2.4",
-                  "title": "INDEX LAG TARGET SET",
-                  "condition": "The time from a database commit to a searchable result has a target (Example: p95 ≤ 5 s for live updates, ≤ 5 minutes for batch)",
+                  "title": "LIVE INDEX LAG TARGET SET",
+                  "condition": "The time from a database commit to a searchable result for live updates has a target (Example: p95 ≤ 5 s)",
+                  "citation": "ISO/IEC 25012 currentness"
+                },
+                {
+                  "id": "2.5",
+                  "title": "NO FIELDS ADDED AUTOMATICALLY",
+                  "condition": "Fields in the index that are not in the field list = 0",
+                  "citation": "selected search engine documentation — explicit mappings"
+                },
+                {
+                  "id": "2.6",
+                  "title": "INDEX REBUILDS FROM THE DATABASE",
+                  "condition": "A full rebuild test from the database restores 100 % of indexed documents",
+                  "citation": "DAMA-DMBOK2 · Google SRE Book ch. 26"
+                },
+                {
+                  "id": "2.7",
+                  "title": "BATCH INDEX LAG TARGET SET",
+                  "condition": "The time from a batch load to searchable results has a target (Example: ≤ 5 minutes)",
                   "citation": "ISO/IEC 25012 currentness"
                 }
               ]
@@ -8474,7 +8510,7 @@
                 {
                   "id": "3.1",
                   "title": "LANGUAGE RULES PER LOCALE",
-                  "condition": "Each supported locale names its tokenizer, case folding, accent folding, stop words and stemming; fixture tests per locale prove case, accent and stemming matches",
+                  "condition": "Each supported locale names its tokenizer, case folding, accent folding, stop words and stemming",
                   "citation": "Unicode UAX #29 · Unicode UTS #10 · selected search engine documentation — analyzers"
                 },
                 {
@@ -8486,13 +8522,31 @@
                 {
                   "id": "3.3",
                   "title": "SYNONYMS IN ONE VERSIONED LIST",
-                  "condition": "Synonyms stand in one versioned list with a test per entry that shows one-way or two-way matching",
+                  "condition": "Synonyms stand in 1 versioned list",
                   "citation": "Turnbull & Berryman, Relevant Search ch. 4"
                 },
                 {
                   "id": "3.4",
                   "title": "RANKING RULE WRITTEN",
-                  "condition": "The ranking rule names field weights, the exact-match and phrase boost, the recency rule and the tie-break, and is changed only by pull request",
+                  "condition": "The ranking rule names field weights, the exact-match and phrase boost, the recency rule and the tie-break",
+                  "citation": "Robertson & Zaragoza, BM25 · Turnbull & Berryman, Relevant Search"
+                },
+                {
+                  "id": "3.5",
+                  "title": "FIXTURE TESTS PER LOCALE",
+                  "condition": "Each supported locale has fixture tests for case, accent and stemming matches; failing fixture tests = 0",
+                  "citation": "Unicode UAX #29 · Unicode UTS #10 · selected search engine documentation — analyzers"
+                },
+                {
+                  "id": "3.6",
+                  "title": "TEST PER SYNONYM ENTRY",
+                  "condition": "Every synonym entry has a test that shows its one-way or two-way match",
+                  "citation": "Turnbull & Berryman, Relevant Search ch. 4"
+                },
+                {
+                  "id": "3.7",
+                  "title": "RANKING CHANGES ONLY BY PULL REQUEST",
+                  "condition": "Ranking rule changes merged without a pull request = 0",
                   "citation": "Robertson & Zaragoza, BM25 · Turnbull & Berryman, Relevant Search"
                 }
               ]
@@ -8547,27 +8601,63 @@
               "checkpoints": [
                 {
                   "id": "5.1",
-                  "title": "QUERY TIMEOUT AND RESULT DEPTH LIMITED",
-                  "condition": "Each query has a timeout (Example: ≤ 2 s), a page size limit (Example: ≤ 100) and keyset paging past the first 1,000 results",
+                  "title": "QUERY TIMEOUT SET",
+                  "condition": "Each query has a timeout (Example: ≤ 2 s)",
                   "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
                 },
                 {
                   "id": "5.2",
-                  "title": "QUERY INPUT LIMITED",
-                  "condition": "Queries longer than the set length (Example: 200 characters), leading wildcards and free regular expressions are refused, query-parser syntax from users (field names, boolean operators, unmatched quotes) is escaped, and each user has a request rate limit",
+                  "title": "LONG QUERIES REFUSED",
+                  "condition": "Queries longer than the set length (Example: 200 characters) are refused",
                   "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
                 },
                 {
                   "id": "5.3",
-                  "title": "TENANT AND PERMISSION FILTER BEFORE SCORING",
-                  "condition": "Tenant and permission filters run as required filters before scoring and before facet counts; a 2-tenant test finds 0 results and 0 counts from the other tenant",
+                  "title": "TENANT FILTER BEFORE SCORING",
+                  "condition": "Tenant and permission filters run as required filters before scoring; a 2-tenant test finds 0 results from the other tenant",
                   "citation": "OWASP API1:2023 Broken Object Level Authorization"
                 },
                 {
                   "id": "5.4",
                   "title": "DELETES AND ERASURES REACH THE INDEX",
-                  "condition": "Deleted, hidden and erased records leave the index within the lag target; a test deletes a record and finds it in 0 results after the target time",
+                  "condition": "A test that deletes, hides or erases a record finds it in 0 results after the lag target time",
                   "citation": "OWASP API1:2023 · ISO/IEC 27701:2025"
+                },
+                {
+                  "id": "5.5",
+                  "title": "PAGE SIZE LIMITED",
+                  "condition": "Each query has a page size limit (Example: ≤ 100)",
+                  "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
+                },
+                {
+                  "id": "5.6",
+                  "title": "KEYSET PAGING PAST 1,000 RESULTS",
+                  "condition": "Paging past the first 1,000 results uses keyset paging; offset pages past 1,000 = 0",
+                  "citation": "OWASP API4:2023 Unrestricted Resource Consumption"
+                },
+                {
+                  "id": "5.7",
+                  "title": "WILDCARDS AND REGULAR EXPRESSIONS REFUSED",
+                  "condition": "Queries with leading wildcards or free regular expressions are refused",
+                  "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+                },
+                {
+                  "id": "5.8",
+                  "title": "USER QUERY SYNTAX ESCAPED",
+                  "condition": "Query-parser syntax from users (Example: field names, boolean operators, unmatched quotes) is escaped; an injection test with that syntax returns 0 parser errors",
+                  "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+                },
+                {
+                  "id": "5.9",
+                  "title": "SEARCH RATE LIMIT PER USER",
+                  "condition": "Each user has a search request rate limit (Example: 10 per second); requests above it return 429",
+                  "citation": "OWASP ASVS 5.0 V2 · OWASP API4:2023"
+                },
+                {
+                  "id": "5.10",
+                  "title": "FACET COUNTS FILTERED BY TENANT",
+                  "condition": "A 2-tenant test finds 0 facet counts from the other tenant",
+                  "citation": "OWASP API1:2023 Broken Object Level Authorization"
                 }
               ]
             },
@@ -8578,25 +8668,61 @@
                 {
                   "id": "6.1",
                   "title": "JUDGED QUERY SET",
-                  "condition": "A versioned set of ≥ 50 real queries (common, rare, misspelt, no-result) with graded answers 0–3 exists for each locale",
+                  "condition": "Each locale has a versioned set of ≥ 50 real queries with graded answers 0–3, including ≥ 5 rare, ≥ 5 misspelt and ≥ 5 no-result queries",
                   "citation": "TREC evaluation practice · Turnbull & Berryman, Relevant Search"
                 },
                 {
                   "id": "6.2",
                   "title": "RELEVANCE MEASURED ON EVERY RANKING CHANGE",
-                  "condition": "Each change to the ranking rule, language rules or synonyms reports NDCG@10 and MRR on the judged set; a drop > 2 % fails the pull request",
+                  "condition": "Each change to the ranking rule, language rules or synonyms reports NDCG@10 and MRR on the judged set",
                   "citation": "Järvelin & Kekäläinen, NDCG · TREC evaluation practice"
                 },
                 {
                   "id": "6.3",
-                  "title": "NO-RESULT PAGE HELPS THE USER",
-                  "condition": "A search with 0 results shows a spelling suggestion, a way to remove filters and a link to browse; dead-end empty pages = 0",
+                  "title": "NO-RESULT PAGE SUGGESTS A SPELLING",
+                  "condition": "A search with 0 results shows a spelling suggestion",
                   "citation": "Nielsen Norman Group — search with no results · ISO 9241-110:2020"
                 },
                 {
                   "id": "6.4",
-                  "title": "SEARCH AS YOU TYPE WAITS AND CANCELS",
-                  "condition": "Suggestions wait 200–300 ms after the last key, cancel the request they replace, wait for input-method composition to end and show ≤ 10 items",
+                  "title": "SEARCH AS YOU TYPE WAITS",
+                  "condition": "Suggestions are requested 200–300 ms after the last key",
+                  "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+                },
+                {
+                  "id": "6.5",
+                  "title": "RELEVANCE DROP FAILS THE PULL REQUEST",
+                  "condition": "An NDCG@10 or MRR drop > 2 % on the judged set fails the pull request",
+                  "citation": "Järvelin & Kekäläinen, NDCG · TREC evaluation practice"
+                },
+                {
+                  "id": "6.6",
+                  "title": "NO-RESULT PAGE REMOVES FILTERS",
+                  "condition": "A search with 0 results shows a control to remove the active filters",
+                  "citation": "Nielsen Norman Group — search with no results · ISO 9241-110:2020"
+                },
+                {
+                  "id": "6.7",
+                  "title": "NO-RESULT PAGE LINKS TO BROWSE",
+                  "condition": "A search with 0 results shows a link to browse",
+                  "citation": "Nielsen Norman Group — search with no results · ISO 9241-110:2020"
+                },
+                {
+                  "id": "6.8",
+                  "title": "REPLACED SUGGESTION REQUESTS CANCELLED",
+                  "condition": "A new suggestion request cancels the request it replaces",
+                  "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+                },
+                {
+                  "id": "6.9",
+                  "title": "SUGGESTIONS WAIT FOR COMPOSITION",
+                  "condition": "Suggestions are not requested while input-method composition is active",
+                  "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
+                },
+                {
+                  "id": "6.10",
+                  "title": "SUGGESTION LIST CAPPED",
+                  "condition": "The suggestion list shows ≤ 10 items",
                   "citation": "W3C UI Events — composition events · ISO 9241-110:2020"
                 }
               ]
@@ -8608,25 +8734,73 @@
                 {
                   "id": "7.1",
                   "title": "REINDEX INTO A NEW INDEX, THEN SWITCH",
-                  "condition": "A field or language change builds a new versioned index, fills it from the database, checks ≥ 99.9 % document count match, then moves the read alias in one step",
+                  "condition": "A field or language change builds a new versioned index filled from the database",
                   "citation": "selected search engine documentation — index aliases"
                 },
                 {
                   "id": "7.2",
                   "title": "PREVIOUS INDEX KEPT FOR ROLLBACK",
-                  "condition": "The previous index is kept ≥ 24 hours after a switch so the alias can move back in ≤ 60 seconds",
+                  "condition": "The previous index is kept ≥ 24 hours after a switch",
                   "citation": "Google SRE Book ch. 8 · selected search engine documentation — index aliases"
                 },
                 {
                   "id": "7.3",
                   "title": "INDEX COMPARED WITH THE DATABASE",
-                  "condition": "A scheduled job compares record counts and a sample of checksums between database and index every day; a difference > 0.1 % alerts and starts a targeted re-sync",
+                  "condition": "A scheduled job compares record counts and a sample of checksums between database and index every day",
                   "citation": "Google SRE Book ch. 26 · DAMA-DMBOK2"
                 },
                 {
                   "id": "7.4",
                   "title": "SEARCH TELEMETRY PLANNED",
-                  "condition": "Each search records the query with emails, phone numbers, IDs and tokens removed or hashed, the result count, clicked position, latency and locale, kept ≤ 90 days; a test with planted personal data finds 0 unmasked values in the search log; zero-result terms are listed every month",
+                  "condition": "Each search records the query, the result count, the clicked position, latency and locale",
+                  "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+                },
+                {
+                  "id": "7.5",
+                  "title": "COUNT MATCH BEFORE THE SWITCH",
+                  "condition": "The new index matches ≥ 99.9 % of the database document count before the switch",
+                  "citation": "selected search engine documentation — index aliases"
+                },
+                {
+                  "id": "7.6",
+                  "title": "READ ALIAS MOVES IN ONE STEP",
+                  "condition": "The read alias moves to the new index in 1 atomic step",
+                  "citation": "selected search engine documentation — index aliases"
+                },
+                {
+                  "id": "7.7",
+                  "title": "ALIAS ROLLBACK IN 60 SECONDS",
+                  "condition": "Moving the read alias back to the previous index takes ≤ 60 seconds",
+                  "citation": "Google SRE Book ch. 8 · selected search engine documentation — index aliases"
+                },
+                {
+                  "id": "7.8",
+                  "title": "INDEX DIFFERENCE ALERTS",
+                  "condition": "A difference > 0.1 % between database and index alerts the owner",
+                  "citation": "Google SRE Book ch. 26 · DAMA-DMBOK2"
+                },
+                {
+                  "id": "7.9",
+                  "title": "INDEX DIFFERENCE STARTS A RE-SYNC",
+                  "condition": "A difference > 0.1 % starts a targeted re-sync of the differing records",
+                  "citation": "Google SRE Book ch. 26 · DAMA-DMBOK2"
+                },
+                {
+                  "id": "7.10",
+                  "title": "PERSONAL DATA REMOVED FROM SEARCH LOGS",
+                  "condition": "A test with planted emails, phone numbers, IDs and tokens finds 0 unmasked values in the search log",
+                  "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+                },
+                {
+                  "id": "7.11",
+                  "title": "SEARCH LOGS KEPT 90 DAYS OR LESS",
+                  "condition": "Search log entries are deleted ≤ 90 days after they are written",
+                  "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
+                },
+                {
+                  "id": "7.12",
+                  "title": "ZERO-RESULT TERMS LISTED",
+                  "condition": "Every 30 days the zero-result search terms are listed for the feature owner",
                   "citation": "OWASP Logging Cheat Sheet · OpenTelemetry"
                 }
               ]
