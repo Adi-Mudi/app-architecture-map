@@ -183,8 +183,8 @@
        {
         "id": "3.7",
         "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
-        "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
-        "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
+        "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions. Timestamp formats, naming styles, and shared column patterns follow the agreed conventions. No table introduces a local variant of an agreed convention.",
+        "citation": "shared conventions · ISO/IEC 11179 · IEEE 828 · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
        },
        {
         "id": "3.8",
@@ -214,24 +214,18 @@
       "checkpoints": [
        {
         "id": "4.1",
-        "title": "NO CONVENTION USED IN THIS SCHEMA IS REDEFINED LOCALLY",
-        "condition": "Timestamp formats, naming styles, and shared column patterns follow the agreed conventions. No table introduces a local variant of an agreed convention.",
-        "citation": "schema · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-       },
-       {
-        "id": "4.2",
         "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A SCHEMA VERSION BUMP",
         "condition": "When an agreed convention changes in a way that affects the schema — a renamed timestamp format, a changed ID convention — the schema version is bumped and the change is recorded as a migration.",
         "citation": "schema · SemVer 2.0.0 · IEEE 828"
        },
        {
-        "id": "4.3",
+        "id": "4.2",
         "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE TO THIS SCHEMA",
         "condition": "The compatibility policy for this schema is written and versioned. It states which changes are breaking — a dropped column, a renamed column, a changed type, a removed table, a new NOT NULL constraint on existing rows — and that every breaking change requires a migration reviewed before merge.",
         "citation": "schema · SemVer 2.0.0 · RFC 9745"
        },
        {
-        "id": "4.4",
+        "id": "4.3",
         "title": "EVERY ENUM COLUMN IS DESIGNED TO BE OPEN: THE APPLICATION HANDLES VALUES IT DOES NOT RECOGNISE",
         "condition": "Adding a new valid value to an enum column is an additive change. The application layer is written to handle an unrecognised enum value without crashing. The schema definition does not enforce a closed enum at the database level unless the agreed convention explicitly requires it.",
         "citation": "schema · Google AIP-126 · tolerant reader"
@@ -253,7 +247,7 @@
        {
         "id": "5.2",
         "title": "APPLIED CHANGESETS NEVER EDITED",
-        "condition": "Checksums of applied changesets never change; checksum overrides = 0",
+        "condition": "Checksums of applied changesets never change; checksum overrides = 0; a mismatch is fixed by restoring the applied file and adding a new changeset; clearCheckSums and validCheckSum are not used in shared environments",
         "citation": "Liquibase docs · IEEE 828"
        },
        {
@@ -283,13 +277,13 @@
        {
         "id": "5.7",
         "title": "LOCK-SAFE DDL",
-        "condition": "Index builds and changes on big tables use the engine's non-blocking option and a lock timeout (Example: CREATE INDEX CONCURRENTLY, lock_timeout 5 s)",
+        "condition": "Index builds and changes on big tables use the engine's non-blocking option and a lock timeout (Example: CREATE INDEX CONCURRENTLY, lock_timeout 2 s, ≤ 5 s); each such changeset sets runInTransaction: false, holds 1 statement, and an invalid index left by a failed build is dropped before the retry",
         "citation": "selected engine docs"
        },
        {
         "id": "5.8",
         "title": "BACKFILL TIMED",
-        "condition": "Data backfills run in batches and are timed on production-size data",
+        "condition": "Data backfills run in batches and are timed on production-size data; batch size is written (Example: 1,000–5,000 rows, commit per batch), progress is stored to resume, and batches pause while replica lag is above the limit",
         "citation": "ISO/IEC 25010:2023"
        },
        {
@@ -369,6 +363,12 @@
         "title": "ON-DEVICE SCHEMA MIGRATED",
         "condition": "If the feature stores data on the device, the local database schema version is bumped and an upgrade test from the previous app version passes (Example: drift, sqflite)",
         "citation": "Android app compatibility · OWASP MASVS v2.1 STORAGE"
+       },
+       {
+        "id": "5.22",
+        "title": "NEW CONSTRAINTS VALIDATED SEPARATELY",
+        "condition": "On existing tables above 1,000,000 rows, a new foreign key or check is added unvalidated and validated in a separate changeset where the engine supports it",
+        "citation": "Engine documentation (Example: PostgreSQL NOT VALID) · GitLab migration style guide"
        }
       ]
      }

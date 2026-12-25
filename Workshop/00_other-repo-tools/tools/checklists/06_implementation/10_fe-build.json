@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "FE Build"
   },
   "source": "Architecture Map · Implementation › FE Build",
-  "checkpointCount": 448,
+  "checkpointCount": 483,
   "subtabs": [
     {
       "order": 1,
@@ -103,7 +103,7 @@
                 {
                   "id": "2.6",
                   "title": "DEFINITION OF READY PER TASK",
-                  "condition": "A front-end task starts only with its Stitch screens (4 states), contract operations and acceptance tests named",
+                  "condition": "A front-end task starts only with its Stitch screens (every state the Feature Spec names for the screen (loading, empty, error, partial, success, conflict, offline, no permission, session expired, as applicable)), contract operations and acceptance tests named",
                   "citation": "Scrum Guide 2020 · ISO/IEC/IEEE 29148"
                 },
                 {
@@ -385,7 +385,7 @@
                 {
                   "id": "2.4",
                   "title": "PACKAGE HEALTH RULE",
-                  "condition": "A package is added only with a verified publisher or ≥ 12-month maintenance record, a pub score recorded, an allowed licence and 0 open critical or high advisories",
+                  "condition": "A package is added only with a verified publisher or ≥ 12-month maintenance record (release within 6 months for authentication, cryptography or security packages), a pub score recorded, an allowed licence and 0 open critical or high advisories",
                   "citation": "NIST SSDF PW.4 · OpenSSF Scorecard"
                 },
                 {
@@ -508,6 +508,18 @@
                   "title": "FRIENDLY ERROR WIDGET IN RELEASE",
                   "condition": "ErrorWidget.builder shows a friendly fallback in release builds instead of the red error screen",
                   "citation": "Flutter error handling docs"
+                },
+                {
+                  "id": "3.12",
+                  "title": "CONTROLLERS AND SUBSCRIPTIONS DISPOSED",
+                  "condition": "Every subscription, text and animation controller, focus node and timer is disposed when its widget leaves, checked by lint",
+                  "citation": "Effective Dart · Flutter widget lifecycle"
+                },
+                {
+                  "id": "3.13",
+                  "title": "STATE RESTORED AFTER PROCESS DEATH",
+                  "condition": "Open routes and form drafts are restored after the OS kills the app in the background",
+                  "citation": "Android guide — save UI states"
                 }
               ]
             },
@@ -524,13 +536,13 @@
                 {
                   "id": "4.2",
                   "title": "FLAVOURS PER ENVIRONMENT",
-                  "condition": "dev, staging and prod flavours have their own app ID suffix, icon badge and API base URL",
+                  "condition": "dev, staging and prod flavours have their own app ID suffix, icon badge and API base URL; plus its own display name and separate crash, analytics and push projects, so non-production events never reach production dashboards",
                   "citation": "Flutter flavours docs · Twelve-Factor III"
                 },
                 {
                   "id": "4.3",
                   "title": "CONFIG BY DART-DEFINE",
-                  "condition": "Environment values come from --dart-define or --dart-define-from-file; secrets in the app = 0",
+                  "condition": "Environment values come from --dart-define or --dart-define-from-file; secrets in the app = 0; dart-define files hold public settings only (URLs, flavour name, public client IDs), and a pipeline check finds 0 private keys in them or in the built app",
                   "citation": "Flutter docs · OWASP MASVS v2.1 STORAGE"
                 },
                 {
@@ -562,6 +574,12 @@
                   "title": "ASSET REFERENCES GENERATED",
                   "condition": "Asset paths are referenced through generated constants (Example: flutter_gen); missing assets fail the build",
                   "citation": "Flutter assets docs · IEEE 828"
+                },
+                {
+                  "id": "4.9",
+                  "title": "NO REFLECTION THAT SHRINKING BREAKS",
+                  "condition": "Code avoids reflection and string lookups that the release shrinker removes; release-build smoke tests prove it",
+                  "citation": "Android app optimization documentation · Flutter build modes"
                 }
               ]
             }
@@ -706,7 +724,7 @@
                 {
                   "id": "3.1",
                   "title": "TOKENS GENERATED, NOT COPIED",
-                  "condition": "Colour, type, spacing, radius, elevation and motion values are generated from the token file into Dart; hand-typed values = 0",
+                  "condition": "Colour, type, spacing, radius, elevation and motion values are generated from design/frontend/tokens.json into lib/core/theme/app_theme.dart; hand-typed values = 0, and a hand edit fails the regenerate-and-diff check",
                   "citation": "W3C DTCG 2025.10 · IEEE 828"
                 },
                 {
@@ -736,7 +754,7 @@
                 {
                   "id": "3.6",
                   "title": "FONTS BUNDLED AND LICENSED",
-                  "condition": "Fonts are bundled with the app with their licence; runtime font downloads in release = 0 unless recorded",
+                  "condition": "Fonts are bundled with the app with their licence; runtime font downloads in release = 0 unless recorded; runtime font fetching is switched off in release (Example: GoogleFonts.config.allowRuntimeFetching = false) and every used weight and style is bundled (0 synthesised bold or italic)",
                   "citation": "Flutter fonts docs · SPDX"
                 },
                 {
@@ -765,18 +783,12 @@
                 },
                 {
                   "id": "3.11",
-                  "title": "THEME GENERATED FROM TOKENS",
-                  "condition": "lib/core/theme/app_theme.dart is generated from design/frontend/tokens.json; a hand edit fails the regenerate-and-diff check",
-                  "citation": "W3C DTCG 2025.10"
-                },
-                {
-                  "id": "3.12",
                   "title": "ICON CODE GENERATED FROM THE ICON FILE",
                   "condition": "The icon class in Dart is generated from design/frontend/icons.json; direct calls to an icon library in feature code = 0, checked by lint",
                   "citation": "Flutter assets docs · ISO/IEC 25010:2023 maintainability"
                 },
                 {
-                  "id": "3.13",
+                  "id": "3.12",
                   "title": "OUTLINE CONTRAST CHECK FAILS THE PULL REQUEST",
                   "condition": "A script reads the generated theme and calculates the contrast of the control outline against the field fill and against the surface behind it, for every state except disabled and in every theme; 1 result below 3.0:1 blocks the merge; a text contrast test alone does not count, because it does not measure outlines",
                   "citation": "WCAG 2.2 SC 1.4.11 · NIST SSDF PO.3"
@@ -859,6 +871,18 @@
                   "title": "NO RAW FIELDS IN SCREENS",
                   "condition": "Every text field, select and checkbox on a screen is the shared component; framework input widgets used directly in features/ = 0 and outline colour or width set inside a screen = 0, both checked by lint",
                   "citation": "ISO/IEC 25010:2023 maintainability · Material Design 3 text fields"
+                },
+                {
+                  "id": "4.12",
+                  "title": "LONG UNBROKEN TEXT HANDLED",
+                  "condition": "Buttons, chips, lists and headers wrap or truncate long URLs, emails, compound words and CJK text with 0 overflow, checked in widget tests",
+                  "citation": "WCAG 2.2 SC 1.4.10 · SC 1.4.12"
+                },
+                {
+                  "id": "4.13",
+                  "title": "ACTION COMPONENTS IGNORE REPEAT TAPS",
+                  "condition": "Shared submit and action components ignore taps while their async action runs; duplicate requests from a double tap = 0",
+                  "citation": "Material Design 3 interaction states · OWASP API Security Top 10 2023 API6"
                 }
               ]
             },
@@ -875,7 +899,7 @@
                 {
                   "id": "5.2",
                   "title": "GOLDEN TESTS PER COMPONENT",
-                  "condition": "Each component has golden images for each state in light and dark at 2 text scales",
+                  "condition": "Each component has golden images for each state in light and dark at 2 text scales; the 2 scales are 1.0× and 2.0×",
                   "citation": "Flutter testing docs · ISO/IEC/IEEE 29119-4"
                 },
                 {
@@ -967,7 +991,7 @@
       "label": "Screens, navigation & state",
       "subtab": "04_screens-navigation-state",
       "title": "FE Build — Screens, navigation & state",
-      "lead": "Screens built from the design with all four states, routes and deep links that work on Android and web, and view models that own UI state.",
+      "lead": "Screens built from the design with every state the Feature Spec names, routes and deep links that work on Android and web, and view models that own UI state.",
       "levels": [
         {
           "level": 1,
@@ -1036,8 +1060,8 @@
               "checkpoints": [
                 {
                   "id": "3.1",
-                  "title": "FOUR STATES PER SCREEN",
-                  "condition": "Each screen shows working, loading, empty and error states as designed",
+                  "title": "SPEC STATES PER SCREEN",
+                  "condition": "Each screen shows every state the Feature Spec names for the screen (loading, empty, error, partial, success, conflict, offline, no permission, session expired, as applicable) as designed",
                   "citation": "ISO 9241-110 · Material Design 3"
                 },
                 {
@@ -1205,7 +1229,7 @@
                 {
                   "id": "6.2",
                   "title": "DEEP LINKS VERIFIED",
-                  "condition": "Android App Links are verified with assetlinks.json; web URLs open the same screen",
+                  "condition": "Android App Links are verified with assetlinks.json; web URLs open the same screen; assetlinks.json returns 200 with 0 redirects and Content-Type application/json, lists the Play App Signing SHA-256 (plus upload and debug keys for testing), and the intent filter sets autoVerify",
                   "citation": "Android App Links · Flutter deep-linking docs"
                 },
                 {
@@ -1223,7 +1247,7 @@
                 {
                   "id": "6.5",
                   "title": "PREDICTIVE BACK",
-                  "condition": "Back navigation supports Android predictive back and keeps unsaved-changes prompts",
+                  "condition": "Back navigation supports Android predictive back and keeps unsaved-changes prompts; back handling uses PopScope; WillPopScope uses = 0 (lint check); predictive back is checked on Android 14 or later",
                   "citation": "Android predictive back guidance"
                 },
                 {
@@ -1231,6 +1255,18 @@
                   "title": "WEB HISTORY AND TITLES",
                   "condition": "On web, each route updates the URL and document title, and browser back works",
                   "citation": "Flutter web docs · WCAG 2.2 2.4.2"
+                },
+                {
+                  "id": "6.7",
+                  "title": "RETURN ADDRESS LIMITED TO INTERNAL PATHS",
+                  "condition": "After sign-in, the return address is accepted only as a relative internal path; external and // addresses = 0",
+                  "citation": "OWASP Unvalidated Redirects Cheat Sheet · CWE-601"
+                },
+                {
+                  "id": "6.8",
+                  "title": "DEEP LINKS BUILD A BACK STACK",
+                  "condition": "A deep link opens with its parent screens behind it, so Back goes to the parent and not out of the app; each tab keeps its own stack",
+                  "citation": "Android principles of navigation · Material Design 3"
                 }
               ]
             }
@@ -1404,7 +1440,7 @@
                 {
                   "id": "3.7",
                   "title": "TOKEN REFRESH SINGLE-FLIGHT",
-                  "condition": "An expired token triggers 1 refresh; parallel requests wait for it; refresh failure signs the user out",
+                  "condition": "An expired token triggers 1 refresh; parallel requests wait for it; refresh failure signs the user out; the original request is retried at most 1 time after the refresh, the refresh call itself never triggers a refresh, and sign-out happens only on an explicit auth rejection, not on a network error",
                   "citation": "OAuth 2.1 · RFC 9700"
                 },
                 {
@@ -1440,7 +1476,7 @@
                 {
                   "id": "3.13",
                   "title": "REAL-TIME RECONNECT",
-                  "condition": "WebSocket or stream connections reconnect with back-off and resume from the last message ID",
+                  "condition": "WebSocket or stream connections reconnect with back-off and resume from the last message ID; heartbeats detect silent drops, back-off has jitter and a cap (Example: ≤ 30 s), and the connection closes cleanly in the background",
                   "citation": "RFC 6455 · AsyncAPI 3.0"
                 },
                 {
@@ -1448,6 +1484,24 @@
                   "title": "SERVER TIME USED FOR RULES",
                   "condition": "Time-limited rules (Example: offer end, token expiry) use server time; device clock skew is handled",
                   "citation": "RFC 3339 · OAuth 2.1"
+                },
+                {
+                  "id": "3.15",
+                  "title": "LARGE RESPONSES PARSED OFF THE UI THREAD",
+                  "condition": "Responses above a size limit (Example: 100 KB) are parsed in a background isolate, and each response has a maximum size",
+                  "citation": "Flutter performance documentation — isolates"
+                },
+                {
+                  "id": "3.16",
+                  "title": "CLIENT TIMERS USE MONOTONIC TIME",
+                  "condition": "Retry backoff, timeouts and expiry countdowns use a monotonic clock, so clock changes do not stall or expire requests",
+                  "citation": "Dart Stopwatch documentation · Android SystemClock"
+                },
+                {
+                  "id": "3.17",
+                  "title": "TLS FAILURES SHOWN APART FROM OFFLINE",
+                  "condition": "Certificate and handshake failures are reported in UI and telemetry as a separate class from no connection",
+                  "citation": "OWASP MASVS-NETWORK-1 · RFC 8446 §6"
                 }
               ]
             },
@@ -1476,7 +1530,7 @@
                 {
                   "id": "4.4",
                   "title": "OFFLINE WRITES QUEUED",
-                  "condition": "Writes made offline are stored and sent when online, with the conflict rule from the contract",
+                  "condition": "Writes made offline are stored and sent when online, with the conflict rule from the contract; each queued write gets its idempotency key when queued and reuses it on every retry; the queue has a size and age cap with a visible failed state, and unsent writes are removed on sign-out or account switch",
                   "citation": "Android offline-first guidance · RFC 9110 §13"
                 },
                 {
@@ -1502,6 +1556,12 @@
                   "title": "PUSH TOKEN REGISTERED AND CLEARED",
                   "condition": "The push token is sent to the back end after sign-in, refreshed on change and removed on sign-out",
                   "citation": "Android notification docs · GDPR Art. 5(1)(d)"
+                },
+                {
+                  "id": "4.9",
+                  "title": "QUEUE RETRIES ONLY TRANSIENT ERRORS",
+                  "condition": "The offline write queue retries network errors and 5xx, and shows 409 and 422 to the user instead of retrying",
+                  "citation": "RFC 9110 §15 · Android offline-first guide"
                 }
               ]
             }
@@ -1733,6 +1793,18 @@
                   "title": "CLIPBOARD MARKED SENSITIVE",
                   "condition": "Copied secrets are marked sensitive so Android 13+ hides the preview",
                   "citation": "Android clipboard docs · OWASP MASVS v2.1 STORAGE"
+                },
+                {
+                  "id": "5.6",
+                  "title": "PICKED FILES CHECKED BEFORE UPLOAD",
+                  "condition": "Picked files are checked for size and type by content before upload, and location metadata is removed from photos unless the feature needs it",
+                  "citation": "OWASP File Upload Cheat Sheet · OWASP MASVS-PRIVACY-1"
+                },
+                {
+                  "id": "5.7",
+                  "title": "SHARED FILES USE SCOPED CONTENT URIS",
+                  "condition": "Files shared to other apps use a content provider with narrow paths and temporary grants; file:// URIs shared = 0",
+                  "citation": "Android FileProvider documentation · OWASP MASVS-PLATFORM-1"
                 }
               ]
             },
@@ -1743,7 +1815,7 @@
                 {
                   "id": "6.1",
                   "title": "BIOMETRIC PROMPT FROM THE PLATFORM",
-                  "condition": "Biometric sign-in uses the system BiometricPrompt with a fallback",
+                  "condition": "Biometric sign-in uses the system BiometricPrompt with a fallback; a key invalidated by a new enrolment or a lock-out is handled: the key is deleted and the user signs in fully before re-enrolling, with 0 crashes",
                   "citation": "Android biometric docs · OWASP MASVS v2.1 AUTH"
                 },
                 {
@@ -1888,6 +1960,24 @@
                   "title": "HOSTING AND CDN CHOSEN",
                   "condition": "Hosting and CDN are chosen in an ADR with HTTP/2 or HTTP/3, compression and header control",
                   "citation": "MADR 4.0 · NIST SSDF PO.3 · RFC 9110"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SERVICE WORKER VERSION FILE AND KILL SWITCH DECIDED",
+                  "condition": "The service worker update rule is decided: a version file per release, a reload prompt when a new version is ready, and a kill switch that unregisters a bad worker",
+                  "citation": "MDN Service Worker API · W3C Service Workers"
+                },
+                {
+                  "id": "2.5",
+                  "title": "CROSS-ORIGIN AND CSP HEADERS DECIDED",
+                  "condition": "CORS, COOP, COEP and CSP rules are written for the chosen renderer (Example: wasm-unsafe-eval for a WebAssembly build)",
+                  "citation": "W3C CSP Level 3 · Flutter WebAssembly documentation"
+                },
+                {
+                  "id": "2.6",
+                  "title": "UNSUPPORTED BROWSER FALLBACK DECIDED",
+                  "condition": "When storage, WebGL or WebAssembly is missing, the app shows a message naming the cause; a blank screen = 0",
+                  "citation": "Flutter web renderers documentation · MDN progressive enhancement"
                 }
               ]
             }
@@ -1959,7 +2049,7 @@
                 {
                   "id": "4.5",
                   "title": "SEMANTICS ON FOR ASSISTIVE TECHNOLOGY",
-                  "condition": "The web semantics tree is enabled so screen readers and browser tests can read the app",
+                  "condition": "The web semantics tree is enabled so screen readers and browser tests can read the app; browser tests assert roles and labels in the DOM semantics tree",
                   "citation": "Flutter web accessibility docs · WCAG 2.2 4.1.2"
                 }
               ]
@@ -1971,7 +2061,7 @@
                 {
                   "id": "5.1",
                   "title": "SERVICE WORKER UPDATE RULE",
-                  "condition": "The service worker strategy is recorded and users get the new version within 1 reload after release",
+                  "condition": "The service worker strategy is recorded and users get the new version within 1 reload after release; an open tab that fails to load a chunk after a deploy shows a reload prompt, tested by removing a chunk hash",
                   "citation": "W3C Service Workers · Flutter web docs"
                 },
                 {
@@ -1997,6 +2087,18 @@
                   "title": "ROBOTS RULES",
                   "condition": "robots.txt and sitemap follow the decision on what search engines may index; private areas are not indexable",
                   "citation": "RFC 9309 · W3C HTML"
+                },
+                {
+                  "id": "5.6",
+                  "title": "OFFLINE CACHE CAPPED AND CLEARED ON SIGN-OUT",
+                  "condition": "Service worker caches have size and age limits, and cached private API responses are deleted on sign-out",
+                  "citation": "W3C Service Workers · OWASP Session Management Cheat Sheet"
+                },
+                {
+                  "id": "5.7",
+                  "title": "ONE CANONICAL HOST AND REAL 404",
+                  "condition": "One host form (with or without www) and one trailing-slash form redirect with 301; unknown public paths return HTTP 404",
+                  "citation": "RFC 9110 · Google Search Central HTTP status codes"
                 }
               ]
             },
@@ -2013,7 +2115,7 @@
                 {
                   "id": "6.2",
                   "title": "CORS MATCHES THE API",
-                  "condition": "The web origin is in the API's CORS allow-list for each environment",
+                  "condition": "The web origin is in the API's CORS allow-list for each environment; .wasm files are served as application/wasm, and fonts or engine files from a CDN send matching CORS and resource-policy headers",
                   "citation": "W3C Fetch (CORS) · OWASP ASVS 5.0"
                 },
                 {
@@ -2248,6 +2350,12 @@
                   "title": "NON-LINEAR FONT SCALING",
                   "condition": "Layouts are checked at Android 14+ non-linear font scaling up to 200%",
                   "citation": "Android accessibility docs · WCAG 2.2 1.4.4"
+                },
+                {
+                  "id": "3.15",
+                  "title": "ERROR FOCUS AND LIVE REGIONS SET",
+                  "condition": "On submit with errors, focus moves to the first invalid field or the error summary, and status updates use polite live regions",
+                  "citation": "WAI-ARIA 1.2 aria-live · WCAG 2.2 SC 4.1.3"
                 }
               ]
             },
@@ -2295,7 +2403,7 @@
                 {
                   "id": "5.1",
                   "title": "ALL STRINGS IN ARB FILES",
-                  "condition": "User-facing strings come from ARB files through gen-l10n; hard-coded strings in widgets = 0",
+                  "condition": "User-facing strings come from ARB files through gen-l10n; hard-coded strings in widgets = 0; the pipeline checks placeholders match the template locale in every translation, fails on invalid ICU syntax and flags unused keys",
                   "citation": "Flutter internationalisation docs"
                 },
                 {
@@ -2363,6 +2471,18 @@
                   "title": "ONE FORMATTER FOR THE WHOLE APP",
                   "condition": "Dates, times, numbers, money, units and percentages are formatted only by the shared formatter in apps/frontend/lib/core/utils/, which follows design/frontend/formats.json; a lint rule fails the pull request on a format pattern or formatting call anywhere else in lib/",
                   "citation": "Unicode CLDR · ISO/IEC 25010:2023 maintainability"
+                },
+                {
+                  "id": "5.13",
+                  "title": "MIXED-DIRECTION TEXT ISOLATED",
+                  "condition": "Numbers, phone numbers, URLs and names inside right-to-left sentences are wrapped in directional isolates",
+                  "citation": "Unicode UAX #9"
+                },
+                {
+                  "id": "5.14",
+                  "title": "IME COMPOSITION LEFT ALONE",
+                  "condition": "Live validation, search and masking wait while an input method is composing text",
+                  "citation": "W3C UI Events — composition events · Flutter TextEditingValue"
                 }
               ]
             }
@@ -2521,7 +2641,7 @@
                 {
                   "id": "3.3",
                   "title": "BACKUP RULES SET",
-                  "condition": "Android backup excludes tokens and sensitive files (dataExtractionRules)",
+                  "condition": "Android backup excludes tokens and sensitive files (dataExtractionRules); either allowBackup is false or both dataExtractionRules (API 31+) and fullBackupContent (API ≤ 30) exclude tokens, keys and local databases, checked on the release manifest",
                   "citation": "OWASP MASVS v2.1 STORAGE · Android backup docs"
                 },
                 {
@@ -2565,6 +2685,24 @@
                   "title": "USER CAS NOT TRUSTED IN RELEASE",
                   "condition": "Release builds trust only system certificate authorities",
                   "citation": "OWASP MASVS v2.1 NETWORK"
+                },
+                {
+                  "id": "4.4",
+                  "title": "PINNING HAS A BACKUP AND AN END DATE",
+                  "condition": "When certificate pinning is used, ≥ 2 key hashes (current and backup) are pinned with an expiry date, and a remote switch to turn it off is tested",
+                  "citation": "OWASP MASTG · Android Network Security Configuration"
+                },
+                {
+                  "id": "4.5",
+                  "title": "TLS 1.2 OR HIGHER AND SAFE REDIRECTS",
+                  "condition": "Only TLS 1.2 and 1.3 are accepted, HTTPS-to-HTTP redirects are refused, and the Authorization header is dropped on cross-origin redirects",
+                  "citation": "OWASP MASVS-NETWORK-1 · RFC 9110 §15.4"
+                },
+                {
+                  "id": "4.6",
+                  "title": "DEBUG TRUST SETTINGS ABSENT FROM RELEASE",
+                  "condition": "Debug certificate authorities and cleartext permissions exist only in the debug build configuration; a check of the release bundle finds 0",
+                  "citation": "Android Network Security Configuration · OWASP MASVS-NETWORK-1"
                 }
               ]
             },
@@ -2581,7 +2719,7 @@
                 {
                   "id": "5.2",
                   "title": "BIOMETRICS BOUND TO A KEY",
-                  "condition": "If biometrics unlock secrets, they unlock a Keystore key, not just a yes/no check",
+                  "condition": "If biometrics unlock secrets, they unlock a Keystore key, not just a yes/no check; the prompt passes a CryptoObject backed by a Keystore key that requires user authentication; yes/no-only biometric gates = 0",
                   "citation": "OWASP MASVS v2.1 AUTH"
                 },
                 {
@@ -2611,7 +2749,7 @@
                 {
                   "id": "5.7",
                   "title": "CODE OBFUSCATED IN RELEASE",
-                  "condition": "Release builds use --obfuscate and --split-debug-info with symbols kept private",
+                  "condition": "Release builds use --obfuscate and --split-debug-info with symbols kept private; native debug symbols are stripped from the shipped bundle, and Dart symbols, the R8 mapping and native symbols are uploaded privately to crash reporting",
                   "citation": "Flutter obfuscation docs · OWASP MASVS v2.1 RESILIENCE"
                 },
                 {
@@ -2641,7 +2779,7 @@
                 {
                   "id": "6.1",
                   "title": "CONTENT SECURITY POLICY",
-                  "condition": "The web build is served with a CSP that blocks inline scripts except those the Flutter loader needs (hash or nonce)",
+                  "condition": "The web build is served with a CSP that blocks inline scripts except those the Flutter loader needs (hash or nonce); script-src holds 'self', a per-request nonce passed to the Flutter loader and 'wasm-unsafe-eval' (no 'unsafe-eval'), object-src 'none', tested first in report-only mode",
                   "citation": "W3C CSP Level 3 · OWASP ASVS 5.0"
                 },
                 {
@@ -2673,6 +2811,18 @@
                   "title": "WEB SESSION IDLE TIMEOUT",
                   "condition": "Web sessions end after the idle time in the Security Design (Example: 30 minutes)",
                   "citation": "OWASP ASVS 5.0 · NIST SP 800-63B-4"
+                },
+                {
+                  "id": "6.7",
+                  "title": "CSRF DEFENCE ON COOKIE WRITES",
+                  "condition": "Each cookie-authenticated write endpoint checks SameSite, the Origin or Sec-Fetch-Site header, or a token",
+                  "citation": "OWASP CSRF Prevention Cheat Sheet · W3C Fetch Metadata"
+                },
+                {
+                  "id": "6.8",
+                  "title": "SECURITY HEADERS BESIDES CSP",
+                  "condition": "Referrer-Policy, Permissions-Policy and X-Content-Type-Options nosniff are served, and raw HTML sinks are banned or Trusted Types are enforced",
+                  "citation": "OWASP Secure Headers Project · W3C Trusted Types"
                 }
               ]
             },
@@ -2697,6 +2847,18 @@
                   "title": "SDK SECURITY REVIEWED",
                   "condition": "Each third-party SDK is reviewed for permissions, data sent and network hosts before it is added",
                   "citation": "OWASP MASVS v2.1 PRIVACY · Google Play Data safety"
+                },
+                {
+                  "id": "7.4",
+                  "title": "BACKUP AND CLIPBOARD LEAKS TESTED",
+                  "condition": "The release build is tested for backup rules that exclude tokens and keys, and for sensitive data in preferences, logs or the clipboard; leaks = 0",
+                  "citation": "OWASP MASVS-STORAGE-2 · OWASP MASTG"
+                },
+                {
+                  "id": "7.5",
+                  "title": "NATIVE BRIDGE INPUTS CHECKED",
+                  "condition": "A JavaScript bridge is added to 0 WebViews that load untrusted content, and each native or FFI call checks the type and range of its inputs",
+                  "citation": "OWASP MASVS-PLATFORM-2 · Android WebView security guidance"
                 }
               ]
             }
@@ -2714,7 +2876,7 @@
                 {
                   "id": "8.1",
                   "title": "SDK INVENTORY",
-                  "condition": "Every third-party SDK in the lock file has a record in design/frontend/sdk-inventory.json with the data it collects and why; a script fails the pull request on 1 SDK without a record",
+                  "condition": "Every third-party SDK in the lock file has a record in design/frontend/sdk-inventory.json with the data it collects and why, its permissions and its network hosts; a script fails the pull request on 1 SDK without a record",
                   "citation": "Google Play Data safety · GDPR Art. 30"
                 },
                 {
@@ -2939,7 +3101,7 @@
                 {
                   "id": "3.9",
                   "title": "16 KB PAGE SIZE",
-                  "condition": "Native libraries support 16 KB memory pages for Android 15+ devices",
+                  "condition": "Native libraries support 16 KB memory pages for Android 15+ devices; built with an NDK that aligns to 16 KB, the pipeline checks every 64-bit library alignment and zipalign with 0 unaligned findings, and main flows run on a 16 KB device or emulator",
                   "citation": "Google Play 16 KB page size requirement"
                 },
                 {
@@ -2971,6 +3133,18 @@
                   "title": "PERFORMANCE TESTS IN CI",
                   "condition": "Integration benchmarks record frame times for main flows and fail on a regression over 20%",
                   "citation": "Flutter integration_test performance docs · DORA"
+                },
+                {
+                  "id": "3.15",
+                  "title": "WARM START AND BASELINE PROFILE MEASURED",
+                  "condition": "Warm start is measured apart from cold start, and a baseline profile is shipped and checked on the release build",
+                  "citation": "Android baseline profiles documentation · Android vitals app startup"
+                },
+                {
+                  "id": "3.16",
+                  "title": "IMAGE MEMORY CACHE CAPPED",
+                  "condition": "The in-memory image cache has a count and byte cap (Example: 100 images, 50 MB)",
+                  "citation": "Flutter ImageCache documentation · Android memory guidance"
                 }
               ]
             },
@@ -3019,6 +3193,12 @@
                   "title": "WASM FALLBACK",
                   "condition": "If WebAssembly is used, browsers without support fall back to the JavaScript build",
                   "citation": "Flutter web docs"
+                },
+                {
+                  "id": "4.8",
+                  "title": "WEB FONT LOADING SET",
+                  "condition": "Web fonts use font-display swap or optional with fallback size adjustment, so invisible text and font-swap shifts = 0",
+                  "citation": "W3C CSS Fonts Level 4 · web.dev font best practices"
                 }
               ]
             }
@@ -3048,7 +3228,7 @@
                 {
                   "id": "5.3",
                   "title": "ANRS TRACKED",
-                  "condition": "Application-not-responding rate is tracked and under the bad-behaviour threshold",
+                  "condition": "Application-not-responding rate is tracked and under the bad-behaviour threshold; user-perceived ANR rate below 0.47 % overall and below 8 % on any device model; crash rate below 1.09 % overall, over 28 days",
                   "citation": "Android vitals"
                 },
                 {
@@ -3253,13 +3433,13 @@
                 {
                   "id": "3.3",
                   "title": "WIDGET TESTS PER SCREEN",
-                  "condition": "Each screen has widget tests for all 4 states",
+                  "condition": "Each screen has widget tests for every state the Feature Spec names for the screen (loading, empty, error, partial, success, conflict, offline, no permission, session expired, as applicable)",
                   "citation": "Flutter testing docs"
                 },
                 {
                   "id": "3.4",
                   "title": "GOLDEN TESTS",
-                  "condition": "Screens and components have golden images in light, dark and 200% text, updated only by reviewed pull requests",
+                  "condition": "Screens and components have golden images in light, dark and 200% text, updated only by reviewed pull requests; goldens load the bundled app fonts (0 placeholder-font renders) and are created and checked on 1 pinned OS image and Flutter SDK",
                   "citation": "Flutter testing docs"
                 },
                 {
@@ -3267,6 +3447,18 @@
                   "title": "CHANGED-LINE COVERAGE",
                   "condition": "Changed-line coverage ≥ 80%",
                   "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "3.6",
+                  "title": "ACCESSIBILITY GUIDELINES IN WIDGET TESTS",
+                  "condition": "Widget tests assert the tap target, label and text contrast guidelines on every screen",
+                  "citation": "Flutter accessibility testing documentation · WCAG 2.2"
+                },
+                {
+                  "id": "3.7",
+                  "title": "FAKE CLOCK AND SEEDED RANDOM",
+                  "condition": "Unit and widget tests use a fake clock and seeded random values; real sleeps and unseeded random calls = 0",
+                  "citation": "ISO/IEC/IEEE 29119-4 · Google Testing Blog flaky tests"
                 }
               ]
             },
@@ -3529,7 +3721,7 @@
                 {
                   "id": "3.8",
                   "title": "STAGED ROLLOUT",
-                  "condition": "Production rollout starts at ≤ 5% of users (Example: 5% → 20% → 50% → 100%) with a halt rule on crash rate",
+                  "condition": "Production rollout starts at ≤ 5% of users (Example: 5% → 20% → 50% → 100%) with a halt rule on crash rate; each stage holds ≥ 24 h and stops by itself when crash-free users fall below 99.5 % or user-perceived ANR reaches 0.47 %",
                   "citation": "Google Play staged rollout · Google SRE"
                 },
                 {
@@ -3573,6 +3765,12 @@
                   "title": "RELEASE APPROVED",
                   "condition": "A named release manager approves the production rollout in the release record",
                   "citation": "ITIL 4 release management · ISO/IEC 27001:2022 A.8.32"
+                },
+                {
+                  "id": "3.16",
+                  "title": "VERSION CODE ABOVE EVERY TRACK",
+                  "condition": "The pipeline checks the new version code is above the highest one on every Play track, not only the last tag",
+                  "citation": "Google Play versioning documentation"
                 }
               ]
             },
@@ -3615,6 +3813,18 @@
                   "title": "WEB APP MANIFEST",
                   "condition": "The web build has a manifest with name, icons and theme colour, and a service worker strategy recorded",
                   "citation": "W3C Web App Manifest · Flutter web docs"
+                },
+                {
+                  "id": "4.7",
+                  "title": "SOURCE MAPS NOT PUBLIC",
+                  "condition": "Source maps and debug symbols are uploaded privately; maps served from the public host = 0",
+                  "citation": "OWASP WSTG-INFO-05 · OWASP ASVS 5.0 V13"
+                },
+                {
+                  "id": "4.8",
+                  "title": "STALE CHUNKS RECOVERED",
+                  "condition": "After a deploy, an open tab that fails to load a hashed chunk offers a reload instead of breaking",
+                  "citation": "W3C Service Workers · web.dev service worker lifecycle"
                 }
               ]
             },
@@ -3638,7 +3848,7 @@
                   "id": "5.3",
                   "title": "SBOM FOR THE APP",
                   "condition": "An SBOM lists Dart packages and native libraries of the release",
-                  "citation": "CycloneDX 1.6 · NTIA SBOM minimum elements"
+                  "citation": "CycloneDX 1.7 · NTIA SBOM minimum elements"
                 },
                 {
                   "id": "5.4",

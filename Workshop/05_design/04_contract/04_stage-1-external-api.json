@@ -350,7 +350,7 @@
        {
         "id": "4.9",
         "title": "IDEMPOTENCY POLICY",
-        "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided",
+        "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided; keys are scoped by caller or tenant, method, path and key, compared by a hash of the canonical body (RFC 8785), 5xx failures are never stored as the replay answer, and a replayed response carries a marker header",
         "citation": "IETF Idempotency-Key header field draft · Stripe API"
        },
        {
@@ -362,7 +362,7 @@
        {
         "id": "4.11",
         "title": "LONG-RUNNING RULE",
-        "condition": "Work longer than the agreed threshold returns 202 + an operation resource to poll",
+        "condition": "Work longer than the threshold recorded in <code>conventions.json</code> (Example: 5 s) returns 202 + an operation resource to poll",
         "citation": "Azure REST API Guidelines LRO · Google AIP-151"
        },
        {
@@ -418,7 +418,7 @@
        {
         "id": "5.6",
         "title": "PAGINATION SHAPE",
-        "condition": "Every list endpoint defines its pagination shape (fields returned, page size default)",
+        "condition": "Every list endpoint defines its pagination shape (fields returned, page size default); an empty or missing next-page token means the end of the list, so a client never sends a probe request past the last page",
         "citation": "Google AIP-158"
        },
        {
@@ -454,7 +454,7 @@
        {
         "id": "5.12",
         "title": "CONSTRAINTS ON EVERY FIELD",
-        "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply",
+        "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply; maxLength counts Unicode code points, the matching UTF-8 byte limit is stated for database columns, and a test sends a multi-byte string at the limit end to end",
         "citation": "JSON Schema 2020-12 · OWASP API4:2023"
        },
        {
@@ -472,7 +472,7 @@
        {
         "id": "5.15",
         "title": "MONEY & BIG NUMBERS",
-        "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings",
+        "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings; decimal strings state their pattern, digits before the point, decimal places and rounding mode (Example: half-even); <code>conventions.json</code> records trimming, Unicode NFC and whether an empty string counts as missing",
         "citation": "ISO 4217 · RFC 8259 §6"
        },
        {
@@ -484,7 +484,7 @@
        {
         "id": "5.17",
         "title": "REQUEST STRICTNESS",
-        "condition": "Unknown request fields rejected with 400 and the field name, in the body and in the query; additionalProperties set to match",
+        "condition": "Unknown request fields are rejected with the one validation status recorded in <code>conventions.json</code> and the field name, in the body and in the query; additionalProperties set to match",
         "citation": "JSON Schema 2020-12 · Zalando robustness"
        },
        {
@@ -672,7 +672,7 @@
        {
         "id": "7.2",
         "title": "SCOPES LISTED",
-        "condition": "Scopes or permission list is documented",
+        "condition": "Scopes are named resource:action (Example: orders:read) and every operation that needs sign-in lists its exact scopes in its security requirement; a lint rule fails on an empty or wildcard scope; public operations are marked public on purpose",
         "citation": "OAuth 2.1 · OWASP API5:2023"
        },
        {
@@ -770,7 +770,7 @@
        {
         "id": "8.2",
         "title": "RATE LIMIT HEADERS",
-        "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it)",
+        "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it); each limit states its key (user, tenant or API key; IP with device for public calls), its sustained and burst windows, and the headers are documented in the spec",
         "citation": "IETF RateLimit header fields draft"
        },
        {
@@ -862,7 +862,7 @@
        {
         "id": "9.3",
         "title": "DEPRECATION WINDOW",
-        "condition": "Deprecation window is written — minimum 12 months — and signalled with Deprecation and Sunset headers",
+        "condition": "Deprecation window is written — ≥ 12 months for public and partner APIs, a recorded window for a private API used by 1 team — and signalled with Deprecation and Sunset headers",
         "citation": "RFC 9745 · RFC 8594"
        },
        {
@@ -958,7 +958,7 @@
        {
         "id": "10.3",
         "title": "ERROR EXAMPLES",
-        "condition": "Example error response exists for every endpoint",
+        "condition": "Example error response exists for every endpoint; named examples also cover an empty list, an explicit null, omitted optional fields, a string at the maximum length and several validation errors at once",
         "citation": "OpenAPI examples · RFC 9457"
        },
        {
@@ -1012,13 +1012,13 @@
        {
         "id": "10.12",
         "title": "MOCK READY",
-        "condition": "A Prism mock generated from the spec is available for the front end",
+        "condition": "A Prism mock generated from the spec is available for the front end; the pipeline starts the mock on the bundled spec and checks 0 unresolved $ref and 1 successful sample call",
         "citation": "Prism"
        },
        {
         "id": "10.13",
         "title": "CLIENT GENERATION PLANNED",
-        "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase",
+        "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase; the generator version is pinned and the pipeline fails when generating again changes committed client code",
         "citation": "OpenAPI Generator"
        },
        {
@@ -1122,7 +1122,7 @@
        {
         "id": "11.12",
         "title": "EVERY REQUIRED HEADER IS IN THE CONTRACT",
-        "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes",
+        "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes; shared header definitions cover Accept, Content-Type with charset, Accept-Language, app version, Location on 201, Content-Disposition on downloads and Retry-After",
         "citation": "OpenAPI parameter object"
        },
        {

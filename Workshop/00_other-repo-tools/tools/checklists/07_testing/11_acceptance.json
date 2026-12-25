@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "testing",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Acceptance"
   },
   "source": "Architecture Map · Testing › Acceptance",
-  "checkpointCount": 302,
+  "checkpointCount": 308,
   "subtabs": [
     {
       "order": 1,
@@ -78,7 +78,7 @@
                 {
                   "id": "1.9",
                   "title": "TESTER ACCOUNTS WORK",
-                  "condition": "Every tester account signs in to the UAT environment on Android and web before day 1",
+                  "condition": "Every tester account signs in to the UAT environment on Android and web before day 1; including multi-factor or single sign-on, and test email and push reach each tester",
                   "citation": "ISO/IEC/IEEE 29119-2:2021 test environment readiness"
                 }
               ]
@@ -286,6 +286,12 @@
                   "title": "ACCESSIBILITY SETTINGS VARIED",
                   "condition": "≥ 1 session runs with 200 % text size, dark theme and reduced motion on both platforms",
                   "citation": "WCAG 2.2 1.4.4 · EN 301 549 V3.2.1"
+                },
+                {
+                  "id": "4.15",
+                  "title": "EDGE SCENARIOS IN UAT",
+                  "condition": "User acceptance covers a brand-new empty account, the largest realistic list and 2 devices editing the same record",
+                  "citation": "ISO/IEC/IEEE 29119-2 · ISTQB CTFL v4.0.1 §2.2"
                 }
               ]
             },
@@ -839,13 +845,13 @@
                 {
                   "id": "4.7",
                   "title": "PERFORMANCE WARNINGS TRIAGED",
-                  "condition": "Pre-launch warnings for slow start-up, memory and unsupported APIs are fixed or logged as defects",
+                  "condition": "Pre-launch warnings for slow start-up, memory and unsupported APIs are fixed or logged as defects; (Example: cold start ≥ 5 s, warm ≥ 2 s, or above the NFR target)",
                   "citation": "Google Play Console pre-launch report · Android vitals"
                 },
                 {
                   "id": "4.8",
                   "title": "REVIEWER ACCESS GIVEN",
-                  "condition": "Play Console App access gives reviewers reusable sign-in details in English that work from any location without a one-time code",
+                  "condition": "Play Console App access gives reviewers reusable sign-in details in English that work from any location without a one-time code; the account never expires, is not wiped by clean-up jobs and holds sample data",
                   "citation": "Google Play Console App access requirements"
                 },
                 {
@@ -877,6 +883,12 @@
                   "title": "IN-APP UPDATE AND DEEP LINKS",
                   "condition": "Deep links, app links and in-app update prompts open the right screen from the store build",
                   "citation": "Android App Links · Google Play in-app updates"
+                },
+                {
+                  "id": "5.4",
+                  "title": "UPGRADE KEEPS PUSH AND QUEUED WRITES",
+                  "condition": "After upgrading from the previous Play version, push messages still arrive and offline writes queued before the upgrade are sent",
+                  "citation": "Android App Links documentation · Google Play testing tracks"
                 }
               ]
             }
@@ -1063,7 +1075,7 @@
                 {
                   "id": "9.4",
                   "title": "HALT TESTED",
-                  "condition": "The team knows the halt action: halting stops new users getting the version; users who have it keep it until a fixed version ships",
+                  "condition": "The team knows the halt action: halting stops new users getting the version; users who have it keep it until a fixed version ships; the full halt sequence (rollout halt, server kill switch or minimum version, update prompt, hotfix with Play review time) has been rehearsed once",
                   "citation": "Google Play Console help: staged rollouts"
                 },
                 {
@@ -1347,7 +1359,7 @@
                 {
                   "id": "3.6",
                   "title": "MIGRATION APPLIED AND REVERSIBLE",
-                  "condition": "Liquibase changesets apply on a copy of production-shaped data and the rollback or roll-forward plan is run once",
+                  "condition": "Liquibase changesets apply on a copy of production-shaped data and the rollback or roll-forward plan is run once; on production-size data, within the run-time and lock-time budget",
                   "citation": "Liquibase docs · GitLab migration style guide"
                 },
                 {
@@ -1397,6 +1409,18 @@
                   "title": "DECOMMISSION PATH KNOWN",
                   "condition": "Removing the release's new infrastructure, jobs and flags (uninstall) is written and run once on staging",
                   "citation": "ISTQB CTFL v4.0.1 operational acceptance (uninstalling)"
+                },
+                {
+                  "id": "4.6",
+                  "title": "ROLLBACK CLEARS WEB CACHES",
+                  "condition": "A rollback drill shows CDN, cache and service worker entries of the newer version cleared; web clients loading wrong chunks = 0",
+                  "citation": "Google SRE book release engineering"
+                },
+                {
+                  "id": "4.7",
+                  "title": "ROLLBACK HANDLES QUEUED JOBS",
+                  "condition": "A rollback drill shows jobs queued by the newer version paused, drained or read by the older one with 0 failures",
+                  "citation": "AWS Well-Architected OPS06"
                 }
               ]
             }
@@ -1440,6 +1464,18 @@
                   "title": "BACKUPS PROTECTED",
                   "condition": "Backups are encrypted, stored apart from production and cannot be deleted by the application identity",
                   "citation": "ISO/IEC 27001:2022 A.8.13 · NIST CSF 2.0 PR.DS"
+                },
+                {
+                  "id": "5.6",
+                  "title": "RESTORE WITHOUT THE MAIN ACCOUNT",
+                  "condition": "The restore drill runs with a separate operator identity and escrowed keys, without the main account",
+                  "citation": "NIST SP 800-34 · ISO/IEC 27001:2022 A.8.13"
+                },
+                {
+                  "id": "5.7",
+                  "title": "FILES MATCH ROWS AFTER RESTORE",
+                  "condition": "After a restore, rows that reference stored files match intact files; missing or extra files = 0",
+                  "citation": "AWS Well-Architected REL09"
                 }
               ]
             },
@@ -1498,7 +1534,7 @@
                 {
                   "id": "6.9",
                   "title": "VENDOR QUOTAS COVER PEAK",
-                  "condition": "Each third-party and cloud quota is ≥ 1.3 × the stated peak, with an alert at 80 % use",
+                  "condition": "Each third-party and cloud quota is ≥ 1.3 × the stated peak, with an alert to the owner at 80 % use and a page at 95 %",
                   "citation": "Google SRE launch coordination checklist (external dependencies)"
                 },
                 {
@@ -1529,7 +1565,7 @@
                 {
                   "id": "7.2",
                   "title": "EVERY ALERT FIRED ONCE",
-                  "condition": "Each paging alert is triggered on purpose on staging and reaches the on-call person within 5 min",
+                  "condition": "Each paging alert is triggered on purpose on staging and reaches the on-call person within 5 min; escalation to the second on-call after no acknowledgement (Example: 5–15 min), de-duplication and maintenance silences are each tested",
                   "citation": "Google SRE Workbook alerting · NIST SP 800-61r3"
                 },
                 {
@@ -1559,7 +1595,7 @@
                 {
                   "id": "7.7",
                   "title": "CAPACITY ALERTS SET",
-                  "condition": "Alerts fire at 70 % (ticket) and 85 % (page) of each capacity limit (CPU, memory, disk, connections, queue depth)",
+                  "condition": "Alerts fire at 80 % (ticket) and 90 % (page) of each capacity limit (CPU, memory, disk, connections, queue depth)",
                   "citation": "Google SRE Workbook · ISO/IEC 25010:2023 capacity"
                 },
                 {
@@ -2017,7 +2053,7 @@
                 {
                   "id": "6.5",
                   "title": "ACCOUNT DELETION IN APP AND WEB",
-                  "condition": "If users can create an account, deletion can be started inside the app and from a web link given in the Data safety form; the test deletes an account",
+                  "condition": "If users can create an account, deletion can be started inside the app and from a web link given in the Data safety form; the test deletes an account; the test deletes an account and confirms its tokens are revoked at once and the data is removed within the stated days",
                   "citation": "Google Play account deletion requirement"
                 },
                 {

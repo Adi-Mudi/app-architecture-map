@@ -40,7 +40,7 @@
   "  <div class=\"card card-accent-amber\">",
   "    <div class=\"pill pill-amber\">Background Job</div>",
   "    <h4>The background worker is a separate program</h4>",
-  "    <p>It runs on its own schedule (e.g., every night). It pulls data from external sources (vendor APIs, or websites where their terms allow), and <strong>writes it into the database</strong>. What the worker collects is read from the database — never fetched live on a user request. Calls that must happen during a request (Example: payment or sign-in provider) go through the integration layer with a timeout, retry and fallback. This keeps the app fast and working when an external source is down.</p>",
+  "    <p>It runs on its own schedule (e.g., every night). It pulls data from external sources (vendor APIs, or websites collected through the source config file), and <strong>writes it into the database</strong>. What the worker collects is read from the database — never fetched live on a user request. Calls that must happen during a request (Example: payment or sign-in provider) go through the integration layer with a timeout, retry and fallback. This keeps the app fast and working when an external source is down.</p>",
   "    <p style=\"margin:0;font-size:.86rem;color:var(--fg-muted);\">External sources → Worker → Database ← Back End ← Front End</p>",
   "  </div>",
   "",
@@ -305,6 +305,18 @@
         "title": "PARTS CARRY A NODE ID",
         "condition": "Front end, back end and database each have 1 record in <code>design/architecture/nodes.json</code>, and the architecture diagram shows that ID; parts without an ID = 0",
         "citation": "OMG BPMN 2.0.2 element id"
+       },
+       {
+        "id": "1.9",
+        "title": "WEB BUILD PROTECTED FROM ANDROID-ONLY CODE",
+        "condition": "Every pull request that changes shared Dart code builds both the Android and the web target; an import rule fails a direct import of <code>dart:io</code> or an Android-only plugin outside a conditional-import wrapper",
+        "citation": "Flutter documentation — platform-specific code · Dart conditional imports"
+       },
+       {
+        "id": "1.10",
+        "title": "DEVICE DATA CLEARED ON SIGN-OUT AND VERSIONED",
+        "condition": "Sign-out or account switch clears 100 % of user-scoped caches, tokens and queued offline writes, proven by a test; every on-device store carries a schema version with a tested upgrade from the previous version",
+        "citation": "OWASP MASVS-STORAGE · Android app architecture guide"
        }
       ]
      }
@@ -377,6 +389,48 @@
         "title": "TIMEOUT PER HOP",
         "condition": "Each hop has a timeout in milliseconds; the hop timeouts add up to no more than the end-to-end budget allocated in <code>design/nfr/</code>",
         "citation": "Google SRE · AWS Builders’ Library timeouts"
+       },
+       {
+        "id": "2.10",
+        "title": "CERTIFICATE CHECKS ON AND CORS LISTED",
+        "condition": "Certificate checks are never turned off in release code (a static scan finds 0 trust-all overrides), and the back end allows only the exact origins listed in config; wildcard origins with credentials = 0",
+        "citation": "OWASP MASVS-NETWORK · OWASP ASVS 5.0 V12 · Fetch Standard CORS"
+       },
+       {
+        "id": "2.11",
+        "title": "TOKEN SIGNATURE, ISSUER AND KEY ROTATION CHECKED",
+        "condition": "Token checks use an algorithm allow-list and verify signature, issuer, audience, expiry and not-before with clock skew ≤ 60 s; an unknown key ID fetches the issuer keys again (rate-limited), so a key rotation needs 0 restarts",
+        "citation": "RFC 8725 JWT BCP · OAuth 2.1 · OWASP API2:2023"
+       },
+       {
+        "id": "2.12",
+        "title": "UNKNOWN FIELDS, BODY SIZE AND PAGE SIZE LIMITED",
+        "condition": "Write schemas reject unknown fields, every request body has a byte limit answered by 413, and every list operation has a maximum page size; requests above the limits processed = 0",
+        "citation": "OWASP API3:2023 · OWASP API4:2023 · RFC 9110"
+       },
+       {
+        "id": "2.13",
+        "title": "RETRIED WRITES ARE SAFE",
+        "condition": "Every create or other non-idempotent write accepts an Idempotency-Key header, stored in the same transaction for ≥ 24 h; a retry with the same key returns the first response and creates 0 duplicates",
+        "citation": "IETF Idempotency-Key draft · AWS Builders’ Library — making retries safe"
+       },
+       {
+        "id": "2.14",
+        "title": "ERRORS CARRY A TRACE ID AND NO INTERNALS",
+        "condition": "Every production error body holds the trace ID for support and 0 stack traces, SQL text, internal paths or secret values, proven by a negative test per error class",
+        "citation": "RFC 9457 · OWASP API8:2023"
+       },
+       {
+        "id": "2.15",
+        "title": "TRACE HEADERS FROM OUTSIDE CHECKED AT THE EDGE",
+        "condition": "At the public edge a malformed traceparent is dropped, and the sampling flag from a public client does not force sampling; the trace continues with a new or validated ID",
+        "citation": "W3C Trace Context — security considerations"
+       },
+       {
+        "id": "2.16",
+        "title": "REMAINING TIME PASSED DOWN AND RETRIES CAPPED",
+        "condition": "Each downstream call gets the remaining request time and stops when it reaches 0 ms; only 1 layer per call path retries, and retries add ≤ 10 % extra load",
+        "citation": "Google SRE — handling overload · AWS Builders’ Library — timeouts, retries and backoff"
        }
       ]
      }
@@ -419,6 +473,24 @@
         "title": "SCHEDULES IN UTC WITH NO OVERLAP",
         "condition": "Every schedule is written in UTC and a run does not start while the previous run of the same job is still running",
         "citation": "Google SRE Workbook · ISO 8601"
+       },
+       {
+        "id": "3.5",
+        "title": "OUTBOX WATCHED AND CLEANED",
+        "condition": "An alert fires when the oldest unsent outbox row is older than the limit in config (Example: 60 s), and published rows older than the retention in config (Example: 7 days) are deleted by a scheduled job",
+        "citation": "Transactional outbox (microservices.io) · Google SRE — monitoring"
+       },
+       {
+        "id": "3.6",
+        "title": "JOB LOCK EXPIRES AND MISSED RUNS DEFINED",
+        "condition": "Each job lock has a lease longer than the job timeout that expires after a crash, and each schedule states its missed-run rule: skip, run once or backfill",
+        "citation": "Google SRE Workbook · Kubernetes CronJob documentation"
+       },
+       {
+        "id": "3.7",
+        "title": "FAILED JOBS STOP AND LAND IN A DEAD-LETTER QUEUE",
+        "condition": "Each job has a maximum attempt count (Example: 5) with exponential backoff and jitter; a job that runs out of attempts moves to a dead-letter queue with its error and alerts its owner",
+        "citation": "AWS Builders’ Library · Enterprise Integration Patterns — dead letter channel"
        }
       ]
      }
@@ -442,9 +514,15 @@
        },
        {
         "id": "4.3",
-        "title": "WEB SOURCES ONLY WHERE ALLOWED",
-        "condition": "A website is collected only when its terms allow it; <code>robots.txt</code> is respected and the rate limit is written in the provider file",
-        "citation": "RFC 9309 · EU DSM Directive Art. 4"
+        "title": "WEB SOURCES COLLECTED BY THE SOURCE CONFIG",
+        "condition": "Each website is collected by the worker from its entry in the source config file with its request rate, parallelism and wait time; links, rates and selectors in code = 0",
+        "citation": "Twelve-Factor App III · RFC 9110"
+       },
+       {
+        "id": "4.4",
+        "title": "OUTSIDE DATA CHECKED AND ITS AGE SHOWN",
+        "condition": "Data from a provider passes schema checks before it is stored, and every collected row carries fetched_at; when its age passes the limit in config, an alert fires and the app shows the data as out of date",
+        "citation": "OWASP API10:2023 · ISO/IEC 25012 currentness"
        }
       ]
      }
@@ -502,7 +580,7 @@
        },
        {
         "id": "5.7",
-        "title": "DO NOT DETAIL FEATURES THAT ARE NOT SCHEDULED",
+        "title": "UNSCHEDULED FEATURES LISTED BY ID AND NAME ONLY",
         "condition": "Feature specs are written only for features scheduled in the current or next build slice; the inventory lists the rest by ID and name only",
         "citation": "Scrum Guide 2020 backlog refinement · Definition of Ready"
        }
@@ -539,7 +617,7 @@
        {
         "id": "6.3",
         "title": "EVERY TABLE WRITTEN BY ITS ONE OWNING SERVICE",
-        "condition": "Every table has 1 owning service, and only that service's database account holds write grants on it",
+        "condition": "Every table has 1 owning service, and only that service's database account holds write grants on it; a grant check script on staging fails when any other database account holds insert, update or delete on that table",
         "citation": "microservices.io database per service · ISO/IEC/IEEE 42010:2022"
        },
        {
@@ -553,6 +631,12 @@
         "title": "APP BUNDLE HOLDS PUBLIC VALUES ONLY",
         "condition": "The Flutter app bundle holds 0 API secrets and 0 private keys; a secret scan of the built bundle fails the release build on a match",
         "citation": "OWASP MASVS-STORAGE · OWASP MASVS-CRYPTO · OWASP Mobile Top 10 2024 M1"
+       },
+       {
+        "id": "6.6",
+        "title": "SOURCE MAPS AND DEBUG SYMBOLS KEPT PRIVATE",
+        "condition": "Production web files served to users hold 0 source map files, and Android debug symbols are uploaded only to the crash reporting service; a pipeline check fails a release build that publishes either",
+        "citation": "OWASP MASVS-RESILIENCE · Flutter documentation — obfuscating Dart code"
        }
       ]
      }

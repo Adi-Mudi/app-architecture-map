@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "testing",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Regression & Automation"
   },
   "source": "Architecture Map · Testing › Regression & Automation",
-  "checkpointCount": 270,
+  "checkpointCount": 271,
   "subtabs": [
     {
       "order": 1,
@@ -206,7 +206,7 @@
                 {
                   "id": "4.1",
                   "title": "IMPACT ANALYSIS PER CHANGE",
-                  "condition": "Each pull request's changed files map to the affected modules and their tests",
+                  "condition": "Each pull request's changed files map to the affected modules and their tests; including indirect imports, SQL and schema files and shared text or config files",
                   "citation": "ISTQB CTFL v4.0.1 impact analysis · AWS DevOps Guidance QA.FT.4"
                 },
                 {
@@ -320,8 +320,14 @@
                 {
                   "id": "6.5",
                   "title": "EMULATOR IMAGES PINNED",
-                  "condition": "Emulator system images and browser versions used in CI are pinned and recorded with each run",
+                  "condition": "Emulator system images and browser versions used in CI are pinned and recorded with each run; plus runner CPU and memory class and shard assignment",
                   "citation": "IEEE 828-2012 · SLSA v1.2"
+                },
+                {
+                  "id": "6.6",
+                  "title": "REGRESSION RUNS ON THE SHRUNK RELEASE BUILD",
+                  "condition": "The candidate regression runs on the obfuscated, shrunk release build, not only a debug build",
+                  "citation": "Android app optimization documentation · Flutter obfuscation documentation"
                 }
               ]
             }
@@ -730,7 +736,7 @@
                 {
                   "id": "1.4",
                   "title": "TRUNK-BASED BRANCHING",
-                  "condition": "Branches live ≤ 1 working day before merging to main",
+                  "condition": "Branches live ≤ 2 working days before merging to main",
                   "citation": "DORA continuous integration capability · DORA trunk-based development capability"
                 }
               ]
@@ -815,7 +821,7 @@
                 {
                   "id": "2.12",
                   "title": "CHECK NAMES STABLE",
-                  "condition": "Required check names are fixed in the pipeline file so renaming a job cannot silently drop a required check",
+                  "condition": "Required check names are fixed in the pipeline file so renaming a job cannot silently drop a required check; path-filtered jobs still report a passing summary check so pull requests never wait on skipped jobs",
                   "citation": "OpenSSF Scorecard Branch-Protection · SLSA v1.2 Source"
                 },
                 {
@@ -900,7 +906,7 @@
                 {
                   "id": "4.1",
                   "title": "PULL REQUEST PIPELINE TIME",
-                  "condition": "The pull request pipeline finishes in ≤ 10 minutes at p90 (original CI.2, defined here as ≤ 10 minutes)",
+                  "condition": "The pull request pipeline, build and unit tests included, finishes in ≤ 10 minutes at p90, the upper limit in DORA research (original CI.2)",
                   "citation": "original CI.2 · DORA continuous integration capability"
                 },
                 {
@@ -912,7 +918,7 @@
                 {
                   "id": "4.3",
                   "title": "CACHES KEYED BY LOCK FILE",
-                  "condition": "Dependency and build caches are keyed by lock file hash and never shared with untrusted pull requests",
+                  "condition": "Dependency and build caches are keyed by lock file hash and never shared with untrusted pull requests; and only protected branches write the cache (pull requests read only)",
                   "citation": "SLSA v1.2 Build · OWASP Top 10 CI/CD Security Risks CICD-SEC-9"
                 },
                 {
@@ -929,21 +935,21 @@
                 },
                 {
                   "id": "4.6",
-                  "title": "BUILD UNDER 10 MINUTES",
-                  "condition": "Build and unit tests finish within 10 minutes, the upper limit in DORA research",
-                  "citation": "DORA continuous integration capability"
-                },
-                {
-                  "id": "4.7",
                   "title": "QUEUE TIME MEASURED",
                   "condition": "Time waiting for a runner is reported apart from run time; p90 wait ≤ 5 minutes",
                   "citation": "DORA continuous integration capability · Google SRE"
                 },
                 {
-                  "id": "4.8",
+                  "id": "4.7",
                   "title": "AFFECTED TESTS WHILE WORKING",
                   "condition": "1 command runs the tests mapped to the changed files; a changed file missing from the map runs the full suite; the full suite still runs before merge",
                   "citation": "DORA test automation capability"
+                },
+                {
+                  "id": "4.8",
+                  "title": "PULL REQUESTS CANNOT WRITE PROTECTED CACHES",
+                  "condition": "Pull-request runs read caches of the base branch and write only their own; writes to caches used by protected branches = 0",
+                  "citation": "OpenSSF Source Code Management Best Practices · SLSA v1.2"
                 }
               ]
             },
@@ -967,7 +973,7 @@
                   "id": "5.3",
                   "title": "REVERT WITHIN 60 MINUTES",
                   "condition": "A breaking change on main is reverted when it cannot be fixed within 10 minutes, and main passes again within 60 minutes of the failure",
-                  "citation": "Fowler, Continuous Integration · Google Testing Blog"
+                  "citation": "Fowler, Continuous Integration · Google Testing Blog · DORA continuous integration capability"
                 },
                 {
                   "id": "5.4",
@@ -979,12 +985,6 @@
                   "id": "5.5",
                   "title": "BROKEN BUILD TIME MEASURED",
                   "condition": "Time from main breaking to fix or revert is measured for every break",
-                  "citation": "DORA continuous integration capability"
-                },
-                {
-                  "id": "5.6",
-                  "title": "FIX IN MINUTES OR REVERT",
-                  "condition": "When a broken main cannot be fixed within 10 minutes, the breaking change is reverted",
                   "citation": "DORA continuous integration capability"
                 }
               ]
@@ -1118,7 +1118,7 @@
                 {
                   "id": "8.4",
                   "title": "PRODUCTION ON APPROVAL",
-                  "condition": "Production deploys need a named person's approval recorded in the pipeline (original CI.7)",
+                  "condition": "Production deploys need a named person's approval recorded in the pipeline (original CI.7); the author of the release commit cannot approve its own deploy",
                   "citation": "original CI.7 · ISO/IEC 27001:2022 A.8.32"
                 },
                 {
@@ -1185,7 +1185,7 @@
                 {
                   "id": "9.4",
                   "title": "RUN ARTIFACTS KEPT",
-                  "condition": "Logs, test reports and screenshots of failed runs are kept for the period in the plan (Example: 30 days)",
+                  "condition": "Logs, test reports and screenshots of failed runs are kept for the period in the plan (test reports ≥ 90 days; Example: screenshots of failed runs 30 days)",
                   "citation": "ISO/IEC/IEEE 29119-3:2021 · ISO/IEC 27001:2022 A.8.15"
                 },
                 {
@@ -1246,7 +1246,7 @@
                 {
                   "id": "10.5",
                   "title": "LONG-LIVED BRANCHES",
-                  "condition": "Branches older than 1 working day without merge = 0",
+                  "condition": "Branches older than 2 working days without merge = 0",
                   "citation": "DORA continuous integration capability"
                 }
               ]
@@ -1399,7 +1399,7 @@
                 {
                   "id": "2.6",
                   "title": "FLAKY THRESHOLD",
-                  "condition": "A test with flaky rate > 1 % over 14 days is flagged flaky automatically",
+                  "condition": "A test with flaky rate > 1 % over 14 days is flagged flaky automatically; over ≥ 20 runs; tests with fewer runs are triaged after ≥ 2 flaky results",
                   "citation": "GitLab flaky test handbook · Apache Kafka KIP-1090"
                 },
                 {
@@ -1436,8 +1436,8 @@
                 {
                   "id": "3.1",
                   "title": "FIXED OR DELETED",
-                  "condition": "A flagged flaky test is fixed or deleted at once, at the latest after 5 working days in quarantine; never permanently skipped, suppressed or left known-flaky (original FET.10)",
-                  "citation": "original FET.10 · Fowler, Eradicating Non-Determinism in Tests"
+                  "condition": "A flagged flaky test is fixed or deleted at once, at the latest after 5 working days in quarantine (quarantine ≤ 5 working days; at the deadline it is fixed or deleted); never permanently skipped, suppressed or left known-flaky (original FET.10)",
+                  "citation": "original FET.10 · Fowler, Eradicating Non-Determinism in Tests · GitLab flaky test handbook"
                 },
                 {
                   "id": "3.2",
@@ -1447,48 +1447,42 @@
                 },
                 {
                   "id": "3.3",
-                  "title": "QUARANTINE TIME LIMIT",
-                  "condition": "A test stays in quarantine ≤ 5 working days; at the deadline it is fixed or deleted",
-                  "citation": "Fowler, Eradicating Non-Determinism in Tests · GitLab flaky test handbook"
-                },
-                {
-                  "id": "3.4",
                   "title": "QUARANTINE COUNT LIMIT",
                   "condition": "Quarantined tests ≤ 8 per suite; at the limit the team fixes before adding new tests",
                   "citation": "Fowler, Eradicating Non-Determinism in Tests"
                 },
                 {
-                  "id": "3.5",
+                  "id": "3.4",
                   "title": "QUARANTINED STILL RUN",
                   "condition": "Quarantined tests still run in CI and their results are reported apart from the required checks",
                   "citation": "Apache Kafka KIP-1090"
                 },
                 {
-                  "id": "3.6",
+                  "id": "3.5",
                   "title": "CRITICAL JOURNEY NOT LEFT UNCOVERED",
                   "condition": "When a critical-journey test is quarantined, the journey is covered by a manual check on each release candidate until it returns",
                   "citation": "ISO/IEC/IEEE 29119-2:2021 risk-based testing"
                 },
                 {
-                  "id": "3.7",
+                  "id": "3.6",
                   "title": "EXIT RULE",
                   "condition": "A quarantined test returns to the required suite after 0 flaky failures in 7 days with ≥ 10 runs",
                   "citation": "Apache Kafka KIP-1090"
                 },
                 {
-                  "id": "3.8",
+                  "id": "3.7",
                   "title": "DELETION RECORDED",
                   "condition": "A deleted flaky test records the lost coverage and the replacement test or accepted risk",
                   "citation": "ISO/IEC/IEEE 29119-3:2021 · ISO 31000"
                 },
                 {
-                  "id": "3.9",
+                  "id": "3.8",
                   "title": "QUARANTINE IS VISIBLE",
                   "condition": "The quarantine list with owners and ages is shown on the team dashboard",
                   "citation": "Fowler, Eradicating Non-Determinism in Tests · GitLab flaky test handbook"
                 },
                 {
-                  "id": "3.10",
+                  "id": "3.9",
                   "title": "NO AUTOMATIC QUARANTINE OF OLD FAILURES",
                   "condition": "Automatic quarantine applies only to new or recently changed tests; long-standing failures are triaged by a person",
                   "citation": "Apache Kafka KIP-1090"
@@ -1532,8 +1526,14 @@
                 {
                   "id": "4.6",
                   "title": "NETWORK BLOCKED IN UNIT TESTS",
-                  "condition": "Unit and widget tests fail if they open a real network connection",
+                  "condition": "Unit and widget tests fail if they open a real network connection; write outside a per-test temporary folder, or wait on the real clock",
                   "citation": "Flutter testing documentation · Google Testing Blog (test sizes)"
+                },
+                {
+                  "id": "4.7",
+                  "title": "SHARED-RESOURCE CAUSES CHECKED",
+                  "condition": "The flake root-cause check covers shared ports, global environment variables, leftover temporary files and leaked timers or listeners",
+                  "citation": "Google Testing Blog flaky tests · ISO/IEC/IEEE 29119-2"
                 }
               ]
             }
@@ -1824,7 +1824,7 @@
                 {
                   "id": "2.3",
                   "title": "AUTOMATED TEST ADDED",
-                  "condition": "An automated test that fails on the old build and passes on the fix build is merged with the fix",
+                  "condition": "An automated test that fails on the old build and passes on the fix build is merged with the fix; with a pipeline run link proving the failure on the unfixed commit",
                   "citation": "ISTQB CTFL v4.0.1 · Google Testing Blog"
                 },
                 {
@@ -1904,6 +1904,12 @@
                   "title": "USER-REPORTED DEFECT CONFIRMED WITH USER",
                   "condition": "Defects reported by beta users are confirmed by the reporter or with their original data where allowed",
                   "citation": "Google Play testing tracks · GDPR Art. 6"
+                },
+                {
+                  "id": "3.7",
+                  "title": "BAD DATA FROM THE BUG REPAIRED",
+                  "condition": "For a data bug, rows written wrongly by the bug are repaired and re-checked on a production-sized copy; remaining bad rows = 0",
+                  "citation": "ISO/IEC/IEEE 29119-2 · IEEE 1044"
                 }
               ]
             }

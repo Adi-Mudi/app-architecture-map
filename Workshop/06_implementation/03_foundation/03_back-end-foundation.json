@@ -130,7 +130,7 @@
        {
         "id": "3.2",
         "title": "CONFIG FAILS FAST",
-        "condition": "Every setting is read from environment variables at startup; a missing required variable stops startup with a named error",
+        "condition": "Every setting is read from environment variables at startup; a missing required variable stops startup with a named error; unknown or misspelled keys also stop start-up, units are typed, and non-production environments refuse production URLs, bucket names and key prefixes",
         "citation": "Twelve-Factor III"
        },
        {
@@ -148,7 +148,7 @@
        {
         "id": "3.5",
         "title": "GRACEFUL SHUTDOWN",
-        "condition": "On SIGTERM the process stops accepting requests and finishes in-flight requests within the shutdown grace period",
+        "condition": "On SIGTERM the process stops accepting requests and finishes in-flight requests within the shutdown grace period; readiness returns 503 at once and draining ends within a written time (Example: ≤ 20 s) at least 5 s shorter than the platform grace period",
         "citation": "Twelve-Factor IX"
        },
        {
@@ -402,7 +402,7 @@
        {
         "id": "5.9",
         "title": "SERVER-SIDE TIMEOUTS",
-        "condition": "Each request has a server timeout (Example: 30 s) and each database statement a statement timeout",
+        "condition": "Each request has a server timeout (default ≤ 10 s for synchronous routes, longer only for named export or async routes) and each database statement a statement timeout",
         "citation": "Google SRE · selected engine docs"
        },
        {
@@ -458,13 +458,13 @@
        {
         "id": "6.1",
         "title": "LIVENESS AND READINESS SEPARATED",
-        "condition": "Liveness reports process health only; readiness checks database and critical dependencies",
+        "condition": "Liveness reports process health only; readiness checks database and critical dependencies; public health endpoints return status only (no host names, versions, pool counts or exception text); details stay on the internal network",
         "citation": "Kubernetes probe semantics · Google SRE"
        },
        {
         "id": "6.2",
         "title": "REQUEST ID AND TRACE CONTEXT",
-        "condition": "Every request carries a W3C traceparent; logs include the trace ID",
+        "condition": "Every request carries a W3C traceparent; logs include the trace ID; the shared HTTP client and message producer inject traceparent and tracestate, and CORS allows both headers",
         "citation": "W3C Trace Context · OpenTelemetry"
        },
        {
@@ -540,6 +540,24 @@
         "title": "BASE IMAGE PINNED BY DIGEST",
         "condition": "The runtime base image is referenced by sha256 digest from the stack register",
         "citation": "NIST SP 800-190 · SLSA v1.2"
+       },
+       {
+        "id": "7.4",
+        "title": "BUILD CONTEXT EXCLUDES SECRETS",
+        "condition": "The build context ignore file excludes .git, .env files and local caches; a scan finds 0 secrets in image layers and build arguments",
+        "citation": "CIS Docker Benchmark §4.10 · OWASP Docker Security Cheat Sheet"
+       },
+       {
+        "id": "7.5",
+        "title": "SIGNALS REACH THE APP AND CAPABILITIES DROPPED",
+        "condition": "The entry point is exec form or runs under an init process (Example: tini) so SIGTERM reaches the app as process 1; all Linux capabilities are dropped and no-new-privileges is set",
+        "citation": "CIS Docker Benchmark §5.3 · Kubernetes Pod Security Standards Restricted"
+       },
+       {
+        "id": "7.6",
+        "title": "NUMERIC USER ID SET",
+        "condition": "The image runs as a numeric non-root user and group ID, and runtime files are copied with that ownership",
+        "citation": "Kubernetes Pod Security Standards Restricted"
        }
       ]
      }
@@ -640,7 +658,7 @@
   }
  ],
  "after": [
-  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Twelve-Factor III · IV · VIII · IX · XI · OpenAPI 3.1 · RFC 9457 · RFC 9110 · RFC 3339 · IETF Idempotency-Key draft · OWASP ASVS 5.0 · OWASP Secure Headers Project · OWASP API Top 10 2023 · W3C Trace Context · OpenTelemetry · Kubernetes probe semantics · NIST SP 800-190 · CIS Docker Benchmark · Fowler PoEAA (Unit of Work, Data Transfer Object) · OWASP Logging Vocabulary · OWASP SSRF Prevention CS · OWASP File Upload CS · RFC 9111 · NIST SSDF PW.5 · Back End Design lock · RFC 9110 §15.5.6 (405 Allow) · §15.5.16 (415) · RFC 9111 · RFC 7232 conditional requests · Unicode NFC (UAX #15) · BREACH guidance</p>",
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Twelve-Factor III · IV · VIII · IX · XI · OpenAPI 3.1 · RFC 9457 · RFC 9110 · RFC 3339 · IETF Idempotency-Key draft · OWASP ASVS 5.0 · OWASP Secure Headers Project · OWASP API Top 10 2023 · W3C Trace Context · OpenTelemetry · Kubernetes probe semantics · NIST SP 800-190 · CIS Docker Benchmark · Fowler PoEAA (Unit of Work, Data Transfer Object) · OWASP Logging Vocabulary · OWASP SSRF Prevention CS · OWASP File Upload CS · RFC 9111 · NIST SSDF PW.5 · Back End Design lock · RFC 9110 §15.5.6 (405 Allow) · §15.5.16 (415) · RFC 9111 · RFC 9110 §13 conditional requests · Unicode NFC (UAX #15) · BREACH guidance</p>",
   "</section>",
   ""
  ]

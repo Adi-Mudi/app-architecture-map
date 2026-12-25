@@ -62,7 +62,7 @@
   "        { \"name\": \"cust_nm\" },                                                  ✗ B13 name not built from glossary terms",
   "        { \"name\": \"lifetime_total\" },                                           ✗ B11 derived value without ADR",
   "        { \"name\": \"note_text\", \"comment\": \"\" } ],                               ✗ B14 no domain in the comment",
-  "      \"indices\": [ { \"name\": \"ix_customer_email\" } ] },                         ✗ B4 index at Logical",
+  "      \"indices\": [ { \"name\": \"idx_customer_email\" } ] },                         ✗ B4 index at Logical",
   "    { \"name\": \"sales_order\", \"fields\": [ { \"name\": \"customer_id\" } ] },       ✗ B5 no primary key  ✗ B7 FK field with no line",
   "    { \"name\": \"entity_attribute_value\", \"comment\": \"entity: Setting\" },       ✗ B12 EAV table  ✗ B15 Setting is not a Conceptual box",
   "    { \"name\": \"databasechangelog\" },                                           ✗ B16 tool or system table",
@@ -77,8 +77,8 @@
   "    <div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
   "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.6)</span></div>",
-  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Key-based (tables, keys, links)</span> <span style=\"color:var(--fg-muted);\">2 Tables (2.1&ndash;2.16) &middot; 3 Primary keys (3.1&ndash;3.8) &middot; 4 Foreign keys &amp; rules (4.1&ndash;4.16) &middot; 5 Pass 1 lock (5.1&ndash;5.8)</span></div>",
-  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 3 · Pass 2 — Fully attributed (columns, rules, 3NF)</span> <span style=\"color:var(--fg-muted);\">6 Columns (6.1&ndash;6.22) &middot; 7 Normalization (7.1&ndash;7.20) &middot; 8 Integrity constraints (8.1&ndash;8.6)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Key-based (tables, keys, links)</span> <span style=\"color:var(--fg-muted);\">2 Tables (2.1&ndash;2.16) &middot; 3 Primary keys (3.1&ndash;3.8) &middot; 4 Foreign keys &amp; rules (4.1&ndash;4.17) &middot; 5 Pass 1 lock (5.1&ndash;5.8)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 3 · Pass 2 — Fully attributed (columns, rules, 3NF)</span> <span style=\"color:var(--fg-muted);\">6 Columns (6.1&ndash;6.22) &middot; 7 Normalization (7.1&ndash;7.20) &middot; 8 Integrity constraints (8.1&ndash;8.7)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 4 · Validation against real use, merge &amp; growth</span> <span style=\"color:var(--fg-muted);\">9 Validation against real use (9.1&ndash;9.6) &middot; 10 Merge &amp; future growth (10.1&ndash;10.4)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#1F8A5B;font-weight:700;\">Level 5 · Format check: must include, must not include</span> <span style=\"color:var(--fg-muted);\">11 Must include (11.1&ndash;11.12) &middot; 12 Must not include (12.1&ndash;12.16)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 6 · Common errors</span> <span style=\"color:var(--fg-muted);\">13 Common errors (13.1&ndash;13.4)</span></div>",
@@ -334,7 +334,7 @@
     {
      "id": "4.3",
      "title": "ON DELETE SET",
-     "condition": "ON DELETE set on every FK: RESTRICT · CASCADE · SET NULL · SET DEFAULT · NO ACTION — chosen from business rules, not left to default silently",
+     "condition": "ON DELETE set on every FK: RESTRICT · CASCADE · SET NULL · SET DEFAULT · NO ACTION — chosen from business rules, not left to default silently; ON DELETE CASCADE from a parent a user can delete onto order, invoice, payment or ledger rows = 0, and every SET NULL foreign key column is nullable",
      "citation": "ISO/IEC 9075 referential actions"
     },
     {
@@ -746,7 +746,7 @@
     {
      "id": "7.18",
      "title": "DENORMALISATION REGISTER",
-     "condition": "Each denormalised column is listed in <code>design/db/logical/</code> with its source column, the way it is kept in sync (generated column, trigger, job or materialised view), the check that finds drift, and the measured gain that justified it",
+     "condition": "Each denormalised column is listed in <code>design/db/logical/</code> with its source column, the way it is kept in sync (generated column, trigger, job or materialised view), the check that finds drift, and the measured gain that justified it; plus how often drift is checked, the command that rebuilds the column, and who is alerted when drift is above 0 rows",
      "citation": "DAMA-DMBOK2 · ISO/IEC 25010:2023 performance efficiency"
     },
     {
@@ -809,6 +809,12 @@
      "title": "ALL-OR-NOTHING TRANSACTIONS LISTED",
      "condition": "Every operation that writes more than 1 row or table is listed with the tables it writes and the rules it checks, as one transaction that commits fully or not at all; multi-row operations missing from the list = 0",
      "citation": "ISO/IEC 9075 transactions · Fowler PoEAA Unit of Work"
+    },
+    {
+     "id": "8.7",
+     "title": "IDENTIFIERS UNIQUE WITHOUT CASE",
+     "condition": "Emails, usernames and slugs are unique after case folding and trimming; 2 rows differing only by case or spaces = 0",
+     "citation": "Engine documentation (Example: unique index on lower(email)) · Unicode UAX #15"
     }
    ]
   },
@@ -945,7 +951,7 @@
      "id": "11.6",
      "title": "DELETE AND UPDATE RULE DECIDED PER LINE",
      "condition": "Every line's delete and update rule is chosen and its reason written in the dictionary row; lines without a reason = 0",
-     "citation": "Logical group 4 · SQL:2011 referential actions"
+     "citation": "Logical group 4 · SQL:2023 (temporal tables since SQL:2011) referential actions"
     },
     {
      "id": "11.7",
@@ -1256,7 +1262,7 @@
      "id": "14.19",
      "title": "HISTORY LEVEL APPLIED",
      "condition": "Every entity carries the columns or history table its level in <code>history-and-audit.json</code> requires",
-     "citation": "SQL:2011 temporal tables · ISO/IEC 27001:2022 A.8.15"
+     "citation": "SQL:2023 (temporal tables since SQL:2011) temporal tables · ISO/IEC 27001:2022 A.8.15"
     },
     {
      "id": "14.20",

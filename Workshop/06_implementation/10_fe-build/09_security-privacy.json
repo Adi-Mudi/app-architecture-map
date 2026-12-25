@@ -136,7 +136,7 @@
        {
         "id": "3.3",
         "title": "BACKUP RULES SET",
-        "condition": "Android backup excludes tokens and sensitive files (dataExtractionRules)",
+        "condition": "Android backup excludes tokens and sensitive files (dataExtractionRules); either allowBackup is false or both dataExtractionRules (API 31+) and fullBackupContent (API ≤ 30) exclude tokens, keys and local databases, checked on the release manifest",
         "citation": "OWASP MASVS v2.1 STORAGE · Android backup docs"
        },
        {
@@ -182,6 +182,24 @@
         "title": "USER CAS NOT TRUSTED IN RELEASE",
         "condition": "Release builds trust only system certificate authorities",
         "citation": "OWASP MASVS v2.1 NETWORK"
+       },
+       {
+        "id": "4.4",
+        "title": "PINNING HAS A BACKUP AND AN END DATE",
+        "condition": "When certificate pinning is used, ≥ 2 key hashes (current and backup) are pinned with an expiry date, and a remote switch to turn it off is tested",
+        "citation": "OWASP MASTG · Android Network Security Configuration"
+       },
+       {
+        "id": "4.5",
+        "title": "TLS 1.2 OR HIGHER AND SAFE REDIRECTS",
+        "condition": "Only TLS 1.2 and 1.3 are accepted, HTTPS-to-HTTP redirects are refused, and the Authorization header is dropped on cross-origin redirects",
+        "citation": "OWASP MASVS-NETWORK-1 · RFC 9110 §15.4"
+       },
+       {
+        "id": "4.6",
+        "title": "DEBUG TRUST SETTINGS ABSENT FROM RELEASE",
+        "condition": "Debug certificate authorities and cleartext permissions exist only in the debug build configuration; a check of the release bundle finds 0",
+        "citation": "Android Network Security Configuration · OWASP MASVS-NETWORK-1"
        }
       ]
      }
@@ -200,7 +218,7 @@
        {
         "id": "5.2",
         "title": "BIOMETRICS BOUND TO A KEY",
-        "condition": "If biometrics unlock secrets, they unlock a Keystore key, not just a yes/no check",
+        "condition": "If biometrics unlock secrets, they unlock a Keystore key, not just a yes/no check; the prompt passes a CryptoObject backed by a Keystore key that requires user authentication; yes/no-only biometric gates = 0",
         "citation": "OWASP MASVS v2.1 AUTH"
        },
        {
@@ -230,7 +248,7 @@
        {
         "id": "5.7",
         "title": "CODE OBFUSCATED IN RELEASE",
-        "condition": "Release builds use --obfuscate and --split-debug-info with symbols kept private",
+        "condition": "Release builds use --obfuscate and --split-debug-info with symbols kept private; native debug symbols are stripped from the shipped bundle, and Dart symbols, the R8 mapping and native symbols are uploaded privately to crash reporting",
         "citation": "Flutter obfuscation docs · OWASP MASVS v2.1 RESILIENCE"
        },
        {
@@ -262,7 +280,7 @@
        {
         "id": "6.1",
         "title": "CONTENT SECURITY POLICY",
-        "condition": "The web build is served with a CSP that blocks inline scripts except those the Flutter loader needs (hash or nonce)",
+        "condition": "The web build is served with a CSP that blocks inline scripts except those the Flutter loader needs (hash or nonce); script-src holds 'self', a per-request nonce passed to the Flutter loader and 'wasm-unsafe-eval' (no 'unsafe-eval'), object-src 'none', tested first in report-only mode",
         "citation": "W3C CSP Level 3 · OWASP ASVS 5.0"
        },
        {
@@ -294,6 +312,18 @@
         "title": "WEB SESSION IDLE TIMEOUT",
         "condition": "Web sessions end after the idle time in the Security Design (Example: 30 minutes)",
         "citation": "OWASP ASVS 5.0 · NIST SP 800-63B-4"
+       },
+       {
+        "id": "6.7",
+        "title": "CSRF DEFENCE ON COOKIE WRITES",
+        "condition": "Each cookie-authenticated write endpoint checks SameSite, the Origin or Sec-Fetch-Site header, or a token",
+        "citation": "OWASP CSRF Prevention Cheat Sheet · W3C Fetch Metadata"
+       },
+       {
+        "id": "6.8",
+        "title": "SECURITY HEADERS BESIDES CSP",
+        "condition": "Referrer-Policy, Permissions-Policy and X-Content-Type-Options nosniff are served, and raw HTML sinks are banned or Trusted Types are enforced",
+        "citation": "OWASP Secure Headers Project · W3C Trusted Types"
        }
       ]
      }
@@ -320,6 +350,18 @@
         "title": "SDK SECURITY REVIEWED",
         "condition": "Each third-party SDK is reviewed for permissions, data sent and network hosts before it is added",
         "citation": "OWASP MASVS v2.1 PRIVACY · Google Play Data safety"
+       },
+       {
+        "id": "7.4",
+        "title": "BACKUP AND CLIPBOARD LEAKS TESTED",
+        "condition": "The release build is tested for backup rules that exclude tokens and keys, and for sensitive data in preferences, logs or the clipboard; leaks = 0",
+        "citation": "OWASP MASVS-STORAGE-2 · OWASP MASTG"
+       },
+       {
+        "id": "7.5",
+        "title": "NATIVE BRIDGE INPUTS CHECKED",
+        "condition": "A JavaScript bridge is added to 0 WebViews that load untrusted content, and each native or FFI call checks the type and range of its inputs",
+        "citation": "OWASP MASVS-PLATFORM-2 · Android WebView security guidance"
        }
       ]
      }
@@ -342,7 +384,7 @@
        {
         "id": "8.1",
         "title": "SDK INVENTORY",
-        "condition": "Every third-party SDK in the lock file has a record in <code>design/frontend/sdk-inventory.json</code> with the data it collects and why; a script fails the pull request on 1 SDK without a record",
+        "condition": "Every third-party SDK in the lock file has a record in <code>design/frontend/sdk-inventory.json</code> with the data it collects and why, its permissions and its network hosts; a script fails the pull request on 1 SDK without a record",
         "citation": "Google Play Data safety · GDPR Art. 30"
        },
        {

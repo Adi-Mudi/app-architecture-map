@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Foundation"
   },
   "source": "Architecture Map · Implementation › Foundation",
-  "checkpointCount": 437,
+  "checkpointCount": 447,
   "subtabs": [
     {
       "order": 1,
@@ -158,7 +158,7 @@
                 {
                   "id": "3.11",
                   "title": "DEPENDENCY UPDATE CONFIG COMMITTED",
-                  "condition": "The dependency update bot configuration file is committed (Example: dependabot.yml, renovate.json)",
+                  "condition": "The dependency update bot configuration file is committed (Example: dependabot.yml, renovate.json); it covers every ecosystem (Flutter pub, Gradle, back end, containers, pipeline actions), enforces the ≥ 7-day cooldown with security fixes let through, and groups minor and patch updates",
                   "citation": "OpenSSF Scorecard Dependency-Update-Tool"
                 },
                 {
@@ -166,6 +166,12 @@
                   "title": "CONTAINER IGNORE FILE",
                   "condition": ".dockerignore excludes .git, .env, tests and local data from images",
                   "citation": "NIST SP 800-190 · CWE-798"
+                },
+                {
+                  "id": "3.13",
+                  "title": "PACKAGE MANAGER CONFIG COMMITTED",
+                  "condition": "Package manager config files (Example: .npmrc, gradle.properties) are committed with the approved registry, strict TLS and update prompts off",
+                  "citation": "OWASP SCVS Level 2 · OpenSSF S2C2F"
                 }
               ]
             },
@@ -552,7 +558,7 @@
                 {
                   "id": "4.2",
                   "title": "DEEP LINKS VERIFIED",
-                  "condition": "Android App Links (assetlinks.json) and web URLs open the right placeholder route on a test device",
+                  "condition": "Android App Links (assetlinks.json) and web URLs open the right placeholder route on a test device; /.well-known/assetlinks.json is served with 200 and no redirect and holds the Play App Signing SHA-256 fingerprint for production (plus each other flavour), and on-device verification passes",
                   "citation": "Android App Links · Flutter deep linking"
                 },
                 {
@@ -976,6 +982,24 @@
                   "title": "ANALYTICS CONSENT GATE",
                   "condition": "No analytics or crash data leaves the device before consent where consent is required",
                   "citation": "GDPR Art. 6–7 · ePrivacy Directive"
+                },
+                {
+                  "id": "9.4",
+                  "title": "ISOLATE AND ZONE ERRORS CAUGHT",
+                  "condition": "Errors from background isolates and async code are sent to the same error handler as framework errors",
+                  "citation": "Flutter error handling documentation"
+                },
+                {
+                  "id": "9.5",
+                  "title": "CRASH DATA SCRUBBED AND BUFFERED",
+                  "condition": "Crash and analytics events are queued offline with a size cap and have email addresses, tokens and auth headers removed before they leave the device",
+                  "citation": "OWASP MASVS-PRIVACY-1 · MASVS-STORAGE-2"
+                },
+                {
+                  "id": "9.6",
+                  "title": "CRASH REPORTS CARRY BUILD AND DEVICE TAGS",
+                  "condition": "Each crash report carries app version, build number, environment, device model and OS version, with breadcrumbs capped (Example: 100)",
+                  "citation": "OpenTelemetry semantic conventions · Android vitals"
                 }
               ]
             }
@@ -1189,7 +1213,7 @@
                 {
                   "id": "3.2",
                   "title": "CONFIG FAILS FAST",
-                  "condition": "Every setting is read from environment variables at startup; a missing required variable stops startup with a named error",
+                  "condition": "Every setting is read from environment variables at startup; a missing required variable stops startup with a named error; unknown or misspelled keys also stop start-up, units are typed, and non-production environments refuse production URLs, bucket names and key prefixes",
                   "citation": "Twelve-Factor III"
                 },
                 {
@@ -1207,7 +1231,7 @@
                 {
                   "id": "3.5",
                   "title": "GRACEFUL SHUTDOWN",
-                  "condition": "On SIGTERM the process stops accepting requests and finishes in-flight requests within the shutdown grace period",
+                  "condition": "On SIGTERM the process stops accepting requests and finishes in-flight requests within the shutdown grace period; readiness returns 503 at once and draining ends within a written time (Example: ≤ 20 s) at least 5 s shorter than the platform grace period",
                   "citation": "Twelve-Factor IX"
                 },
                 {
@@ -1454,7 +1478,7 @@
                 {
                   "id": "5.9",
                   "title": "SERVER-SIDE TIMEOUTS",
-                  "condition": "Each request has a server timeout (Example: 30 s) and each database statement a statement timeout",
+                  "condition": "Each request has a server timeout (default ≤ 10 s for synchronous routes, longer only for named export or async routes) and each database statement a statement timeout",
                   "citation": "Google SRE · selected engine docs"
                 },
                 {
@@ -1508,13 +1532,13 @@
                 {
                   "id": "6.1",
                   "title": "LIVENESS AND READINESS SEPARATED",
-                  "condition": "Liveness reports process health only; readiness checks database and critical dependencies",
+                  "condition": "Liveness reports process health only; readiness checks database and critical dependencies; public health endpoints return status only (no host names, versions, pool counts or exception text); details stay on the internal network",
                   "citation": "Kubernetes probe semantics · Google SRE"
                 },
                 {
                   "id": "6.2",
                   "title": "REQUEST ID AND TRACE CONTEXT",
-                  "condition": "Every request carries a W3C traceparent; logs include the trace ID",
+                  "condition": "Every request carries a W3C traceparent; logs include the trace ID; the shared HTTP client and message producer inject traceparent and tracestate, and CORS allows both headers",
                   "citation": "W3C Trace Context · OpenTelemetry"
                 },
                 {
@@ -1588,6 +1612,24 @@
                   "title": "BASE IMAGE PINNED BY DIGEST",
                   "condition": "The runtime base image is referenced by sha256 digest from the stack register",
                   "citation": "NIST SP 800-190 · SLSA v1.2"
+                },
+                {
+                  "id": "7.4",
+                  "title": "BUILD CONTEXT EXCLUDES SECRETS",
+                  "condition": "The build context ignore file excludes .git, .env files and local caches; a scan finds 0 secrets in image layers and build arguments",
+                  "citation": "CIS Docker Benchmark §4.10 · OWASP Docker Security Cheat Sheet"
+                },
+                {
+                  "id": "7.5",
+                  "title": "SIGNALS REACH THE APP AND CAPABILITIES DROPPED",
+                  "condition": "The entry point is exec form or runs under an init process (Example: tini) so SIGTERM reaches the app as process 1; all Linux capabilities are dropped and no-new-privileges is set",
+                  "citation": "CIS Docker Benchmark §5.3 · Kubernetes Pod Security Standards Restricted"
+                },
+                {
+                  "id": "7.6",
+                  "title": "NUMERIC USER ID SET",
+                  "condition": "The image runs as a numeric non-root user and group ID, and runtime files are copied with that ownership",
+                  "citation": "Kubernetes Pod Security Standards Restricted"
                 }
               ]
             }
@@ -1709,7 +1751,7 @@
         "RFC 9110 §15.5.6 (405 Allow)",
         "§15.5.16 (415)",
         "RFC 9111",
-        "RFC 7232 conditional requests",
+        "RFC 9110 §13 conditional requests",
         "Unicode NFC (UAX #15)",
         "BREACH guidance"
       ]
@@ -1855,7 +1897,7 @@
                 {
                   "id": "3.10",
                   "title": "MIGRATION LOCK TIMEOUT SET",
-                  "condition": "Migration sessions set a lock timeout of ≤ 5 seconds",
+                  "condition": "Migration sessions set a lock timeout of ≤ 5 seconds; statement timeout is set too (Example: ≤ 60 s), and lock-timeout failures retry with back-off (Example: ≤ 3 tries)",
                   "citation": "selected engine docs · GitLab migration style guide"
                 },
                 {
@@ -1929,6 +1971,12 @@
                   "title": "RELEASE TAG FOR ROLLBACK",
                   "condition": "Each release applies a Liquibase tag so rollback-to-tag returns to the previous release state",
                   "citation": "Liquibase tag · IEEE 828"
+                },
+                {
+                  "id": "3.23",
+                  "title": "COLLATION VERSION TRACKED",
+                  "condition": "The collation library version is recorded, and a change after an image or OS upgrade triggers a reindex of affected text indexes",
+                  "citation": "Engine documentation (Example: PostgreSQL collation versions)"
                 }
               ]
             },
@@ -1939,7 +1987,7 @@
                 {
                   "id": "4.1",
                   "title": "SEED CHANGESETS CARRY CONTEXTS",
-                  "condition": "Seed data changesets carry context dev or test; production updates run with context prod only",
+                  "condition": "Seed data changesets carry context dev or test; production updates run with context prod only; reference data has context all and loads idempotently, and a pipeline check applies the changelog with context prod and finds 0 demo or test rows",
                   "citation": "Liquibase contexts · ISO/IEC 27001:2022 A.8.33"
                 },
                 {
@@ -2020,6 +2068,12 @@
                   "title": "ENGINE SETTINGS AS CODE",
                   "condition": "Engine parameters (memory, maximum connections, logging, time-outs) are in version control and applied by the pipeline",
                   "citation": "NIST SP 800-128 · IEEE 828"
+                },
+                {
+                  "id": "5.9",
+                  "title": "SCHEMA RESOLUTION FIXED",
+                  "condition": "Migration and runtime roles have an explicit schema search path, or every statement names its schema; objects created in the wrong schema = 0",
+                  "citation": "Engine documentation (Example: PostgreSQL search_path) · CWE-426"
                 }
               ]
             },
@@ -2305,7 +2359,7 @@
                 {
                   "id": "3.3",
                   "title": "PRE-MERGE PIPELINE ≤ 10 MINUTES",
-                  "condition": "The required checks on a pull request finish in ≤ 10 minutes",
+                  "condition": "The required checks on a pull request finish in ≤ 10 minutes; every job has its own time limit (Example: ≤ 15 min); pull request runs cancel older runs of the same branch, main and release runs never do",
                   "citation": "DORA continuous integration"
                 },
                 {
@@ -2451,6 +2505,12 @@
                   "title": "RETENTION CHECK FAILS THE PULL REQUEST",
                   "condition": "From the first stored personal or log data on, the script fails for: a table, log stream, topic or file store without a data class; a data class missing from design/db/governance/retention-and-erasure.json; a configured period longer than the listed one; a data class without a deletion job; 1 finding blocks the merge",
                   "citation": "GDPR Art. 5(1)(e) · NIST SSDF PO.3"
+                },
+                {
+                  "id": "3.28",
+                  "title": "IMAGES BUILT FOR EVERY HOST ARCHITECTURE",
+                  "condition": "When machines differ in CPU architecture, the pipeline builds one multi-architecture image index from the same source commit for each",
+                  "citation": "OCI Image Index Specification"
                 }
               ]
             }
@@ -2492,7 +2552,7 @@
                 {
                   "id": "4.5",
                   "title": "IMMUTABLE ARTIFACT REGISTRY",
-                  "condition": "Released artifacts and images live in a registry where tags cannot be overwritten; retention is written in days",
+                  "condition": "Released artifacts and images live in a registry where tags cannot be overwritten; retention is written in days; (Example: untagged and pull request images 14 days, staging builds 90 days, release artifacts and SBOMs for the support period plus ≥ 1 year)",
                   "citation": "SLSA v1.2 · IEEE 828"
                 },
                 {
@@ -2510,7 +2570,7 @@
                 {
                   "id": "4.8",
                   "title": "TLS CERTIFICATES AUTOMATED",
-                  "condition": "Certificates are issued and renewed automatically and an alert fires 14 days before any expiry",
+                  "condition": "Certificates are issued and renewed automatically and alerts fire 30 days (warning) and 7 days (critical) before any expiry",
                   "citation": "RFC 8555 (ACME) · Google SRE"
                 },
                 {
@@ -2541,7 +2601,7 @@
                   "id": "4.13",
                   "title": "EMAIL AUTHENTICATION",
                   "condition": "If the system sends email, SPF, DKIM and DMARC (policy quarantine or reject) are set for the sending domain",
-                  "citation": "RFC 7208 · RFC 6376 · RFC 7489"
+                  "citation": "RFC 7208 · RFC 6376 · RFC 9989"
                 },
                 {
                   "id": "4.14",
@@ -2594,7 +2654,7 @@
                 {
                   "id": "5.5",
                   "title": "MIGRATION STEP BEFORE APP DEPLOY",
-                  "condition": "The pipeline runs Liquibase update (with the reviewed update-sql) before the new app version starts",
+                  "condition": "The pipeline runs Liquibase update (with the reviewed update-sql) before the new app version starts; in production the pipeline verifies a completed snapshot taken ≤ 15 min before, runs the update inside a job time limit, and alerts when the changelog lock is held longer than the limit",
                   "citation": "Liquibase · Deployment Design lock"
                 },
                 {
@@ -2630,7 +2690,7 @@
                 {
                   "id": "5.11",
                   "title": "ANDROID TRACK PROMOTION PATH",
-                  "condition": "Internal → closed testing → production staged rollout is configured, with the first production stage ≤ 10%",
+                  "condition": "Internal → closed testing → production staged rollout is configured, with the first production stage ≤ 5 %",
                   "citation": "Google Play staged rollouts"
                 },
                 {
@@ -2899,6 +2959,12 @@
                   "title": "SECURITY BASELINE SCAN",
                   "condition": "A DAST baseline scan runs against staging after each deploy and reports 0 high alerts (Example: OWASP ZAP baseline)",
                   "citation": "OWASP ZAP · NIST SSDF PW.8"
+                },
+                {
+                  "id": "3.15",
+                  "title": "PARALLEL TEST WORKERS ISOLATED",
+                  "condition": "Each parallel test worker has its own ports, temporary folder and database schema or name; collisions between workers = 0",
+                  "citation": "ISO/IEC/IEEE 29119-2 test environment"
                 }
               ]
             }
@@ -2952,7 +3018,7 @@
                 {
                   "id": "4.7",
                   "title": "COLLECTOR IN THE PATH",
-                  "condition": "Telemetry goes through an OpenTelemetry Collector with batching, retry and a memory limiter",
+                  "condition": "Telemetry goes through an OpenTelemetry Collector with the memory limiter first and batching and retry in the exporter sending queue (no batch processor)",
                   "citation": "OpenTelemetry Collector"
                 },
                 {
@@ -3255,13 +3321,13 @@
                 {
                   "id": "3.10",
                   "title": "FLAG TOGGLES THE SKELETON",
-                  "condition": "The skeleton screen is behind a flag and switching it off hides the screen within 1 minute",
+                  "condition": "The skeleton screen is behind a flag and switching it off hides the screen within ≤ 5 minutes without a deploy",
                   "citation": "OpenFeature"
                 },
                 {
                   "id": "3.11",
                   "title": "CONTRACT TESTS PASS",
-                  "condition": "Provider and consumer contract tests for the skeleton endpoint pass in CI",
+                  "condition": "Provider and consumer contract tests for the skeleton endpoint pass in CI; the skeleton contract is a foundation contract owned by the back-end foundation as provider, versioned with the foundation tag, and feature contracts never change it",
                   "citation": "Pact · OpenAPI 3.1"
                 }
               ]
@@ -3382,7 +3448,7 @@
               "checkpoints": [
                 {
                   "id": "6.1",
-                  "title": "THE FOUNDATION LOCKS AFTER THE FIRST FEATURE",
+                  "title": "THE FOUNDATION LOCKS BEFORE THE FIRST FEATURE",
                   "condition": "Later changes need a decision record. Features never rebuild foundation parts",
                   "citation": "IEEE 828 · MADR 4.0"
                 },
@@ -3413,8 +3479,8 @@
                 {
                   "id": "6.6",
                   "title": "EXTENSION GUIDE WRITTEN",
-                  "condition": "docs/foundation.json says, for each foundation part, how a feature uses it without changing it",
-                  "citation": "IEEE 828 · ISO/IEC/IEEE 26514"
+                  "condition": "docs/foundation.json says, for each foundation part, how a feature uses and extends it without changing it; and passes tools/master-files/record.schema.json",
+                  "citation": "IEEE 828 · ISO/IEC/IEEE 26514 · CNCF Platforms white paper (golden path)"
                 },
                 {
                   "id": "6.7",
@@ -3433,12 +3499,6 @@
                   "title": "FEATURE 1 READY",
                   "condition": "Feature 1 meets the Definition of Ready before the lock is signed",
                   "citation": "Scrum Guide 2020 · Overview › Entry & inputs"
-                },
-                {
-                  "id": "6.10",
-                  "title": "FOUNDATION GUIDE",
-                  "condition": "docs/foundation.json states, for each foundation part, how a feature extends it",
-                  "citation": "CNCF Platforms white paper (golden path)"
                 }
               ]
             },
@@ -3485,7 +3545,7 @@
                 {
                   "id": "8.2",
                   "title": "SIGN-OFF RECORDED",
-                  "condition": "Tech lead and product owner sign the foundation lock record with the tag name",
+                  "condition": "Tech lead and product owner sign the foundation lock record with the tag name; after ≥ 2 reviewers who did not build the foundation review the record and skeleton evidence against the same written brief",
                   "citation": "IEEE 1028"
                 },
                 {

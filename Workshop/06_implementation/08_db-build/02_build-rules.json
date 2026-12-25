@@ -192,13 +192,13 @@
        {
         "id": "4.8",
         "title": "LOCK AND STATEMENT TIMEOUTS SET",
-        "condition": "Changesets on existing tables set a lock timeout and a statement timeout (Example: lock_timeout 2 s)",
+        "condition": "Changesets on existing tables set a lock timeout and a statement timeout (lock_timeout ≤ 5 s, Example: 2 s)",
         "citation": "selected engine docs · Google SRE"
        },
        {
         "id": "4.9",
         "title": "NON-BLOCKING INDEX BUILDS",
-        "condition": "Indexes on existing tables use the engine's non-blocking build outside a transaction (Example: CREATE INDEX CONCURRENTLY with runInTransaction false)",
+        "condition": "Indexes on existing tables use the engine's non-blocking build outside a transaction (Example: CREATE INDEX CONCURRENTLY with runInTransaction false); each build holds 1 statement, and a check after the migration finds 0 invalid indexes (Example: indisvalid = false) or alerts",
         "citation": "selected engine docs · Liquibase runInTransaction"
        },
        {
@@ -234,13 +234,13 @@
        {
         "id": "4.15",
         "title": "GRANTS IN CHANGESETS",
-        "condition": "Table rights for the application user are granted in changesets; grants to PUBLIC = 0",
+        "condition": "Table rights for the application user are granted in changesets; grants to PUBLIC = 0; tables with row-level security use ENABLE and FORCE ROW LEVEL SECURITY, and a check proves the app role has neither superuser nor bypass rights",
         "citation": "CIS Benchmarks · ISO/IEC 27001:2022 A.8.2"
        },
        {
         "id": "4.16",
         "title": "VIEWS AND FUNCTIONS RE-RUN ON CHANGE",
-        "condition": "Views, functions and triggers sit in runOnChange changesets",
+        "condition": "Views, functions and triggers sit in runOnChange changesets; function, trigger and block changesets keep each block as 1 statement (Example: splitStatements: false), confirmed in the update-sql review",
         "citation": "Liquibase runOnChange"
        },
        {
@@ -384,6 +384,18 @@
         "title": "SCHEMA MATCHES THE COVERAGE FILES",
         "condition": "A pipeline check compares the built schema with <code>field-mapping.json</code> and <code>data-requirements-inventory.json</code>: columns without an element ID, and elements without a column, = 0",
         "citation": "ISO/IEC/IEEE 29148 §6.5 · EIA-649C"
+       },
+       {
+        "id": "6.6",
+        "title": "MIGRATIONS TESTED ON DATA",
+        "condition": "Migration tests run on the previous release schema loaded with synthetic data of production shape, not on empty tables",
+        "citation": "Liquibase documentation · Fowler parallel change"
+       },
+       {
+        "id": "6.7",
+        "title": "CONCURRENT WRITES TESTED",
+        "condition": "Integration tests on the real engine run 2 transactions on the same unique key and the same row version; each gives the defined result (1 wins, 1 gets a conflict)",
+        "citation": "Kleppmann, Designing Data-Intensive Applications ch. 7 · ISO/IEC 9075"
        }
       ]
      }
@@ -418,7 +430,7 @@
        {
         "id": "7.3",
         "title": "DEFAULT STATEMENT TIMEOUT",
-        "condition": "The application connection has a default statement timeout (Example: 5 s) and an idle-in-transaction timeout",
+        "condition": "The application connection has a default statement timeout (Example: 5 s) and an idle-in-transaction timeout; and a lock timeout (Example: idle in transaction ≤ 30 s, lock 2 s)",
         "citation": "selected engine docs · Google SRE"
        },
        {
@@ -436,7 +448,7 @@
        {
         "id": "7.6",
         "title": "POOLER MODE FITS THE DRIVER",
-        "condition": "The pooler mode is compatible with prepared statements and session settings the app uses (Example: transaction mode with prepared statements turned off)",
+        "condition": "The pooler mode is compatible with prepared statements and session settings the app uses (Example: transaction mode with prepared statements turned off); under transaction pooling, LISTEN, session advisory locks, temp tables, held cursors and bare SET = 0 on pooled connections (transaction-level locks, SET LOCAL or a direct connection instead)",
         "citation": "selected engine docs"
        },
        {

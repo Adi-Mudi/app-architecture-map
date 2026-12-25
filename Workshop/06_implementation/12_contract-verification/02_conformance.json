@@ -189,7 +189,7 @@
        {
         "id": "2.15",
         "title": "UNKNOWN REQUEST FIELDS",
-        "condition": "Unknown request fields are rejected with 400 or ignored, exactly as the contract states",
+        "condition": "Unknown request fields are rejected with 400 or ignored, exactly as the contract states; tests cover an undeclared body field, an undeclared query parameter and an unexpected header",
         "citation": "OpenAPI 3.1 · OWASP ASVS 5.0"
        },
        {
@@ -263,6 +263,12 @@
         "title": "STYLE-SPECIFIC LIMITS",
         "condition": "For GraphQL: query depth and cost limits enforced and introspection off outside development; for gRPC: status codes map as declared",
         "citation": "GraphQL spec · gRPC status codes · OWASP GraphQL CS"
+       },
+       {
+        "id": "2.28",
+        "title": "MALFORMED BODIES GIVE A 4XX",
+        "condition": "Truncated JSON and mismatched Content-Encoding or Content-Length get a 4xx response; 500s and hangs = 0",
+        "citation": "RFC 9112 §6 · OWASP API Security Top 10 2023"
        }
       ]
      }
@@ -311,7 +317,7 @@
        {
         "id": "3.7",
         "title": "DAST SCAN",
-        "condition": "Dynamic scan driven by the contract (e.g. ZAP API scan) run on staging; high findings block",
+        "condition": "Dynamic scan driven by the contract (e.g. ZAP API scan) run on staging; open critical and high findings = 0 (or a signed waiver ending in ≤ 30 days), otherwise promotion is blocked",
         "citation": "OWASP ZAP API scan · NIST SSDF PW.8"
        },
        {
@@ -593,6 +599,12 @@
         "title": "WEB BUILD PARITY",
         "condition": "The web build passes the same client checks as the Android build",
         "citation": "Flutter web docs · WebDX Baseline"
+       },
+       {
+        "id": "5.17",
+        "title": "UNICODE SURVIVES THE ROUND TRIP",
+        "condition": "Emoji, combining marks and right-to-left strings sent from the app come back unchanged after storage; truncation and replacement characters = 0",
+        "citation": "RFC 3629 · Unicode UAX #15"
        }
       ]
      }
@@ -809,8 +821,8 @@
        {
         "id": "8.1",
         "title": "PROVIDER VERIFIES DEPLOYED PACTS",
-        "condition": "Provider build verifies pacts of every consumer version in each environment",
-        "citation": "selected contract-testing tool documentation (Example: Pact)"
+        "condition": "Provider verification covers the main-branch consumer and every deployed and released consumer version in each environment",
+        "citation": "Consumer-driven contracts (Fowler) · selected contract-testing tool documentation (Example: Pact consumer version selectors)"
        },
        {
         "id": "8.2",
@@ -845,7 +857,7 @@
        {
         "id": "8.7",
         "title": "PROVIDER STATES COVERED",
-        "condition": "Every provider state used by consumer pacts is set up and passes",
+        "condition": "Every provider state used by consumer pacts is set up and passes; each state has set-up and clean-up, so results are the same in any run order",
         "citation": "selected contract-testing tool documentation: provider states (Example: Pact)"
        },
        {
@@ -868,54 +880,42 @@
        },
        {
         "id": "8.11",
-        "title": "MESSAGE PACTS VERIFIED",
-        "condition": "Message pact or equivalent exists if link style = queue",
-        "citation": "message contract tests (Example: Pact message pacts)"
-       },
-       {
-        "id": "8.12",
-        "title": "CROSS-READ TEST PASSES",
-        "condition": "Full cross-read test: v1 payload reads with v2 schema, and the reverse",
+        "title": "CROSS-READ TEST PASSES FOR SERVICE CALLS",
+        "condition": "Full cross-read test for synchronous service-to-service payloads: v1 payload reads with v2 schema, and the reverse",
         "citation": "schema registry compatibility modes (Example: Confluent, Apicurio)"
        },
        {
-        "id": "8.13",
+        "id": "8.12",
         "title": "VERIFICATION ON PACT CHANGE WORKS",
         "condition": "A webhook triggers provider verification whenever a pact changes",
         "citation": "contract broker webhooks (Example: Pact Broker)"
        },
        {
-        "id": "8.14",
-        "title": "CONSUMER VERSIONS SELECTED",
-        "condition": "Provider verification covers the main-branch consumer and every deployed and released consumer version",
-        "citation": "Consumer-driven contracts (Fowler) · selected contract-testing tool documentation (Example: Pact consumer version selectors)"
-       },
-       {
-        "id": "8.15",
+        "id": "8.13",
         "title": "BI-DIRECTIONAL COMPARISON",
         "condition": "Where the provider publishes its own spec, consumer expectations are compared against that spec and the comparison is green",
         "citation": "bi-directional contract testing · OpenAPI 3.1"
        },
        {
-        "id": "8.16",
+        "id": "8.14",
         "title": "ERROR PROPAGATION",
         "condition": "A downstream error reaches the caller as the declared problem type, not as a raw downstream body",
         "citation": "RFC 9457 · ISO/IEC 25010:2023"
        },
        {
-        "id": "8.17",
+        "id": "8.15",
         "title": "DEADLINE BUDGET CHAIN",
         "condition": "The sum of downstream time-outs stays below the caller's time-out on every declared call path",
         "citation": "Google SRE · gRPC deadlines guide"
        },
        {
-        "id": "8.18",
+        "id": "8.16",
         "title": "SAGA COMPENSATION",
         "condition": "A failure at each step of a declared saga triggers its compensation and leaves 0 half-finished records",
         "citation": "microservices.io Saga"
        },
        {
-        "id": "8.19",
+        "id": "8.17",
         "title": "IDEMPOTENT ACROSS SERVICES",
         "condition": "A retried inter-service write with the same key produces one effect",
         "citation": "IETF Idempotency-Key draft"
@@ -937,7 +937,7 @@
        {
         "id": "9.2",
         "title": "REGISTRY COMPATIBILITY GREEN",
-        "condition": "Schema registry accepted every new schema version under the declared mode",
+        "condition": "Schema registry accepted every new schema version under the declared mode; producers and consumers pin schema IDs or versions; LATEST lookups in production = 0",
         "citation": "selected schema registry documentation (Example: Confluent Schema Registry)"
        },
        {
@@ -984,7 +984,7 @@
        },
        {
         "id": "9.10",
-        "title": "CROSS-READ TEST PASSES",
+        "title": "CROSS-READ TEST PASSES FOR BROKER MESSAGES",
         "condition": "Cross-read test exists: v1 message parses with v2 schema, and the reverse",
         "citation": "selected schema registry documentation (Example: Confluent Schema Registry)"
        },
@@ -997,8 +997,8 @@
        {
         "id": "9.12",
         "title": "MESSAGE CONTRACT TEST GREEN",
-        "condition": "Consumer expectations verified against the producer (Example: Pact message pacts, or a schema-based test)",
-        "citation": "selected contract-testing tool documentation (Example: Pact)"
+        "condition": "If the link style is queue or event, consumer expectations are verified against the producer (Example: Pact message pacts, or a schema-based test) and green in the pipeline",
+        "citation": "selected contract-testing tool documentation (Example: Pact message pacts)"
        },
        {
         "id": "9.13",
@@ -1008,8 +1008,8 @@
        },
        {
         "id": "9.14",
-        "title": "INBOUND WEBHOOK SIGNATURE TEST PASSES",
-        "condition": "Bad signature and old timestamp rejected; valid one accepted",
+        "title": "INTERNAL WEBHOOK SIGNATURE TEST PASSES",
+        "condition": "For webhooks between own services: bad signature and old timestamp rejected; valid one accepted",
         "citation": "OWASP Webhook Security Cheat Sheet"
        },
        {
@@ -1065,6 +1065,12 @@
         "title": "DATASET DELIVERY MATCHES ITS DATA CONTRACT",
         "condition": "Every dataset delivery in scope is checked on staging against its data contract with 1 real or vendor-supplied delivery: every field present with its type, every quality rule passed and the delivery on time as the contract states; each failure is a registered defect",
         "citation": "Open Data Contract Standard v3, Bitol · ISO/IEC/IEEE 29119-4"
+       },
+       {
+        "id": "9.24",
+        "title": "STREAMS HANDLE SLOW AND LOST CLIENTS",
+        "condition": "Server-sent events and WebSockets are tested for backpressure, heartbeat timeout and abrupt disconnects; leaked sockets and unbounded buffers = 0",
+        "citation": "RFC 6455 · WHATWG server-sent events"
        }
       ]
      }
@@ -1077,7 +1083,7 @@
        {
         "id": "10.1",
         "title": "SANDBOX INTEGRATION GREEN",
-        "condition": "Live sandbox test per vendor passes on the build",
+        "condition": "Live sandbox test per vendor passes on the build; each run uses its own resource prefix and idempotency keys and removes what it created",
         "citation": "ISO/IEC 27001 A.8.31"
        },
        {
@@ -1088,8 +1094,8 @@
        },
        {
         "id": "10.3",
-        "title": "WEBHOOK VERIFICATION WORKS",
-        "condition": "Bad signature and old timestamp rejected; valid delivery accepted once",
+        "title": "VENDOR WEBHOOK VERIFICATION WORKS",
+        "condition": "For vendor webhooks: bad signature and old timestamp rejected; valid delivery accepted once",
         "citation": "OWASP Webhook Security Cheat Sheet"
        },
        {
@@ -1114,7 +1120,7 @@
         "id": "10.7",
         "title": "RECONCILIATION DRY RUN",
         "condition": "Reconciliation job run against sandbox data finds a planted mismatch",
-        "citation": "PCI DSS v4.0 · ISO/IEC 27001 A.8.16"
+        "citation": "PCI DSS v4.0.1 · ISO/IEC 27001 A.8.16"
        },
        {
         "id": "10.8",

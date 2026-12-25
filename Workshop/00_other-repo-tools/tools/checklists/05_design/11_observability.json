@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Observability Design"
   },
   "source": "Architecture Map · Design › Observability Design",
-  "checkpointCount": 698,
+  "checkpointCount": 702,
   "subtabs": [
     {
       "order": 1,
@@ -158,6 +158,12 @@
                   "title": "COST-AWARE",
                   "condition": "Every signal has an owner and a cost line; value per byte is reviewed",
                   "citation": "FinOps Framework"
+                },
+                {
+                  "id": "2.10",
+                  "title": "NEW SERVICE TELEMETRY WIRED BEFORE ITS FIRST PRODUCTION DEPLOY",
+                  "condition": "A new service has its resource attributes registered, golden-signal metrics, SLO file, ≥ 1 alert with runbook link and rule test, dashboard and owner label before its first production deploy; a removed service removes its signals, alerts and dashboards in the same change",
+                  "citation": "Google SRE book ch. 6 · OpenTelemetry semantic conventions"
                 }
               ]
             }
@@ -714,7 +720,7 @@
         },
         {
           "source": "O15",
-          "whatItDoes": "NIST SP 800-92 Rev.1 (draft)",
+          "whatItDoes": "NIST SP 800-92r1 Rev.1 (draft)",
           "point": "Cybersecurity log management planning Reference"
         },
         {
@@ -1039,8 +1045,8 @@
                 {
                   "id": "2.5",
                   "title": "COMPLIANCE LOG RULES",
-                  "condition": "Audit-log rules from the regimes that apply (e.g. PCI DSS v4.0 req. 10, SOC 2 CC7)",
-                  "citation": "PCI DSS v4.0 · AICPA Trust Services Criteria"
+                  "condition": "Audit-log rules from the regimes that apply (e.g. PCI DSS v4.0.1 req. 10, SOC 2 CC7)",
+                  "citation": "PCI DSS v4.0.1 · AICPA Trust Services Criteria"
                 },
                 {
                   "id": "2.6",
@@ -1534,13 +1540,13 @@
                 {
                   "id": "2.4",
                   "title": "MESSAGING PROPAGATION",
-                  "condition": "Context written into message headers (CloudEvents distributed-tracing extension where CloudEvents are used); consumer spans link to the producer",
+                  "condition": "Context written into message headers (CloudEvents distributed-tracing extension where CloudEvents are used); consumer spans link to the producer; traceparent and tracestate are stored in outbox rows and kept unchanged through retry topics, dead-letter envelopes and manual replay",
                   "citation": "OpenTelemetry messaging semconv · CloudEvents 1.0"
                 },
                 {
                   "id": "2.5",
                   "title": "CLIENT TO SERVER",
-                  "condition": "Web and Android clients start the trace and send traceparent to the API; CORS allows the header",
+                  "condition": "Web and Android clients start the trace and send traceparent to the API; CORS allows the header; CORS Access-Control-Allow-Headers lists traceparent and tracestate, and clients send them only to a written list of first-party origins",
                   "citation": "OpenTelemetry client instrumentation · W3C Trace Context"
                 },
                 {
@@ -1554,6 +1560,12 @@
                   "title": "PROXIES PASS HEADERS",
                   "condition": "Load balancers, gateways and CDNs pass traceparent through unchanged",
                   "citation": "W3C Trace Context"
+                },
+                {
+                  "id": "2.8",
+                  "title": "CLOCK SKEW IN TRACES HANDLED",
+                  "condition": "Trace analysis handles child spans with times before their parent, and an alert fires when host clock drift passes the alert limit (Example: above 1 s)",
+                  "citation": "OpenTelemetry trace specification · RFC 5905"
                 }
               ]
             }
@@ -1650,7 +1662,7 @@
                 {
                   "id": "4.1",
                   "title": "PIPELINE STAGES",
-                  "condition": "receive → process (memory limit, batch, redact, sample) → export, written per signal",
+                  "condition": "receive → process (memory_limiter, redact, sample) → export (sending-queue batching and retry), written per signal",
                   "citation": "OpenTelemetry Collector docs"
                 },
                 {
@@ -1668,13 +1680,13 @@
                 {
                   "id": "4.4",
                   "title": "LIMITS AND RETRY",
-                  "condition": "memory_limiter processor first; batching done in the exporter sending queue (the batch processor is deprecated); queued retry on export",
+                  "condition": "memory_limiter processor first; batching done in the exporter sending queue (the batch processor is deprecated); queued retry on export; queue size is counted in items or requests when queue batching is on, retry max elapsed time covers the planned outage window, and the Collector memory limit (Example: GOMEMLIMIT) sits below the container limit",
                   "citation": "OpenTelemetry Collector docs · OpenTelemetry 2026 batch processor deprecation"
                 },
                 {
                   "id": "4.5",
                   "title": "PERSISTENT QUEUE",
-                  "condition": "File-backed sending queue for signals that must survive a backend outage or Collector restart (audit, security)",
+                  "condition": "File-backed sending queue for signals that must survive a backend outage or Collector restart (audit, security); the queue sits on a local disk with a size cap (never network storage); alerts fire when queue use passes 80 % or exports fail; retries use a maximum backoff with jitter",
                   "citation": "OpenTelemetry Collector docs exporter helper"
                 },
                 {
@@ -1764,7 +1776,7 @@
                 {
                   "id": "5.4",
                   "title": "FLUSH ON SHUTDOWN",
-                  "condition": "SDK and Collector flush buffered telemetry on graceful shutdown within a set timeout",
+                  "condition": "SDK and Collector flush buffered telemetry on graceful shutdown within a set timeout; with a written timeout (Example: ≤ 10 s) at least 5 s shorter than the platform grace period",
                   "citation": "OpenTelemetry SDK specification"
                 },
                 {
@@ -1921,13 +1933,13 @@
                 {
                   "id": "1.1",
                   "title": "STRUCTURED LOG FORMAT",
-                  "condition": "One machine-readable shape (JSON lines): timestamp, level, message, trace_id, span_id, feature. No free-text-only logs",
+                  "condition": "One machine-readable shape (JSON lines): timestamp, level, message, trace_id, span_id, feature. Every log line is structured with searchable fields; no free-text-only logs",
                   "citation": "OpenTelemetry Logs Data Model"
                 },
                 {
                   "id": "1.2",
                   "title": "LOG LEVELS DEFINED",
-                  "condition": "ERROR (something failed), WARN (degraded), INFO (significant action), DEBUG (dev only, off in production). A stated default per environment",
+                  "condition": "ERROR (something failed), WARN (degraded), INFO (significant action), DEBUG (dev only, off in production). A stated default per environment; default levels: local and dev DEBUG, staging and production INFO",
                   "citation": "RFC 5424 · OpenTelemetry SeverityNumber"
                 },
                 {
@@ -2059,75 +2071,69 @@
               "checkpoints": [
                 {
                   "id": "3.1",
-                  "title": "STRUCTURED LOG LINES",
-                  "condition": "Every log line is structured (JSON lines) — searchable fields, not free-text paragraphs",
-                  "citation": "OpenTelemetry Logs Data Model"
-                },
-                {
-                  "id": "3.2",
                   "title": "TRACE ID IN EVERY LOG LINE",
                   "condition": "The request's trace ID appears on every line written while handling that request, in all services",
                   "citation": "W3C Trace Context · OpenTelemetry Logs"
                 },
                 {
-                  "id": "3.3",
+                  "id": "3.2",
                   "title": "CONTEXT FIELDS",
                   "condition": "service.name, service.version, deployment environment, route and feature on every line; tenant only if allowed",
                   "citation": "OpenTelemetry resource semantic conventions"
                 },
                 {
-                  "id": "3.4",
+                  "id": "3.3",
                   "title": "NO SECRETS OR PERSONAL DATA IN LOGS",
-                  "condition": "Tokens, passwords, keys and personal data are redacted or never logged. Log payload size kept within the written limit",
+                  "condition": "Tokens, passwords, keys and personal data are redacted or never written to logs or traces; IDs and hashes stand in for personal data. Log payload size kept within the written limit",
                   "citation": "OWASP Logging Cheat Sheet · GDPR Art. 25"
                 },
                 {
-                  "id": "3.5",
+                  "id": "3.4",
                   "title": "ONE TRACE ID JOINS THE CHAIN",
                   "condition": "Given one trace ID, the full journey across services can be reconstructed from the logs alone",
                   "citation": "W3C Trace Context"
                 },
                 {
-                  "id": "3.6",
-                  "title": "NO PII IN SIGNALS",
-                  "condition": "IDs and hashes instead of personal data in logs and traces",
-                  "citation": "GDPR Art. 25 · OWASP Logging Cheat Sheet"
-                },
-                {
-                  "id": "3.7",
+                  "id": "3.5",
                   "title": "PSEUDONYMOUS USER ID",
                   "condition": "Users referenced by internal ID or keyed hash, never by email or phone",
                   "citation": "GDPR Art. 4(5) · OWASP Logging Cheat Sheet"
                 },
                 {
-                  "id": "3.8",
+                  "id": "3.6",
                   "title": "NO BODIES BY DEFAULT",
                   "condition": "Request and response bodies not logged; exceptions are listed fields only",
                   "citation": "OWASP Logging Cheat Sheet"
                 },
                 {
-                  "id": "3.9",
+                  "id": "3.7",
                   "title": "LOGGED ONCE",
                   "condition": "An error is logged once where it is handled, not at every layer",
                   "citation": "OWASP Error Handling Cheat Sheet"
                 },
                 {
-                  "id": "3.10",
+                  "id": "3.8",
                   "title": "MESSAGE TEMPLATES",
                   "condition": "Constant message text plus structured attributes — no string-built messages",
                   "citation": "OpenTelemetry Logs · Message Templates spec"
                 },
                 {
-                  "id": "3.11",
+                  "id": "3.9",
                   "title": "SIZE LIMITS",
-                  "condition": "Maximum line and attribute size with a truncation rule",
+                  "condition": "Maximum line and attribute size with a truncation rule; (Example: line ≤ 32 KB, attribute ≤ 4 KB); cut fields end with [truncated] and raise a truncation counter",
                   "citation": "OpenTelemetry attribute limits"
                 },
                 {
-                  "id": "3.12",
+                  "id": "3.10",
                   "title": "RUNTIME LEVEL SWITCH",
-                  "condition": "Log level changeable at runtime without redeploy; DEBUG off in production by default",
+                  "condition": "Log level changeable at runtime without redeploy; DEBUG off in production by default; turning DEBUG on in production needs a reason, writes an audit event and reverts to INFO by itself after a written time (Example: ≤ 4 h)",
                   "citation": "Twelve-Factor · OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "3.11",
+                  "title": "LOG EVENTS STAY ONE JSON LINE",
+                  "condition": "Control characters and newlines in values are escaped, so every log event stays one valid JSON line",
+                  "citation": "OpenTelemetry Logs Data Model · OWASP Logging Cheat Sheet"
                 }
               ]
             }
@@ -2175,47 +2181,41 @@
                 {
                   "id": "4.6",
                   "title": "TAMPER RESISTANCE",
-                  "condition": "Audit and security logs append-only or write-once; access to them is itself logged",
-                  "citation": "ISO/IEC 27001 A.8.15 · NIST SP 800-92r1 draft"
+                  "condition": "Audit and security logs are append-only or write-once, or protected by hash chaining; access to them is itself logged",
+                  "citation": "ISO/IEC 27001 A.8.15 · NIST SP 800-92r1 draft · NIST SP 800-53 Rev.5 AU-9"
                 },
                 {
                   "id": "4.7",
-                  "title": "INTEGRITY PROTECTION",
-                  "condition": "Audit logs protected by write-once storage or hash chaining",
-                  "citation": "NIST SP 800-53 Rev.5 AU family-9 · ISO/IEC 27001 A.8.15"
-                },
-                {
-                  "id": "4.8",
                   "title": "LOGGING FAILURE ALERT",
                   "condition": "Failure to write audit or security logs raises an alert",
                   "citation": "NIST SP 800-53 Rev.5 AU family-5"
                 },
                 {
-                  "id": "4.9",
+                  "id": "4.8",
                   "title": "TIME SOURCE",
                   "condition": "Hosts synchronised to an approved time source; audit time in UTC",
                   "citation": "NIST SP 800-53 Rev.5 AU family-8 · ISO/IEC 27001 A.8.17"
                 },
                 {
-                  "id": "4.10",
+                  "id": "4.9",
                   "title": "LOG ACCESS CONTROL",
                   "condition": "Least privilege to read logs; personal data views restricted",
                   "citation": "ISO/IEC 27001 A.8.15 · ISO/IEC 27001 A.5.15"
                 },
                 {
-                  "id": "4.11",
+                  "id": "4.10",
                   "title": "SECURITY MONITORING FEED",
                   "condition": "Security events forwarded to monitoring / SIEM use cases",
                   "citation": "ISO/IEC 27001 A.8.16"
                 },
                 {
-                  "id": "4.12",
+                  "id": "4.11",
                   "title": "DETECTION USE CASES",
                   "condition": "Security events mapped to named detection rules (brute force, privilege change, unusual export)",
                   "citation": "ISO/IEC 27001 A.8.16 · MITRE ATT&CK"
                 },
                 {
-                  "id": "4.13",
+                  "id": "4.12",
                   "title": "LOG INJECTION SAFE",
                   "condition": "Untrusted input encoded so it cannot forge log lines",
                   "citation": "CWE-117 · OWASP Logging Cheat Sheet"
@@ -2241,7 +2241,7 @@
                 {
                   "id": "5.3",
                   "title": "HOT AND COLD TIERS",
-                  "condition": "Logs of the last 30 days searchable in ≤ 10 s; older logs archived cheaper",
+                  "condition": "Logs of the last 30 days searchable in ≤ 10 s; older logs archived cheaper; archived logs are encrypted and can be searched again within a written time (Example: ≤ 2 h), tested once a year",
                   "citation": "FinOps Framework"
                 },
                 {
@@ -2452,7 +2452,7 @@
                 {
                   "id": "1.6",
                   "title": "BUCKETS COVER THE TARGET",
-                  "condition": "Fixed bucket boundaries include the SLO latency threshold exactly",
+                  "condition": "Fixed bucket boundaries include the SLO latency threshold exactly; fixed histograms keep ≤ 15 buckets; exponential histograms cap their bucket count (Example: 160)",
                   "citation": "Prometheus docs histograms and summaries"
                 },
                 {
@@ -2488,7 +2488,7 @@
                 {
                   "id": "1.12",
                   "title": "CARDINALITY BUDGET",
-                  "condition": "Maximum series per metric and per service written",
+                  "condition": "Maximum series per metric and per service written; as numbers (Example: ≤ 1,000 active series per metric, ≤ 50,000 per service), with an alert at 80 % and a lint that blocks unbounded label names",
                   "citation": "OpenTelemetry SDK cardinality limits · FinOps Framework"
                 },
                 {
@@ -2512,7 +2512,7 @@
                 {
                   "id": "2.1",
                   "title": "SAMPLING POLICY",
-                  "condition": "Head-based sampling rate for normal traffic, always keep errors and slow traces — debuggable when it matters, cheap when it does not. Tail sampling in the Collector where needed",
+                  "condition": "Head-based sampling rate for normal traffic, always keep errors and slow traces — debuggable when it matters, cheap when it does not. Tail sampling in the Collector where needed; rates are written per environment (Example: dev and staging 100 %, production 1–10 %, errors and slow traces 100 %)",
                   "citation": "OpenTelemetry sampling · OpenTelemetry tail sampling"
                 },
                 {
@@ -2536,7 +2536,7 @@
                 {
                   "id": "2.5",
                   "title": "TAIL POLICIES",
-                  "condition": "Tail rules written: keep all errors, keep traces slower than the threshold, keep named routes, sample the rest by ratio",
+                  "condition": "Tail rules written: keep all errors, keep traces slower than the threshold, keep named routes, sample the rest by ratio; decision wait (Example: 10–30 s), maximum traces in memory and expected new traces per second are written, with the rule for spans that arrive after the decision",
                   "citation": "OpenTelemetry tail sampling"
                 },
                 {
@@ -2959,7 +2959,7 @@
                 {
                   "id": "1.9",
                   "title": "CLIENT SAMPLING",
-                  "condition": "Session sampling rate decided per client",
+                  "condition": "Session sampling rate decided per client; (Example: crashes and ANRs 100 %, normal sessions 1–10 %, ≥ 25 % for a new version during staged rollout)",
                   "citation": "OpenTelemetry sampling"
                 },
                 {
@@ -3075,7 +3075,7 @@
                 {
                   "id": "3.4",
                   "title": "SLOW AND FROZEN FRAMES",
-                  "condition": "Slow-rendering and frozen-frame targets for key screens",
+                  "condition": "Slow-rendering and frozen-frame targets for key screens; slow frames below 5 % and frozen frames (> 700 ms) below 0.1 % on key screens",
                   "citation": "Android vitals"
                 },
                 {
@@ -3087,7 +3087,7 @@
                 {
                   "id": "3.6",
                   "title": "START-UP AND SCREEN TIMES",
-                  "condition": "Cold start and time to first useful screen targets for key screens",
+                  "condition": "Cold start and time to first useful screen targets for key screens; below the Android vitals lines (cold 5 s, warm 2 s, hot 1.5 s) with stricter own targets (Example: cold ≤ 2 s p90 on the minimum supported device)",
                   "citation": "Android performance docs · Firebase Performance Monitoring"
                 },
                 {
@@ -3113,6 +3113,12 @@
                   "title": "CLIENT-SIDE API VIEW",
                   "condition": "Error rate and latency of API calls measured from the client",
                   "citation": "W3C Trace Context · OpenTelemetry client SDKs"
+                },
+                {
+                  "id": "3.11",
+                  "title": "WEB VITALS ATTRIBUTED BY NAVIGATION TYPE",
+                  "condition": "LCP and INP results are split by full load, in-app route change and back-forward cache restore",
+                  "citation": "web.dev web vitals attribution · W3C Navigation Timing"
                 }
               ]
             },
@@ -3171,7 +3177,7 @@
                 {
                   "id": "4.9",
                   "title": "OFFLINE BUFFER",
-                  "condition": "Events buffered offline with a size limit and sent later",
+                  "condition": "Events buffered offline with a size limit and sent later; (Example: ≤ 5 MB or ≤ 1,000 events, kept ≤ 7 days, oldest dropped first) and sent in rate-limited batches with back-off",
                   "citation": "Android offline-first guidance"
                 },
                 {
@@ -3179,6 +3185,12 @@
                   "title": "BATTERY AND DATA",
                   "condition": "Telemetry batched to limit battery and mobile data use",
                   "citation": "Android vitals"
+                },
+                {
+                  "id": "4.11",
+                  "title": "SESSION REPLAY MASKED BY DEFAULT",
+                  "condition": "If session replay or screenshots are used, all inputs, account identifiers and sensitive screens are masked by default with an allow-list for unmasked parts",
+                  "citation": "OWASP MASVS-PRIVACY-1"
                 }
               ]
             },
@@ -3189,7 +3201,7 @@
                 {
                   "id": "5.1",
                   "title": "SYNTHETIC CHECKS PLANNED",
-                  "condition": "Key journeys probed from outside every 5 minutes",
+                  "condition": "Key journeys probed from outside every 5 minutes; each probe has a timeout (Example: ≤ 30 s), pages only after ≥ 2 failures in a row from ≥ 2 regions, and its test records are marked and removed",
                   "citation": "Google SRE book · ISO/IEC 25010"
                 },
                 {
@@ -3430,7 +3442,7 @@
                 {
                   "id": "1.12",
                   "title": "BURN-RATE ALERTING",
-                  "condition": "Multi-window, multi-burn-rate: page at 14.4× (1 h / 5 min) and 6× (6 h / 30 min); ticket at 3× (1 d / 2 h) and 1× (3 d / 6 h)",
+                  "condition": "Multi-window, multi-burn-rate: page at 14.4× (1 h / 5 min) and 6× (6 h / 30 min); ticket at 3× (1 d / 2 h) and 1× (3 d / 6 h); these multipliers hold for a 30-day window and are recomputed for other windows; the long and short window are combined with AND",
                   "citation": "Google SRE Workbook Ch.5 Alerting on SLOs"
                 },
                 {
@@ -3600,13 +3612,13 @@
                 {
                   "id": "4.8",
                   "title": "ALERT RULE FORMAT",
-                  "condition": "Every rule has name, expression, minimum duration, labels (severity, team, service) and annotations (summary, impact, runbook_url, dashboard)",
-                  "citation": "Prometheus alerting rules docs"
+                  "condition": "Every rule has name, expression, minimum duration, labels (severity, team, service) and annotations (summary, impact, runbook_url, dashboard); runbook_url is required on every rule, and a rule without it fails the rule check",
+                  "citation": "Prometheus alerting rules docs · Google SRE book"
                 },
                 {
                   "id": "4.9",
                   "title": "MINIMUM DURATION",
-                  "condition": "Each rule has a minimum duration (for:) so short blips do not fire",
+                  "condition": "Each rule has a minimum duration (for:) so short blips do not fire; (Example: for 5–15 min, keep firing 2–5 min)",
                   "citation": "Prometheus alerting rules docs"
                 },
                 {
@@ -3617,54 +3629,48 @@
                 },
                 {
                   "id": "4.11",
-                  "title": "RUNBOOK LINK REQUIRED",
-                  "condition": "Every alert rule carries its runbook link",
-                  "citation": "Google SRE book · Prometheus alerting docs"
-                },
-                {
-                  "id": "4.12",
                   "title": "GROUPING AND DEDUPE",
-                  "condition": "Related alerts grouped; flapping alerts suppressed",
+                  "condition": "Related alerts grouped; flapping alerts suppressed; timers written per class (Example: page group wait 30 s, interval 5 min, repeat 4 h; ticket 5 min, 30 min, 24 h)",
                   "citation": "Prometheus Alertmanager docs"
                 },
                 {
-                  "id": "4.13",
+                  "id": "4.12",
                   "title": "INHIBITION RULES",
                   "condition": "A higher alert suppresses the lower alerts it explains (service down silences its latency alert)",
                   "citation": "Prometheus Alertmanager docs"
                 },
                 {
-                  "id": "4.14",
+                  "id": "4.13",
                   "title": "NO-DATA ALERTS",
-                  "condition": "Missing telemetry or a missing heartbeat raises its own alert",
+                  "condition": "Missing telemetry or a missing heartbeat raises its own alert; no-data alerts wait longer than scrape interval plus retry time (Example: 5–15 min) and skip services marked as scaled to zero or in maintenance",
                   "citation": "Google SRE book"
                 },
                 {
-                  "id": "4.15",
+                  "id": "4.14",
                   "title": "ALERTING PATH WATCHDOG",
-                  "condition": "An always-firing watchdog alert proves the whole alerting path works; its silence pages",
+                  "condition": "An always-firing watchdog alert proves the whole alerting path works; its silence pages; the heartbeat goes at least every 15 min to a receiver in another failure domain; 2 missed beats page on-call",
                   "citation": "Prometheus Alertmanager docs"
                 },
                 {
-                  "id": "4.16",
+                  "id": "4.15",
                   "title": "ALERT TESTS PLANNED",
                   "condition": "Rule unit tests (e.g. promtool test rules) planned for every alert",
                   "citation": "Prometheus alerting rules docs"
                 },
                 {
-                  "id": "4.17",
+                  "id": "4.16",
                   "title": "SECURITY ALERTS ROUTED",
                   "condition": "Security detections route to the security on-call or SOC, not the general channel",
                   "citation": "ISO/IEC 27001 A.8.16 · NIST SP 800-61r3"
                 },
                 {
-                  "id": "4.18",
+                  "id": "4.17",
                   "title": "DEPENDENCY OUTAGES AS CONTEXT",
                   "condition": "Vendor or dependency outages shown on dashboards; paging happens only through user symptoms",
                   "citation": "Google SRE book Ch.6"
                 },
                 {
-                  "id": "4.19",
+                  "id": "4.18",
                   "title": "MAINTENANCE SILENCES",
                   "condition": "Planned work silences alerts with an expiry and owner",
                   "citation": "Prometheus Alertmanager docs · ITIL 4"
@@ -3750,7 +3756,7 @@
                 {
                   "id": "5.13",
                   "title": "UNUSED DASHBOARD RULE",
-                  "condition": "Dashboards with no views for a set period are flagged for removal",
+                  "condition": "Dashboards with no views for a set period are flagged for removal; after 0 views in ≥ 90 days",
                   "citation": "Grafana observability maturity model"
                 }
               ]
@@ -3943,7 +3949,7 @@
                 {
                   "id": "1.9",
                   "title": "SEVERITY MATRIX",
-                  "condition": "SEV1–SEV4 by user impact, data, security and revenue, each with response and update times",
+                  "condition": "SEV1–SEV4 by user impact, data, security and revenue, each with response and update times; (Example: SEV1 ack ≤ 5 min and update every 30 min; SEV2 ≤ 15 min and 60 min; SEV3 ≤ 4 working hours and daily; SEV4 next working day)",
                   "citation": "PagerDuty Incident Response · ITIL 4"
                 },
                 {
@@ -4010,7 +4016,7 @@
                 {
                   "id": "2.3",
                   "title": "RUNBOOK FORMAT",
-                  "condition": "Kept in the repo with fixed headings, owner, version and last-tested date",
+                  "condition": "Kept in the repo with fixed headings, owner, version and last-tested date; last-tested date older than a written age (Example: 180 days) is flagged by the pipeline, and a change to its alert or service triggers a re-check",
                   "citation": "IEEE 828 · Google SRE Workbook"
                 },
                 {
@@ -4125,7 +4131,7 @@
                 {
                   "id": "4.1",
                   "title": "ACK TIMEOUT ESCALATION",
-                  "condition": "An unacknowledged page escalates after a set number of minutes",
+                  "condition": "An unacknowledged page escalates after a set number of minutes; (Example: secondary after ≤ 5 min for SEV1 and ≤ 15 min for SEV2, then the incident lead after twice that)",
                   "citation": "PagerDuty Incident Response"
                 },
                 {
@@ -4151,6 +4157,12 @@
                   "title": "RESPONDER ROTATION",
                   "condition": "Long incidents rotate the commander and responders to avoid fatigue",
                   "citation": "Google SRE book Ch.14"
+                },
+                {
+                  "id": "4.6",
+                  "title": "STATUS PAGE HOSTED OUTSIDE THE MONITORED FAILURE DOMAIN",
+                  "condition": "The status page runs outside the production cluster, account and region it reports on, shows a cached view when production is down, and every incident drill includes updating it",
+                  "citation": "Google SRE Workbook — incident response · NIST SP 800-61r3"
                 }
               ]
             },
@@ -4469,7 +4481,7 @@
                 {
                   "id": "2.3",
                   "title": "RETENTION TIERS",
-                  "condition": "Hot, warm and cold durations per signal",
+                  "condition": "Hot, warm and cold durations per signal; in days per signal (Example: traces 14 d hot and 30 d cold; INFO app logs 30 d hot and 90 d in total, ERROR and security logs 365 d cold; metrics 30 d raw and 13 months downsampled)",
                   "citation": "NIST SP 800-92r1 draft · FinOps Framework"
                 },
                 {
@@ -4487,7 +4499,7 @@
                 {
                   "id": "2.6",
                   "title": "VOLUME CONTROLS",
-                  "condition": "Per-service ingest limits in the Collector; debug data dropped at the source in production",
+                  "condition": "Per-service ingest limits in the Collector; debug data dropped at the source in production; above the limit debug and info logs are dropped first while audit, security and SLI data stay, and the service owner is alerted",
                   "citation": "OpenTelemetry Collector docs"
                 },
                 {
@@ -4525,6 +4537,18 @@
                   "title": "COMMITMENTS KNOWN",
                   "condition": "Contract commitments, overage prices and true-up dates recorded",
                   "citation": "FinOps FOCUS 1.3 commitments · FinOps Framework"
+                },
+                {
+                  "id": "2.13",
+                  "title": "COST OVERRUN ACTION WRITTEN",
+                  "condition": "At 100 % of a signal budget, debug and non-SLI signals are cut within ≤ 24 h, then sampling is lowered; SLO-supporting signals are cut only with an ADR signed by the budget owner",
+                  "citation": "FinOps Framework"
+                },
+                {
+                  "id": "2.14",
+                  "title": "ARCHIVE RESTORE TIME AND COST CAPPED",
+                  "condition": "Archived logs can be restored for an investigation within a written time (Example: 4 h) and each archive query has a cost cap",
+                  "citation": "FinOps Framework · NIST SP 800-92r1"
                 }
               ]
             },
@@ -5157,7 +5181,7 @@
                 {
                   "id": "5.8",
                   "title": "EMERGENCY CHANGES",
-                  "condition": "Alert changes during an incident allowed, recorded and reviewed within a set number of days",
+                  "condition": "Alert changes during an incident allowed, recorded and reviewed within a set number of days; within ≤ 2 working days, with the change synced back to git",
                   "citation": "ITIL 4 Change enablement"
                 },
                 {
@@ -5260,7 +5284,7 @@
                 {
                   "id": "7.3",
                   "title": "SIGN-OFF",
-                  "condition": "SRE / ops lead, back-end lead, front-end lead, security reviewer and product owner sign one lock record",
+                  "condition": "SRE / ops lead, back-end lead, front-end lead, security reviewer and product owner sign one lock record; after ≥ 2 reviewers who did not write the design review the tagged baseline against the same written brief",
                   "citation": "IEEE 1028"
                 },
                 {

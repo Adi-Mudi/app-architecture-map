@@ -143,7 +143,7 @@
        {
         "id": "3.7",
         "title": "TOKEN REFRESH SINGLE-FLIGHT",
-        "condition": "An expired token triggers 1 refresh; parallel requests wait for it; refresh failure signs the user out",
+        "condition": "An expired token triggers 1 refresh; parallel requests wait for it; refresh failure signs the user out; the original request is retried at most 1 time after the refresh, the refresh call itself never triggers a refresh, and sign-out happens only on an explicit auth rejection, not on a network error",
         "citation": "OAuth 2.1 · RFC 9700"
        },
        {
@@ -179,7 +179,7 @@
        {
         "id": "3.13",
         "title": "REAL-TIME RECONNECT",
-        "condition": "WebSocket or stream connections reconnect with back-off and resume from the last message ID",
+        "condition": "WebSocket or stream connections reconnect with back-off and resume from the last message ID; heartbeats detect silent drops, back-off has jitter and a cap (Example: ≤ 30 s), and the connection closes cleanly in the background",
         "citation": "RFC 6455 · AsyncAPI 3.0"
        },
        {
@@ -187,6 +187,24 @@
         "title": "SERVER TIME USED FOR RULES",
         "condition": "Time-limited rules (Example: offer end, token expiry) use server time; device clock skew is handled",
         "citation": "RFC 3339 · OAuth 2.1"
+       },
+       {
+        "id": "3.15",
+        "title": "LARGE RESPONSES PARSED OFF THE UI THREAD",
+        "condition": "Responses above a size limit (Example: 100 KB) are parsed in a background isolate, and each response has a maximum size",
+        "citation": "Flutter performance documentation — isolates"
+       },
+       {
+        "id": "3.16",
+        "title": "CLIENT TIMERS USE MONOTONIC TIME",
+        "condition": "Retry backoff, timeouts and expiry countdowns use a monotonic clock, so clock changes do not stall or expire requests",
+        "citation": "Dart Stopwatch documentation · Android SystemClock"
+       },
+       {
+        "id": "3.17",
+        "title": "TLS FAILURES SHOWN APART FROM OFFLINE",
+        "condition": "Certificate and handshake failures are reported in UI and telemetry as a separate class from no connection",
+        "citation": "OWASP MASVS-NETWORK-1 · RFC 8446 §6"
        }
       ]
      }
@@ -217,7 +235,7 @@
        {
         "id": "4.4",
         "title": "OFFLINE WRITES QUEUED",
-        "condition": "Writes made offline are stored and sent when online, with the conflict rule from the contract",
+        "condition": "Writes made offline are stored and sent when online, with the conflict rule from the contract; each queued write gets its idempotency key when queued and reuses it on every retry; the queue has a size and age cap with a visible failed state, and unsent writes are removed on sign-out or account switch",
         "citation": "Android offline-first guidance · RFC 9110 §13"
        },
        {
@@ -243,6 +261,12 @@
         "title": "PUSH TOKEN REGISTERED AND CLEARED",
         "condition": "The push token is sent to the back end after sign-in, refreshed on change and removed on sign-out",
         "citation": "Android notification docs · GDPR Art. 5(1)(d)"
+       },
+       {
+        "id": "4.9",
+        "title": "QUEUE RETRIES ONLY TRANSIENT ERRORS",
+        "condition": "The offline write queue retries network errors and 5xx, and shows 409 and 422 to the user instead of retrying",
+        "citation": "RFC 9110 §15 · Android offline-first guide"
        }
       ]
      }
