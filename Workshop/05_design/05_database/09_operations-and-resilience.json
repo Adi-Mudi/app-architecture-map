@@ -157,13 +157,13 @@
     {
      "id": "4.1",
      "title": "REPLICATION MODE",
-     "condition": "Synchronous or asynchronous per standby, with the data loss each allows; streaming replication for HA",
+     "condition": "Synchronous or asynchronous per standby, with the data loss each allows; streaming replication for HA; each replication slot has a WAL retention cap (Example: max_slot_wal_keep_size) and an alert on an inactive or lagging slot before the disk fills",
      "citation": "selected engine docs · Percona HA guidance"
     },
     {
      "id": "4.2",
      "title": "AUTOMATIC FAILOVER TOOL",
-     "condition": "Failover tool or managed service selected and named in an ADR; when the engine has no built-in automatic failover an external tool provides it (Example: Patroni or pg_auto_failover for PostgreSQL); fencing prevents split brain",
+     "condition": "Failover tool or managed service selected and named in an ADR; when the engine has no built-in automatic failover an external tool provides it (Example: Patroni or pg_auto_failover for PostgreSQL); fencing prevents split brain; the design sets a short DNS or router TTL (≤ 10 s), TCP keepalives that detect a lost node in ≤ 30 s, and closes connections to a demoted primary",
      "citation": "Percona HA guidance · GitLab replication docs"
     },
     {
@@ -206,13 +206,13 @@
     {
      "id": "5.1",
      "title": "CONNECTION POOL",
-     "condition": "Pooler (e.g. PgBouncer) or app pool with mode and size written; total connections stay below max_connections with headroom",
+     "condition": "Pooler (e.g. PgBouncer) or app pool with mode and size written; total connections stay below max_connections with headroom; with transaction pooling, session SET, LISTEN, SQL PREPARE, temporary tables and session advisory locks are not used (SET LOCAL or a direct connection instead)",
      "citation": "Crunchy Data production checklist · selected pooler docs"
     },
     {
      "id": "5.2",
      "title": "TIMEOUT DEFAULTS PER ROLE",
-     "condition": "statement_timeout, idle_in_transaction_session_timeout and lock_timeout set per role",
+     "condition": "statement_timeout, idle_in_transaction_session_timeout and lock_timeout set per role; with values per role (Example: app statement 5–15 s, lock 2–5 s, idle in transaction 30–60 s; reporting on a replica 30–120 s)",
      "citation": "selected engine docs · Crunchy Data production checklist"
     },
     {
@@ -273,7 +273,7 @@
     {
      "id": "6.5",
      "title": "BACKUP MONITORING",
-     "condition": "A failed backup or missing WAL segment alerts the owner the same day",
+     "condition": "A failed backup or missing WAL segment alerts the owner the same day; WAL archive lag above half the RPO pages on-call, and a failed full backup alerts within ≤ 1 hour",
      "citation": "ISO/IEC 27001:2022 A.8.13"
     },
     {
@@ -285,7 +285,7 @@
     {
      "id": "6.7",
      "title": "EVERY BACKUP VERIFIED",
-     "condition": "Each backup is verified by the tool (e.g. pg_verifybackup, pgBackRest verify) and an automated test restore runs every 7 days",
+     "condition": "Each backup is verified by the tool (e.g. pg_verifybackup, pgBackRest verify) and an automated test restore runs every 7 days; test restores run with no outbound path to email, SMS, payment or webhook endpoints and with scheduled jobs off",
      "citation": "selected engine docs — backup verification"
     },
     {
@@ -297,7 +297,7 @@
     {
      "id": "6.9",
      "title": "LOGICAL EXPORT",
-     "condition": "A logical dump runs every 24 hours and is kept for single-table recovery and version-independent restore (Example: pg_dump, mysqldump)",
+     "condition": "A logical dump runs every 24 hours and is kept for single-table recovery and version-independent restore (Example: pg_dump, mysqldump); the dump reads a replica or an off-peak snapshot, is encrypted with the same retention as the backups and is test-restored every month",
      "citation": "selected engine docs — SQL dump"
     }
    ]
@@ -316,7 +316,7 @@
     {
      "id": "7.1",
      "title": "VACUUM + ANALYZE POLICY",
-     "condition": "Maintenance settings tuned for every table of ≥ 10 million rows; planner statistics refreshed after every bulk load of ≥ 10% of a table (Example: autovacuum / ANALYZE on PostgreSQL)",
+     "condition": "Maintenance settings tuned for every table of ≥ 10 million rows; planner statistics refreshed after every bulk load of ≥ 10% of a table (Example: autovacuum / ANALYZE on PostgreSQL); tables with ≥ 1 million rows and frequent changes get lower per-table vacuum thresholds (Example: scale factor 0.01–0.05) and the freeze settings are recorded",
      "citation": "selected engine docs — routine maintenance"
     },
     {
@@ -328,7 +328,7 @@
     {
      "id": "7.3",
      "title": "SLOW QUERY LOGGING",
-     "condition": "Slow-query logging at ≥ 100 ms, per-query statistics and plan logging switched on (Example: log_min_duration_statement, pg_stat_statements, auto_explain on PostgreSQL)",
+     "condition": "Slow-query logging at ≥ 100 ms, per-query statistics and plan logging switched on (Example: log_min_duration_statement, pg_stat_statements, auto_explain on PostgreSQL); bind values that may hold personal data or secrets are left out of the slow-query log (Example: log_parameter_max_length = 0), checked on a sample",
      "citation": "Crunchy Data production checklist · CIS Benchmark for the selected engine §3"
     },
     {
@@ -340,7 +340,7 @@
     {
      "id": "7.5",
      "title": "ENGINE VERSION + PATCH POLICY",
-     "condition": "Supported major version, minor patches applied within a set number of days, end-of-life date tracked",
+     "condition": "Supported major version, minor patches applied within a set number of days, end-of-life date tracked; security patches within ≤ 7 days (≤ 48 h for CVSS ≥ 9.0) and other minor patches within ≤ 30 days; the TLS certificate alerts at 30 and 7 days before expiry; the maintenance window (day, UTC time, length) is written",
      "citation": "selected engine versioning policy · CIS Benchmark for the selected engine"
     },
     {
@@ -395,7 +395,7 @@
     {
      "id": "8.1",
      "title": "ON-DEVICE SCHEMA EXPORTED",
-     "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git",
+     "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git; the on-device store uses WAL mode and a busy timeout (Example: 5,000 ms), recovers from corruption by rebuilding from the server without losing unsynced user changes",
      "citation": "Android offline-first guidance"
     },
     {
@@ -489,7 +489,7 @@
     {
      "id": "10.1",
      "title": "OPERATIONS RECORD IN REPO",
-     "condition": "Topology, pool, timeouts, backup, maintenance, runbooks and readiness checklist documented in <code>design/db/operations/</code> (topology · backup-and-restore · runbooks · readiness-checklist)",
+     "condition": "Topology, pool, timeouts, backup, maintenance, runbooks.json and readiness checklist documented in <code>design/db/operations/</code> (topology.json · backup-and-restore.json · runbooks.json · readiness-checklist.json)",
      "citation": "DAMA-DMBOK2 data storage & operations"
     },
     {

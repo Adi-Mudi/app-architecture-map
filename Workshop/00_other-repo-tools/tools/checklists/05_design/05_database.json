@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.708",
+  "checklistVersion": "2.5.709",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -8230,13 +8230,13 @@
                 {
                   "id": "4.1",
                   "title": "REPLICATION MODE",
-                  "condition": "Synchronous or asynchronous per standby, with the data loss each allows; streaming replication for HA",
+                  "condition": "Synchronous or asynchronous per standby, with the data loss each allows; streaming replication for HA; each replication slot has a WAL retention cap (Example: max_slot_wal_keep_size) and an alert on an inactive or lagging slot before the disk fills",
                   "citation": "selected engine docs · Percona HA guidance"
                 },
                 {
                   "id": "4.2",
                   "title": "AUTOMATIC FAILOVER TOOL",
-                  "condition": "Failover tool or managed service selected and named in an ADR; when the engine has no built-in automatic failover an external tool provides it (Example: Patroni or pg_auto_failover for PostgreSQL); fencing prevents split brain",
+                  "condition": "Failover tool or managed service selected and named in an ADR; when the engine has no built-in automatic failover an external tool provides it (Example: Patroni or pg_auto_failover for PostgreSQL); fencing prevents split brain; the design sets a short DNS or router TTL (≤ 10 s), TCP keepalives that detect a lost node in ≤ 30 s, and closes connections to a demoted primary",
                   "citation": "Percona HA guidance · GitLab replication docs"
                 },
                 {
@@ -8272,13 +8272,13 @@
                 {
                   "id": "5.1",
                   "title": "CONNECTION POOL",
-                  "condition": "Pooler (e.g. PgBouncer) or app pool with mode and size written; total connections stay below max_connections with headroom",
+                  "condition": "Pooler (e.g. PgBouncer) or app pool with mode and size written; total connections stay below max_connections with headroom; with transaction pooling, session SET, LISTEN, SQL PREPARE, temporary tables and session advisory locks are not used (SET LOCAL or a direct connection instead)",
                   "citation": "Crunchy Data production checklist · selected pooler docs"
                 },
                 {
                   "id": "5.2",
                   "title": "TIMEOUT DEFAULTS PER ROLE",
-                  "condition": "statement_timeout, idle_in_transaction_session_timeout and lock_timeout set per role",
+                  "condition": "statement_timeout, idle_in_transaction_session_timeout and lock_timeout set per role; with values per role (Example: app statement 5–15 s, lock 2–5 s, idle in transaction 30–60 s; reporting on a replica 30–120 s)",
                   "citation": "selected engine docs · Crunchy Data production checklist"
                 },
                 {
@@ -8332,7 +8332,7 @@
                 {
                   "id": "6.5",
                   "title": "BACKUP MONITORING",
-                  "condition": "A failed backup or missing WAL segment alerts the owner the same day",
+                  "condition": "A failed backup or missing WAL segment alerts the owner the same day; WAL archive lag above half the RPO pages on-call, and a failed full backup alerts within ≤ 1 hour",
                   "citation": "ISO/IEC 27001:2022 A.8.13"
                 },
                 {
@@ -8344,7 +8344,7 @@
                 {
                   "id": "6.7",
                   "title": "EVERY BACKUP VERIFIED",
-                  "condition": "Each backup is verified by the tool (e.g. pg_verifybackup, pgBackRest verify) and an automated test restore runs every 7 days",
+                  "condition": "Each backup is verified by the tool (e.g. pg_verifybackup, pgBackRest verify) and an automated test restore runs every 7 days; test restores run with no outbound path to email, SMS, payment or webhook endpoints and with scheduled jobs off",
                   "citation": "selected engine docs — backup verification"
                 },
                 {
@@ -8356,7 +8356,7 @@
                 {
                   "id": "6.9",
                   "title": "LOGICAL EXPORT",
-                  "condition": "A logical dump runs every 24 hours and is kept for single-table recovery and version-independent restore (Example: pg_dump, mysqldump)",
+                  "condition": "A logical dump runs every 24 hours and is kept for single-table recovery and version-independent restore (Example: pg_dump, mysqldump); the dump reads a replica or an off-peak snapshot, is encrypted with the same retention as the backups and is test-restored every month",
                   "citation": "selected engine docs — SQL dump"
                 }
               ]
@@ -8368,7 +8368,7 @@
                 {
                   "id": "7.1",
                   "title": "VACUUM + ANALYZE POLICY",
-                  "condition": "Maintenance settings tuned for every table of ≥ 10 million rows; planner statistics refreshed after every bulk load of ≥ 10% of a table (Example: autovacuum / ANALYZE on PostgreSQL)",
+                  "condition": "Maintenance settings tuned for every table of ≥ 10 million rows; planner statistics refreshed after every bulk load of ≥ 10% of a table (Example: autovacuum / ANALYZE on PostgreSQL); tables with ≥ 1 million rows and frequent changes get lower per-table vacuum thresholds (Example: scale factor 0.01–0.05) and the freeze settings are recorded",
                   "citation": "selected engine docs — routine maintenance"
                 },
                 {
@@ -8380,7 +8380,7 @@
                 {
                   "id": "7.3",
                   "title": "SLOW QUERY LOGGING",
-                  "condition": "Slow-query logging at ≥ 100 ms, per-query statistics and plan logging switched on (Example: log_min_duration_statement, pg_stat_statements, auto_explain on PostgreSQL)",
+                  "condition": "Slow-query logging at ≥ 100 ms, per-query statistics and plan logging switched on (Example: log_min_duration_statement, pg_stat_statements, auto_explain on PostgreSQL); bind values that may hold personal data or secrets are left out of the slow-query log (Example: log_parameter_max_length = 0), checked on a sample",
                   "citation": "Crunchy Data production checklist · CIS Benchmark for the selected engine §3"
                 },
                 {
@@ -8392,7 +8392,7 @@
                 {
                   "id": "7.5",
                   "title": "ENGINE VERSION + PATCH POLICY",
-                  "condition": "Supported major version, minor patches applied within a set number of days, end-of-life date tracked",
+                  "condition": "Supported major version, minor patches applied within a set number of days, end-of-life date tracked; security patches within ≤ 7 days (≤ 48 h for CVSS ≥ 9.0) and other minor patches within ≤ 30 days; the TLS certificate alerts at 30 and 7 days before expiry; the maintenance window (day, UTC time, length) is written",
                   "citation": "selected engine versioning policy · CIS Benchmark for the selected engine"
                 },
                 {
@@ -8440,7 +8440,7 @@
                 {
                   "id": "8.1",
                   "title": "ON-DEVICE SCHEMA EXPORTED",
-                  "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git",
+                  "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git; the on-device store uses WAL mode and a busy timeout (Example: 5,000 ms), recovers from corruption by rebuilding from the server without losing unsynced user changes",
                   "citation": "Android offline-first guidance"
                 },
                 {
@@ -8532,7 +8532,7 @@
                 {
                   "id": "10.1",
                   "title": "OPERATIONS RECORD IN REPO",
-                  "condition": "Topology, pool, timeouts, backup, maintenance, runbooks and readiness checklist documented in design/db/operations/ (topology · backup-and-restore · runbooks · readiness-checklist)",
+                  "condition": "Topology, pool, timeouts, backup, maintenance, runbooks.json and readiness checklist documented in design/db/operations/ (topology.json · backup-and-restore.json · runbooks.json · readiness-checklist.json)",
                   "citation": "DAMA-DMBOK2 data storage & operations"
                 },
                 {
@@ -8657,7 +8657,7 @@
                 {
                   "id": "2.1",
                   "title": "CHANGESETS IN GIT",
-                  "condition": "Every schema change is a Liquibase changeset in a changelog file in git — files ordered by a timestamp prefix (Example: 20260115093000-FEAT-001-customer-create-table.sql)",
+                  "condition": "Every schema change is a Liquibase changeset in a changelog file in git — files ordered by a timestamp prefix (Example: 20260115093000-FEAT-001-customer-create-table.sql); the master changelog includes files one by one in a fixed order (no includeAll that depends on file-system sorting), and the author is a stable team or user name",
                   "citation": "Liquibase docs — changelog"
                 },
                 {
@@ -8729,13 +8729,13 @@
                 {
                   "id": "3.2",
                   "title": "HISTORY TABLE USED",
-                  "condition": "History table used: DATABASECHANGELOG — id, author, file, MD5 checksum, date and order executed",
+                  "condition": "History table used: DATABASECHANGELOG — id, author, file, checksum (MD5SUM column, versioned by the Liquibase release), date and order executed",
                   "citation": "Liquibase docs — DATABASECHANGELOG"
                 },
                 {
                   "id": "3.3",
                   "title": "CHECKSUMS ENFORCED",
-                  "condition": "Checksums enforced: edited applied file → tool fails deploy (immutability guardrail)",
+                  "condition": "Checksums enforced: edited applied file → tool fails deploy (immutability guardrail); clear-checksums is blocked in pipelines except under an approved incident, and every validCheckSum is reviewed with a reason",
                   "citation": "Liquibase docs — checksums"
                 },
                 {
@@ -8759,13 +8759,13 @@
                 {
                   "id": "3.7",
                   "title": "PRECONDITIONS GUARD RISKY CHANGES",
-                  "condition": "Changesets that assume a state (table exists, column empty, row count) carry a precondition that halts the run when the state is wrong",
+                  "condition": "Changesets that assume a state (table exists, column empty, row count) carry a precondition that halts the run when the state is wrong; each precondition states onFail and onError (default HALT); MARK_RAN or CONTINUE on required DDL needs a reason approved in review",
                   "citation": "Liquibase preconditions"
                 },
                 {
                   "id": "3.8",
                   "title": "CONTEXTS + LABELS POLICY",
-                  "condition": "Contexts mean environment, labels mean feature or release — the rule is written and every changeset follows it",
+                  "condition": "Contexts mean environment, labels mean feature or release — the rule is written and every changeset follows it; every deploy step passes --context-filter for its environment and fails when it is missing",
                   "citation": "Liquibase docs — contexts & labels"
                 },
                 {
@@ -8777,7 +8777,7 @@
                 {
                   "id": "3.10",
                   "title": "LOCK TABLE RECOVERY",
-                  "condition": "A runbook clears a stuck DATABASECHANGELOGLOCK only after confirming no run is active",
+                  "condition": "A runbook clears a stuck DATABASECHANGELOGLOCK only after confirming no run is active; migrations run from 1 pipeline job at a time (never on app start in parallel) with a lock wait limit (Example: ≤ 5 min) that fails and alerts",
                   "citation": "Liquibase docs — release-locks"
                 },
                 {
@@ -8832,7 +8832,7 @@
                 {
                   "id": "5.1",
                   "title": "CI VALIDATES BEFORE MERGE",
-                  "condition": "CI validates before merge: tool validate/checksum + migrate on scratch/test database",
+                  "condition": "CI validates before merge: tool validate/checksum + migrate on scratch/test database; and on a masked or synthetic copy with existing rows, NULLs and edge values",
                   "citation": "Liquibase validate · DORA continuous delivery"
                 },
                 {
@@ -8850,7 +8850,7 @@
                 {
                   "id": "5.4",
                   "title": "SCHEMA DEPLOY STEP",
-                  "condition": "Schema deploy is its own pipeline step — not buried inside app deploy with no gate",
+                  "condition": "Schema deploy is its own pipeline step — not buried inside app deploy with no gate; it connects to the primary directly, not through a transaction pooler",
                   "citation": "DORA continuous delivery"
                 },
                 {
@@ -8904,7 +8904,7 @@
                 {
                   "id": "5.13",
                   "title": "STATEMENT TIMEOUT",
-                  "condition": "statement_timeout set for migration runs so a runaway step fails instead of running for hours",
+                  "condition": "statement_timeout set for migration runs so a runaway step fails instead of running for hours; lock_timeout (Example: 2–5 s) is shorter than statement_timeout (Example: 30–60 s), with a higher value only for online index builds, and lock failures retry a written number of times with back-off",
                   "citation": "selected engine docs · migration linter docs (Example: Squawk)"
                 },
                 {
@@ -8958,7 +8958,7 @@
                 {
                   "id": "6.3",
                   "title": "EXPAND → MIGRATE → CONTRACT",
-                  "condition": "Breaking changes use expand → migrate → contract — old and new code both work during the window",
+                  "condition": "Breaking changes use expand → migrate → contract — old and new code both work during the window; app queries name their columns (no SELECT *), so added or dropped columns never break the previous app version",
                   "citation": "Fowler, Parallel Change — community"
                 },
                 {
@@ -8970,7 +8970,7 @@
                 {
                   "id": "6.5",
                   "title": "BATCHED BACKFILL",
-                  "condition": "Backfill in resumable batches outside long transactions — not one giant UPDATE in the migration",
+                  "condition": "Backfill in resumable batches outside long transactions — not one giant UPDATE in the migration; each backfill states its batch size (Example: 1,000–10,000 rows), stores its progress to resume, pauses between batches and stops while replica lag is above a written limit",
                   "citation": "GitLab batched background migrations"
                 },
                 {
@@ -9042,7 +9042,7 @@
                 {
                   "id": "6.17",
                   "title": "NON-TRANSACTIONAL DDL ISOLATED",
-                  "condition": "Online index builds and other non-transactional DDL (Example: CREATE INDEX CONCURRENTLY on PostgreSQL) sit alone in a changeset with runInTransaction=false",
+                  "condition": "Online index builds and other non-transactional DDL (Example: CREATE INDEX CONCURRENTLY on PostgreSQL) sit alone in a changeset with runInTransaction=false; after the build the index is checked as valid (Example: indisvalid), and a failed build is dropped before it is run again",
                   "citation": "selected engine docs · Liquibase"
                 },
                 {
@@ -9298,7 +9298,7 @@
                 {
                   "id": "2.2",
                   "title": "CONSTRAINTS REJECT BAD DATA",
-                  "condition": "Constraints reject bad data: NULL where NOT NULL, duplicate UNIQUE, failed CHECK — each fails as designed",
+                  "condition": "Constraints reject bad data: NULL where NOT NULL, duplicate UNIQUE, failed CHECK — each fails as designed; tests include NULL on every CHECK column, boundary values (min − 1, min, max, max + 1), duplicates with NULLs and with soft-deleted rows",
                   "citation": "database unit-test tool docs, Example: pgTAP · ISO/IEC/IEEE 29119-4"
                 },
                 {
@@ -9310,7 +9310,7 @@
                 {
                   "id": "2.4",
                   "title": "INDEXES USED",
-                  "condition": "Indexes exist as listed in the Physical index list; EXPLAIN on named queries uses them (not silent full scans on tables over 10 000 rows, unless recorded)",
+                  "condition": "Indexes exist as listed in the Physical index list; EXPLAIN on named queries uses them (not silent full scans on tables over 10 000 rows, unless recorded); plans are read with actual timings and buffers after statistics are refreshed on data with realistic skew (Example: 1 tenant with 100× the median rows, 1 status on 90 % of rows)",
                   "citation": "Use The Index, Luke · selected engine docs — query plans"
                 },
                 {
@@ -9340,7 +9340,7 @@
                 {
                   "id": "2.9",
                   "title": "ROW-LEVEL SECURITY PROVEN",
-                  "condition": "With pooled tenancy, tenant A cannot read or write tenant B rows, and the owner cannot bypass the policy",
+                  "condition": "With pooled tenancy, tenant A cannot read or write tenant B rows, and the owner cannot bypass the policy; tests also prove writes with another tenant’s ID fail, an empty tenant context returns 0 rows, and a pooled connection reused by another tenant sees none of the first tenant’s rows",
                   "citation": "selected engine docs — row security"
                 },
                 {
@@ -9406,7 +9406,7 @@
                 {
                   "id": "3.7",
                   "title": "SEED DATA VERIFIED",
-                  "condition": "Seed/reference data present if the app needs it — loaded and verified",
+                  "condition": "Seed/reference data present if the app needs it — loaded and verified; loading the seed twice gives the same rows (0 duplicates), and every sequence on a seeded table is above the highest seeded ID",
                   "citation": "DAMA-DMBOK2 reference data"
                 },
                 {
@@ -9534,7 +9534,7 @@
                 {
                   "id": "5.3",
                   "title": "ENCRYPTION VERIFIED",
-                  "condition": "Encryption in transit (TLS) and at rest where required — settings verified on the target",
+                  "condition": "Encryption in transit (TLS) and at rest where required — settings verified on the target; clients connect with full certificate and host-name checks (Example: sslmode=verify-full) and a non-TLS connection is proven to fail",
                   "citation": "ISO/IEC 27001:2022 A.8.24"
                 },
                 {
@@ -9686,7 +9686,7 @@
                 {
                   "id": "7.4",
                   "title": "GROUPS 1–4 GREEN",
-                  "condition": "Groups 1–4 all green (or waived items logged with reason) — no silent blanks",
+                  "condition": "Groups 1–6 all green (or waived items logged with reason) — no silent blanks; each waived item has owner, reason and expiry date",
                   "citation": "IEEE 1012"
                 },
                 {
@@ -9698,7 +9698,7 @@
                 {
                   "id": "7.6",
                   "title": "EVIDENCE PACK FILED",
-                  "condition": "Evidence pack filed in design/db/verification/: evidence-pack, dated schema diffs, restore drill result, smoke output, sign-off",
+                  "condition": "Evidence pack filed in design/db/verification/: evidence.json-pack, dated schema diffs, restore drill result, smoke output, sign-off",
                   "citation": "ISO/IEC/IEEE 29119-3"
                 },
                 {
@@ -9921,7 +9921,7 @@
                 {
                   "id": "3.1",
                   "title": "SCHEMA BASELINE TAGGED",
-                  "condition": "Schema version, migration tip and ERD version tagged together in git",
+                  "condition": "Schema version, migration tip and ERD version tagged together in git; as a protected annotated tag, and Liquibase tag uses the same version string",
                   "citation": "IEEE 828 configuration baseline"
                 },
                 {
@@ -10127,7 +10127,7 @@
                 {
                   "id": "8.2",
                   "title": "CONTINUOUS DRIFT DETECTION",
-                  "condition": "A scheduled diff compares production with the baseline; any drift alerts the owner and opens an incident",
+                  "condition": "A scheduled diff compares production with the baseline; any drift alerts the owner and opens an incident; at least every 24 hours, covering tables, columns, types, constraints, indexes, triggers, row-level security policies and grants, with a written allow-list for objects the platform adds",
                   "citation": "IEEE 828 configuration audit · Liquibase docs — drift detection"
                 },
                 {
