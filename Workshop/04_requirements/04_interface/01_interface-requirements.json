@@ -455,14 +455,14 @@
        {
         "id": "10.1",
         "title": "DATA ELEMENTS DEFINED",
-        "condition": "Every field that crosses has name, type, unit, range or allowed values, and required or optional",
+        "condition": "Every field that crosses has name, type, unit, range or allowed values, and required or optional; JSON bodies with duplicate keys, invalid UTF-8 or the wrong Content-Type are rejected; each interface states whether unknown input fields are rejected or ignored",
         "citation": "ISO/IEC/IEEE 29148 §9.6 · JSON Schema 2020-12"
        },
        {
         "id": "10.2",
         "title": "STANDARD FORMATS",
-        "condition": "Text in UTF-8; dates and times in RFC 3339 with offset; money as minor units plus ISO 4217 code; countries ISO 3166; languages BCP 47; phone numbers E.164; measurements in SI units",
-        "citation": "RFC 3339 · ISO 4217 · ISO 3166 · BCP 47 · ITU-T E.164 · RFC 7493"
+        "condition": "Text in UTF-8; instants in RFC 3339 in UTC ending in Z, and local scheduled times with an IANA zone ID; numbers with a decimal point whatever the locale; money as minor units plus ISO 4217 code; countries ISO 3166; languages BCP 47 with Accept-Language and a fallback; phone numbers E.164; measurements in SI units",
+        "citation": "RFC 3339 · ISO 4217 · ISO 3166 · BCP 47 · ITU-T E.164 · RFC 7493 · IANA Time Zone Database"
        },
        {
         "id": "10.3",
@@ -473,25 +473,25 @@
        {
         "id": "10.4",
         "title": "ERROR SHAPE",
-        "condition": "Errors returned across internal and public APIs use the problem-details format with a stable type per error",
+        "condition": "Errors returned across internal and public APIs use <code>application/problem+json</code> with a stable type per error that clients branch on (never the message text); 429 and 503 carry Retry-After; user messages follow Accept-Language; stack traces, SQL and internal host names in errors = 0",
         "citation": "RFC 9457"
        },
        {
         "id": "10.5",
         "title": "DELIVERY GUARANTEE FOR ASYNC",
-        "condition": "Each async interface states at-least-once or at-most-once delivery, ordering promise and duplicate handling",
+        "condition": "Each async interface states at-least-once or at-most-once delivery, ordering promise and duplicate handling; each message carries a unique event ID, schema version and occurrence time; a message that cannot be read goes to a dead-letter queue with an alert, and the rule for late or out-of-order updates is written",
         "citation": "AsyncAPI 3.0 · Enterprise Integration Patterns"
        },
        {
         "id": "10.6",
         "title": "REPEAT-SAFE WRITES",
-        "condition": "Writes that may be retried state that a repeat with the same key has one effect",
+        "condition": "Writes that may be retried state that a repeat with the same key has one effect; the key is scoped per user or tenant and operation, kept ≥ 24 h; the same key with a different body returns 409 or 422, and a repeat while the first is still running gets a written answer",
         "citation": "IETF Idempotency-Key · RFC 9110 §9.2.2"
        },
        {
         "id": "10.7",
         "title": "LIMITS STATED",
-        "condition": "Rate limits, maximum payload size and page size are stated for each interface",
+        "condition": "Rate limits with their key (per user, tenant or API key; IP only for unauthenticated traffic), window and burst, maximum payload size and maximum page size are stated for each interface; over the limit returns 429 with Retry-After",
         "citation": "OWASP API4:2023 · RFC 6585"
        },
        {
@@ -509,7 +509,7 @@
        {
         "id": "10.10",
         "title": "BULK TRANSFERS",
-        "condition": "Interfaces that can return more than one page of records (Example: more than 100) state pagination or streaming, and bulk transfers state their maximum size",
+        "condition": "Interfaces that can return more than one page of records (Example: more than 100) state pagination or streaming, and bulk transfers state their maximum size; a list has a fixed sort with a unique tie-breaker (Example: created_at then id) and an invalid or expired cursor returns a stated error",
         "citation": "OWASP API4:2023 · Google AIP-158"
        },
        {
@@ -529,7 +529,7 @@
        {
         "id": "11.1",
         "title": "IMPORT VALIDATION REPORT",
-        "condition": "Imports report errors per row with the reason, and state whether a file with errors is rejected whole or partly applied",
+        "condition": "Imports report errors per row with the reason, and state whether a file with errors is rejected whole or partly applied; each import states the accepted type and encoding (strict UTF-8, BOM removed before the header is read), line endings, RFC 4180 quoting, the maximum rows, columns and cell length, and for archives the largest expansion ratio",
         "citation": "RFC 4180 · ISO/IEC 25012"
        },
        {
@@ -541,7 +541,7 @@
        {
         "id": "11.3",
         "title": "UPLOADED FILES CHECKED",
-        "condition": "Uploaded files are checked for type by content, size and malware before use",
+        "condition": "Uploaded files are checked for type by content, size and malware before use; stored files get a server-made name (never the user’s file name), and downloads of user files are sent with Content-Disposition: attachment and X-Content-Type-Options: nosniff",
         "citation": "OWASP File Upload CS"
        },
        {
@@ -635,7 +635,7 @@
        {
         "id": "13.5",
         "title": "STABLE LINKS",
-        "condition": "Deep links and web URLs are part of the interface; existing links keep working or redirect after a change",
+        "condition": "Deep links and web URLs are part of the interface; existing links keep working or redirect after a change; App Links state their asset links file, the user returns to the link target after sign-in (same-origin only), and a link to a removed or forbidden item shows a set fallback screen",
         "citation": "RFC 9110 §15.4 · Android App Links"
        }
       ]
@@ -661,8 +661,8 @@
        {
         "id": "14.3",
         "title": "COMPATIBILITY RULE",
-        "condition": "Internal interfaces keep backward compatibility with the previous released app version (N-1) for a written period",
-        "citation": "SemVer 2.0.0 · Android app compatibility"
+        "condition": "Internal interfaces keep backward compatibility with the previous released app version (N-1) for a written period; each interface states how its version travels (path, header or media type), clients ignore unknown response fields, and Deprecation and Sunset headers are sent during the notice period",
+        "citation": "SemVer 2.0.0 · Android app compatibility · RFC 9745 · RFC 8594"
        },
        {
         "id": "14.4",
