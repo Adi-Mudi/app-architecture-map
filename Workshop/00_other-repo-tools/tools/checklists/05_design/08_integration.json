@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.773",
+  "checklistVersion": "2.5.774",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Integration Design"
   },
   "source": "Architecture Map · Design › Integration Design",
-  "checkpointCount": 347,
+  "checkpointCount": 360,
   "subtabs": [
     {
       "order": 1,
@@ -1342,7 +1342,7 @@
                 {
                   "id": "2.3",
                   "title": "PROVIDER PER CHANNEL SELECTED",
-                  "condition": "Each channel provider is chosen by written criteria (Example: delivery rate, regions, price per 1,000 messages, webhook support, sandbox)",
+                  "condition": "Each channel provider is chosen by written criteria covering delivery rate, regions, price per 1,000 messages, webhook support and sandbox",
                   "citation": "MADR 4.0 · ISO/IEC 25010:2023"
                 },
                 {
@@ -1377,8 +1377,26 @@
                 },
                 {
                   "id": "2.9",
-                  "title": "SEND SERVICE APPLIES THE RULES",
-                  "condition": "The send service applies preferences, quiet hours, deduplication and logging to every message",
+                  "title": "SEND SERVICE APPLIES PREFERENCES",
+                  "condition": "The send service applies the user preferences to every message",
+                  "citation": "Enterprise Integration Patterns — messaging gateway"
+                },
+                {
+                  "id": "2.10",
+                  "title": "SEND SERVICE APPLIES QUIET HOURS",
+                  "condition": "The send service applies quiet hours to every non-urgent message",
+                  "citation": "Enterprise Integration Patterns — messaging gateway"
+                },
+                {
+                  "id": "2.11",
+                  "title": "SEND SERVICE DEDUPLICATES",
+                  "condition": "The send service drops a message whose send key was already sent",
+                  "citation": "Enterprise Integration Patterns — messaging gateway"
+                },
+                {
+                  "id": "2.12",
+                  "title": "SEND SERVICE LOGS EVERY SEND",
+                  "condition": "The send service writes a send log entry for every message",
                   "citation": "Enterprise Integration Patterns — messaging gateway"
                 }
               ]
@@ -1408,7 +1426,7 @@
                 {
                   "id": "3.4",
                   "title": "PREFERENCE READ JUST BEFORE EACH SEND",
-                  "condition": "The send service reads the user preference just before each send, never from a cached copy older than the send",
+                  "condition": "The send service reads the user preference from the primary store at send time, with a cache lifetime of 0 s",
                   "citation": "RFC 8058 · ISO/IEC 27701:2025"
                 },
                 {
@@ -1444,7 +1462,7 @@
                 {
                   "id": "3.10",
                   "title": "LINKS OPEN ONLY LISTED ROUTES",
-                  "condition": "Notification links open only listed in-app routes; other schemes and hosts are refused",
+                  "condition": "Notification links open only routes on the in-app allow-list; a test with an unlisted scheme or host opens 0 screens",
                   "citation": "OWASP MASVS-STORAGE-2 · RFC 3986"
                 }
               ]
@@ -1463,7 +1481,7 @@
                 {
                   "id": "4.1",
                   "title": "SEND IS IDEMPOTENT",
-                  "condition": "Each send carries a key built from event ID, user ID, channel and template version; duplicate sends after a retry = 0",
+                  "condition": "Each send carries a key built from event ID, user ID, channel and template version",
                   "citation": "Enterprise Integration Patterns — idempotent receiver · AWS Builders' Library"
                 },
                 {
@@ -1519,6 +1537,12 @@
                   "title": "NO USER TEXT IN CODE",
                   "condition": "Message text written in code = 0",
                   "citation": "W3C Internationalization · Unicode CLDR"
+                },
+                {
+                  "id": "4.11",
+                  "title": "RETRY SENDS ONCE",
+                  "condition": "Duplicate sends after a retry with the same send key = 0",
+                  "citation": "Enterprise Integration Patterns — idempotent receiver · AWS Builders' Library"
                 }
               ]
             },
@@ -1547,7 +1571,7 @@
                 {
                   "id": "5.4",
                   "title": "BOUNCES AND COMPLAINTS SUPPRESSED",
-                  "condition": "Hard bounces and spam complaints add the address to a suppression list checked before every send; sends to suppressed addresses = 0",
+                  "condition": "Hard bounces and spam complaints add the address to the suppression list",
                   "citation": "RFC 5321 · Gmail and Yahoo bulk sender requirements (2024)"
                 },
                 {
@@ -1565,7 +1589,7 @@
                 {
                   "id": "5.7",
                   "title": "DMARC AT QUARANTINE OR REJECT",
-                  "condition": "DMARC is aligned with the visible From domain at policy quarantine or reject; policy none is allowed only with a written end date",
+                  "condition": "DMARC is aligned with the visible From domain at policy quarantine or reject",
                   "citation": "RFC 7208 · RFC 6376 · RFC 7489 · Gmail and Yahoo bulk sender requirements (2024)"
                 },
                 {
@@ -1627,6 +1651,18 @@
                   "title": "DMARC REPORTS READ MONTHLY",
                   "condition": "DMARC aggregate reports are read every 30 days",
                   "citation": "Gmail and Yahoo bulk sender requirements (2024)"
+                },
+                {
+                  "id": "5.18",
+                  "title": "SUPPRESSED ADDRESSES NEVER SENT TO",
+                  "condition": "Sends to addresses on the suppression list = 0",
+                  "citation": "RFC 5321 · Gmail and Yahoo bulk sender requirements (2024)"
+                },
+                {
+                  "id": "5.19",
+                  "title": "DMARC NONE ONLY AS A DATED RAMP",
+                  "condition": "A DMARC policy none is used only as a ramp with a written end date",
+                  "citation": "RFC 7208 · RFC 6376 · RFC 7489 · Gmail and Yahoo bulk sender requirements (2024)"
                 }
               ]
             },
@@ -1643,13 +1679,13 @@
                 {
                   "id": "6.2",
                   "title": "ANDROID PERMISSION ASKED AT THE RIGHT MOMENT",
-                  "condition": "On Android 13 and later the notification permission is asked after a user action that needs it; asks at first launch = 0",
+                  "condition": "On Android 13 and later the notification permission is asked only after a user action that needs it",
                   "citation": "Android developer documentation — notification runtime permission"
                 },
                 {
                   "id": "6.3",
-                  "title": "WEB PUSH KEYS ROTATED",
-                  "condition": "Web push uses VAPID keys from the secret store, rotated with an overlap window",
+                  "title": "WEB PUSH KEYS IN THE SECRET STORE",
+                  "condition": "Web push VAPID keys are stored in the secret store",
                   "citation": "RFC 8292 VAPID · RFC 8030"
                 },
                 {
@@ -1667,7 +1703,7 @@
                 {
                   "id": "6.6",
                   "title": "DEAD TOKENS REMOVED",
-                  "condition": "A token answered with unregistered, 404 or 410 is removed",
+                  "condition": "A mobile push token answered with unregistered is removed",
                   "citation": "RFC 8030 Web Push · selected push service documentation"
                 },
                 {
@@ -1705,6 +1741,18 @@
                   "title": "INBOX ITEMS EXPIRE",
                   "condition": "Inbox items are deleted after a set age (Example: 180 days)",
                   "citation": "ISO 9241-110:2020 · OWASP API4:2023"
+                },
+                {
+                  "id": "6.13",
+                  "title": "NO PERMISSION ASK AT FIRST LAUNCH",
+                  "condition": "Notification permission asks at first launch = 0",
+                  "citation": "Android developer documentation — notification runtime permission"
+                },
+                {
+                  "id": "6.14",
+                  "title": "WEB PUSH KEY ROTATION OVERLAPS",
+                  "condition": "A VAPID key rotation keeps the old and new keys active together for an overlap window (Example: ≥ 7 days)",
+                  "citation": "RFC 8292 VAPID · RFC 8030"
                 }
               ]
             },
@@ -1715,13 +1763,13 @@
                 {
                   "id": "7.1",
                   "title": "SMS SEGMENTS COUNTED PER LOCALE",
-                  "condition": "A test counts segments for every SMS template in every locale (GSM-7: 160 characters, UCS-2: 70 characters) and fails above the set maximum (Example: 2 segments)",
+                  "condition": "A segment-count test fails any SMS template in any locale above the set maximum (Example: 2 segments)",
                   "citation": "3GPP TS 23.038"
                 },
                 {
                   "id": "7.2",
                   "title": "SMS RATE LIMITS",
-                  "condition": "SMS sending has rate limits per IP, phone number, device and country prefix",
+                  "condition": "SMS sending has rate limits per IP, phone number, device and country prefix (Example: ≤ 5 SMS per 10 minutes per IP and per phone number)",
                   "citation": "OWASP API4:2023 · OWASP Automated Threats OAT-009 · NIST SP 800-63B-4"
                 },
                 {
@@ -1739,7 +1787,7 @@
                 {
                   "id": "7.5",
                   "title": "SMS DAILY SPEND CAP",
-                  "condition": "SMS sending has a daily spend cap",
+                  "condition": "SMS sending has a daily spend cap (Example: 100 EUR per day)",
                   "citation": "OWASP API4:2023 · OWASP Automated Threats OAT-009 · NIST SP 800-63B-4"
                 },
                 {
@@ -1753,6 +1801,12 @@
                   "title": "CAP ALERT WITHIN 15 MINUTES",
                   "condition": "Reaching the SMS cap alerts the owner ≤ 15 minutes later",
                   "citation": "OWASP API4:2023 · OWASP Automated Threats OAT-009 · NIST SP 800-63B-4"
+                },
+                {
+                  "id": "7.8",
+                  "title": "SEGMENT SIZE PER ENCODING",
+                  "condition": "The segment test counts 160 GSM-7 or 70 UCS-2 characters for a single segment and 153 or 67 characters per segment for joined messages",
+                  "citation": "3GPP TS 23.038"
                 }
               ]
             },
@@ -1762,14 +1816,14 @@
               "checkpoints": [
                 {
                   "id": "8.1",
-                  "title": "DELIVERY EVENTS RECORDED",
-                  "condition": "Signed provider events for delivered, bounced, complained, opened and clicked update the message status",
+                  "title": "DELIVERY EVENTS SIGNATURE-CHECKED",
+                  "condition": "Provider delivery events are accepted only with a valid signature",
                   "citation": "Standard Webhooks · ITIL 4 monitoring and event management"
                 },
                 {
                   "id": "8.2",
                   "title": "SEND LOG PER MESSAGE",
-                  "condition": "Each send records message ID, template version, channel, provider ID, status and time",
+                  "condition": "Each send records message ID, template version, channel, provider ID, status and time in UTC",
                   "citation": "OWASP Logging Cheat Sheet"
                 },
                 {
@@ -1783,6 +1837,12 @@
                   "title": "NO PERSONAL BODIES IN THE SEND LOG",
                   "condition": "Message bodies holding personal data in the send log = 0",
                   "citation": "OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "8.5",
+                  "title": "DELIVERY EVENTS UPDATE THE STATUS",
+                  "condition": "Verified delivered, bounced, complained, opened and clicked events update the message status",
+                  "citation": "Standard Webhooks · ITIL 4 monitoring and event management"
                 }
               ]
             }
@@ -1947,7 +2007,7 @@
                 {
                   "id": "2.3",
                   "title": "PAYMENT PROVIDER SELECTED",
-                  "condition": "The web provider is chosen by written criteria (Example: methods and currencies, hosted fields, webhooks, idempotency support, payout reports, sandbox)",
+                  "condition": "The web provider is chosen by written criteria covering methods and currencies, hosted fields, webhooks, idempotency support, payout reports and sandbox",
                   "citation": "MADR 4.0 · ISO/IEC 25010:2023"
                 },
                 {
@@ -1959,13 +2019,13 @@
                 {
                   "id": "2.5",
                   "title": "CHECKOUT USES PROVIDER-HOSTED FIELDS",
-                  "condition": "Card entry happens only in provider-hosted pages or fields; card inputs served by our own code = 0",
+                  "condition": "Card numbers are entered only in provider-hosted pages or fields",
                   "citation": "PCI DSS v4.0.1 req. 6.4.3 and 11.6.1"
                 },
                 {
                   "id": "2.6",
-                  "title": "PAYMENT PAGE SCRIPTS LISTED WITH INTEGRITY CHECKS",
-                  "condition": "Every script on the payment page is listed and loaded with an integrity check; unlisted scripts = 0",
+                  "title": "PAYMENT PAGE SCRIPTS LISTED",
+                  "condition": "Scripts on the payment page that are not in the script list = 0",
                   "citation": "PCI DSS v4.0.1 req. 6.4.3 and 11.6.1"
                 },
                 {
@@ -1997,6 +2057,12 @@
                   "title": "SAME SERVER CHECK ON BOTH PATHS",
                   "condition": "Server verification of a payment is the same for the Payment Request path and the hosted checkout path",
                   "citation": "W3C Payment Request API"
+                },
+                {
+                  "id": "2.12",
+                  "title": "PAYMENT PAGE SCRIPTS INTEGRITY-CHECKED",
+                  "condition": "Every listed payment page script loads with an integrity check",
+                  "citation": "PCI DSS v4.0.1 req. 6.4.3 and 11.6.1"
                 }
               ]
             },
@@ -2007,7 +2073,7 @@
                 {
                   "id": "3.1",
                   "title": "MONEY STORED AS INTEGER MINOR UNITS",
-                  "condition": "Amounts are integers in minor units; floating-point money fields = 0",
+                  "condition": "Every amount is an integer in minor units",
                   "citation": "ISO 4217 · IEEE 754 limits"
                 },
                 {
@@ -2055,7 +2121,7 @@
                 {
                   "id": "3.9",
                   "title": "PRICE COMPUTED ON THE SERVER",
-                  "condition": "Price, discount, tax and currency are computed on the server; amounts trusted from the client = 0",
+                  "condition": "Price, discount, tax and currency are computed on the server",
                   "citation": "OWASP API6:2023 Unrestricted Access to Sensitive Business Flows"
                 },
                 {
@@ -2105,6 +2171,12 @@
                   "title": "PERMANENT DECLINE ASKS FOR A NEW METHOD",
                   "condition": "A permanent decline asks the user for a new payment method",
                   "citation": "Google Play Billing documentation — grace period and account hold"
+                },
+                {
+                  "id": "3.18",
+                  "title": "NO FLOATING-POINT MONEY FIELDS",
+                  "condition": "Money fields of a floating-point type = 0",
+                  "citation": "ISO 4217 · IEEE 754 limits"
                 }
               ]
             }
@@ -2122,13 +2194,13 @@
                 {
                   "id": "4.1",
                   "title": "IDEMPOTENCY KEY ON EVERY MONEY CALL",
-                  "condition": "Every charge, capture, refund and subscription change sends an idempotency key; duplicate charges after a retry or a double tap = 0",
+                  "condition": "Every charge, capture, refund and subscription change sends an idempotency key",
                   "citation": "IETF draft-ietf-httpapi-idempotency-key-header · OWASP API6:2023"
                 },
                 {
                   "id": "4.2",
                   "title": "APPEND-ONLY DOUBLE-ENTRY LEDGER",
-                  "condition": "Every money movement writes balanced debit and credit entries; the sum per transaction and currency = 0",
+                  "condition": "Every money movement writes debit and credit entries whose sum per transaction and currency = 0",
                   "citation": "double-entry bookkeeping · ISO/IEC 27001:2022 A.8.15"
                 },
                 {
@@ -2184,6 +2256,12 @@
                   "title": "ISSUED RECEIPTS NEVER OVERWRITTEN",
                   "condition": "An issued receipt is never overwritten; changes are reversing receipts",
                   "citation": "RFC 3339 · double-entry bookkeeping"
+                },
+                {
+                  "id": "4.12",
+                  "title": "RETRY AND DOUBLE TAP CHARGE ONCE",
+                  "condition": "A retry or double-tap test charges 1 time",
+                  "citation": "IETF draft-ietf-httpapi-idempotency-key-header · OWASP API6:2023"
                 }
               ]
             },
@@ -2236,7 +2314,7 @@
                 {
                   "id": "5.8",
                   "title": "EACH NOTIFICATION HANDLED ONCE",
-                  "condition": "Each Play notification is handled 1 time; a replay test changes nothing",
+                  "condition": "A replay test of a Play notification changes nothing",
                   "citation": "Google Play Billing documentation — real-time developer notifications"
                 },
                 {
@@ -2248,7 +2326,7 @@
                 {
                   "id": "5.10",
                   "title": "PROVIDER EVENTS DEDUPLICATED",
-                  "condition": "Provider events are deduplicated by event ID; events applied twice = 0",
+                  "condition": "A provider event received twice is applied 1 time",
                   "citation": "Standard Webhooks · OWASP Webhook Security Cheat Sheet"
                 },
                 {
