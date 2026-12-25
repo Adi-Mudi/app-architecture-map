@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.748",
+  "checklistVersion": "2.5.749",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Back End"
   },
   "source": "Architecture Map · Design › Back End",
-  "checkpointCount": 1102,
+  "checkpointCount": 1111,
   "subtabs": [
     {
       "order": 1,
@@ -3885,6 +3885,24 @@
                   "title": "ORDER PER AGGREGATE",
                   "condition": "Where order matters, events for one aggregate publish in commit order",
                   "citation": "microservices.io — transactional outbox"
+                },
+                {
+                  "id": "5.5",
+                  "title": "ONE RELAY PUBLISHES EACH ROW",
+                  "condition": "Outbox relays claim rows with a lock or lease (Example: SELECT … FOR UPDATE SKIP LOCKED, or a single change-data-capture reader), so 2 relays never publish the same row at once",
+                  "citation": "Transactional outbox pattern (microservices.io)"
+                },
+                {
+                  "id": "5.6",
+                  "title": "A BAD OUTBOX ROW CANNOT BLOCK OTHERS",
+                  "condition": "Each outbox row has a retry count with backoff and moves to a quarantine table after the maximum, with a replay path; newer rows keep flowing",
+                  "citation": "Enterprise Integration Patterns · transactional outbox pattern"
+                },
+                {
+                  "id": "5.7",
+                  "title": "TRACE CONTEXT STORED IN THE OUTBOX ROW",
+                  "condition": "Each outbox row stores the traceparent of the request that wrote it, and the published message carries it",
+                  "citation": "W3C Trace Context · OpenTelemetry messaging semantic conventions"
                 }
               ]
             },
@@ -6492,6 +6510,24 @@
                   "title": "LOGGER LIBRARY ONLY",
                   "condition": "Structured logger (Pino/Winston/Serilog/…) · no console/print in prod",
                   "citation": "OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "2.4",
+                  "title": "LOG LINE FORMAT FIXED",
+                  "condition": "Each log event is one line of JSON with a UTC RFC 3339 timestamp in milliseconds and fixed field names; newlines in values are escaped",
+                  "citation": "OpenTelemetry Logs Data Model · OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "2.5",
+                  "title": "LOG EVENT SIZE CAPPED",
+                  "condition": "Each log event has a maximum size (Example: 16 KB); larger values are cut with a marker, and binary data is never logged",
+                  "citation": "OWASP Logging Cheat Sheet · OpenTelemetry Logs Data Model"
+                },
+                {
+                  "id": "2.6",
+                  "title": "LOGS GO TO STANDARD OUTPUT",
+                  "condition": "Services write logs to standard output and standard error only; local log files in containers = 0",
+                  "citation": "Twelve-Factor App XI"
                 }
               ]
             },
@@ -7514,6 +7550,24 @@
                   "title": "UPDATE CADENCE",
                   "condition": "Owner and cadence for dependency updates written",
                   "citation": "NIST SSDF PW.4 · ISO/IEC 27001:2022 A.8.8"
+                },
+                {
+                  "id": "8.5",
+                  "title": "VERSIONS AND HASHES PINNED",
+                  "condition": "Dependencies are pinned by exact version and hash in the lock file and images by digest; install scripts run only for listed packages",
+                  "citation": "OpenSSF Scorecard Pinned-Dependencies · SLSA v1.2"
+                },
+                {
+                  "id": "8.6",
+                  "title": "PRIVATE NAMES SCOPED",
+                  "condition": "Internal packages use a reserved scope or namespace and resolve only from the internal registry; dependency confusion test passes",
+                  "citation": "NIST SP 800-218 PS.1 · OpenSSF S2C2F"
+                },
+                {
+                  "id": "8.7",
+                  "title": "SBOM VALIDATED AND BOUND TO THE DIGEST",
+                  "condition": "Each SBOM passes its schema check and names the digest of the image it describes; floating tags = 0",
+                  "citation": "NTIA SBOM minimum elements · CycloneDX 1.7"
                 }
               ]
             }
