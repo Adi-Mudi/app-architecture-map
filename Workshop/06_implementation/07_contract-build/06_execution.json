@@ -19,7 +19,7 @@
   "  <span class=\"k\">\"specVersion\"</span>: \"[version number both sides are building against]\",",
   "  <span class=\"k\">\"mockServer\"</span>: { \"tool\": \"[selected mock tool &mdash; Example: Prism, Mockoon]\", \"generatedFrom\": \"[spec file path]\", \"purpose\": \"Front end builds and tests against this before the real back end exists\" },",
   "  <span class=\"k\">\"codeGeneration\"</span>: { \"tool\": \"[selected generator &mdash; Example: openapi-generator, buf, graphql-codegen]\", \"output\": [\"[generated stubs / client / server interfaces]\"], \"handEdited\": false },",
-  "  <span class=\"k\">\"contractTest\"</span>: { \"tool\": \"[selected contract test tool &mdash; Example: Dredd, Schemathesis]\", \"runsOn\": \"every pull request\", \"failureAction\": \"blocks merge; fix the implementation, not the spec\" },",
+  "  <span class=\"k\">\"contractTest\"</span>: { \"tool\": \"[selected contract test tool &mdash; Example: Schemathesis, Prism]\", \"runsOn\": \"every pull request\", \"failureAction\": \"blocks merge; fix the implementation, not the spec\" },",
   "  <span class=\"k\">\"testRuns\"</span>: [{ \"date\": \"[YYYY-MM-DD]\", \"result\": \"[pass | fail]\", \"link\": \"[pipeline run]\" }],",
   "  <span class=\"k\">\"bundleFile\"</span>: \"[FEAT-NNN-[feature-name].bundle.json &mdash; single bundled spec for tools]\"",
   "}</div>",
@@ -107,7 +107,7 @@
        {
         "id": "2.3",
         "title": "CONTRACT VERIFICATION TOOL NAMED",
-        "condition": "The selected tool is named (Example: Dredd, Schemathesis). The tool runs the real back end against the spec file on every pull request. A failure blocks the merge. The check is automatic — it does not run only when someone remembers to run it.",
+        "condition": "The selected tool is named (Example: Schemathesis, Prism validation proxy); the tool is maintained and supports OpenAPI 3.1. The tool runs the real back end against the spec file on every pull request. A failure blocks the merge. The check is automatic — it does not run only when someone remembers to run it.",
         "citation": "contract · ISO/IEC/IEEE 29119-4 · consumer-driven contracts"
        },
        {
@@ -137,7 +137,7 @@
        {
         "id": "2.8",
         "title": "GENERATED OUTPUT TREATED AS A REVIEWABLE SNAPSHOT",
-        "condition": "Generated documents, HTML docs, SDK stubs, and similar artefacts are build outputs derived from the spec file. The spec file is the authority. Generated outputs are not committed as source of truth, are not edited directly, and are regenerated whenever the spec changes. If generated docs have drifted from the spec, the docs are wrong — not the spec.",
+        "condition": "Generated documents, HTML docs, SDK stubs, and similar artefacts are build outputs derived from the spec file. The spec file is the authority. Generated outputs are never the source of truth, are not edited directly, and are regenerated whenever the spec changes; whether they are committed follows the generated-code ADR, and when committed the pipeline regenerates them and the diff = 0. If generated docs have drifted from the spec, the docs are wrong — not the spec.",
         "citation": "contract · OpenAPI 3.1 · IEEE 828"
        }
       ]
@@ -168,7 +168,7 @@
         "id": "3.2",
         "title": "THE SPEC FILE IS LINTED AND STATUS IS LOCKED BEFORE ANY CODE GENERATION RUNS",
         "condition": "Code generated from a spec that is still Draft or has lint errors will embed those errors into the codebase. The lint step and the status check are gates: neither the mock server nor the code generator runs until both pass.",
-        "citation": "contract · RFC 9457"
+        "citation": "OpenAPI 3.1 · NIST SSDF PW.7"
        },
        {
         "id": "3.3",
@@ -241,7 +241,7 @@
        {
         "id": "4.1",
         "title": "CONSUMER-DRIVEN CONTRACT TESTS",
-        "condition": "The Flutter client's expectations are recorded as consumer contracts and verified against the back end in CI (Example: Pact); results are published",
+        "condition": "The Flutter client's expectations are recorded as consumer contracts and verified against the back end in CI (Example: Pact); results are published; a newly published consumer contract triggers provider verification by webhook, contracts are selected for deployed or released versions and the main branch, and every provider state has its test data set-up",
         "citation": "Consumer-driven contracts · ISO/IEC/IEEE 29119-4"
        },
        {
@@ -271,7 +271,7 @@
        {
         "id": "4.6",
         "title": "SPEC-BASED FUZZING",
-        "condition": "A property-based or fuzz run from the spec makes ≥ 100 calls per operation on each pull request; server errors = 0",
+        "condition": "A property-based or fuzz run from the spec makes ≥ 100 calls per operation on each pull request; server errors = 0; runs use valid test credentials so protected routes are reached, log the seed for replay, and may target only test hosts",
         "citation": "ISO/IEC/IEEE 29119-4 · OWASP WSTG"
        },
        {
@@ -289,7 +289,7 @@
        {
         "id": "4.9",
         "title": "MOCK SERVES ERROR EXAMPLES",
-        "condition": "The mock serves the spec examples and ≥ 1 error example per operation for front-end error states",
+        "condition": "The mock serves the spec examples and ≥ 1 error example per operation for front-end error states; the mock validates requests against the spec (RFC 9457 errors on mismatch) and answers CORS preflight",
         "citation": "OpenAPI 3.1 · ISO 9241-110"
        },
        {
