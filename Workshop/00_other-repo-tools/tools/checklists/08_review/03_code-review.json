@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "review",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Code Review"
   },
   "source": "Architecture Map · Review › Code Review",
-  "checkpointCount": 81,
+  "checkpointCount": 84,
   "subtabs": [
     {
       "order": 1,
@@ -61,7 +61,7 @@
                 {
                   "id": "2.1",
                   "title": "COUNTS MATCH",
-                  "condition": "The number of changes on the export equals the number of merges in the branch history for the range; difference = 0",
+                  "condition": "The number of changes on the export equals the number of merges in the branch history for the range; difference = 0; squash, rebase, cherry-pick, merge-queue and revert commits each map to their original pull request and approval; unmapped commits = 0; for merge-queue commits a tree comparison proves the final content equals the approved changes applied in order, and every required check ran on that final result",
                   "citation": "SLSA v1.2 Source track · IEEE 828-2012"
                 },
                 {
@@ -73,7 +73,7 @@
                 {
                   "id": "2.3",
                   "title": "HISTORY CONTINUOUS",
-                  "condition": "Force-pushes and branch deletions on protected branches in the range = 0",
+                  "condition": "Force-pushes and branch deletions on protected branches in the range = 0, apart from a recorded history removal for a legal or privacy need (leaked secret, unlawful personal data) approved by an administrator and a second trusted person, with the request, affected references and rewritten IDs recorded",
                   "citation": "SLSA v1.2 Source Level 2"
                 },
                 {
@@ -87,6 +87,12 @@
                   "title": "COPIED CODE LISTED",
                   "condition": "Code copied from outside the project is listed with its source, licence and reviewer",
                   "citation": "NIST SSDF PW.4.4 · ISO/IEC 5230:2020"
+                },
+                {
+                  "id": "2.6",
+                  "title": "CONFLICT RESOLUTIONS REVIEWED",
+                  "condition": "Lines added while resolving merge conflicts that appear in neither parent are found by a combined diff and reviewed",
+                  "citation": "Git documentation — combined diff format"
                 }
               ]
             },
@@ -115,7 +121,7 @@
                 {
                   "id": "3.4",
                   "title": "AUTOMATION ACCOUNTS APPROVED",
-                  "condition": "Each bot that merged without review is on the approved automation list with owner and allowed change type",
+                  "condition": "Each bot that merged without review is on the approved automation list with owner and allowed change type; allowed paths (Example: lock files and dependency manifests, never source, workflows or agent rule files), and rules stop bots from approving pull requests",
                   "citation": "SLSA v1.2 Source track (trusted robot)"
                 },
                 {
@@ -176,7 +182,7 @@
                 {
                   "id": "5.1",
                   "title": "SAMPLE DRAWN AT RANDOM",
-                  "condition": "≥ 10 % of Low and Normal changes, at least 10 and at most 50, are drawn at random for a second look; if fewer than 10 exist, all are taken",
+                  "condition": "≥ 10 % of the Low and Normal changes not already taken under 5.9, at least 10 and at most 50, are drawn at random for a second look; if fewer than 10 exist, all are taken",
                   "citation": "IEEE 1028-2008 audit · ISO 19011:2018"
                 },
                 {
@@ -224,7 +230,7 @@
                 {
                   "id": "5.9",
                   "title": "BIG CHANGES SAMPLED TWICE",
-                  "condition": "Each merged change above 400 changed lines is in the sample and read by a second reviewer",
+                  "condition": "Each merged change above 400 changed lines is read by a second reviewer; these are taken in full and do not count toward the random sample cap in 5.1",
                   "citation": "Google Engineering Practices small changes · ISO/IEC 20246:2017"
                 },
                 {
@@ -238,6 +244,12 @@
                   "title": "AI TESTS CHECK SOMETHING",
                   "condition": "In AI-assisted changes of the sample, tests without a real assertion or with the tested part replaced = 0",
                   "citation": "OpenSSF AI code assistant guide · ISO/IEC/IEEE 29119-4:2021"
+                },
+                {
+                  "id": "5.12",
+                  "title": "NO TESTS SKIPPED OR DELETED SILENTLY",
+                  "condition": "The release diff is checked for removed assertions, new skip markers and deleted test files; each one has a linked reason",
+                  "citation": "ISO/IEC/IEEE 29119-2 · ISTQB CTFL v4.0.1"
                 }
               ]
             },
@@ -637,7 +649,7 @@
                 {
                   "id": "3.1",
                   "title": "MIGRATION READ BY A SECOND PERSON",
-                  "condition": "Each database migration in the range was read for locks, data loss and rollback by someone other than its author",
+                  "condition": "Each database migration in the range was read for locks, data loss and rollback by someone other than its author; the reader checks lock and statement timeouts, non-blocking index builds with invalid-index recovery, constraints added unvalidated then validated, and backfills in batches",
                   "citation": "IEEE 828-2012 · Liquibase documentation"
                 },
                 {
@@ -675,6 +687,12 @@
                   "title": "REPEATED CALLS SAFE",
                   "condition": "Each changed write, payment or message step gives one result when it runs twice",
                   "citation": "RFC 9110 idempotent methods · OWASP Code Review Guide"
+                },
+                {
+                  "id": "3.8",
+                  "title": "CONCURRENCY CHECKED ON SHARED STATE",
+                  "condition": "Changes touching shared state, caches, balances or job handlers are reviewed for races, check-then-act gaps and lock order",
+                  "citation": "OWASP ASVS 5.0 · CWE-362"
                 }
               ]
             },

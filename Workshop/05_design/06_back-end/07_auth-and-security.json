@@ -120,7 +120,7 @@
        {
         "id": "1.12",
         "title": "ACCOUNT RECOVERY DESIGNED",
-        "condition": "Recovery path written: single-use reset token with ≥ 128 bits of randomness, expiring in ≤ 20 minutes, stored hashed; reset link never built from the request Host header",
+        "condition": "Recovery path written: single-use reset token with ≥ 128 bits of randomness, expiring in ≤ 30 minutes, stored hashed; reset link never built from the request Host header",
         "citation": "OWASP Forgot Password Cheat Sheet · NIST SP 800-63B-4"
        },
        {
@@ -138,7 +138,7 @@
        {
         "id": "1.15",
         "title": "SERVICE IDENTITY",
-        "condition": "Service-to-service calls use workload identity (mTLS / short-lived service tokens) — never a shared user account or long-lived static key",
+        "condition": "Service-to-service calls use workload identity (mTLS / short-lived service tokens) — never a shared user account or long-lived static key; certificates live ≤ 24 h and service tokens ≤ 15 min, rotate with 0 downtime, and each endpoint allows only named peer identities",
         "citation": "NIST SP 800-207 zero trust · SPIFFE — community"
        }
       ]
@@ -232,19 +232,19 @@
        {
         "id": "4.2",
         "title": "REFRESH ROTATION",
-        "condition": "New refresh token on every use; reuse detected → revoke session family",
+        "condition": "New refresh token on every use; reuse detected → revoke session family; concurrent refreshes from 1 client within a written grace time (Example: ≤ 10 s) get the same new pair once; reuse after that revokes the family",
         "citation": "OWASP"
        },
        {
         "id": "4.3",
         "title": "JWT VALIDATION ON EVERY CALL",
-        "condition": "Signature · exp · iss · aud · nbf; reject <code>alg:none</code> and weak algorithms",
-        "citation": "OWASP API2"
+        "condition": "Signature · exp · iss · aud · nbf; reject <code>alg:none</code> and weak algorithms; clock difference allowed on exp and nbf is one written number (Example: ≤ 60 s) on every node, clocks are NTP-synced, iss is checked exactly against an allow-list and aud must contain this API",
+        "citation": "OWASP API2 · RFC 7519 §4.1"
        },
        {
         "id": "4.4",
         "title": "REVOCATION PATH",
-        "condition": "Logout / high-risk event denylists <code>jti</code> (or forces short TTL); password reset revokes sessions + refresh tokens",
+        "condition": "Logout / high-risk event denylists <code>jti</code> (or forces short TTL); password reset revokes sessions + refresh tokens; revocation entries live in a store without eviction, expire with the token, and the rule when that store is down is written (fail closed for high-risk actions)",
         "citation": "RFC 7009 · OWASP Session Management Cheat Sheet"
        },
        {
@@ -274,7 +274,7 @@
        {
         "id": "4.9",
         "title": "JWKS ROTATION",
-        "condition": "Resolve by <code>kid</code> · publish new key <strong>before</strong> signing with it · keep old key until its tokens expire · refresh cache on unknown kid · never hardcode a single key",
+        "condition": "Resolve by <code>kid</code> · publish new key <strong>before</strong> signing with it · keep old key until its tokens expire · refresh cache on unknown kid · never hardcode a single key; an unknown kid triggers at most 1 key-set refresh per 60 s, and jku and x5u header URLs are refused",
         "citation": "RFC 7517 JWKS · RFC 8725"
        },
        {
@@ -286,7 +286,7 @@
        {
         "id": "4.11",
         "title": "SESSION TIMEOUTS",
-        "condition": "Server-side <strong>idle + absolute</strong> limits documented · re-auth after idle/absolute (cookie sessions)",
+        "condition": "Server-side idle and absolute limits are written as numbers (Example: idle ≤ 30 min for high-risk use, ≤ 2 h otherwise; absolute ≤ 24 h) · re-auth after idle/absolute (cookie sessions)",
         "citation": "OWASP Session Management Cheat Sheet · OWASP ASVS 5.0"
        },
        {
@@ -472,7 +472,7 @@
        {
         "id": "6.3",
         "title": "PASSWORD RULES (NIST)",
-        "condition": "Length ≥12 (support ≥64) · blocklist of common/leaked passwords · no forced periodic rotation · no security questions",
+        "condition": "Length ≥ 15 characters when the password is the only factor, ≥ 8 with a second factor (support ≥64) · blocklist of common/leaked passwords · no forced periodic rotation · no security questions",
         "citation": "NIST SP 800-63B"
        },
        {
@@ -484,7 +484,7 @@
        {
         "id": "6.5",
         "title": "CORS SAFE",
-        "condition": "Explicit origins; never <code>*</code> with credentials",
+        "condition": "Explicit allow-listed origins, never <code>*</code> with credentials; responses send Vary: Origin, list methods and headers and set a preflight cache time",
         "citation": "Fetch / CORS standard (WHATWG) · OWASP REST Security Cheat Sheet"
        },
        {
@@ -496,14 +496,14 @@
        {
         "id": "6.7",
         "title": "SSRF GUARD ON OUTBOUND",
-        "condition": "User-supplied URLs allowlisted (HTTPS only); block link-local/metadata IPs",
+        "condition": "User-supplied URLs allowlisted (HTTPS only); block link-local/metadata IPs; the resolved IP is pinned at connect time (DNS rebinding), private, loopback, link-local and metadata ranges are blocked for IPv4 and IPv6 (IPv4-mapped included), and each redirect is checked again",
         "citation": "OWASP API7"
        },
        {
         "id": "6.8",
         "title": "PASSWORD STORAGE",
-        "condition": "<strong>Argon2id</strong> first · bcrypt legacy ≥10 · unique salt · never plaintext or bare SHA",
-        "citation": "policy in 6.3 ≠ storage here; OWASP Password Storage"
+        "condition": "<strong>Argon2id</strong> first · bcrypt legacy ≥10 · unique salt · never plaintext or bare SHA; Argon2id has written minimum settings (Example: 19 MiB memory, 2 passes, 1 thread), settings are stored in the hash string, a hash below the minimum is re-hashed at the next successful sign-in, and bcrypt input is limited to 72 bytes",
+        "citation": "policy in 6.3 ≠ storage here; OWASP Password Storage · OWASP Password Storage Cheat Sheet"
        },
        {
         "id": "6.9",
@@ -562,7 +562,7 @@
        {
         "id": "6.18",
         "title": "OTP RATE LIMITS",
-        "condition": "One-time codes have short expiry, attempt limits and resend limits",
+        "condition": "One-time codes expire in ≤ 10 min, lock after ≤ 5 wrong tries and can be re-sent only after ≥ 30 s",
         "citation": "OWASP Multifactor Authentication Cheat Sheet · NIST SP 800-63B-4"
        }
       ]
@@ -635,7 +635,7 @@
         "id": "7.9",
         "title": "INCIDENT RUNBOOK",
         "condition": "Compromised key/token: revoke → rotate → notify owner → audit logs · accessible + tested",
-        "citation": "NIST SP 800-61 · ISO/IEC 27001:2022 A.5.26"
+        "citation": "NIST SP 800-61r3 · ISO/IEC 27001:2022 A.5.26"
        },
        {
         "id": "7.10",
@@ -647,7 +647,7 @@
         "id": "7.11",
         "title": "AUTH LIBRARY CURRENT",
         "condition": "Auth / JWT / OAuth libraries pinned to supported versions and watched for advisories",
-        "citation": "OWASP Top 10:2021 A06 · NIST SSDF RV.1"
+        "citation": "OWASP Top 10:2025 A03 · NIST SSDF RV.1"
        },
        {
         "id": "7.12",

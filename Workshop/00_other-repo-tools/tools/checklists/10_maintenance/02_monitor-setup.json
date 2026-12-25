@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "maintenance",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Monitor Setup"
   },
   "source": "Architecture Map · Maintenance › Monitor Setup",
-  "checkpointCount": 28,
+  "checkpointCount": 27,
   "subtabs": [
     {
       "order": 1,
@@ -55,7 +55,7 @@
                 {
                   "id": "2.1",
                   "title": "HEALTH AND READINESS ENDPOINTS EXIST BEFORE THE FIRST PRODUCTION DEPLOY",
-                  "condition": "Health says the process is up. Readiness says the database can be reached.",
+                  "condition": "Health says the process is up. Readiness says the database can be reached; liveness never checks outside services, slow services have a startup probe, and the outside uptime check runs every ≤ 60 s from ≥ 2 regions",
                   "citation": "Kubernetes probes documentation · Google SRE Book"
                 },
                 {
@@ -67,19 +67,19 @@
                 {
                   "id": "2.3",
                   "title": "AN OUTSIDE CHECK CALLS THE HEALTH ENDPOINT",
-                  "condition": "An external uptime check, so a total outage is noticed.",
+                  "condition": "An external uptime check, so a total outage is noticed; each check has a ≤ 5 s timeout, an exact expected HTTP status, a response-body check for the health marker and TLS validation on; a wrong status, wrong body, invalid certificate or timeout pages within 60 s",
                   "citation": "Google SRE Book monitoring distributed systems"
                 },
                 {
                   "id": "2.4",
                   "title": "ALERT RULES ARE COMMITTED AS CODE",
-                  "condition": "Each rule links to its runbook in docs.",
+                  "condition": "Each rule links to its runbook in docs; rules are code with a pending duration, grouping keys and a page or ticket route, and pass rule lint and unit tests in the pipeline",
                   "citation": "Google SRE Workbook alerting on SLOs"
                 },
                 {
                   "id": "2.5",
                   "title": "THE BACKGROUND WORKER RECORDS A HEARTBEAT",
-                  "condition": "It stores its last success. An alert fires when that is too old; the age limit is 2 × the job's normal interval.",
+                  "condition": "It stores its last success. An alert fires when that is too old; the age limit is 2 × the job's normal interval; a run over its maximum run time alerts too, proven once with a missed heartbeat",
                   "citation": "Google SRE Book distributed periodic scheduling"
                 },
                 {
@@ -96,24 +96,18 @@
                 },
                 {
                   "id": "2.8",
-                  "title": "ONE DASHBOARD SHOWS THE FOUR SIGNALS",
-                  "condition": "Availability, error rate, response time and saturation, on one page.",
-                  "citation": "Google SRE Book four golden signals"
+                  "title": "ONE DASHBOARD SHOWS THE GOLDEN SIGNALS",
+                  "condition": "Latency, traffic, errors, saturation and availability appear on one dashboard URL with target lines drawn, as defined in Observability Design",
+                  "citation": "Google SRE Book four golden signals · Google SRE Ch.6"
                 },
                 {
                   "id": "2.9",
-                  "title": "GOLDEN-SIGNAL DASHBOARD LIVE",
-                  "condition": "Latency, traffic, errors and saturation on one URL with target lines drawn, as defined in Observability Design",
-                  "citation": "Google SRE Ch.6"
-                },
-                {
-                  "id": "2.10",
                   "title": "EVERY CRITICAL JOURNEY TRACED AND LOGGED",
                   "condition": "Trace context flows end to end; the critical journeys have spans and structured logs in production",
                   "citation": "W3C Trace Context · OpenTelemetry"
                 },
                 {
-                  "id": "2.11",
+                  "id": "2.10",
                   "title": "ONE DRILL EXECUTED",
                   "condition": "A fault was injected on staging, the alert fired, the runbook was followed, and the timing was recorded",
                   "citation": "Principles of Chaos Engineering"
@@ -157,7 +151,7 @@
                 {
                   "id": "3.6",
                   "title": "LOGS PROTECTED",
-                  "condition": "The app account can add logs but cannot change or delete them",
+                  "condition": "The app account can add logs but cannot change or delete them; and collectors alert on dropped telemetry, queue back-pressure or ≥ 80 % of the daily ingest quota",
                   "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-53r5 AU-9"
                 },
                 {

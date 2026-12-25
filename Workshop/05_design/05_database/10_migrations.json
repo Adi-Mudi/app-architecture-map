@@ -15,7 +15,7 @@
   "    <div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">At a glance — levels and groups</div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">Level 1 · Entry</span> <span style=\"color:var(--fg-muted);\">1 Entry (1.1&ndash;1.4)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#7C5CFC;font-weight:700;\">Level 2 · Pass 1 — Strategy (versioned files, tool, history, rollback posture)</span> <span style=\"color:var(--fg-muted);\">2 Versioned files (2.1&ndash;2.10) &middot; 3 Tool &amp; history (3.1&ndash;3.11) &middot; 4 Pass 1 lock (4.1&ndash;4.4)</span></div>",
-  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 3 · Pass 2 — Pipeline &amp; safe change</span> <span style=\"color:var(--fg-muted);\">5 Pipeline &amp; review (5.1&ndash;5.18) &middot; 6 Safe change (6.1&ndash;6.20)</span></div>",
+  "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2E9E6B;font-weight:700;\">Level 3 · Pass 2 — Pipeline &amp; safe change</span> <span style=\"color:var(--fg-muted);\">5 Pipeline &amp; review (5.1&ndash;5.18) &middot; 6 Safe change (6.1&ndash;6.21)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#C0392B;font-weight:700;\">Level 4 · Common errors</span> <span style=\"color:var(--fg-muted);\">7 Common errors (7.1&ndash;7.4)</span></div>",
   "      <div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#BF2D6E;font-weight:700;\">Level 5 · Output &amp; gate</span> <span style=\"color:var(--fg-muted);\">8 Output &amp; gate (8.1&ndash;8.16)</span></div>",
   "  </div>",
@@ -75,7 +75,7 @@
     {
      "id": "2.1",
      "title": "CHANGESETS IN GIT",
-     "condition": "Every schema change is a Liquibase changeset in a changelog file in git — files ordered by a timestamp prefix (Example: 20260115093000-FEAT-001-customer-create-table.sql)",
+     "condition": "Every schema change is a Liquibase changeset in a changelog file in git — files ordered by a timestamp prefix (Example: 20260115093000-FEAT-001-customer-create-table.sql); the master changelog includes files one by one in a fixed order (no includeAll that depends on file-system sorting), and the author is a stable team or user name",
      "citation": "Liquibase docs — changelog"
     },
     {
@@ -154,13 +154,13 @@
     {
      "id": "3.2",
      "title": "HISTORY TABLE USED",
-     "condition": "History table used: DATABASECHANGELOG — id, author, file, MD5 checksum, date and order executed",
+     "condition": "History table used: DATABASECHANGELOG — id, author, file, checksum (MD5SUM column, versioned by the Liquibase release), date and order executed",
      "citation": "Liquibase docs — DATABASECHANGELOG"
     },
     {
      "id": "3.3",
      "title": "CHECKSUMS ENFORCED",
-     "condition": "Checksums enforced: edited applied file → tool fails deploy (immutability guardrail)",
+     "condition": "Checksums enforced: edited applied file → tool fails deploy (immutability guardrail); clear-checksums is blocked in pipelines except under an approved incident, and every validCheckSum is reviewed with a reason",
      "citation": "Liquibase docs — checksums"
     },
     {
@@ -184,13 +184,13 @@
     {
      "id": "3.7",
      "title": "PRECONDITIONS GUARD RISKY CHANGES",
-     "condition": "Changesets that assume a state (table exists, column empty, row count) carry a precondition that halts the run when the state is wrong",
+     "condition": "Changesets that assume a state (table exists, column empty, row count) carry a precondition that halts the run when the state is wrong; each precondition states onFail and onError (default HALT); MARK_RAN or CONTINUE on required DDL needs a reason approved in review",
      "citation": "Liquibase preconditions"
     },
     {
      "id": "3.8",
      "title": "CONTEXTS + LABELS POLICY",
-     "condition": "Contexts mean environment, labels mean feature or release — the rule is written and every changeset follows it",
+     "condition": "Contexts mean environment, labels mean feature or release — the rule is written and every changeset follows it; every deploy step passes --context-filter for its environment and fails when it is missing",
      "citation": "Liquibase docs — contexts & labels"
     },
     {
@@ -202,7 +202,7 @@
     {
      "id": "3.10",
      "title": "LOCK TABLE RECOVERY",
-     "condition": "A runbook clears a stuck DATABASECHANGELOGLOCK only after confirming no run is active",
+     "condition": "A runbook clears a stuck DATABASECHANGELOGLOCK only after confirming no run is active; migrations run from 1 pipeline job at a time (never on app start in parallel) with a lock wait limit (Example: ≤ 5 min) that fails and alerts",
      "citation": "Liquibase docs — release-locks"
     },
     {
@@ -265,7 +265,7 @@
     {
      "id": "5.1",
      "title": "CI VALIDATES BEFORE MERGE",
-     "condition": "CI validates before merge: tool validate/checksum + migrate on scratch/test database",
+     "condition": "CI validates before merge: tool validate/checksum + migrate on scratch/test database; and on a masked or synthetic copy with existing rows, NULLs and edge values",
      "citation": "Liquibase validate · DORA continuous delivery"
     },
     {
@@ -283,7 +283,7 @@
     {
      "id": "5.4",
      "title": "SCHEMA DEPLOY STEP",
-     "condition": "Schema deploy is its own pipeline step — not buried inside app deploy with no gate",
+     "condition": "Schema deploy is its own pipeline step — not buried inside app deploy with no gate; it connects to the primary directly, not through a transaction pooler",
      "citation": "DORA continuous delivery"
     },
     {
@@ -325,7 +325,7 @@
     {
      "id": "5.11",
      "title": "EMERGENCY CHANGE PATH",
-     "condition": "Emergency change path documented (who approves, approval within 1 hour, review within 2 working days after) — or explicit “none”",
+     "condition": "Emergency change path documented (who approves, approval within 1 hour, independent review within 1 working day and the full record within 2 working days after) — or explicit “none”",
      "citation": "ITIL 4 emergency change"
     },
     {
@@ -337,7 +337,7 @@
     {
      "id": "5.13",
      "title": "STATEMENT TIMEOUT",
-     "condition": "statement_timeout set for migration runs so a runaway step fails instead of running for hours",
+     "condition": "statement_timeout set for migration runs so a runaway step fails instead of running for hours; lock_timeout (Example: 2–5 s) is shorter than statement_timeout (Example: 30–60 s), with a higher value only for online index builds, and lock failures retry a written number of times with back-off",
      "citation": "selected engine docs · migration linter docs (Example: Squawk)"
     },
     {
@@ -398,7 +398,7 @@
     {
      "id": "6.3",
      "title": "EXPAND → MIGRATE → CONTRACT",
-     "condition": "Breaking changes use expand → migrate → contract — old and new code both work during the window",
+     "condition": "Breaking changes use expand → migrate → contract — old and new code both work during the window; app queries name their columns (no SELECT *), so added or dropped columns never break the previous app version",
      "citation": "Fowler, Parallel Change — community"
     },
     {
@@ -410,7 +410,7 @@
     {
      "id": "6.5",
      "title": "BATCHED BACKFILL",
-     "condition": "Backfill in resumable batches outside long transactions — not one giant UPDATE in the migration",
+     "condition": "Backfill in resumable batches outside long transactions — not one giant UPDATE in the migration; each backfill states its batch size (Example: 1,000–10,000 rows), stores its progress to resume, pauses between batches and stops while replica lag is above a written limit",
      "citation": "GitLab batched background migrations"
     },
     {
@@ -446,7 +446,7 @@
     {
      "id": "6.11",
      "title": "DUAL-WRITE / SHADOW READS",
-     "condition": "When data moves in the expand window: dual-write and/or shadow reads before cutover — never backfill alone as proof",
+     "condition": "When data moves in the expand window: dual-write and/or shadow reads before cutover — never backfill alone as proof; for a move to another database engine: types, decimal precision, time zones, collation and null ordering are mapped, every query runs on the target engine, and sync lag is within the cutover budget (Example: below 5 s) before switching",
      "citation": "Fowler, Parallel Change — community"
     },
     {
@@ -482,7 +482,7 @@
     {
      "id": "6.17",
      "title": "NON-TRANSACTIONAL DDL ISOLATED",
-     "condition": "Online index builds and other non-transactional DDL (Example: CREATE INDEX CONCURRENTLY on PostgreSQL) sit alone in a changeset with runInTransaction=false",
+     "condition": "Online index builds and other non-transactional DDL (Example: CREATE INDEX CONCURRENTLY on PostgreSQL) sit alone in a changeset with runInTransaction=false; after the build the index is checked as valid (Example: indisvalid), and a failed build is dropped before it is run again",
      "citation": "selected engine docs · Liquibase"
     },
     {

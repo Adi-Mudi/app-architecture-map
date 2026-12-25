@@ -33,7 +33,7 @@
     {
      "id": "1.2",
      "title": "DEPLOYMENT STRATEGY CHOSEN (ADR)",
-     "condition": "Pick one and write it down: <strong>rolling</strong> (replace instances gradually), <strong>blue-green</strong> (two environments, instant switch), or <strong>canary</strong> (≤ 10% of users first, expand on healthy signals). Stored as an architecture decision record",
+     "condition": "Pick one and write it down: <strong>rolling</strong> (replace instances gradually), <strong>blue-green</strong> (two environments, instant switch), or <strong>canary</strong> (≤ 5 % of users first, expand on healthy signals). Stored as an architecture decision record",
      "citation": "Google SRE Workbook ch. 16"
     },
     {
@@ -63,7 +63,7 @@
     {
      "id": "1.7",
      "title": "CANARY PROMOTE / ABORT ON METRICS",
-     "condition": "Canary compares error rate, p99 latency and one business signal with the old version; promote and abort thresholds written down",
+     "condition": "Canary compares error rate, p99 latency and one business signal with the old version; promote and abort thresholds written down; abort limits are numbers (Example: 5xx rate > 2× baseline or + 1 point, p99 latency > baseline + 25 %) and automatic analysis waits for a written minimum sample of requests",
      "citation": "Google SRE Workbook — industry practice"
     },
     {
@@ -157,7 +157,7 @@
     "<div id=\"dp-l4b\" class=\"section-divider\"><span>Level 2 — Android release</span></div>",
     "<div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
     "<div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">Subgroups</div>",
-    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">A Android release</span> <span style=\"color:var(--fg-muted);\">3.1 – 3.11</span></div>",
+    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">A Android release</span> <span style=\"color:var(--fg-muted);\">3.1 – 3.10</span></div>",
     "<div style=\"font-size:.8rem;margin:.45rem 0 .2rem;\"><span style=\"font-weight:700;\">Standards</span> <span style=\"color:var(--fg-muted);\">S12 Google Play · Android vitals</span></div>",
     "</div>",
     "<div class=\"group-panel gp-a\">",
@@ -171,7 +171,7 @@
     {
      "id": "3.1",
      "title": "MOBILE STAGED ROLLOUT",
-     "condition": "App-store releases start at a staged percentage ≤ 10%, hold for a review window, then expand. Kill-switch and forced-update policy written; store review delay is planned, not discovered",
+     "condition": "App-store releases start at a staged percentage ≤ 5 %, hold for a review window, then expand. Kill-switch and forced-update policy written; store review delay is planned, not discovered; the ladder and hold times are written (Example: 1 % → 5 % → 10 % → 25 % → 50 % → 100 %, ≥ 24 h per step)",
      "citation": "Google Play staged rollouts"
     },
     {
@@ -207,8 +207,8 @@
     {
      "id": "3.7",
      "title": "IN-APP UPDATES + MINIMUM VERSION",
-     "condition": "Immediate (forced) or flexible update chosen per release; a minimum supported app version is enforced by the backend",
-     "citation": "Google Play In-app Updates"
+     "condition": "Immediate (forced) or flexible update chosen per release; an immediate in-app update flow is designed for critical fixes; a minimum supported app version is enforced by the server",
+     "citation": "Google Play In-app Updates API"
     },
     {
      "id": "3.8",
@@ -227,12 +227,6 @@
      "title": "PLAY TARGET API LEVEL",
      "condition": "New apps and updates target API 36 (Android 16) from 31 Aug 2026; the release plan tracks the next yearly deadline",
      "citation": "Google Play target API policy"
-    },
-    {
-     "id": "3.11",
-     "title": "CRITICAL UPDATE PATH",
-     "condition": "Immediate in-app update flow designed for critical fixes; minimum supported version enforced by the server",
-     "citation": "Play in-app updates API"
     }
    ]
   },
@@ -245,7 +239,7 @@
     "<div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
     "<div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">Subgroups</div>",
     "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">A Migrations</span> <span style=\"color:var(--fg-muted);\">4.1 – 4.6</span></div>",
-    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">B Zero-downtime</span> <span style=\"color:var(--fg-muted);\">5.1 – 5.11</span></div>",
+    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">B Zero-downtime</span> <span style=\"color:var(--fg-muted);\">5.1 – 5.13</span></div>",
     "<div style=\"font-size:.8rem;margin:.45rem 0 .2rem;\"><span style=\"font-weight:700;\">Standards</span> <span style=\"color:var(--fg-muted);\">S2 20000-1 §8.5.3 · S4 A.8.32 · S5 CM-3 / CM-5 / SI-7 · S13 VI, IX, XII</span></div>",
     "</div>",
     "<div class=\"group-panel gp-a\">",
@@ -259,7 +253,7 @@
     {
      "id": "4.1",
      "title": "MIGRATIONS TESTED, BACKUP TAKEN",
-     "condition": "Forward and rollback scripts run on a production-shaped copy; a fresh backup exists as the restore point",
+     "condition": "Forward and rollback scripts run on a production-shaped copy; a fresh backup exists as the restore point; the pipeline takes the backup itself before any schema-changing or destructive step and blocks until it is verified complete",
      "citation": "Fowler parallel change · NIST SP 800-34"
     },
     {
@@ -369,6 +363,18 @@
     },
     {
      "id": "5.11",
+     "title": "PLATFORM CUTOVER COMPARED ON MIRRORED TRAFFIC",
+     "condition": "Before moving to a new host, cloud, database engine or runtime, mirrored read traffic (writes held back) shows 0 unexpected status or payload differences and p95 and p99 latency within the NFR targets; not applicable when no platform move is planned",
+     "citation": "Google SRE Workbook canarying releases · Fowler parallel change"
+    },
+    {
+     "id": "5.12",
+     "title": "LONG CONNECTIONS DRAINED WITH JITTER",
+     "condition": "During rolling deploys, WebSocket, server-sent event and streaming connections are closed gradually and clients reconnect with jitter",
+     "citation": "AWS Builders Library — timeouts, retries and backoff with jitter"
+    },
+    {
+     "id": "5.13",
      "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
      "condition": "Last ID in this subtab. Missing any item = this subtab is not ready for Deployment Lock",
      "citation": "IEEE 1028-2008 exit criteria · Stage-Gate"

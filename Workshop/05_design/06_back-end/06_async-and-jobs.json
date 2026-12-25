@@ -169,7 +169,7 @@
        {
         "id": "3.5",
         "title": "JOB TIMEOUT SET",
-        "condition": "Each job type has a hard timeout; a job that exceeds it is stopped, logged and retried or failed by policy",
+        "condition": "Each job type has a hard timeout; a job that exceeds it is stopped, logged and retried or failed by policy; with a default per queue class (Example: critical ≤ 30 s, default ≤ 5 min, bulk ≤ 30 min with a heartbeat), always shorter than the visibility or lease time",
         "citation": "selected job queue docs — time limits · job-queue community practice"
        },
        {
@@ -269,6 +269,24 @@
         "title": "ORDER PER AGGREGATE",
         "condition": "Where order matters, events for one aggregate publish in commit order",
         "citation": "microservices.io — transactional outbox"
+       },
+       {
+        "id": "5.5",
+        "title": "ONE RELAY PUBLISHES EACH ROW",
+        "condition": "Outbox relays claim rows with a lock or lease (Example: SELECT … FOR UPDATE SKIP LOCKED, or a single change-data-capture reader), so 2 relays never publish the same row at once",
+        "citation": "Transactional outbox pattern (microservices.io)"
+       },
+       {
+        "id": "5.6",
+        "title": "A BAD OUTBOX ROW CANNOT BLOCK OTHERS",
+        "condition": "Each outbox row has a retry count with backoff and moves to a quarantine table after the maximum, with a replay path; newer rows keep flowing",
+        "citation": "Enterprise Integration Patterns · transactional outbox pattern"
+       },
+       {
+        "id": "5.7",
+        "title": "TRACE CONTEXT STORED IN THE OUTBOX ROW",
+        "condition": "Each outbox row stores the traceparent of the request that wrote it, and the published message carries it",
+        "citation": "W3C Trace Context · OpenTelemetry messaging semantic conventions"
        }
       ]
      }
@@ -287,7 +305,7 @@
        {
         "id": "6.2",
         "title": "BOUNDED RETRIES + BACKOFF",
-        "condition": "Retry count and exponential backoff with jitter set per job type",
+        "condition": "Retry count and exponential backoff with jitter set per job type; as numbers: maximum tries (Example: 3–5), first delay, maximum delay (Example: 15 min) and jitter type",
         "citation": "Azure cloud design patterns — Retry · AWS Builders' Library — timeouts, retries and backoff with jitter"
        },
        {
@@ -299,7 +317,7 @@
        {
         "id": "6.4",
         "title": "DEAD-LETTER QUEUE",
-        "condition": "After max attempts the message moves to a DLQ with the error reason; DLQ depth is alerted",
+        "condition": "After max attempts the message moves to a DLQ with the error reason; DLQ depth is alerted; DLQ messages are kept ≥ 14 days, encrypted, with secrets removed from stored errors, and replay is throttled",
         "citation": "AWS SQS dead-letter queues"
        },
        {
@@ -397,7 +415,7 @@
        {
         "id": "8.1",
         "title": "SINGLE RUN",
-        "condition": "A scheduled job runs once across all instances (advisory lock, leader election or scheduler concurrency policy)",
+        "condition": "A scheduled job runs once across all instances (advisory lock, leader election or scheduler concurrency policy); the overlap rule is written (default: skip while the last run is active) and schedules run in UTC",
         "citation": "selected engine docs — advisory locks · Kubernetes CronJob concurrencyPolicy"
        },
        {
@@ -429,6 +447,12 @@
         "title": "JOBS CHECK THE ACCOUNT AGAIN",
         "condition": "Right before it sends, charges or writes for a user, a job checks that the account is still active and the consent still stands; messages to deleted accounts = 0",
         "citation": "GDPR Art. 7(3) · Art. 17"
+       },
+       {
+        "id": "8.7",
+        "title": "DST RULE FOR USER-LOCAL SCHEDULES",
+        "condition": "Jobs scheduled in a user's time zone have a written rule for skipped and repeated local times at DST changes",
+        "citation": "IANA tz database · RFC 5545"
        }
       ]
      }
@@ -441,13 +465,13 @@
        {
         "id": "9.1",
         "title": "GRACEFUL WORKER SHUTDOWN",
-        "condition": "On SIGTERM workers stop taking jobs and finish or release current ones within the grace period",
+        "condition": "On SIGTERM workers stop taking jobs and finish or release current ones within the grace period; the platform grace period is longer than the readiness delay plus the longest drain time, and a job still running then is released back to the queue",
         "citation": "Twelve-Factor IX disposability · Kubernetes pod termination"
        },
        {
         "id": "9.2",
         "title": "QUEUE METRICS",
-        "condition": "Depth, oldest-message age, processing time and failure rate per queue, each with an alert",
+        "condition": "Depth, oldest-message age, processing time and failure rate per queue, each with an alert; oldest-message age has warning and paging values per queue class (Example: critical 60 s / 5 min, default 10 / 30 min, bulk 2 / 6 h)",
         "citation": "Google SRE — four golden signals · AWS SQS metrics"
        },
        {
@@ -467,6 +491,18 @@
         "title": "LAG + REBALANCE ALERTS",
         "condition": "Consumer lag and rebalance count are alerted, not only failures",
         "citation": "Apache Kafka consumer docs — consumer metrics · Google SRE monitoring"
+       },
+       {
+        "id": "9.6",
+        "title": "NO PER-ITEM IDS IN QUEUE METRIC LABELS",
+        "condition": "Job, message and user IDs appear in logs and traces only; queue metric labels holding them = 0",
+        "citation": "OpenTelemetry metrics guidance · OpenMetrics"
+       },
+       {
+        "id": "9.7",
+        "title": "WORKER HEALTH COVERS BROKER AND CONSUMER LOOP",
+        "condition": "The worker health check fails when the broker is unreachable or the consumer loop has not polled within its limit, so a stuck worker restarts",
+        "citation": "Kubernetes probe documentation · Twelve-Factor App IX"
        }
       ]
      }

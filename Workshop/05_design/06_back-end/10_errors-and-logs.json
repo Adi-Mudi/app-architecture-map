@@ -135,6 +135,24 @@
         "title": "LOGGER LIBRARY ONLY",
         "condition": "Structured logger (Pino/Winston/Serilog/…) · <strong>no <code>console</code>/<code>print</code> in prod</strong>",
         "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "2.4",
+        "title": "LOG LINE FORMAT FIXED",
+        "condition": "Each log event is one line of JSON with a UTC RFC 3339 timestamp in milliseconds and fixed field names; newlines in values are escaped",
+        "citation": "OpenTelemetry Logs Data Model · OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "2.5",
+        "title": "LOG EVENT SIZE CAPPED",
+        "condition": "Each log event has a maximum size (Example: 32 KB); larger values are cut with a marker, and binary data is never logged",
+        "citation": "OWASP Logging Cheat Sheet · OpenTelemetry Logs Data Model"
+       },
+       {
+        "id": "2.6",
+        "title": "LOGS GO TO STANDARD OUTPUT",
+        "condition": "Services write logs to standard output and standard error only; local log files in containers = 0",
+        "citation": "Twelve-Factor App XI"
        }
       ]
      }
@@ -243,7 +261,7 @@
        {
         "id": "4.10",
         "title": "RATE-LIMIT HEADERS ON 429",
-        "condition": "<code>Retry-After</code> + <code>X-RateLimit-*</code> present <strong>and documented</strong> on error responses",
+        "condition": "<code>Retry-After</code> + IETF <code>RateLimit</code> / <code>RateLimit-Policy</code> (X-RateLimit-* only for a named legacy consumer) present <strong>and documented</strong> on error responses",
         "citation": "IETF RateLimit header draft · RFC 9110 §10.2.3"
        },
        {
@@ -363,7 +381,7 @@
        {
         "id": "6.2",
         "title": "REDACT AT SOURCE",
-        "condition": "Passwords, tokens, PII stripped in the logger before disk (never rely on pipeline alone)",
+        "condition": "Passwords, tokens, PII stripped in the logger before disk (never rely on pipeline alone); a test sends sample secrets (passwords, tokens, API keys, cookies, card numbers) in nested objects, arrays and exception messages through the real logger and finds 0 in the output",
         "citation": "OWASP Logging Cheat Sheet"
        },
        {
@@ -484,18 +502,18 @@
         "id": "7.1",
         "title": "CENTRAL STORE",
         "condition": "All app logs shipped to one queryable platform (ELK/Loki/Cloud Logging/SIEM)",
-        "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-92"
+        "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-92r1"
        },
        {
         "id": "7.2",
         "title": "RETENTION POLICY",
         "condition": "Hot/cold windows written by compliance + investigation lag; not infinite, not zero",
-        "citation": "NIST SP 800-92 · GDPR Art. 5(1)(e)"
+        "citation": "NIST SP 800-92r1 · GDPR Art. 5(1)(e)"
        },
        {
         "id": "7.3",
         "title": "SAMPLING + VOLUME CONTROL",
-        "condition": "1 limit in log lines per second per instance is written; known noise above it (Example: 429 responses) is sampled at a stated rate, errors never; log volume is compared after each deploy",
+        "condition": "1 limit in log lines per second per instance is written; known noise above it (Example: 429 responses) is sampled at a stated rate, errors never; log volume is compared after each deploy; metrics and alerts are counted before log sampling, and each sampled line carries its sample rate",
         "citation": "OpenTelemetry — sampling"
        },
        {
@@ -508,7 +526,7 @@
         "id": "7.5",
         "title": "ACCESS CONTROL",
         "condition": "RBAC on log views; audit who queried sensitive streams; encrypt sensitive logs at rest",
-        "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-92"
+        "citation": "ISO/IEC 27001:2022 A.8.15 · NIST SP 800-92r1"
        },
        {
         "id": "7.6",
@@ -532,13 +550,13 @@
         "id": "7.9",
         "title": "LOSS POLICY DOCUMENTED",
         "condition": "What may shed under pressure (DEBUG) vs must keep (ERROR/security) · overflow behavior explicit",
-        "citation": "NIST SP 800-92"
+        "citation": "NIST SP 800-92r1"
        },
        {
         "id": "7.10",
         "title": "SHIP OVER TLS + SOURCE ALLOWLIST",
         "condition": "Encrypted log transport · only known agents may send",
-        "citation": "RFC 8446 TLS 1.3 · NIST SP 800-92"
+        "citation": "RFC 8446 TLS 1.3 · NIST SP 800-92r1"
        },
        {
         "id": "7.11",
@@ -626,7 +644,7 @@
        },
        {
         "id": "8.7",
-        "title": "INCIDENT SEV0–3 DEFINED",
+        "title": "INCIDENT SEV1–4 DEFINED",
         "condition": "Tied to error budget · response/escalation times recorded",
         "citation": "ITIL 4 incident management"
        },
@@ -645,7 +663,7 @@
        {
         "id": "8.10",
         "title": "POSTMORTEM SLA",
-        "condition": "Within 48h · every action <strong>owner + due date</strong> · preserve/extend log retention for the incident",
+        "condition": "Draft within 48 h, read by a second person and closed ≤ 5 working days after the incident · every action <strong>owner + due date</strong> · preserve/extend log retention for the incident",
         "citation": "Google SRE — postmortem culture"
        },
        {
@@ -664,7 +682,7 @@
         "id": "8.13",
         "title": "SECURITY LOG REVIEW CADENCE",
         "condition": "Security events are reviewed every working day (or by SIEM rules) with an owner",
-        "citation": "ISO/IEC 27001:2022 A.8.16 · NIST SP 800-92"
+        "citation": "ISO/IEC 27001:2022 A.8.16 · NIST SP 800-92r1"
        },
        {
         "id": "8.14",
@@ -700,7 +718,7 @@
         "id": "8.19",
         "title": "NO INFINITE RETENTION",
         "condition": "Checked absent: logs kept with no expiry or legal basis",
-        "citation": "GDPR Art. 5(1)(e) · NIST SP 800-92"
+        "citation": "GDPR Art. 5(1)(e) · NIST SP 800-92r1"
        },
        {
         "id": "8.20",

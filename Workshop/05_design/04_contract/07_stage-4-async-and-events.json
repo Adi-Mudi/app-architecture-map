@@ -64,7 +64,7 @@
        {
         "id": "1.3",
         "title": "CONTRACT FORMAT",
-        "condition": "One AsyncAPI 3.0 document describes every channel, operation (send / receive) and message — the async twin of the OpenAPI file",
+        "condition": "One AsyncAPI document (3.0 or 3.1, one version pinned for the repository) describes every channel, operation (send / receive) and message — the async twin of the OpenAPI file",
         "citation": "AsyncAPI 3.0"
        },
        {
@@ -108,7 +108,7 @@
        {
         "id": "2.4",
         "title": "QUEUE ENTRIES",
-        "condition": "Queue entries have topic/queue name, producer, consumer(s) and partition key if any",
+        "condition": "Queue entries have topic/queue name, producer, consumer(s) and partition key if any; plus the starting partition count, what happens to messages with no key, and how a hot key is spread when strict order per key is not needed; changing the partition count is recorded as a change to key order",
         "citation": "AsyncAPI 3.0"
        },
        {
@@ -120,7 +120,7 @@
        {
         "id": "2.6",
         "title": "OUTBOUND WEBHOOK ENTRIES",
-        "condition": "Webhooks we send: event types, subscriber registration, a cryptographically random signing secret of 24–64 bytes per subscriber, retry schedule, auto-disable after a written number of failures in a row, with a message to the subscriber, Standard Webhooks headers",
+        "condition": "Webhooks we send: event types, subscriber registration, a cryptographically random signing secret of 24–64 bytes per subscriber, retry schedule, auto-disable after a written number of failures in a row (Example: 10 failures or 72 h of failure) with a manual re-enable path, with a message to the subscriber, Standard Webhooks headers; the signed string is webhook-id.webhook-timestamp.raw body with HMAC-SHA256, 2 signatures are sent side by side during secret rotation, and each attempt has a connect and read time-out (Example: ≤ 10 s)",
         "citation": "Standard Webhooks spec, signature scheme"
        },
        {
@@ -212,13 +212,13 @@
        {
         "id": "4.3",
         "title": "COMPATIBILITY MODE",
-        "condition": "BACKWARD (default — new consumers read old messages) / other mode named with reason. BACKWARD_TRANSITIVE when consumers replay history; under BACKWARD consumers upgrade first",
+        "condition": "BACKWARD (default — new consumers read old messages) / other mode named with reason. BACKWARD_TRANSITIVE when consumers replay history; under BACKWARD consumers upgrade first; plus the subject naming strategy (topic name for 1 event per topic, record name for several) and the compatibility check command run in the pipeline",
         "citation": "Confluent Schema Registry docs"
        },
        {
         "id": "4.4",
         "title": "ENVELOPE FIELDS",
-        "condition": "CloudEvents attributes required on every message: id, source, type, specversion, time, dataschema (schema version) plus traceparent — replaces the custom eventId / correlationId / timestamp / schemaVersion set (Yes = default)",
+        "condition": "CloudEvents attributes required on every message: id, source, type, specversion, time, datacontenttype, dataschema (schema version), subject when the event is about 1 entity, plus traceparent — replaces the custom eventId / correlationId / timestamp / schemaVersion set (Yes = default)",
         "citation": "CloudEvents 1.0 · W3C Trace Context"
        },
        {
@@ -236,7 +236,7 @@
        {
         "id": "4.7",
         "title": "FAILURE PATH",
-        "condition": "Retry with exponential backoff → dead-letter queue → alert (default). Drop-on-error is rejected. Permanent errors (bad schema, business rejection) skip retries and go straight to the DLQ",
+        "condition": "Retry with exponential backoff → dead-letter queue → alert (default). Drop-on-error is rejected. Permanent errors (bad schema, business rejection) skip retries and go straight to the DLQ; retries use delay queues or retry topics with written steps (Example: 1 min, 10 min, 1 h) and a maximum number of tries, so one failing message does not block an ordered partition; the DLQ has its own retention",
         "citation": "AWS Builders' Library · Enterprise Integration Patterns"
        },
        {
@@ -254,7 +254,7 @@
        {
         "id": "4.10",
         "title": "RETENTION AND REPLAY",
-        "condition": "Retention per topic/queue/DLQ decided and never longer than the period of its data class in the retention list; who may replay, from where (offset, DLQ, outbox) and how far back",
+        "condition": "Retention per topic/queue/DLQ decided and never longer than the period of its data class in the retention list; who may replay, from where (offset, DLQ, outbox) and how far back; a replay starts with a dry-run count, is throttled to a written events-per-second limit, and the consumer keeps event IDs for duplicate checks at least as long as the replay window",
         "citation": "Kafka docs · GDPR Art. 5(1)(e)"
        },
        {
@@ -324,7 +324,7 @@
        {
         "id": "6.3",
         "title": "ENVELOPE PRESENT",
-        "condition": "Envelope fields from decision 4.4 present in the schema: id, source, type, specversion, time, dataschema, traceparent",
+        "condition": "Envelope fields from decision 4.4 present in the schema: id, source, type, specversion, time, datacontenttype, dataschema, traceparent",
         "citation": "CloudEvents 1.0"
        },
        {
@@ -438,13 +438,13 @@
        {
         "id": "7.7",
         "title": "OUTBOX RELAY",
-        "condition": "Outbox row written in the same transaction as the change; relay publishes and retries; published rows cleaned up",
+        "condition": "Outbox row written in the same transaction as the change; relay publishes and retries; published rows cleaned up; the relay polls every written number of ms (or meets a change-capture lag target), takes a written batch size, uses a lock so 2 relays never send the same row (Example: SKIP LOCKED), and deletes sent rows after a written window",
         "citation": "microservices.io Transactional Outbox"
        },
        {
         "id": "7.8",
         "title": "ACK AFTER SUCCESS",
-        "condition": "Message acknowledged / offset committed only after the side effect commits; visibility timeout longer than max processing time",
+        "condition": "Message acknowledged / offset committed only after the side effect commits; visibility timeout longer than max processing time; each consumer names its group ID, its start position when no offset exists (earliest or latest, with reason), a poll time-out above its longest processing time, and how a batch with ≥ 1 failed message is committed",
         "citation": "AWS SQS docs · selected job queue docs"
        },
        {
@@ -506,6 +506,12 @@
         "title": "WEBHOOK RESPONSE CODES",
         "condition": "The inbound webhook endpoint answers 401 with a generic body for a missing or wrong signature, 400 for a malformed payload, a 2xx status only after the request is durably queued (Example: 200) and 405 for a method other than POST; the webhook test sends each case and expects its code",
         "citation": "OWASP Webhook Security Cheat Sheet, fail securely · Standard Webhooks spec, 2xx = delivered"
+       },
+       {
+        "id": "7.19",
+        "title": "EVERY COMMAND MESSAGE CARRIES AN EXPIRATION",
+        "condition": "Each command message carries an expiry time or maximum age; the consumer drops an expired command and records it, sends it to the DLQ or discards it by a written rule, and a stale-command test expects 0 side effects",
+        "citation": "Enterprise Integration Patterns Message Expiration · CloudEvents 1.0"
        }
       ]
      }
@@ -766,7 +772,7 @@
        {
         "id": "10.17",
         "title": "EVERY MESSAGE CARRIES THE REQUIRED ENVELOPE FIELDS",
-        "condition": "Every message carries id, source, type, specversion and dataschema, with specversion = 1.0; the AsyncAPI lint fails the pull request on a message missing one of them or carrying another specversion",
+        "condition": "Every message carries id, source, type, specversion, time, datacontenttype, dataschema and traceparent, with specversion = 1.0; the AsyncAPI lint fails the pull request on a message missing one of them or carrying another specversion",
         "citation": "CloudEvents 1.0 required attributes · AsyncAPI 3.0"
        },
        {

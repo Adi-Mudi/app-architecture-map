@@ -125,7 +125,7 @@
        {
         "id": "3.3",
         "title": "RETRY WITH BACK-OFF AND LIMIT",
-        "condition": "Retries use exponential back-off with jitter and a maximum count; then the message goes to a dead-letter queue",
+        "condition": "Retries use exponential back-off with jitter and a maximum count; then the message goes to a dead-letter queue; delay capped (Example: ≤ 5 min), tries ≤ 5, and permanent errors go to the dead-letter queue at once",
         "citation": "AWS Builders' Library · Google SRE"
        },
        {
@@ -173,13 +173,13 @@
        {
         "id": "3.11",
         "title": "BACKPRESSURE",
-        "condition": "Consumers limit in-flight work (Example: prefetch count) so a backlog cannot exhaust memory",
+        "condition": "Consumers limit in-flight work (Example: prefetch count) so a backlog cannot exhaust memory; the visibility timeout or ack deadline is longer than the longest job time, or a heartbeat extends it",
         "citation": "Reactive Manifesto · Google SRE"
        },
        {
         "id": "3.12",
         "title": "QUEUE LAG ALERTED",
-        "condition": "Queue depth or age over the stated limit raises an alert",
+        "condition": "Queue depth or age over the stated limit raises an alert; oldest-message age alerts too (Example: > 5 min for interactive queues, > 15 min for batch queues)",
         "citation": "Google SRE"
        },
        {
@@ -211,6 +211,18 @@
         "title": "EXPORTS RUN AS JOBS AND EXPIRE",
         "condition": "An export above a written number of rows runs as a job, reads in parts, holds only rows the caller may see, and its file and link are deleted after a written number of hours; N/A when the app has none",
         "citation": "OWASP API1:2023 · GDPR Art. 5(1)(e)"
+       },
+       {
+        "id": "3.18",
+        "title": "BATCH FAILURES REPORTED PER ITEM",
+        "condition": "Batch consumers acknowledge succeeded items and retry only the failed IDs; whole-batch replays for 1 bad item = 0",
+        "citation": "AWS SQS partial batch responses · Enterprise Integration Patterns"
+       },
+       {
+        "id": "3.19",
+        "title": "DEAD-LETTER REPLAY CAPPED AND FILTERED",
+        "condition": "Dead-letter replay runs by error class or time window, with a dry run and a cap on items per replay",
+        "citation": "AWS Builders Library · Enterprise Integration Patterns"
        }
       ]
      }
@@ -290,7 +302,7 @@
         "id": "4.12",
         "title": "EMAIL AUTHENTICATED",
         "condition": "Sending domains publish SPF, DKIM and DMARC records",
-        "citation": "RFC 7208 · RFC 6376 · RFC 7489"
+        "citation": "RFC 7208 · RFC 6376 · RFC 9989"
        },
        {
         "id": "4.13",
@@ -315,7 +327,7 @@
        {
         "id": "5.1",
         "title": "SIGNATURES VERIFIED ON RAW BODY",
-        "condition": "Webhook signatures are verified on the raw body with a timestamp tolerance (Example: 5 minutes)",
+        "condition": "Webhook signatures are verified on the raw body with a timestamp tolerance (Example: 5 minutes); signatures are compared in constant time and any active secret is accepted during rotation",
         "citation": "Standard Webhooks"
        },
        {

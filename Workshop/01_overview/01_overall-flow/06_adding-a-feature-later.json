@@ -27,7 +27,7 @@
        {
         "id": "1.1",
         "title": "EVERY CHANGE HAS AN ISSUE",
-        "condition": "Every change has 1 issue with its type set: feature, modification, bug fix, configuration, dependency or documentation only; pull requests without an issue = 0",
+        "condition": "Every change has 1 issue with its type set: feature, modification, bug fix, configuration, dependency or documentation only; pull requests without an issue = 0; the issue-link check in 4.1 fails a pull request without one",
         "citation": "ISO/IEC/IEEE 14764:2022 modification request · ITIL 4 change enablement"
        },
        {
@@ -45,7 +45,7 @@
        {
         "id": "1.4",
         "title": "LOCKED RECORDS REOPENED BY CHANGE REQUEST",
-        "condition": "A locked record named in the impact list changes only through a change request and a new version tag; locked records edited without one = 0",
+        "condition": "A locked record named in the impact list changes only through a change request and a new version tag; locked records edited without one = 0; a pipeline check fails a pull request that changes a file in a locks folder without a linked change-request issue",
         "citation": "IEEE 828-2012 · EIA-649C"
        },
        {
@@ -59,6 +59,12 @@
         "title": "EMERGENCY CHANGE RECORDS WITHIN 2 WORKING DAYS",
         "condition": "A change merged as an emergency carries the emergency label, and its records are updated in a follow-up pull request linked to the same issue within 2 working days; open emergency record gaps older than 2 working days = 0",
         "citation": "ITIL 4 change enablement — emergency changes"
+       },
+       {
+        "id": "1.7",
+        "title": "EMERGENCY CHANGE GETS ITS REGRESSION TEST",
+        "condition": "Within 5 working days of an emergency merge, a test that reproduces the incident is merged, the issue records the outcome and side effects, and each temporary workaround is removed or has its own issue; emergency issues closed without the test link = 0",
+        "citation": "ITIL 4 change enablement — emergency changes · ISO/IEC/IEEE 29119-3"
        }
       ]
      }
@@ -77,7 +83,7 @@
        {
         "id": "2.2",
         "title": "RULES COVER EVERY CHANGE KIND",
-        "condition": "The rules hold at least these rows: screen → front-end design page and component inventory · API operation → contract description and contract changelog · table or column → migration, logical and physical model and DrawDB diagram · business rule → feature spec rule · setting → settings record and .env.example · vendor or external system → interface inventory and contract catalog · job or event → event catalog · user-visible change → user docs and release note · operation step → runbook · architecture choice → decision record · new or renamed domain word → glossary.json, enforced by the terms check",
+        "condition": "The rules hold at least these rows: screen → front-end design page and component inventory · API operation → contract description and contract changelog · table or column → migration, logical and physical model and DrawDB diagram · business rule → feature spec rule · setting → settings record and .env.example · vendor or external system → interface inventory and contract catalog · job or event → event catalog · user-visible change → user docs and release note · operation step → runbook · architecture choice → decision record · new or renamed domain word → glossary.json, enforced by the terms check; role, permission or auth rule → <code>docs/security/access.json</code> and its negative access test · error code or message text → <code>contracts/errors.json</code> and the text keys · feature flag → <code>design/backend/flags.json</code>",
         "citation": "ISO/IEC/IEEE 29148 §6.5 · IEEE 828-2012"
        },
        {
@@ -115,6 +121,24 @@
         "title": "CHECK PROVEN BY A PLANTED CHANGE",
         "condition": "A test pull request or a fixture test that changes a mapped code path without its record fails the check, run on every change to the rule file and before each release; the rule file itself is owned in CODEOWNERS",
         "citation": "IEEE 1012-2024 · GitHub documentation — CODEOWNERS"
+       },
+       {
+        "id": "2.9",
+        "title": "DEAD RULES FAIL THE CHECK",
+        "condition": "Every path or glob in the rule file matches ≥ 1 file in the repository; a rename or deletion that leaves a rule matching 0 files fails the pull request until the rule is moved or removed",
+        "citation": "IEEE 828-2012 configuration identification"
+       },
+       {
+        "id": "2.10",
+        "title": "CHECK READS THE WHOLE PULL REQUEST",
+        "condition": "The changed-paths check compares the pull request head with its merge base on the target branch, never only the last commit; a push after the no-docs label was set removes the label, so the reason is given again for the new commits",
+        "citation": "GitHub documentation — pull request comparisons · Danger documentation"
+       },
+       {
+        "id": "2.11",
+        "title": "NO-DOCS REASON CHECKED AGAINST THE DIFF",
+        "condition": "The reviewer confirms the no-docs reason matches the diff on the pull request (Example: tests only holds when 0 production files changed); the review checklist item fails on a mismatch, and the pipeline fails tests only or build or pipeline only when a production file changed",
+        "citation": "Danger documentation — skip tags · ISO/IEC 20246"
        }
       ]
      }
@@ -163,6 +187,12 @@
         "title": "REFACTOR WITH NO VISIBLE CHANGE SAYS SO",
         "condition": "A preventive change with 0 user-visible change uses the no-docs label with the reason no visible change, and its tests pass unchanged",
         "citation": "ISO/IEC/IEEE 14764:2022 preventive maintenance"
+       },
+       {
+        "id": "3.6",
+        "title": "REMOVED SETTINGS, FLAGS AND FIELDS CLEANED UP",
+        "condition": "A pull request that removes a setting, flag or API field removes it from the settings record, <code>.env.example</code>, flag list and contract in the same pull request; a field still read by clients is first marked deprecated with a sunset date and removed only when its usage = 0",
+        "citation": "RFC 8594 Sunset · Fowler parallel change"
        }
       ]
      }
@@ -201,6 +231,12 @@
         "title": "DEFECT, FIX AND TEST LINKED",
         "condition": "Each defect issue links its fix pull request and the test that reproduces it; defects closed without both links = 0",
         "citation": "IEC 62304:2006+A1:2015 §9 · IEEE 1044-2009"
+       },
+       {
+        "id": "4.6",
+        "title": "PULL REQUEST TITLE CARRIES THE ISSUE ID",
+        "condition": "When squash merge is on, the pull request title holds the issue ID in the commit format, because the title becomes the commit on the main branch; a pipeline check fails a title without it",
+        "citation": "Conventional Commits 1.0.0 · GitHub documentation — squash merging"
        }
       ]
      }
@@ -223,13 +259,13 @@
        {
         "id": "5.1",
         "title": "EVERY RECORD FOLDER HAS AN OWNER",
-        "condition": "CODEOWNERS names an owner for every records folder, and the branch rules require that owner's review",
+        "condition": "CODEOWNERS names an owner for every records folder, and the branch rules require that owner's review; a CODEOWNERS check fails the pull request on a syntax error or an owner that is not an active user or team",
         "citation": "GitHub documentation — CODEOWNERS"
        },
        {
         "id": "5.2",
         "title": "LAST-REVIEWED DATE ON EVERY RECORD",
-        "condition": "Every design record, runbook and user doc carries a lastReviewed date and an owner field; a pipeline check fails on a record without both fields",
+        "condition": "Every design record, runbook and user doc carries a lastReviewed date and an owner field; a pipeline check fails on a record without both fields; lastReviewed is an ISO 8601 date (YYYY-MM-DD) not in the future and owner is an active user or team; an invalid date or unknown owner fails the check",
         "citation": "Microsoft hve-core documentation maintenance · ISO/IEC/IEEE 26514"
        },
        {

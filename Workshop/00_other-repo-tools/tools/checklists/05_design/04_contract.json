@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.695",
+  "checklistVersion": "2.5.757",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Contract"
   },
   "source": "Architecture Map · Design › Contract",
-  "checkpointCount": 1030,
+  "checkpointCount": 1034,
   "subtabs": [
     {
       "order": 1,
@@ -246,13 +246,13 @@
                 {
                   "id": "2.14",
                   "title": "FOUR CONTRACT LEVELS PER FEATURE HAVE FIXED HOMES",
-                  "condition": "Level 1 (Front End ↔ Controller): contracts/paths/FEAT-NNN-[feature-name].openapi.json. Level 2 (Controller ↔ Service): FEAT-NNN-[feature-name].dto.[ext] in the back end feature folder. Level 3 (Service ↔ Repository): FEAT-NNN-[feature-name].repository.[ext] in the same feature folder. Level 4 (Repository ↔ Database): YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql in db/changelog/. The build record is contracts/execution/FEAT-NNN-[feature-name].execution. Every file uses the same FEAT-NNN ID as the feature spec",
+                  "condition": "Level 1 (Front End ↔ Controller): contracts/paths/FEAT-NNN-[feature-name].openapi.json. Level 2 (Controller ↔ Service): FEAT-NNN-[feature-name].dto.[ext] in the back end feature folder. Level 3 (Service ↔ Repository): FEAT-NNN-[feature-name].repository.[ext] in the same feature folder. Level 4 (Repository ↔ Database): YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql in db/changelog/. The build record is contracts/execution/FEAT-NNN-[feature-name].execution.json. Every file uses the same FEAT-NNN ID as the feature spec",
                   "citation": "consumer-driven contracts · OpenAPI 3.1"
                 },
                 {
                   "id": "2.15",
                   "title": "CONTRACT DESIGN FILES",
-                  "condition": "layers.json, components.json, vendors.json, errors.json, catalog.json, .spectral.yaml, CHANGELOG.md and lock-record.json sit in contracts/, one each",
+                  "condition": "layers.json, components.json, vendors.json, errors.json, catalog.json, conventions.json, .spectral.yaml, CHANGELOG.md and lock-record.json sit in contracts/, one each",
                   "citation": "OpenAPI 3.1 · RFC 9457 · IEEE 828-2012"
                 },
                 {
@@ -355,7 +355,7 @@
                 {
                   "id": "4.4",
                   "title": "DATE & TIME",
-                  "condition": "Every timestamp is RFC 3339 in UTC with offset; dates use full-date; durations ISO 8601",
+                  "condition": "Every timestamp is RFC 3339 in UTC ending in Z, with a separate IANA zone field where the local zone matters; dates use full-date; durations ISO 8601",
                   "citation": "RFC 3339 · ISO 8601"
                 },
                 {
@@ -385,7 +385,7 @@
                 {
                   "id": "4.9",
                   "title": "UNKNOWN FIELDS",
-                  "condition": "Server rejects or ignores unknown request fields by one written rule; clients always ignore unknown response fields (tolerant reader)",
+                  "condition": "Unknown request fields are rejected with the one validation status recorded in conventions.json and the field name; clients always ignore unknown response fields (tolerant reader)",
                   "citation": "Zalando robustness principle · Fowler Tolerant Reader"
                 },
                 {
@@ -493,7 +493,7 @@
                 {
                   "id": "6.4",
                   "title": "ALL VALIDATION ERRORS AT ONCE",
-                  "condition": "Validation failures return an errors[] list, each with a JSON Pointer to the field and a detail",
+                  "condition": "Validation failures return an errors[] list, each with a JSON Pointer to the field and a detail; the item schema holds pointer, code and detail and never echoes secret or personal input values; instance links to the trace ID; a pipeline check fails when a problem type in the spec is missing from errors.json",
                   "citation": "RFC 9457 · RFC 6901 JSON Pointer"
                 },
                 {
@@ -553,7 +553,7 @@
                 {
                   "id": "7.1",
                   "title": "LIST PATTERN",
-                  "condition": "Cursor pagination with page size max and next-page token; one filter syntax and one order-by syntax for all lists",
+                  "condition": "Cursor pagination with page size max and next-page token; one filter syntax and one order-by syntax for all lists; cursors are opaque with a lifetime and an invalid or expired cursor returns 400; sorting has a unique tie-breaker (Example: created_at then id); filters use an allow-list of fields and operators with a maximum clause count",
                   "citation": "Google AIP-132 / AIP-158 / AIP-160"
                 },
                 {
@@ -565,7 +565,7 @@
                 {
                   "id": "7.3",
                   "title": "OPTIMISTIC CONCURRENCY",
-                  "condition": "Updates carry ETag + If-Match; mismatch returns 412 so two users cannot overwrite each other",
+                  "condition": "Updates carry ETag + If-Match; mismatch returns 412 so two users cannot overwrite each other; ETags used for If-Match are strong (never W/), and a 304 response has no body but keeps ETag, Cache-Control and Vary",
                   "citation": "RFC 9110 §13"
                 },
                 {
@@ -626,7 +626,7 @@
                 {
                   "id": "8.2",
                   "title": "DIFF TOOL PER FORMAT",
-                  "condition": "oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR",
+                  "condition": "oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR; each custom lint rule has ≥ 1 passing and ≥ 1 failing test file run in the pipeline, and the diff compares with the last tagged or deployed contract",
                   "citation": "oasdiff · buf · GraphQL Inspector"
                 },
                 {
@@ -644,13 +644,13 @@
                 {
                   "id": "8.5",
                   "title": "DEPRECATION SIGNALLED IN-BAND",
-                  "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as a future HTTP date not earlier than the deprecation date; deprecated: true is set in the spec",
+                  "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as a future HTTP date not earlier than the deprecation date; deprecated: true is set in the spec; plus a Link header with rel=\"deprecation\" to the migration guide and rel=\"successor-version\" where one exists; deprecated fields set deprecated: true and name their replacement",
                   "citation": "RFC 9745 §2.1, §4 · RFC 8594 §3 · RFC 9651"
                 },
                 {
                   "id": "8.6",
                   "title": "DEPRECATION WINDOW",
-                  "condition": "Minimum notice period written, consumers told directly, usage watched down to zero before removal",
+                  "condition": "Minimum notice period written, consumers told directly, usage watched down to zero before removal; (≥ 12 months for public and partner APIs; a private API used by 1 team records its own window)",
                   "citation": "Zalando deprecation rules · Google AIP-185"
                 },
                 {
@@ -801,7 +801,7 @@
                 {
                   "id": "10.8",
                   "title": "MONEY IS EXACT AND TIME CARRIES AN OFFSET",
-                  "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 with an offset; a lint rule fails the pull request on a floating-point money field or a time field without format date-time",
+                  "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 in UTC ending in Z; a lint rule fails the pull request on a floating-point money field or a time without Z",
                   "citation": "ISO 4217 · RFC 3339"
                 },
                 {
@@ -1911,7 +1911,7 @@
                   "id": "1.9",
                   "title": "COMPLIANCE / LEGAL ISOLATION",
                   "condition": "Record: any regulation, data-residency or isolation rule that forces a service split? Yes / No + which rule",
-                  "citation": "GDPR Art. 44 · PCI DSS 4.0 scope"
+                  "citation": "GDPR Art. 44 · PCI DSS v4.0.1 scope"
                 },
                 {
                   "id": "1.10",
@@ -2044,7 +2044,7 @@
                   "id": "2.12",
                   "title": "COMPLIANCE SPLIT JUSTIFIED",
                   "condition": "If 1.9 forces isolation, the isolated boundary and its data class are named",
-                  "citation": "PCI DSS 4.0 scope · GDPR"
+                  "citation": "PCI DSS v4.0.1 scope · GDPR"
                 },
                 {
                   "id": "2.13",
@@ -2513,7 +2513,7 @@
                 {
                   "id": "4.9",
                   "title": "IDEMPOTENCY POLICY",
-                  "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided",
+                  "condition": "Idempotency-Key required on every POST or PATCH that creates or changes orders, payments or messages; key lifetime and replay response decided; keys are scoped by caller or tenant, method, path and key, compared by a hash of the canonical body (RFC 8785), 5xx failures are never stored as the replay answer, and a replayed response carries a marker header",
                   "citation": "IETF Idempotency-Key header field draft · Stripe API"
                 },
                 {
@@ -2525,7 +2525,7 @@
                 {
                   "id": "4.11",
                   "title": "LONG-RUNNING RULE",
-                  "condition": "Work longer than the agreed threshold returns 202 + an operation resource to poll",
+                  "condition": "Work longer than the threshold recorded in conventions.json (Example: 5 s) returns 202 + an operation resource to poll",
                   "citation": "Azure REST API Guidelines LRO · Google AIP-151"
                 },
                 {
@@ -2579,7 +2579,7 @@
                 {
                   "id": "5.6",
                   "title": "PAGINATION SHAPE",
-                  "condition": "Every list endpoint defines its pagination shape (fields returned, page size default)",
+                  "condition": "Every list endpoint defines its pagination shape (fields returned, page size default); an empty or missing next-page token means the end of the list, so a client never sends a probe request past the last page",
                   "citation": "Google AIP-158"
                 },
                 {
@@ -2615,7 +2615,7 @@
                 {
                   "id": "5.12",
                   "title": "CONSTRAINTS ON EVERY FIELD",
-                  "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply",
+                  "condition": "maxLength, pattern, format, enum, minimum / maximum and maxItems set wherever they apply; maxLength counts Unicode code points, the matching UTF-8 byte limit is stated for database columns, and a test sends a multi-byte string at the limit end to end",
                   "citation": "JSON Schema 2020-12 · OWASP API4:2023"
                 },
                 {
@@ -2633,7 +2633,7 @@
                 {
                   "id": "5.15",
                   "title": "MONEY & BIG NUMBERS",
-                  "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings",
+                  "condition": "Money as decimal string or minor units + ISO 4217 code; 64-bit integers as strings; decimal strings state their pattern, digits before the point, decimal places and rounding mode (Example: half-even); conventions.json records trimming, Unicode NFC and whether an empty string counts as missing",
                   "citation": "ISO 4217 · RFC 8259 §6"
                 },
                 {
@@ -2645,7 +2645,7 @@
                 {
                   "id": "5.17",
                   "title": "REQUEST STRICTNESS",
-                  "condition": "Unknown request fields rejected with 400 and the field name, in the body and in the query; additionalProperties set to match",
+                  "condition": "Unknown request fields are rejected with the one validation status recorded in conventions.json and the field name, in the body and in the query; additionalProperties set to match",
                   "citation": "JSON Schema 2020-12 · Zalando robustness"
                 },
                 {
@@ -2826,7 +2826,7 @@
                 {
                   "id": "7.2",
                   "title": "SCOPES LISTED",
-                  "condition": "Scopes or permission list is documented",
+                  "condition": "Scopes are named resource:action (Example: orders:read) and every operation that needs sign-in lists its exact scopes in its security requirement; a lint rule fails on an empty or wildcard scope; public operations are marked public on purpose",
                   "citation": "OAuth 2.1 · OWASP API5:2023"
                 },
                 {
@@ -2922,7 +2922,7 @@
                 {
                   "id": "8.2",
                   "title": "RATE LIMIT HEADERS",
-                  "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it)",
+                  "condition": "Rate limit response headers are named (IETF RateLimit / RateLimit-Policy; X-RateLimit-* only if a legacy gateway forces it); each limit states its key (user, tenant or API key; IP with device for public calls), its sustained and burst windows, and the headers are documented in the spec",
                   "citation": "IETF RateLimit header fields draft"
                 },
                 {
@@ -3012,7 +3012,7 @@
                 {
                   "id": "9.3",
                   "title": "DEPRECATION WINDOW",
-                  "condition": "Deprecation window is written — minimum 12 months — and signalled with Deprecation and Sunset headers",
+                  "condition": "Deprecation window is written — ≥ 12 months for public and partner APIs, a recorded window for a private API used by 1 team — and signalled with Deprecation and Sunset headers",
                   "citation": "RFC 9745 · RFC 8594"
                 },
                 {
@@ -3103,7 +3103,7 @@
                 {
                   "id": "10.3",
                   "title": "ERROR EXAMPLES",
-                  "condition": "Example error response exists for every endpoint",
+                  "condition": "Example error response exists for every endpoint; named examples also cover an empty list, an explicit null, omitted optional fields, a string at the maximum length and several validation errors at once",
                   "citation": "OpenAPI examples · RFC 9457"
                 },
                 {
@@ -3157,13 +3157,13 @@
                 {
                   "id": "10.12",
                   "title": "MOCK READY",
-                  "condition": "A Prism mock generated from the spec is available for the front end",
+                  "condition": "A Prism mock generated from the spec is available for the front end; the pipeline starts the mock on the bundled spec and checks 0 unresolved $ref and 1 successful sample call",
                   "citation": "Prism"
                 },
                 {
                   "id": "10.13",
                   "title": "CLIENT GENERATION PLANNED",
-                  "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase",
+                  "condition": "Generator, version and output path for the app client and models chosen — runs in the build phase; the generator version is pinned and the pipeline fails when generating again changes committed client code",
                   "citation": "OpenAPI Generator"
                 },
                 {
@@ -3265,7 +3265,7 @@
                 {
                   "id": "11.12",
                   "title": "EVERY REQUIRED HEADER IS IN THE CONTRACT",
-                  "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes",
+                  "condition": "Every header the server requires (trace, idempotency key, app version) is in the contract; the contract test sends only documented headers and passes; shared header definitions cover Accept, Content-Type with charset, Accept-Language, app version, Location on 201, Content-Disposition on downloads and Retry-After",
                   "citation": "OpenAPI parameter object"
                 },
                 {
@@ -3500,13 +3500,13 @@
                 {
                   "id": "4.4",
                   "title": "VALIDATION SPLIT",
-                  "condition": "Shape and syntax checked at the controller (schema); business rules in the service; integrity constraints in the database",
+                  "condition": "Shape and syntax checked at the controller (schema); business rules in the service; integrity constraints in the database; validation errors raised in the service carry a JSON Pointer, reason code and detail, so the error handler returns the same errors[] shape as schema validation",
                   "citation": "OWASP Input Validation Cheat Sheet"
                 },
                 {
                   "id": "4.5",
                   "title": "TRANSACTION OWNER",
-                  "condition": "The service owns the unit of work; repositories never commit",
+                  "condition": "The service owns the unit of work; repositories never commit; each service transaction states its isolation level, statement and lock time-out in ms, that nested service calls join the outer transaction (never a second connection), and how many times a deadlock is retried",
                   "citation": "Fowler Unit of Work"
                 },
                 {
@@ -3596,7 +3596,7 @@
                 {
                   "id": "5.10",
                   "title": "DTO MAPPING AT THE EDGE",
-                  "condition": "Request DTO → service input and domain result → response DTO mapped in the controller layer only",
+                  "condition": "Request DTO → service input and domain result → response DTO mapped in the controller layer only; mappers handle missing vs null fields on PATCH, defaults and unknown enum values, and a mapping test proves no internal or secret field (Example: password hash) reaches a response",
                   "citation": "Fowler Data Transfer Object"
                 },
                 {
@@ -4235,13 +4235,13 @@
                 {
                   "id": "5.3",
                   "title": "CAPACITY & QUOTA",
-                  "condition": "Expected calls per second per consumer, and the limit the provider enforces",
+                  "condition": "Expected calls per second per consumer, and the limit the provider enforces; plus the most calls in flight, the queue size and wait limit, and the shed answer (503 with Retry-After or RESOURCE_EXHAUSTED) sent before the caller deadline passes",
                   "citation": "Google SRE Handling Overload · OWASP API4:2023"
                 },
                 {
                   "id": "5.4",
                   "title": "DEADLINE PER LINK",
-                  "condition": "Timeout value per link written and shorter than the caller's own",
+                  "condition": "Timeout value per link written and shorter than the caller's own; plus the maximum message size, the clock difference allowed (≤ 60 s) and connection keep-alive with DNS refresh when instances change",
                   "citation": "gRPC deadlines guide"
                 },
                 {
@@ -4458,7 +4458,7 @@
                 {
                   "id": "8.7",
                   "title": "PROVIDER STATES",
-                  "condition": "Provider states named for every interaction",
+                  "condition": "Provider states named for every interaction; each state uses its own seeded data, can run again with the same result and cleans up after itself, so interactions pass in any order",
                   "citation": "Pact provider states"
                 },
                 {
@@ -4699,7 +4699,7 @@
                 {
                   "id": "1.3",
                   "title": "CONTRACT FORMAT",
-                  "condition": "One AsyncAPI 3.0 document describes every channel, operation (send / receive) and message — the async twin of the OpenAPI file",
+                  "condition": "One AsyncAPI document (3.0 or 3.1, one version pinned for the repository) describes every channel, operation (send / receive) and message — the async twin of the OpenAPI file",
                   "citation": "AsyncAPI 3.0"
                 },
                 {
@@ -4741,7 +4741,7 @@
                 {
                   "id": "2.4",
                   "title": "QUEUE ENTRIES",
-                  "condition": "Queue entries have topic/queue name, producer, consumer(s) and partition key if any",
+                  "condition": "Queue entries have topic/queue name, producer, consumer(s) and partition key if any; plus the starting partition count, what happens to messages with no key, and how a hot key is spread when strict order per key is not needed; changing the partition count is recorded as a change to key order",
                   "citation": "AsyncAPI 3.0"
                 },
                 {
@@ -4753,7 +4753,7 @@
                 {
                   "id": "2.6",
                   "title": "OUTBOUND WEBHOOK ENTRIES",
-                  "condition": "Webhooks we send: event types, subscriber registration, a cryptographically random signing secret of 24–64 bytes per subscriber, retry schedule, auto-disable after a written number of failures in a row, with a message to the subscriber, Standard Webhooks headers",
+                  "condition": "Webhooks we send: event types, subscriber registration, a cryptographically random signing secret of 24–64 bytes per subscriber, retry schedule, auto-disable after a written number of failures in a row (Example: 10 failures or 72 h of failure) with a manual re-enable path, with a message to the subscriber, Standard Webhooks headers; the signed string is webhook-id.webhook-timestamp.raw body with HMAC-SHA256, 2 signatures are sent side by side during secret rotation, and each attempt has a connect and read time-out (Example: ≤ 10 s)",
                   "citation": "Standard Webhooks spec, signature scheme"
                 },
                 {
@@ -4838,13 +4838,13 @@
                 {
                   "id": "4.3",
                   "title": "COMPATIBILITY MODE",
-                  "condition": "BACKWARD (default — new consumers read old messages) / other mode named with reason. BACKWARD_TRANSITIVE when consumers replay history; under BACKWARD consumers upgrade first",
+                  "condition": "BACKWARD (default — new consumers read old messages) / other mode named with reason. BACKWARD_TRANSITIVE when consumers replay history; under BACKWARD consumers upgrade first; plus the subject naming strategy (topic name for 1 event per topic, record name for several) and the compatibility check command run in the pipeline",
                   "citation": "Confluent Schema Registry docs"
                 },
                 {
                   "id": "4.4",
                   "title": "ENVELOPE FIELDS",
-                  "condition": "CloudEvents attributes required on every message: id, source, type, specversion, time, dataschema (schema version) plus traceparent — replaces the custom eventId / correlationId / timestamp / schemaVersion set (Yes = default)",
+                  "condition": "CloudEvents attributes required on every message: id, source, type, specversion, time, datacontenttype, dataschema (schema version), subject when the event is about 1 entity, plus traceparent — replaces the custom eventId / correlationId / timestamp / schemaVersion set (Yes = default)",
                   "citation": "CloudEvents 1.0 · W3C Trace Context"
                 },
                 {
@@ -4862,7 +4862,7 @@
                 {
                   "id": "4.7",
                   "title": "FAILURE PATH",
-                  "condition": "Retry with exponential backoff → dead-letter queue → alert (default). Drop-on-error is rejected. Permanent errors (bad schema, business rejection) skip retries and go straight to the DLQ",
+                  "condition": "Retry with exponential backoff → dead-letter queue → alert (default). Drop-on-error is rejected. Permanent errors (bad schema, business rejection) skip retries and go straight to the DLQ; retries use delay queues or retry topics with written steps (Example: 1 min, 10 min, 1 h) and a maximum number of tries, so one failing message does not block an ordered partition; the DLQ has its own retention",
                   "citation": "AWS Builders' Library · Enterprise Integration Patterns"
                 },
                 {
@@ -4880,7 +4880,7 @@
                 {
                   "id": "4.10",
                   "title": "RETENTION AND REPLAY",
-                  "condition": "Retention per topic/queue/DLQ decided and never longer than the period of its data class in the retention list; who may replay, from where (offset, DLQ, outbox) and how far back",
+                  "condition": "Retention per topic/queue/DLQ decided and never longer than the period of its data class in the retention list; who may replay, from where (offset, DLQ, outbox) and how far back; a replay starts with a dry-run count, is throttled to a written events-per-second limit, and the consumer keeps event IDs for duplicate checks at least as long as the replay window",
                   "citation": "Kafka docs · GDPR Art. 5(1)(e)"
                 },
                 {
@@ -4946,7 +4946,7 @@
                 {
                   "id": "6.3",
                   "title": "ENVELOPE PRESENT",
-                  "condition": "Envelope fields from decision 4.4 present in the schema: id, source, type, specversion, time, dataschema, traceparent",
+                  "condition": "Envelope fields from decision 4.4 present in the schema: id, source, type, specversion, time, datacontenttype, dataschema, traceparent",
                   "citation": "CloudEvents 1.0"
                 },
                 {
@@ -5055,13 +5055,13 @@
                 {
                   "id": "7.7",
                   "title": "OUTBOX RELAY",
-                  "condition": "Outbox row written in the same transaction as the change; relay publishes and retries; published rows cleaned up",
+                  "condition": "Outbox row written in the same transaction as the change; relay publishes and retries; published rows cleaned up; the relay polls every written number of ms (or meets a change-capture lag target), takes a written batch size, uses a lock so 2 relays never send the same row (Example: SKIP LOCKED), and deletes sent rows after a written window",
                   "citation": "microservices.io Transactional Outbox"
                 },
                 {
                   "id": "7.8",
                   "title": "ACK AFTER SUCCESS",
-                  "condition": "Message acknowledged / offset committed only after the side effect commits; visibility timeout longer than max processing time",
+                  "condition": "Message acknowledged / offset committed only after the side effect commits; visibility timeout longer than max processing time; each consumer names its group ID, its start position when no offset exists (earliest or latest, with reason), a poll time-out above its longest processing time, and how a batch with ≥ 1 failed message is committed",
                   "citation": "AWS SQS docs · selected job queue docs"
                 },
                 {
@@ -5123,6 +5123,12 @@
                   "title": "WEBHOOK RESPONSE CODES",
                   "condition": "The inbound webhook endpoint answers 401 with a generic body for a missing or wrong signature, 400 for a malformed payload, a 2xx status only after the request is durably queued (Example: 200) and 405 for a method other than POST; the webhook test sends each case and expects its code",
                   "citation": "OWASP Webhook Security Cheat Sheet, fail securely · Standard Webhooks spec, 2xx = delivered"
+                },
+                {
+                  "id": "7.19",
+                  "title": "EVERY COMMAND MESSAGE CARRIES AN EXPIRATION",
+                  "condition": "Each command message carries an expiry time or maximum age; the consumer drops an expired command and records it, sends it to the DLQ or discards it by a written rule, and a stale-command test expects 0 side effects",
+                  "citation": "Enterprise Integration Patterns Message Expiration · CloudEvents 1.0"
                 }
               ]
             },
@@ -5374,7 +5380,7 @@
                 {
                   "id": "10.17",
                   "title": "EVERY MESSAGE CARRIES THE REQUIRED ENVELOPE FIELDS",
-                  "condition": "Every message carries id, source, type, specversion and dataschema, with specversion = 1.0; the AsyncAPI lint fails the pull request on a message missing one of them or carrying another specversion",
+                  "condition": "Every message carries id, source, type, specversion, time, datacontenttype, dataschema and traceparent, with specversion = 1.0; the AsyncAPI lint fails the pull request on a message missing one of them or carrying another specversion",
                   "citation": "CloudEvents 1.0 required attributes · AsyncAPI 3.0"
                 },
                 {
@@ -5465,7 +5471,7 @@
                   "id": "1.6",
                   "title": "COMPLIANCE SCOPE",
                   "condition": "Payments through hosted checkout / hosted fields so card data never touches our servers; SMS sender rules (consent, opt-out, regional registration such as India DLT) named",
-                  "citation": "PCI DSS v4.0 SAQ A · TRAI TCCCPR 2018"
+                  "citation": "PCI DSS v4.0.1 SAQ A · TRAI TCCCPR 2018"
                 },
                 {
                   "id": "1.7",
@@ -5573,7 +5579,7 @@
                 {
                   "id": "4.3",
                   "title": "SANDBOX FIRST",
-                  "condition": "Sandbox/test credentials required before production keys (Yes = default)",
+                  "condition": "Sandbox/test credentials required before production keys (Yes = default); the app checks at start that the vendor key matches its environment and stops when a non-production system holds a live key or production holds a test key",
                   "citation": "ISO/IEC 27001 A.8.31"
                 },
                 {
@@ -5603,7 +5609,7 @@
                 {
                   "id": "4.8",
                   "title": "QUOTA AND COST BUDGET",
-                  "condition": "Vendor rate limits and monthly cost cap recorded; alert at a threshold",
+                  "condition": "Vendor rate limits and monthly cost cap recorded, with alerts at 80 % to the owner and 95 % as critical",
                   "citation": "FinOps Framework"
                 },
                 {
@@ -5663,7 +5669,7 @@
                 {
                   "id": "5.5",
                   "title": "QUOTAS AND PRICING",
-                  "condition": "Rate limits, per-call cost and cap written per vendor",
+                  "condition": "Rate limits, per-call cost and cap written per vendor; plus when the quota resets (time zone) and whether the sandbox shares the production quota",
                   "citation": "FinOps Framework"
                 },
                 {
@@ -5741,7 +5747,7 @@
                 {
                   "id": "6.10",
                   "title": "SDK PINNED AND SCANNED",
-                  "condition": "Vendor SDK version locked, listed in the SBOM and scanned for vulnerabilities",
+                  "condition": "Vendor SDK version locked, listed in the SBOM and scanned for vulnerabilities; with its indirect dependencies locked, update pull requests reviewed on a written schedule, security fixes within the fix deadline, and a rollback step when the sandbox or canary fails",
                   "citation": "NIST SSDF · NTIA SBOM"
                 },
                 {
@@ -5749,6 +5755,12 @@
                   "title": "UPGRADE TESTED FIRST",
                   "condition": "A new vendor version is tested in sandbox with an explicit version header before the default changes",
                   "citation": "Stripe API upgrades guide"
+                },
+                {
+                  "id": "6.12",
+                  "title": "VENDOR SECRET ROTATION OVERLAPS",
+                  "condition": "During vendor webhook secret rotation, signatures are checked against the current and next secret for a written overlap period; dropped events = 0",
+                  "citation": "Standard Webhooks specification"
                 }
               ]
             }
@@ -5814,7 +5826,7 @@
                 {
                   "id": "7.9",
                   "title": "RESPONSE VALIDATION",
-                  "condition": "Vendor responses validated against expected shape; unexpected data is an error, not a crash",
+                  "condition": "Vendor responses validated against expected shape; unexpected data is an error, not a crash; the wrapper checks Content-Type and UTF-8 before parsing, rejects missing required fields or wrong types, ignores new fields it does not map, and logs schema drift",
                   "citation": "OWASP API10:2023"
                 },
                 {
@@ -5839,7 +5851,7 @@
                   "id": "7.13",
                   "title": "RECONCILIATION",
                   "condition": "Scheduled job compares our records with vendor reports (payments, refunds, SMS delivery) and flags differences",
-                  "citation": "PCI DSS v4.0 · ISO/IEC 27001 A.8.16"
+                  "citation": "PCI DSS v4.0.1 · ISO/IEC 27001 A.8.16"
                 },
                 {
                   "id": "7.14",
@@ -5856,8 +5868,8 @@
                 {
                   "id": "7.16",
                   "title": "SMS ABUSE GUARD",
-                  "condition": "OTP sends rate-limited per number and IP, country allow-list, SMS-pumping detection; SMS OTP treated as a restricted factor",
-                  "citation": "NIST SP 800-63B §5.1.3.3 · OWASP Automated Threats"
+                  "condition": "OTP sends rate-limited per number and IP, country allow-list, SMS-pumping detection; SMS OTP treated as a restricted factor; users who get SMS codes are also offered a non-SMS factor (Example: passkey or authenticator app)",
+                  "citation": "NIST SP 800-63B-4 restricted authenticators · OWASP Automated Threats"
                 }
               ]
             },
@@ -6002,7 +6014,7 @@
                   "id": "9.8",
                   "title": "EVERY VENDOR STATE IS RECONCILED",
                   "condition": "Every vendor state that holds money or delivery status is reconciled with our records on a schedule written in the contract (Example: every 24 h); the reconciliation test changes a state at the vendor sandbox only and expects the run to report and repair the difference",
-                  "citation": "PCI DSS v4.0"
+                  "citation": "PCI DSS v4.0.1"
                 },
                 {
                   "id": "9.9",
@@ -6272,7 +6284,7 @@
                 {
                   "id": "4.7",
                   "title": "EVENT RULE",
-                  "condition": "Components report events through typed callbacks (onX); they never navigate, call the API or show global dialogs themselves",
+                  "condition": "Components report events through typed callbacks (onX); they never navigate, call the API or show global dialogs themselves; callbacks are named on plus the event (Example: onPressed, onChanged), and the component states whether it blocks repeated taps while loading",
                   "citation": "Flutter architecture guide · React docs"
                 },
                 {
@@ -6284,7 +6296,7 @@
                 {
                   "id": "4.9",
                   "title": "ERROR AND STATE RULE",
-                  "condition": "Every data-showing component supports loading, empty and error states driven by props; failures never crash the page (error fallback)",
+                  "condition": "Every data-showing component supports every state that applies (idle, loading, empty, error, partial, success, conflict, offline, no permission, session expired) driven by props; failures never crash the page (error fallback)",
                   "citation": "Material 3 · Flutter ErrorWidget docs"
                 },
                 {
@@ -6368,7 +6380,7 @@
                 {
                   "id": "5.11",
                   "title": "SLOTS TYPED",
-                  "condition": "Child / slot props say what they accept (any widget, icon only, text only)",
+                  "condition": "Child / slot props say what they accept (any widget, icon only, text only); an empty optional slot takes no space (gaps left = 0), and component tokens point to semantic tokens only, never raw colour or size values",
                   "citation": "Material 3 components"
                 },
                 {
@@ -6417,7 +6429,7 @@
                 {
                   "id": "6.3",
                   "title": "EMPTY, LOADING, ERROR",
-                  "condition": "Empty, loading and error states documented per component that needs them",
+                  "condition": "Every state that applies (idle, loading, empty, error, partial, success, conflict, offline, no permission, session expired) documented per component that needs them",
                   "citation": "Material 3"
                 },
                 {
@@ -6473,6 +6485,12 @@
                   "title": "PERFORMANCE RULE",
                   "condition": "Constant widgets marked const; no rebuild loops; long lists lazy-built",
                   "citation": "Flutter performance best practices"
+                },
+                {
+                  "id": "6.13",
+                  "title": "COMPONENTS GUARD PENDING ACTIONS",
+                  "condition": "A component with an async action emits 1 submit callback until the action ends; duplicate callbacks from repeat taps = 0",
+                  "citation": "Material Design 3 interaction states · WAI-ARIA Authoring Practices"
                 }
               ]
             },
@@ -6652,7 +6670,7 @@
                 {
                   "id": "9.6",
                   "title": "EVERY COMPONENT HAS LOADING, EMPTY AND ERROR STATES",
-                  "condition": "Every data-showing component has a loading, an empty and an error state; a golden test exists per state, and the golden test job fails on a missing state image",
+                  "condition": "Every data-showing component has every state that applies (idle, loading, empty, error, partial, success, conflict, offline, no permission, session expired); a golden test exists per state, and the golden test job fails on a missing state image",
                   "citation": "Material 3"
                 },
                 {
@@ -6863,7 +6881,7 @@
                 {
                   "id": "2.6",
                   "title": "REVIEW SLA",
-                  "condition": "Maximum wait for a governance review written so review never blocks delivery for days",
+                  "condition": "Review times are written per change class (Example: additive ≤ 1 working day; behaviour, breaking or security ≤ 3 working days) with a named person who takes over when a time is missed",
                   "citation": "Azure API design guidelines"
                 },
                 {
@@ -6923,7 +6941,7 @@
                 {
                   "id": "3.6",
                   "title": "NOTICE PERIOD",
-                  "condition": "Minimum notice before removal written per audience (e.g. internal 1 release, public 6–12 months)",
+                  "condition": "Minimum notice before removal written per audience: ≥ 12 months for public and partner APIs; a private API used by 1 team records its own window (Example: 1 release)",
                   "citation": "Google AIP-181 · RFC 8594"
                 },
                 {
@@ -7004,6 +7022,12 @@
                   "title": "MISSING CHANGELOG LINE FAILS THE PULL REQUEST",
                   "condition": "A changed contract file without a new version number and a line in the contract changelog fails the pull request",
                   "citation": "SemVer 2.0.0 · Keep a Changelog"
+                },
+                {
+                  "id": "4.6",
+                  "title": "NO TRAFFIC BEFORE RETIREMENT",
+                  "condition": "Before an endpoint or version is retired, logs show 0 requests from any client over a written soak window (Example: 30 days), not only sign-off from registered consumers",
+                  "citation": "Google AIP-185 · RFC 8594"
                 }
               ]
             },
@@ -7237,7 +7261,7 @@
                 {
                   "id": "2.4",
                   "title": "CHECKSUMS",
-                  "condition": "Checksum of each locked file recorded so silent edits are detectable",
+                  "condition": "Checksum of each locked file recorded so silent edits are detectable; checksums sit in one SHA-256 file over files with LF line endings, and the lock check verifies the signed tag",
                   "citation": "EIA-649C · NIST SSDF PS.2"
                 },
                 {
@@ -7394,7 +7418,7 @@
                 {
                   "id": "4.3",
                   "title": "CONSUMERS NOTIFIED",
-                  "condition": "Every consumer team told the baseline version and where to find it",
+                  "condition": "Every consumer team told the baseline version and where to find it; and each team’s acknowledgement is recorded with its date within ≤ 5 working days",
                   "citation": "Consumer-driven contracts (Fowler)"
                 },
                 {
@@ -7546,7 +7570,7 @@
                 {
                   "id": "7.7",
                   "title": "EMERGENCY CHANGE",
-                  "condition": "Emergency path written: fix first with approval by one named person, full review within 2 working days",
+                  "condition": "Emergency path written: fix first with approval by one named person, independent review within 1 working day and the full record within 2 working days",
                   "citation": "ITIL 4 Change Enablement"
                 },
                 {

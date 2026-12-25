@@ -516,13 +516,13 @@
        {
         "id": "2.14",
         "title": "FOUR CONTRACT LEVELS PER FEATURE HAVE FIXED HOMES",
-        "condition": "Level 1 (Front End ↔ Controller): <code>contracts/paths/FEAT-NNN-[feature-name].openapi.json</code>. Level 2 (Controller ↔ Service): <code>FEAT-NNN-[feature-name].dto.[ext]</code> in the back end feature folder. Level 3 (Service ↔ Repository): <code>FEAT-NNN-[feature-name].repository.[ext]</code> in the same feature folder. Level 4 (Repository ↔ Database): <code>YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql</code> in <code>db/changelog/</code>. The build record is <code>contracts/execution/FEAT-NNN-[feature-name].execution</code>. Every file uses the same FEAT-NNN ID as the feature spec",
+        "condition": "Level 1 (Front End ↔ Controller): <code>contracts/paths/FEAT-NNN-[feature-name].openapi.json</code>. Level 2 (Controller ↔ Service): <code>FEAT-NNN-[feature-name].dto.[ext]</code> in the back end feature folder. Level 3 (Service ↔ Repository): <code>FEAT-NNN-[feature-name].repository.[ext]</code> in the same feature folder. Level 4 (Repository ↔ Database): <code>YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql</code> in <code>db/changelog/</code>. The build record is <code>contracts/execution/FEAT-NNN-[feature-name].execution.json</code>. Every file uses the same FEAT-NNN ID as the feature spec",
         "citation": "consumer-driven contracts · OpenAPI 3.1"
        },
        {
         "id": "2.15",
         "title": "CONTRACT DESIGN FILES",
-        "condition": "<code>layers.json</code>, <code>components.json</code>, <code>vendors.json</code>, <code>errors.json</code>, <code>catalog.json</code>, <code>.spectral.yaml</code>, <code>CHANGELOG.md</code> and <code>lock-record.json</code> sit in <code>contracts/</code>, one each",
+        "condition": "<code>layers.json</code>, <code>components.json</code>, <code>vendors.json</code>, <code>errors.json</code>, <code>catalog.json</code>, <code>conventions.json</code>, <code>.spectral.yaml</code>, <code>CHANGELOG.md</code> and <code>lock-record.json</code> sit in <code>contracts/</code>, one each",
         "citation": "OpenAPI 3.1 · RFC 9457 · IEEE 828-2012"
        },
        {
@@ -632,7 +632,7 @@
        {
         "id": "4.4",
         "title": "DATE & TIME",
-        "condition": "Every timestamp is RFC 3339 in UTC with offset; dates use full-date; durations ISO 8601",
+        "condition": "Every timestamp is RFC 3339 in UTC ending in Z, with a separate IANA zone field where the local zone matters; dates use full-date; durations ISO 8601",
         "citation": "RFC 3339 · ISO 8601"
        },
        {
@@ -662,7 +662,7 @@
        {
         "id": "4.9",
         "title": "UNKNOWN FIELDS",
-        "condition": "Server rejects or ignores unknown request fields by one written rule; clients always ignore unknown response fields (tolerant reader)",
+        "condition": "Unknown request fields are rejected with the one validation status recorded in <code>conventions.json</code> and the field name; clients always ignore unknown response fields (tolerant reader)",
         "citation": "Zalando robustness principle · Fowler Tolerant Reader"
        },
        {
@@ -774,7 +774,7 @@
        {
         "id": "6.4",
         "title": "ALL VALIDATION ERRORS AT ONCE",
-        "condition": "Validation failures return an errors[] list, each with a JSON Pointer to the field and a detail",
+        "condition": "Validation failures return an errors[] list, each with a JSON Pointer to the field and a detail; the item schema holds pointer, code and detail and never echoes secret or personal input values; instance links to the trace ID; a pipeline check fails when a problem type in the spec is missing from <code>errors.json</code>",
         "citation": "RFC 9457 · RFC 6901 JSON Pointer"
        },
        {
@@ -836,7 +836,7 @@
        {
         "id": "7.1",
         "title": "LIST PATTERN",
-        "condition": "Cursor pagination with page size max and next-page token; one filter syntax and one order-by syntax for all lists",
+        "condition": "Cursor pagination with page size max and next-page token; one filter syntax and one order-by syntax for all lists; cursors are opaque with a lifetime and an invalid or expired cursor returns 400; sorting has a unique tie-breaker (Example: created_at then id); filters use an allow-list of fields and operators with a maximum clause count",
         "citation": "Google AIP-132 / AIP-158 / AIP-160"
        },
        {
@@ -848,7 +848,7 @@
        {
         "id": "7.3",
         "title": "OPTIMISTIC CONCURRENCY",
-        "condition": "Updates carry ETag + If-Match; mismatch returns 412 so two users cannot overwrite each other",
+        "condition": "Updates carry ETag + If-Match; mismatch returns 412 so two users cannot overwrite each other; ETags used for If-Match are strong (never W/), and a 304 response has no body but keeps ETag, Cache-Control and Vary",
         "citation": "RFC 9110 §13"
        },
        {
@@ -914,7 +914,7 @@
        {
         "id": "8.2",
         "title": "DIFF TOOL PER FORMAT",
-        "condition": "oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR",
+        "condition": "oasdiff for OpenAPI, buf breaking (WIRE_JSON) for .proto, graphql-inspector for GraphQL, registry compatibility check for event schemas — on every PR; each custom lint rule has ≥ 1 passing and ≥ 1 failing test file run in the pipeline, and the diff compares with the last tagged or deployed contract",
         "citation": "oasdiff · buf · GraphQL Inspector"
        },
        {
@@ -932,13 +932,13 @@
        {
         "id": "8.5",
         "title": "DEPRECATION SIGNALLED IN-BAND",
-        "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as a future HTTP date not earlier than the deprecation date; deprecated: true is set in the spec",
+        "condition": "Every deprecated operation returns the Deprecation header as a structured field date (Example: @1688169599) and, when an end date exists, a Sunset header as a future HTTP date not earlier than the deprecation date; deprecated: true is set in the spec; plus a Link header with rel=\"deprecation\" to the migration guide and rel=\"successor-version\" where one exists; deprecated fields set deprecated: true and name their replacement",
         "citation": "RFC 9745 §2.1, §4 · RFC 8594 §3 · RFC 9651"
        },
        {
         "id": "8.6",
         "title": "DEPRECATION WINDOW",
-        "condition": "Minimum notice period written, consumers told directly, usage watched down to zero before removal",
+        "condition": "Minimum notice period written, consumers told directly, usage watched down to zero before removal; (≥ 12 months for public and partner APIs; a private API used by 1 team records its own window)",
         "citation": "Zalando deprecation rules · Google AIP-185"
        },
        {
@@ -1096,7 +1096,7 @@
        {
         "id": "10.8",
         "title": "MONEY IS EXACT AND TIME CARRIES AN OFFSET",
-        "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 with an offset; a lint rule fails the pull request on a floating-point money field or a time field without format date-time",
+        "condition": "Every money field is an integer of minor units or a decimal string with an ISO 4217 currency code, and every time field is RFC 3339 in UTC ending in Z; a lint rule fails the pull request on a floating-point money field or a time without Z",
         "citation": "ISO 4217 · RFC 3339"
        },
        {

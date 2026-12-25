@@ -116,7 +116,7 @@
     "<div style=\"margin:0 0 1.25rem;padding:.7rem .9rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;\">",
     "<div style=\"font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:.35rem;\">Subgroups</div>",
     "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#2B9E6E;font-weight:700;\">A Stages & gates</span> <span style=\"color:var(--fg-muted);\">3.1 – 3.5</span></div>",
-    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">B Security gates & build settings</span> <span style=\"color:var(--fg-muted);\">4.1 – 4.4</span></div>",
+    "<div style=\"font-size:.8rem;margin:.2rem 0;\"><span style=\"color:#0D7FBF;font-weight:700;\">B Security gates & build settings</span> <span style=\"color:var(--fg-muted);\">4.1 – 4.5</span></div>",
     "<div style=\"font-size:.8rem;margin:.45rem 0 .2rem;\"><span style=\"font-weight:700;\">Standards</span> <span style=\"color:var(--fg-muted);\">S2 20000-1 §8.5.3 · S4 A.8.8 / A.8.29 · S5 CM-3(2) / RA-5 / SA-11 · S7 SSDF PW.6 / PW.7 / PW.8 / RV · S9 SP 800-190 · S12 Google Play · S14 SP 800-204D</span></div>",
     "</div>",
     "<div class=\"group-panel gp-a\">",
@@ -195,6 +195,12 @@
      "title": "ANDROID RELEASE BUILD HARDENED",
      "condition": "Release variant has debuggable off, code shrinking and obfuscation (R8) on, and meets the current Google Play target API level",
      "citation": "NIST SSDF PW.6 · Google Play target API requirement"
+    },
+    {
+     "id": "4.5",
+     "title": "DEBUG MATERIAL STRIPPED FROM WEB BUNDLES",
+     "condition": "Production web bundles hold 0 debug endpoints, test keys and public source maps; source maps are uploaded privately",
+     "citation": "OWASP ASVS 5.0 V13 · V14"
     }
    ]
   },
@@ -234,7 +240,7 @@
     {
      "id": "5.3",
      "title": "ARTIFACT REGISTRY",
-     "condition": "Versioned, tags cannot be overwritten, access controlled, reached only over encrypted connections",
+     "condition": "Versioned, tags cannot be overwritten, access controlled, reached only over encrypted connections; deploy manifests name images and artifacts by digest (@sha256), and the pipeline refuses a manifest with a moving tag",
      "citation": "NIST SP 800-190 §4.2"
     },
     {
@@ -252,7 +258,7 @@
     {
      "id": "5.6",
      "title": "MAPPING + SYMBOL FILES ARCHIVED",
-     "condition": "Obfuscation mapping and debug symbol files stored with each release, so crash reports can be read",
+     "condition": "Obfuscation mapping and debug symbol files stored with each release, so crash reports can be read; stored privately under the release build ID; mapping or symbol files inside public bundles or web assets = 0",
      "citation": "Google Play deobfuscation files · NIST SSDF PS.3.1"
     }
    ]
@@ -286,12 +292,12 @@
      "id": "6.3",
      "title": "PROVENANCE FROM THE BUILD PLATFORM",
      "condition": "The build platform records how the artifact was built and signs that record — target SLSA Build L2",
-     "citation": "SLSA v1"
+     "citation": "SLSA v1.2"
     },
     {
      "id": "6.4",
      "title": "SBOM FOR EACH RELEASE",
-     "condition": "A software bill of materials lists every component in the release",
+     "condition": "A software bill of materials lists every component in the release; the SBOM of every deployed release is kept with its digest and re-scanned every day",
      "citation": "NIST SSDF PS.3.2"
     },
     {
@@ -309,14 +315,14 @@
     {
      "id": "6.7",
      "title": "SBOM IN A STANDARD FORMAT",
-     "condition": "SBOM written in SPDX or CycloneDX and holds the minimum elements: supplier, component, version, unique ID, dependency link, author, timestamp",
+     "condition": "SBOM written in SPDX or CycloneDX and holds the minimum elements: supplier, component, version, unique ID, dependency link, author, timestamp; in CycloneDX ≥ 1.6 JSON or SPDX ≥ 3.0.1 with schema validation passing in the pipeline",
      "citation": "NTIA SBOM minimum elements · NIST SSDF PS.3.2"
     },
     {
      "id": "6.8",
      "title": "REPRODUCIBLE BUILD TARGET",
-     "condition": "Builds are hermetic — all inputs declared — and the same source gives the same output where the toolchain allows; gaps recorded",
-     "citation": "SLSA v1 · NIST SP 800-204D"
+     "condition": "Builds are hermetic — all inputs declared — and the same source gives the same output where the toolchain allows; gaps recorded; the release build sets a fixed source date, orders archive entries, pins compiler and SDK by digest and downloads 0 files during the build",
+     "citation": "SLSA v1.2 · NIST SP 800-204D"
     }
    ]
   },
@@ -354,8 +360,8 @@
     {
      "id": "7.4",
      "title": "THIRD-PARTY CI STEPS PINNED",
-     "condition": "External pipeline actions and plugins are pinned to a full commit hash and reviewed before use",
-     "citation": "NIST SP 800-204D · NIST SP 800-53 SR-3"
+     "condition": "External pipeline actions and plugins are pinned to a full commit hash (base images by digest) and reviewed before use",
+     "citation": "NIST SP 800-204D · NIST SP 800-53 SR-3 · OpenSSF Scorecard pinned dependencies"
     },
     {
      "id": "7.5",
@@ -365,27 +371,27 @@
     },
     {
      "id": "7.6",
-     "title": "PIPELINE ACTIONS PINNED",
-     "condition": "Third-party CI actions and base images pinned by digest or commit SHA",
-     "citation": "OpenSSF Scorecard pinned dependencies"
-    },
-    {
-     "id": "7.7",
      "title": "VULNERABILITY HANDLING READY FOR CRA",
      "condition": "SBOM per release and a vulnerability handling process meet EU CRA Annex I part II before December 2027",
      "citation": "EU Cyber Resilience Act Annex I"
     },
     {
-     "id": "7.8",
+     "id": "7.7",
      "title": "ERROR — REBUILD PER ENVIRONMENT",
      "condition": "A new build is made for production instead of promoting the tested artifact",
      "citation": "SLSA"
     },
     {
-     "id": "7.9",
+     "id": "7.8",
      "title": "ERROR — UNSIGNED ARTIFACTS",
      "condition": "Artifacts deployed without signature or provenance check",
      "citation": "SLSA · Sigstore"
+    },
+    {
+     "id": "7.9",
+     "title": "ROLLBACK IMAGES KEPT FROM CLEAN-UP",
+     "condition": "Registry clean-up keeps the last N production digests (Example: 10) and their SBOMs; a rollback to a deleted image = 0",
+     "citation": "OCI Distribution Specification · Google SRE book ch. 8"
     },
     {
      "id": "7.10",

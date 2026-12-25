@@ -80,7 +80,7 @@
        {
         "id": "1.3",
         "title": "SCREENS AVAILABLE",
-        "condition": "Stitch screens for the feature in all 4 states (working, loading, empty, error) are linked",
+        "condition": "Stitch screens for the feature in every state the Feature Spec names for the screen (loading, empty, error, partial, success, conflict, offline, no permission, session expired, as applicable) are linked",
         "citation": "ISO 9241-210"
        }
       ]
@@ -140,7 +140,7 @@
        {
         "id": "2.7",
         "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
-        "condition": "This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently.",
+        "condition": "This contract covers exactly one feature. The feature is named in the Feature Inventory entry and matches the FEAT-NNN prefix on the contract file. If this contract covers more than one feature, it is split before the contract file is created. A contract that covers multiple features cannot be versioned or changed independently; checked again when the contract is complete; operations or fields of a second feature are split into their own contract file",
         "citation": "contract file · ISO/IEC/IEEE 29148"
        }
       ]
@@ -205,20 +205,20 @@
        },
        {
         "id": "3.8",
-        "title": "EVERY WRITE OPERATION STATES ITS IDEMPOTENCY BEHAVIOUR",
-        "condition": "Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap.",
+        "title": "EVERY WRITE OPERATION STATES ITS IDEMPOTENCY BEHAVIOUR AND ACCEPTS THE AGREED KEY",
+        "condition": "Any operation that creates or modifies data states whether it is idempotent and how. If a client-supplied idempotency key is required, the key name and the deduplication window are stated in the readable contract and in the spec. An operation that modifies data with no idempotency rule is a gap. One idempotency key name is used for all write operations; every operation that creates or changes data accepts it; the server remembers the key for the stated window and returns the first result when it sees the same key again; reusing a key with another request body returns 422, and a duplicate while the first request is still running returns 409",
         "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
        },
        {
         "id": "3.9",
-        "title": "AUTHENTICATION AND PERMISSION ARE STATED FOR EVERY OPERATION",
-        "condition": "Each operation is marked open (no login required) or protected (login required). Protected operations name the permission or role required. An operation with no auth marking is treated as a gap.",
+        "title": "AUTHENTICATION AND PERMISSION ARE STATED FOR EVERY OPERATION WITH THE AGREED NAMES",
+        "condition": "Each operation is marked open (no login required) or protected (login required). Protected operations name the permission or role required. An operation with no auth marking is treated as a gap. The authentication scheme name and the role and permission names are taken from the agreed convention.",
         "citation": "contract · OAuth 2.1 · OWASP API5:2023"
        },
        {
         "id": "3.10",
         "title": "EVERY LIST OPERATION STATES ITS PAGING, SORT ORDER, AND ALLOWED FILTERS",
-        "condition": "A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap.",
+        "condition": "A list operation states: the paging style (cursor or offset), the maximum page size, the default sort order and whether it is deterministic, and which filter parameters are allowed. An unordered list with no size limit is a gap. One paging style is used across all list operations; no list operation uses an undeclared filter or an ad-hoc sort; cursors are opaque, every sort ends with a unique tie-breaker (Example: id) so rows never skip or repeat, and a malformed cursor returns 400",
         "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
        },
        {
@@ -242,8 +242,8 @@
        {
         "id": "3.14",
         "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
-        "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions.",
-        "citation": "shared conventions · ISO/IEC 11179 · IEEE 828"
+        "condition": "Every shared convention referenced in this contract exists in the Shared Conventions file and is not redefined locally. No locally defined type, format, or rule duplicates anything in Shared Conventions. Every error shape, timestamp format, naming style and shared pattern comes from the agreed conventions; no local alias, local variant or local override is introduced in the contract file.",
+        "citation": "shared conventions · ISO/IEC 11179 · IEEE 828 · OpenAPI 3.1 · AsyncAPI 3.0"
        },
        {
         "id": "3.15",
@@ -262,6 +262,18 @@
         "title": "A BREAKING CHANGE AT THIS BOUNDARY IS CAUGHT BEFORE IT REACHES ANY OTHER LAYER",
         "condition": "A breaking change is a removed field, a renamed field, a changed type, or a removed operation. The linter or a schema diff tool catches it during development, not after the app is live. If the type system or linter does not catch this break, a contract test covers it.",
         "citation": "CI · SemVer 2.0.0 · IEEE 828"
+       },
+       {
+        "id": "3.18",
+        "title": "STRICT JSON AT THE BOUNDARY",
+        "condition": "Request bodies with duplicate keys, NaN, Infinity or raw control characters are refused",
+        "citation": "RFC 8259 §4 · §6 · §7"
+       },
+       {
+        "id": "3.19",
+        "title": "PATH ENCODING AND SLASHES CONSISTENT",
+        "condition": "The gateway and the app router treat percent-encoded slashes, double slashes and trailing slashes the same way, tested on each route",
+        "citation": "RFC 3986 §2.2 · §6"
        }
       ]
      }
@@ -279,90 +291,66 @@
        },
        {
         "id": "4.2",
-        "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
-        "condition": "Every error shape, timestamp format, naming style, and shared pattern used in this contract comes from the agreed conventions. No local alias, local variant, or local override is introduced in the contract file.",
-        "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-       },
-       {
-        "id": "4.3",
         "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
         "condition": "When an agreed convention changes in a way that affects this contract — a renamed error code, a changed timestamp format, a new required idempotency header — the contract version is bumped and the change is recorded. No silent convention change reaches this contract.",
         "citation": "contract · SemVer 2.0.0 · IEEE 828"
        },
        {
-        "id": "4.4",
+        "id": "4.3",
         "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
         "condition": "Every error response from this boundary uses the agreed error envelope — RFC 9457 problem details with a stable machine code, a human message, and the trace ID. No operation introduces a local error shape, a different field name, or an extra wrapper.",
         "citation": "contract · RFC 9457"
        },
        {
-        "id": "4.5",
+        "id": "4.4",
         "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
         "condition": "Error codes name what went wrong — invalid input, not authenticated, forbidden, not found, conflict, rate limited, server error, timeout — not the HTTP status that carries them. Each reason code of the error catalog belongs to exactly 1 of these categories. How each category maps to a transport code is decided once in the conventions.",
         "citation": "contract · RFC 9457"
        },
        {
-        "id": "4.6",
-        "title": "EVERY LIST OPERATION STATES ITS PAGING STYLE, SORT ORDER, PAGE SIZE LIMIT, AND ALLOWED FILTERS",
-        "condition": "One paging style is used across all list operations. Each list operation declares its sort order, its maximum page size, and the complete set of allowed filters. No list operation uses an undeclared filter or an ad-hoc sort.",
-        "citation": "contract · OpenAPI 3.1 · AsyncAPI 3.0 · MADR 4.0"
-       },
-       {
-        "id": "4.7",
-        "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
-        "condition": "The name of the authentication scheme and the names of roles and permissions are taken from the agreed convention. Every operation is marked open or protected. A protected operation names the exact permission it requires.",
-        "citation": "contract · OAuth 2.1 · OWASP API5:2023"
-       },
-       {
-        "id": "4.8",
+        "id": "4.5",
         "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
         "condition": "The compatibility policy for this contract level is written and versioned. It states which changes are breaking, what the deprecation notice period is, and that consumers must ignore fields they do not recognise.",
         "citation": "contract · SemVer 2.0.0 · RFC 9745"
        },
        {
-        "id": "4.9",
-        "title": "EVERY WRITE OPERATION ACCEPTS AN IDEMPOTENCY KEY WITH THE AGREED NAME AND WINDOW",
-        "condition": "One idempotency key name is used for all write operations. Every operation that creates or changes data accepts it. The server remembers the key for the stated window and returns the first result when it sees the same key again.",
-        "citation": "contract · IETF Idempotency-Key draft · RFC 9110"
-       },
-       {
-        "id": "4.10",
+        "id": "4.6",
         "title": "EVERY RESPONSE CARRIES A UNIQUE REQUEST ID THAT ALSO APPEARS IN THE SERVER LOG",
         "condition": "Every response — success or error — carries a request ID. The same ID appears in the server log and in the error trace field. A test confirms the ID is present in both a success response and an error response.",
         "citation": "contract · RFC 9457"
        },
        {
-        "id": "4.11",
+        "id": "4.7",
         "title": "EVERY UPDATABLE RESOURCE CARRIES A VERSION MARKER, AND A STALE MARKER RETURNS THE CONFLICT ERROR",
         "condition": "Every resource that can be updated carries a version marker. An update request must include the marker it last read. If the marker is stale, the response is the conflict error category, not a silent overwrite.",
         "citation": "contract · RFC 9457"
        },
        {
-        "id": "4.12",
+        "id": "4.8",
         "title": "SLOW OPERATIONS RETURN AN ACCEPTED RESPONSE WITH A STATUS REFERENCE RATHER THAN WAITING",
-        "condition": "Any operation that may exceed the stated latency limit returns an accepted response immediately, with a reference to a status resource. The status resource has a fixed set of states and is kept for the stated retention period.",
+        "condition": "Any operation that may exceed the stated latency limit returns an accepted response immediately, with a reference to a status resource. The status resource has a fixed set of states and is kept for the stated retention period; the latency limit is a number below the gateway timeout (Example: ≤ 10 s), the status states are fixed (pending, running, succeeded, failed, canceled) and the retention period is written in hours",
         "citation": "contract · Google AIP-151 · RFC 9110 (202)"
        },
        {
-        "id": "4.13",
+        "id": "4.9",
         "title": "RATE LIMITS AND RETRY RULES ARE STATED FOR EVERY OPERATION GROUP",
         "condition": "Every group of operations has a stated rate limit. A rate-limited response includes a header or field saying when to retry. The conventions name which error categories are safe to retry automatically.",
         "citation": "contract · IETF RateLimit draft · RFC 6585"
        },
        {
-        "id": "4.14",
+        "id": "4.10",
         "title": "PERMISSION IS CHECKED PER RECORD AND PER RETURNED FIELD, INPUT SIZES ARE CAPPED, AND ERRORS EXPOSE NO INTERNALS",
         "condition": "Permission is enforced per record and per field, not only per operation. Input sizes and list counts have stated maximums. Error responses never include stack traces, internal identifiers, or other system details. Sensitive data classes are listed and excluded from logs and events.",
         "citation": "contract · RFC 9457"
        },
        {
-        "id": "4.15",
+        "id": "4.11",
         "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
         "condition": "A new enum value is an additive change, not a breaking one. Every enum in this contract is marked as open. Consumers are tested to confirm they handle an unrecognised enum value without crashing.",
         "citation": "contract · SemVer 2.0.0 · IEEE 828"
        },
        {
-        "id": "4.16",
+        "id": "4.12",
         "title": "REAL-TIME AND EVENT MESSAGES CARRY A UNIQUE ID, A TYPE, A TIMESTAMP, AND AN ORDERING RULE",
         "condition": "Every message delivered over a real-time channel carries a unique message ID, a type field, a UTC timestamp, and a stated ordering rule. Consumers are tested to confirm they handle duplicate delivery and out-of-order delivery correctly.",
         "citation": "contract · CloudEvents 1.0 · AsyncAPI 3.0"
@@ -378,7 +366,7 @@
        {
         "id": "5.1",
         "title": "INPUT CLOSED TO UNKNOWN FIELDS",
-        "condition": "Request schemas reject unknown properties; read-only fields (id, created time, owner) are marked readOnly and rejected on input",
+        "condition": "Request schemas reject unknown properties; read-only fields (id, created time, owner) are marked readOnly and rejected on input; request objects set additionalProperties: false (unevaluatedProperties: false with allOf or oneOf), and a contract test sends an unknown field and a read-only field to every write and expects 400 or 422",
         "citation": "OWASP API3:2023 (mass assignment) · JSON Schema 2020-12"
        },
        {
@@ -444,7 +432,7 @@
        {
         "id": "5.12",
         "title": "DIFF AGAINST THE LAST RELEASE",
-        "condition": "CI compares the spec with the last released version; breaking changes = 0 unless the major version changes",
+        "condition": "CI compares the spec with the last released version; breaking changes = 0 unless the major version changes; the diff tool (Example: oasdiff breaking) runs against the last released tag and fails on a breaking change or a removal before its sunset date; a waiver names an owner and an end date",
         "citation": "SemVer 2.0.0 · IEEE 828"
        },
        {

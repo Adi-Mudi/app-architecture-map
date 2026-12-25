@@ -89,7 +89,7 @@
        {
         "id": "2.2",
         "title": "FULL CYCLE TESTED",
-        "condition": "On staging the changes were applied, rolled back and applied again, and the schema matched each time",
+        "condition": "On staging every change set with a rollback was applied, rolled back and applied again with the schema matching each time; every forward-fix-only change set was applied, failed on purpose and repaired by its forward change set with data kept",
         "citation": "Liquibase documentation"
        },
        {
@@ -101,7 +101,7 @@
        {
         "id": "2.4",
         "title": "LOCK TIME WITHIN LIMIT",
-        "condition": "No change set blocks reads or writes for more than 5 seconds, or the planned downtime covers it",
+        "condition": "No change set blocks reads or writes for more than 5 seconds, or the planned downtime covers it; the migration session sets a lock timeout (Example: ≤ 5 s) and a statement timeout so changes fail fast instead of queueing live queries",
         "citation": "Selected database engine documentation"
        },
        {
@@ -137,7 +137,7 @@
        {
         "id": "3.1",
         "title": "BACKUP TAKEN AND CHECKED",
-        "condition": "A backup finished ≤ 60 minutes before the migration, and its restore was tested on a copy for this release",
+        "condition": "A backup finished ≤ 15 minutes before the migration, and its restore was tested on a copy for this release",
         "citation": "ISO/IEC 27001:2022 A.8.13"
        },
        {
@@ -149,8 +149,14 @@
        {
         "id": "3.3",
         "title": "REPLICATION AND SPACE CHECKED",
-        "condition": "Replica delay is &lt; 10 seconds and free disk space is ≥ 2 × the size the migration needs",
+        "condition": "Replica delay is &lt; 10 seconds and free disk space is ≥ 2 × the size the migration needs; and long-running transactions or maintenance jobs that could stall the change are checked and cleared",
         "citation": "Selected database engine documentation"
+       },
+       {
+        "id": "3.4",
+        "title": "REPLICA LAG CHECKED BEFORE MIGRATION",
+        "condition": "A migration starts only when replica lag is below its start limit (Example: 5 s), waits while it is above that limit, and stops at the abort limit (Example: 30 s)",
+        "citation": "Engine documentation — replication · Google SRE book"
        }
       ]
      }
@@ -169,7 +175,7 @@
        {
         "id": "4.2",
         "title": "STOPS AT THE LIMIT",
-        "condition": "The job stops when a step passes its time limit, and the decider is called",
+        "condition": "The job stops when a step passes its time limit, and the decider is called; after a failed or timed-out run, applied change sets and the tracking table are compared with the real schema and data before the lock is released, and a retry applies only what is missing",
         "citation": "AWS Well-Architected OPS06-BP04"
        },
        {
@@ -193,7 +199,7 @@
        {
         "id": "4.6",
         "title": "CONTRACT STEP SCHEDULED",
-        "condition": "The later removal has an issue, a date and the check that proves 0 readers",
+        "condition": "The later removal has an issue, a date and the check that proves 0 readers; the check proves 0 readers and 0 writers across supported app versions, jobs, reports and integrations, and 0 views, triggers or routines depending on each object",
         "citation": "Parallel change (Fowler)"
        }
       ]

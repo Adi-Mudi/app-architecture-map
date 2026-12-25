@@ -125,29 +125,23 @@
        {
         "id": "2.7",
         "title": "VENDOR API VERSION PINNED",
-        "condition": "The vendor API or SDK version is pinned and the vendor's deprecation notices are checked each release",
-        "citation": "IEEE 828-2012 · RFC 8594"
+        "condition": "The vendor API or SDK version is pinned, and vendor changelogs and deprecation notices are checked before each release",
+        "citation": "IEEE 828-2012 · RFC 8594 · ISO/IEC 27036 · ISO/IEC/IEEE 29119-2:2021"
        },
        {
         "id": "2.8",
-        "title": "VENDOR CHANGE WATCH",
-        "condition": "Vendor changelogs and deprecation notices are checked before each release",
-        "citation": "ISO/IEC 27036 · ISO/IEC/IEEE 29119-2:2021"
-       },
-       {
-        "id": "2.9",
         "title": "SANDBOX STATE RESET",
         "condition": "Sandbox data is reset or isolated per test run",
         "citation": "ISO/IEC/IEEE 29119-2:2021 environment management"
        },
        {
-        "id": "2.10",
+        "id": "2.9",
         "title": "SANDBOX CREDENTIALS AS SECRETS",
         "condition": "Sandbox keys live in the secret store, never in code or test files",
         "citation": "OWASP Secrets Management Cheat Sheet · ISO/IEC 27001:2022 A.5.17"
        },
        {
-        "id": "2.11",
+        "id": "2.10",
         "title": "RECONCILIATION AGAINST THE VENDOR",
         "condition": "Where money or orders cross a vendor, a reconciliation job compares our records with the vendor sandbox and reports mismatches",
         "citation": "PCI DSS 4.0.1 · ISO/IEC 25012:2008 consistency"
@@ -173,7 +167,7 @@
        {
         "id": "3.1",
         "title": "SIGNATURE ON THE RAW BODY",
-        "condition": "Inbound webhooks with a wrong or missing signature are rejected; the signature is checked on the raw request bytes",
+        "condition": "Inbound webhooks with a wrong or missing signature are rejected; the signature is checked on the raw request bytes; and both signatures are accepted during a secret rotation overlap",
         "citation": "Standard Webhooks specification · OWASP"
        },
        {
@@ -197,8 +191,14 @@
        {
         "id": "3.5",
         "title": "ACKNOWLEDGED BEFORE WORK",
-        "condition": "Our webhook endpoint returns 2xx within 5 seconds and does the work afterwards in a background job",
+        "condition": "Our webhook endpoint returns 2xx within 5 seconds and does the work afterwards in a background job; after a size check and storing or queueing the verified raw event, so a crash after the 2xx loses 0 events",
         "citation": "Standard Webhooks specification"
+       },
+       {
+        "id": "3.6",
+        "title": "WEBHOOK SIZE AND SECRET ROTATION TESTED",
+        "condition": "An inbound webhook above the size limit is refused with 413 before parsing, and during secret rotation signatures with the old and new secret are both accepted",
+        "citation": "Standard Webhooks specification · RFC 9110"
        }
       ]
      }
@@ -223,7 +223,7 @@
        {
         "id": "4.3",
         "title": "RETRY SCHEDULE TESTED",
-        "condition": "A failing receiver gets retries on the documented schedule, and delivery stops after the last retry with an alert",
+        "condition": "A failing receiver gets retries on the documented schedule, and delivery stops after the last retry with an alert; (Example: exponential back-off with jitter over 24 h, 5–8 attempts)",
         "citation": "Standard Webhooks specification · AWS Builders' Library"
        }
       ]
@@ -253,7 +253,7 @@
        {
         "id": "5.2",
         "title": "POISON MESSAGE TO DEAD-LETTER",
-        "condition": "A message that always fails goes to the dead-letter queue after the configured attempts, with the error recorded",
+        "condition": "A message that always fails goes to the dead-letter queue after the configured attempts, with the error recorded; and a replay reprocesses a fixed dead-letter message once without repeating items already done",
         "citation": "Enterprise Integration Patterns (dead letter channel)"
        },
        {
