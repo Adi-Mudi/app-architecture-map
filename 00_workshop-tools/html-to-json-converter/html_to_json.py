@@ -1,18 +1,18 @@
 """HTML to JSON converter for the Architecture Flow workshop.
 
 You edit only the page files (02_workshop-fullstack/<phase>/<tab>/<page>.json). This tool reads them and writes the copy-ready kit:
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> 00_other-repo-tools/fullstack/tools/structure/structure.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py drawdb         -> 00_other-repo-tools/fullstack/tools/drawdb/ (level schemas, engine types, examples; runs the self-test)
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py overview       -> 00_other-repo-tools/fullstack/tools/checklists/01_overview/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> 00_other-repo-tools/fullstack/tools/checklists/04_requirements/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py design         -> 00_other-repo-tools/fullstack/tools/checklists/05_design/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> 00_other-repo-tools/fullstack/tools/checklists/06_implementation/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> 00_other-repo-tools/fullstack/tools/checklists/07_testing/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py review         -> 00_other-repo-tools/fullstack/tools/checklists/08_review/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> 00_other-repo-tools/fullstack/tools/checklists/03_agents/NN_<tab>.json
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> 00_other-repo-tools/fullstack/tools/sequence/work-order.json (where to start: every work-order card)
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> 00_other-repo-tools/fullstack/tools/sequence/implementation-flow-checklist.json (from the Implementation stage flowchart)
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py agentfile      -> 00_other-repo-tools/fullstack/tools/AGENTS.md (how an AI agent uses the kit)
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py folders        -> 00_other-repo-tools/fullstack/tools/workshop-kit/structure/structure.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py drawdb         -> 00_other-repo-tools/fullstack/tools/workshop-kit/drawdb/ (level schemas, engine types, examples; runs the self-test)
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py overview       -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/01_overview/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py requirements   -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/04_requirements/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py design         -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/05_design/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py implementation -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/06_implementation/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py testing        -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/07_testing/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py review         -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/08_review/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py agents         -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/03_agents/NN_<tab>.json
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> 00_other-repo-tools/fullstack/tools/workshop-kit/sequence/work-order.json (where to start: every work-order card)
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> 00_other-repo-tools/fullstack/tools/workshop-kit/sequence/implementation-flow-checklist.json (from the Implementation stage flowchart)
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py agentfile      -> 00_other-repo-tools/fullstack/tools/workshop-kit/AGENTS.md (how an AI agent uses the kit)
   python3 00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if a page and the kit disagree (checkpoint count or folder tree).
 """

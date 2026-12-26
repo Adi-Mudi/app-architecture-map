@@ -1,5 +1,5 @@
-"""The kit is copied into other projects as one tools/ folder, so no kit file may name a page of this repository.
-Checklists hold checkpoints only: no links. sequence/work-order.json alone names the checklist file and subtab of each step, inside tools/."""
+"""The kit is copied into other projects as one tools/workshop-kit/ folder, so no kit file may name a page of this repository.
+Checklists hold checkpoints only: no links. sequence/work-order.json alone names the checklist file and subtab of each step, inside tools/workshop-kit/."""
 import re
 def place(page):
     """02_workshop-fullstack/06_implementation/02_stack/05_stack-lock.json -> ("checklists/06_implementation/02_stack.json", "05_stack-lock")"""
@@ -22,6 +22,6 @@ def to_kit(x, links=False):
             if links: out[k] = "#".join(place(v))
         else: out[k] = to_kit(v, links)
     return out
-FILE = {"description": "File inside this tools/ folder.", "type": "string", "pattern": r"^(checklists/[0-9]{2}_[a-z]+/[0-9]{2}_[a-z-]+|structure/structure)\.json$"}
+FILE = {"description": "File inside this tools/workshop-kit/ folder.", "type": "string", "pattern": r"^(checklists/[0-9]{2}_[a-z]+/[0-9]{2}_[a-z-]+|structure/structure)\.json$"}
 SUBTAB = {"description": "Name of one part of a checklist file.", "type": "string", "pattern": "^[0-9]{2}_[a-z0-9-]+(/[0-9]{2}_[a-z0-9-]+)?$"}
-START = {"description": "file#subtab inside this tools/ folder.", "type": "string", "pattern": r"^[a-z]+/.+\.json#[0-9]{2}_.+$"}
+START = {"description": "file#subtab inside this tools/workshop-kit/ folder.", "type": "string", "pattern": r"^[a-z]+/.+\.json#[0-9]{2}_.+$"}

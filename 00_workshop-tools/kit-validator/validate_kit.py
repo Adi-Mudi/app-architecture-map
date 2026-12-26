@@ -2,15 +2,15 @@
 
   python3 00_workshop-tools/kit-validator/validate_kit.py
 
-Checks the copy-ready tools/ folder: every *.schema.json is a valid JSON Schema (draft 2020-12), every data file
-passes its schema, no JSON object holds the same name twice, and tools/AGENTS.md stays short, plain and inside tools/. All findings are shown in one run; exit code 1 on any.
+Checks the copy-ready tools/workshop-kit/ folder: every *.schema.json is a valid JSON Schema (draft 2020-12), every data file
+passes its schema, no JSON object holds the same name twice, and tools/workshop-kit/AGENTS.md stays short, plain and inside tools/workshop-kit/. All findings are shown in one run; exit code 1 on any.
 Needs the package jsonschema.
 """
 import glob, json, os, re, sys
 import jsonschema
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-KIT = os.path.join(ROOT, "00_other-repo-tools", "fullstack", "tools")
+KIT = os.path.join(ROOT, "00_other-repo-tools", "fullstack", "tools", "workshop-kit")
 V = jsonschema.Draft202012Validator
 findings = []
 
@@ -30,13 +30,13 @@ def load(path):
 
 
 def agents(path):
-    if not os.path.exists(path): return findings.append("tools/AGENTS.md missing")
+    if not os.path.exists(path): return findings.append("tools/workshop-kit/AGENTS.md missing")
     t = open(path, encoding="utf-8").read()
-    if len(t.splitlines()) > 200 or len(t.encode()) > 16384: findings.append("tools/AGENTS.md: over 200 lines or 16 KiB")
-    if "<!--" in t or re.search(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]", t): findings.append("tools/AGENTS.md: hidden text")
-    if re.search(r"https?:|file:|ftp:|_workshop-|\.\./", t): findings.append("tools/AGENTS.md: names something outside tools/")
-    for p in re.findall(r"tools/([A-Za-z0-9_./-]+[A-Za-z0-9_])", t):
-        if not os.path.exists(os.path.join(KIT, p)): findings.append(f"tools/AGENTS.md: missing path tools/{p}")
+    if len(t.splitlines()) > 200 or len(t.encode()) > 16384: findings.append("tools/workshop-kit/AGENTS.md: over 200 lines or 16 KiB")
+    if "<!--" in t or re.search(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]", t): findings.append("tools/workshop-kit/AGENTS.md: hidden text")
+    if re.search(r"https?:|file:|ftp:|_workshop-|\.\./", t): findings.append("tools/workshop-kit/AGENTS.md: names something outside tools/workshop-kit/")
+    for p in re.findall(r"tools/workshop-kit/([A-Za-z0-9_./-]+[A-Za-z0-9_])", t):
+        if not os.path.exists(os.path.join(KIT, p)): findings.append(f"tools/workshop-kit/AGENTS.md: missing path tools/workshop-kit/{p}")
 
 
 def main():

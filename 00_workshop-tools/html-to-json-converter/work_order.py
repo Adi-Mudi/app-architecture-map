@@ -1,6 +1,6 @@
 """Work-order cards ("Where to start") -> JSON.
 parse(html) is used by checklist.py and folders.py for each page's "workOrder".
-Run as a phase (html_to_json.py workorder) it writes 00_other-repo-tools/fullstack/tools/sequence/work-order.json:
+Run as a phase (html_to_json.py workorder) it writes 00_other-repo-tools/fullstack/tools/workshop-kit/sequence/work-order.json:
 every work-order card of the map in shell order (map -> phase -> tab), the one place that says where to start.
 Card format (reference card on top of an overview or first subtab page): ETVX entry -> task -> verification -> exit."""
 import os, re, sys, json, html
@@ -76,11 +76,11 @@ if __name__ == "__main__":
     for c in cards:
         for s in c["steps"]:
             if s["page"]: assert os.path.exists(os.path.join(ROOT, s["page"])), s["page"]
-    kit = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "sequence")
+    kit = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "sequence")
     doc = {"$schema": "./work-order.schema.json", "title": "Where to start — work order of the Architecture Map",
            "source": "Architecture Map · work order", "outputRule": OUTPUT_RULE,
            "startHere": cards[0]["startHere"] if cards else "", "cardCount": len(cards),
-           "stepCount": sum(len(c["steps"]) for c in cards), "sizeTiers": tiers_checked(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools")), "cards": cards}
+           "stepCount": sum(len(c["steps"]) for c in cards), "sizeTiers": tiers_checked(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit")), "cards": cards}
     schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "work-order.schema.json",
               "title": "Work order of the Architecture Map", "type": "object", "additionalProperties": False,
               "required": ["$schema", "title", "source", "outputRule", "startHere", "cardCount", "stepCount", "sizeTiers", "cards"],
