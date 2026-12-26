@@ -2,9 +2,9 @@
 
 **New project:** copy the `tools/` folder that holds this kit into the project's root; it merges with the project's own `tools/` folder and the kit lands at `tools/workshop-kit/`. Nothing to rename.
 **Update:** delete the old `tools/workshop-kit/` and copy this one in. The project's own tools in `tools/` stay untouched; only files inside `tools/workshop-kit/` are replaced, so keep nothing of your own there.
-**Kit copied before 2.5.813 straight into `tools/`:** move the old kit parts (`AGENTS.md`, `README.md`, `checklists/`, `sequence/`, `structure/`, `drawdb/`, `master-files/`, `templates/`) out of `tools/`, copy this folder in as `tools/workshop-kit/`, then carry the real folder names of the old `structure/structure.json` into the new one.
+**Kit copied before 2.5.813 straight into `tools/`:** delete the old kit parts (`AGENTS.md`, `README.md`, `checklists/`, `sequence/`, `drawdb/`, `master-files/`, `templates/`) from `tools/`, keep `tools/structure/` (it already is the project copy of the folder standard and its checker), then copy this folder in as `tools/workshop-kit/`.
 
-Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Inside a project, change only two things: `structure/structure.json` (the real folder names) and the answers (status, evidence, reason) in your filled checklist copies, kept outside tools/workshop-kit/.
+Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Inside a project, change nothing in this folder; two things are the project's own: its copy of `structure/structure.json` in `tools/structure/structure.json` (the real folder names) and the answers (status, evidence, reason) in your filled checklist copies, kept outside tools/workshop-kit/.
 
 **AI coding agents:** `AGENTS.md` in this folder tells an agent when to open which file, how to tick a checkpoint, where gates stop the work and how small items are grouped. Agents read it only when told to, so add this one line to the project's root `AGENTS.md` (the file your agent tools already read):
 
