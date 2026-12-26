@@ -1,4 +1,4 @@
-"""Checklist phases: <01_workshop-shared or 02_workshop-fullstack>/<NN_phase>/NN_<tab>/*.json -> 00_other-repo-tools/fullstack/tools/checklists/<NN_phase>/NN_<tab>.json (one file per tab).
+"""Checklist phases: <01_workshop-shared or 02_workshop-fullstack>/<NN_phase>/NN_<tab>/*.json -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/<NN_phase>/NN_<tab>.json (one file per tab).
 Tab and subtab names come from menu.json. Content comes from the pages.
 Stops if any checkpoint of a page is missing from the JSON."""
 import os, re, json, html, collections, sys
@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from work_order import parse as parse_work_order, SCHEMA_NO_LINKS as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_workshop-fullstack"))
 ROOT = os.path.dirname(WS)
-OUT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "checklists", PHASE_DIR)  # copy-ready project kit
+OUT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "checklists", PHASE_DIR)  # copy-ready project kit
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit, SUBTAB
@@ -127,9 +127,9 @@ def read_page(path, label, order):
     expected = len(re.findall(r'<strong>[0-9]+\.[0-9]+ (?:&middot;|·) ', body))
     assert n == expected, f"{path}: {expected} checkpoints in HTML, {n} read"
     if "engineTypes" in page.get("modelLevels", {}):
-        kit = json.load(open(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "drawdb", "engine-types.json"), encoding="utf-8"))
+        kit = json.load(open(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "drawdb", "engine-types.json"), encoding="utf-8"))
         want = [{"domain": d["domain"], "meaning": d["meaning"], "types": {e: kit["engines"][e]["typesPerDomain"][d["domain"]] for e in kit["engines"]}} for d in kit["domains"]]
-        assert page["modelLevels"]["engineTypes"] == want, f"{path}: engine table differs from 00_other-repo-tools/fullstack/tools/drawdb/engine-types.json — re-run the page update"
+        assert page["modelLevels"]["engineTypes"] == want, f"{path}: engine table differs from 00_other-repo-tools/fullstack/tools/workshop-kit/drawdb/engine-types.json — re-run the page update"
     if "badExample" in page.get("modelLevels", {}):
         titles = " ".join(c["title"] for L in page["levels"] for G in L["groups"] for c in G["checkpoints"])
         missing = [b for b in page["modelLevels"]["badExample"]["marks"] if f"({b})" not in titles]
