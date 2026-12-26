@@ -1,4 +1,4 @@
-"""Checklist phases: 02_workshop-fullstack/<NN_phase>/NN_<tab>/*.json -> 02_workshop-fullstack/00_other-repo-tools/tools/checklists/<NN_phase>/NN_<tab>.json (one file per tab).
+"""Checklist phases: <01_workshop-shared or 02_workshop-fullstack>/<NN_phase>/NN_<tab>/*.json -> 02_workshop-fullstack/00_other-repo-tools/tools/checklists/<NN_phase>/NN_<tab>.json (one file per tab).
 Tab and subtab names come from menu.json. Content comes from the pages.
 Stops if any checkpoint of a page is missing from the JSON."""
 import os, re, json, html, collections, sys

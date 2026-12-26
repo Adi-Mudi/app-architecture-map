@@ -1,6 +1,6 @@
 """HTML checkpoint checker for the Architecture Flow workshop (report only, changes nothing).
 
-Checks every page (02_workshop-fullstack/01_… – 10_…, one JSON file each, drawn as index.html shows it) against the checkpoint rules in AGENTS.md and writes a JSON report:
+Checks every page (01_workshop-shared/ and 02_workshop-fullstack/, phases 01_… – 10_…, one JSON file each, drawn as index.html shows it) against the checkpoint rules in AGENTS.md and writes a JSON report:
   python3 00_workshop-tools/html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
   python3 00_workshop-tools/html-checkpoint-checker/check_html.py --phase 05_design
 Exit code 1 when any error is found (for use in a pipeline later).
