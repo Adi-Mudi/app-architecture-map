@@ -61,9 +61,9 @@ flowcharts.js                      ← shows each flowchart file at its full hei
 02_workshop-fullstack/
 ├── 00_other-repo-tools/tools/             (copy-ready project kit, generated; AGENTS.md (v2.5.789) tells an AI agent how to use it, built by html_to_json.py agentfile, the project root AGENTS.md points to it: copy only this `tools/` folder into a project's root, or replace its old `tools/` folder with it — no updater script, user rule v2.5.493; structure/ + checklists/<NN_phase>/ (numbered in map order since v2.5.687) + drawdb/ + sequence/ (work-order.json + implementation-flow-checklist.json, the order to follow, v2.5.687) + templates/ (7 templates to copy and fill) + master-files/ (31 hand-kept schemas: sdk-inventory · caches · settings · access · live-parts · conventions · record · build-plan · feature-order · stack-register · decision-matrix · audit-result · decision · master-index · nodes · arrows · diagrams · icons · contracts · end-of-life · retention-and-erasure · formats · scraping-sources · coding-standards · compatibility · evaluation-plan · licences · review-checklist · slice-context · source-policy · story-map) · implementation flow checklist (in sequence/ since v2.5.687; v2.5.503: 19 implementation steps, each followed by its checkpoint, generated from the Implementation stage flowchart))
 ├── 00_flowcharts/              (one file per flowchart, same path as its page; shown at the top of that page, rule 10)
-├── 01_overview/        (rule 1a)     ├── 06_implementation/  (rule 1a, 13 tabs)
-├── 02_folders/         (rule 1a)     ├── 07_testing/      (rule 1a, 13 tabs)
-├── 03_agents/          (rule 1a)     ├── 08_review/       (rule 1a, 7 tabs)
+├── 01_overview/        (rule 1a)     ├── 06_implementation/  (rule 1a, 13 tabs: 11 here + 2 in 01_workshop-shared/)
+├── 02_folders/         (rule 1a)     ├── 07_testing/      (rule 1a, 13 tabs: 11 here + 2 in 01_workshop-shared/)
+├── (03_agents/ lives in 01_workshop-shared/)     ├── 08_review/       (rule 1a, 7 tabs: 3 here + 4 in 01_workshop-shared/)
 ├── 04_requirements/    (rule 1a)     ├── 09_release/ (rule 1a, 11 tabs)
 ├── 05_design/          (rule 1a)     └── 10_maintenance/ (rule 1a, 12 tabs)
 (phase folders numbered in primary-tab order since v2.5.418; the shell strips the NN_ prefix to get the phase id)
@@ -113,9 +113,9 @@ flowcharts.js                      ← shows each flowchart file at its full hei
 
 02_workshop-fullstack/07_testing/   (one folder per secondary tab · one file per subtab; FROZEN 13 tabs / 62 subtabs, user-approved 2026-12-07)
 ├── 01_overview/                 01_phase-map-boundary · 02_entry-inputs · 03_strategy-levels-types · 04_roles-standards-tools · 05_overview-gate
-├── 02_test-management/          01_release-test-plan · 02_risk-based-priority · 03_monitoring-control · 04_test-completion · 05_test-management-gate
+├── 02_test-management/ (in 01_workshop-shared/)          01_release-test-plan · 02_risk-based-priority · 03_monitoring-control · 04_test-completion · 05_test-management-gate
 ├── 03_environments-devices-data/ 01_environments · 02_device-browser-matrix · 03_test-data · 04_readiness-gate
-├── 04_test-design/              01_test-basis-analysis · 02_specification-techniques · 03_structure-experience · 04_cases-procedures-traceability · 05_test-design-gate
+├── 04_test-design/ (in 01_workshop-shared/)              01_test-basis-analysis · 02_specification-techniques · 03_structure-experience · 04_cases-procedures-traceability · 05_test-design-gate
 ├── 05_unit-component/           01_unit · 02_widget-golden · 03_test-doubles · 04_coverage-mutation · 05_unit-component-gate
 ├── 06_integration-contract/     01_component-integration · 02_api-service · 03_contract-tests · 04_third-party-async · 05_integration-gate
 ├── 07_system-end-to-end/        01_journeys-scope · 02_android-e2e · 03_web-e2e · 04_cross-platform-offline · 05_system-gate
@@ -129,10 +129,10 @@ flowcharts.js                      ← shows each flowchart file at its full hei
 
 02_workshop-fullstack/08_review/   (one folder per secondary tab · one file per subtab; FROZEN 7 tabs / 15 subtabs, user-approved 2026-12-20)
 ├── 01_overview/             01_phase-map-boundary · 02_entry-inputs · 03_roles-types-standards
-├── 02_review-management/    01_review-plan · 02_findings-actions · 03_records-metrics
-├── 03_code-review/          01_release-coverage · 02_high-risk-changes
-├── 04_security-review/      01_release-security-review · 02_findings-exceptions
-├── 05_merge-approval/       01_approval-evidence · 02_bypasses-emergency
+├── 02_review-management/ (in 01_workshop-shared/)    01_review-plan · 02_findings-actions · 03_records-metrics
+├── 03_code-review/ (in 01_workshop-shared/)          01_release-coverage · 02_high-risk-changes
+├── 04_security-review/ (in 01_workshop-shared/)      01_release-security-review · 02_findings-exceptions
+├── 05_merge-approval/ (in 01_workshop-shared/)       01_approval-evidence · 02_bypasses-emergency
 ├── 06_configuration-audit/  01_functional-audit · 02_physical-audit
 └── 07_review-gate/          01_review-gate
 (JSON twin in 02_workshop-fullstack/00_other-repo-tools/tools/checklists/08_review/: one file per tab, 479 checkpoints, built from the HTML)
@@ -170,14 +170,14 @@ flowcharts.js                      ← shows each flowchart file at its full hei
 ├── 01_overview/           01_phase-map · 02_entry-inputs · 03_roles-standards · 04_outputs-done · 05_overview-gate
 ├── 02_stack/              01_selection-fit · 02_versions-support · 03_licences-suppliers · 04_toolchain-environment · 05_stack-lock
 ├── 03_foundation/         01_foundation-build
-├── 04_source-branching/   01_repository-access · 02_branching-commits · 03_pull-requests-merge · 04_source-lock
+├── 04_source-branching/ (in 01_workshop-shared/)   01_repository-access · 02_branching-commits · 03_pull-requests-merge · 04_source-lock
 ├── 05_coding-review/      01_coding-standards · 02_static-analysis · 03_secure-coding · 04_code-review · 05_code-quality-gate
 ├── 06_build-order/        01_vertical-slice · 02_seven-steps · 03_agent-tasks · 04_feature-checklist · 05_experiments
 ├── 07_contract-build/     01_overview · 02_level1-fe-controller · 03_level2-controller-service · 04_level3-service-repository · 05_level4-repository-database · 06_execution
 ├── 08_db-build/           01_migration-path · 02_build-rules
 ├── 09_be-build/           01_overview · 02_project-layers · 03_api-validation · 04_data-access · 05_auth-security · 06_async-integrations · 07_scraper-build · 08_observability-runtime · 09_testing-performance · 10_be-build-gate
 ├── 10_fe-build/           01_overview · 02_project-architecture · 03_design-system-components · 04_screens-navigation-state · 05_data-api-client · 06_platform-device · 07_web-app · 08_accessibility-localisation · 09_security-privacy · 10_performance-observability · 11_testing · 12_build-release-readiness · 13_fe-build-gate
-├── 11_secure-build/       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
+├── 11_secure-build/ (in 01_workshop-shared/)       01_dependencies · 02_secrets · 03_build-integrity-sbom · 04_supply-chain-lock
 ├── 12_contract-verification/ 01_scope-entry · 02_conformance · 03_runtime-evidence · 04_go-no-go
 └── 13_build-gate/         01_definition-of-done · 02_feature-evidence · 03_implementation-exit-gate
 (JSON twin in 02_workshop-fullstack/00_other-repo-tools/tools/checklists/<NN_phase>/: checklist.schema.json + 01_overview.json … 13_build-gate.json (one per tab, 3,875 checkpoints, built from the HTML)
