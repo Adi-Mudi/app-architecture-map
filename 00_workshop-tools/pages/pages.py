@@ -1,4 +1,4 @@
-"""Workshop pages are JSON files: 02_workshop-fullstack/<NN_phase>/<NN_tab>/<NN_page>.json, one per page, listed in menu.json.
+"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared or 02_workshop-fullstack), one per page, listed in menu.json.
 index.html reads a page file and draws it with render.js; the tools here draw the same page with html_of().
   python3 00_workshop-tools/pages/pages.py check            schema, menu = files, same drawing in Python and render.js
   python3 00_workshop-tools/pages/pages.py render <page>    print the drawn page"""
@@ -10,6 +10,7 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 WS = os.path.join(ROOT, "02_workshop-fullstack")
+WORKSHOPS = ["01_workshop-shared", "02_workshop-fullstack"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 MENU = os.path.join(ROOT, "menu.json")
 START = "<!-- checkpoints:start -->"
@@ -168,13 +169,17 @@ def menu_pages():
 
 def page_files(scope=""):
     out = []
-    for top in sorted(os.listdir(WS)):
-        if not PHASE_RX.match(top):
+    for w in WORKSHOPS:
+        base = os.path.join(ROOT, w)
+        if not os.path.isdir(base):
             continue
-        for d, _, fs in os.walk(os.path.join(WS, top)):
-            out += [os.path.join(d, f) for f in fs]
+        for top in sorted(os.listdir(base)):
+            if not PHASE_RX.match(top):
+                continue
+            for d, _, fs in os.walk(os.path.join(base, top)):
+                out += [os.path.join(d, f) for f in fs]
     out = sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for p in out)
-    return [p for p in out if p.startswith(os.path.join("02_workshop-fullstack", scope).replace(os.sep, "/"))]
+    return [p for p in out if p.split("/", 1)[1].startswith(scope)]
 
 
 def problems():
@@ -189,7 +194,7 @@ def problems():
             continue
         d = load(p)
         out += [f"{p}: {e.message[:160]}" for e in v.iter_errors(d)]
-        if d.get("page") != p[len("02_workshop-fullstack/"):]:
+        if d.get("page") != p.split("/", 1)[1]:
             out.append(f"{p}: page field is {d.get('page')!r}")
         if "body" in d and any(NUMBERED_RX.search(x) for x in d["body"]):
             out.append(f"{p}: numbered checkpoints belong in levels or items, not in body")

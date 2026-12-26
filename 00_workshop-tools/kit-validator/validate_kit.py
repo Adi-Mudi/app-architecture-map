@@ -34,7 +34,7 @@ def agents(path):
     t = open(path, encoding="utf-8").read()
     if len(t.splitlines()) > 200 or len(t.encode()) > 16384: findings.append("tools/AGENTS.md: over 200 lines or 16 KiB")
     if "<!--" in t or re.search(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]", t): findings.append("tools/AGENTS.md: hidden text")
-    if re.search(r"https?:|file:|ftp:|02_workshop-fullstack/|\.\./", t): findings.append("tools/AGENTS.md: names something outside tools/")
+    if re.search(r"https?:|file:|ftp:|_workshop-|\.\./", t): findings.append("tools/AGENTS.md: names something outside tools/")
     for p in re.findall(r"tools/([A-Za-z0-9_./-]+[A-Za-z0-9_])", t):
         if not os.path.exists(os.path.join(KIT, p)): findings.append(f"tools/AGENTS.md: missing path tools/{p}")
 
