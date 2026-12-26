@@ -4,7 +4,7 @@ import re
 def place(page):
     """02_workshop-fullstack/06_implementation/02_stack/05_stack-lock.json -> ("checklists/06_implementation/02_stack.json", "05_stack-lock")"""
     if not page: return "", ""
-    m = re.fullmatch(r"02_workshop-fullstack/(\d+_([a-z-]+))/([^/]+)/(.+)\.json", page)
+    m = re.fullmatch(r"0\d_workshop-[a-z]+/(\d+_([a-z-]+))/([^/]+)/(.+)\.json", page)
     assert m, f"not a map page: {page}"
     folder, phase, tab, sub = m.groups()
     return ("structure/structure.json", tab) if phase == "folders" else (f"checklists/{folder}/{tab}.json", sub)

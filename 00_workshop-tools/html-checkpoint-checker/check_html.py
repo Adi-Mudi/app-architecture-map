@@ -31,6 +31,7 @@ Rules (id · severity · what it checks):
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "02_workshop-fullstack"); ROOT = os.path.dirname(WS)
+WSS = [os.path.join(ROOT, w) for w in ("01_workshop-shared", "02_workshop-fullstack")]
 sys.path.insert(0, os.path.join(os.path.dirname(TOOL), "pages"))
 from pages import html_of, menu, menu_pages, tab_pages
 def page_text(p):
@@ -141,7 +142,7 @@ def shell_pages():
 
 def kit_folder(jf):
     phase, tab = os.path.basename(os.path.dirname(jf)), os.path.basename(jf)[:-5]
-    return os.path.relpath(os.path.join(WS, phase, tab), ROOT)
+    return next((os.path.relpath(os.path.join(w, phase, tab), ROOT) for w in WSS if os.path.isdir(os.path.join(w, phase, tab))), os.path.relpath(os.path.join(WS, phase, tab), ROOT))
 
 def check_kit():
     """KIT-PATH: the kit is copied alone into other projects, so no file may name this repository, and every file + subtab must exist in the kit."""
@@ -158,7 +159,7 @@ def check_kit():
     for f in sorted(glob.glob(os.path.join(KIT, "**", "*"), recursive=True)):
         if not os.path.isfile(f) or not f.endswith((".json", ".md", ".py")): continue
         s = open(f, encoding="utf-8").read(); rel = os.path.relpath(f, ROOT)
-        for bad in ("02_workshop-fullstack/", "html_to_json", "menu.json"):
+        for bad in ("_workshop-", "html_to_json", "menu.json"):
             if bad in s: add("KIT-PATH", "error", rel, "-", f"names this repository: {bad} ({s.count(bad)} times)")
         if f.endswith(".json") and not f.endswith(".schema.json"): walk(json.loads(s), rel, os.path.relpath(f, KIT))
     for f, a, b, i in refs:
@@ -225,7 +226,7 @@ def check_flowcharts(pages, only):
         block = re.search(r"<!-- flowcharts:start -->(.*?)<!-- flowcharts:end -->", s, re.S)
         rest = s.replace(block.group(0), "") if block else s
         if any(len(x) > 900 for x in re.findall(r"<svg\b.*?</svg>", rest, re.S)) or re.search(r'<div class="pill[^"]*"[^>]*>Flow</div>', rest):
-            add("FLOWCHART", "error", rel, "-", "flowchart drawn inside the page; move it to its own file in 02_workshop-fullstack/00_flowcharts/")
+            add("FLOWCHART", "error", rel, "-", "flowchart drawn inside the page; move it to its own file in the 00_flowcharts/ folder of its workshop")
         if not block: continue
         before = re.sub(r"<style\b.*?</style>|<!--.*?-->", "", s[s.index("<section"):block.start()], flags=re.S)
         if re.search(r"<(?:div|table|ul|svg|iframe)\b", re.sub(r"<(h1|p)\b.*?</\1>", "", before, flags=re.S)):
@@ -234,16 +235,16 @@ def check_flowcharts(pages, only):
             f = os.path.normpath(os.path.join(os.path.dirname(p), src)); used[f] += 1
             if not os.path.isfile(f): add("FLOWCHART", "error", rel, "-", f"flowchart file missing: {src}")
     if only: return
-    for f in glob.glob(os.path.join(WS, "00_flowcharts", "**", "*.html"), recursive=True):
+    for f in [x for w in WSS for x in glob.glob(os.path.join(w, "00_flowcharts", "**", "*.html"), recursive=True)]:
         for src, n in re.findall(r'data-count="([^"]+)"[^>]*>[^<]*?(\d+) checks', open(f, encoding="utf-8").read()):
-            d = os.path.join(WS, src); pp = glob.glob(os.path.join(d, "*.json")) if os.path.isdir(d) else [d + ".json"]
+            d = next((os.path.join(w, src) for w in WSS if os.path.exists(os.path.join(w, src)) or os.path.exists(os.path.join(w, src) + ".json")), os.path.join(WS, src)); pp = glob.glob(os.path.join(d, "*.json")) if os.path.isdir(d) else [d + ".json"]
             real = sum(len(re.findall(r"<strong>\d+\.\d+ (?:&middot;|·) ", page_text(x))) for x in pp)
             if real != int(n): add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"chart says {n} checks for {src}, the page has {real}")
         if used[f] != 1: add("FLOWCHART", "error", os.path.relpath(f, ROOT), "-", f"flowchart file shown on {used[f]} pages, expected 1")
 
 def main():
     only = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else None
-    pages = sorted(p for p in glob.glob(os.path.join(WS, "[0-9][0-9]_*", "**", "*.json"), recursive=True) if not os.path.relpath(p, WS).startswith("00_") and (not only or os.path.relpath(p, WS).startswith(only + "/")))
+    pages = sorted(p for w in WSS for p in glob.glob(os.path.join(w, "[0-9][0-9]_*", "**", "*.json"), recursive=True) if not os.path.relpath(p, w).startswith("00_") and (not only or os.path.relpath(p, w).startswith(only + "/")))
     counts = {}
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     check_flowcharts(pages, only)
@@ -262,7 +263,7 @@ def main():
     for jf in sorted(glob.glob(os.path.join(WS, "00_other-repo-tools", "tools", "checklists", "*", "[0-9]*.json"))):
         d = json.load(open(jf))
         folder = kit_folder(jf)
-        if only and not folder.startswith(f"02_workshop-fullstack/{only}/"): continue
+        if only and folder.split("/")[1] != only: continue
         hn = sum(v for k, v in counts.items() if k.startswith(folder + "/"))
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     # KIT-VERSION
@@ -292,7 +293,7 @@ def main():
     for d, pg in tabs:
         if len(pg) > 1: expected.setdefault(pg[0], set()).add("tab")
     for f, scopes in sorted(expected.items()):
-        if only and not f.startswith(f"02_workshop-fullstack/{only}/"): continue
+        if only and f.split("/")[1] != only: continue
         cs = cards(f); got = {c[0] for c in cs}
         for sc in sorted(scopes - got): add("WORK-ORDER", "error", f, "-", f"no '{sc}' work-order card (where to start, steps in order)")
         for sc, rows, body in cs:
@@ -311,7 +312,7 @@ def main():
             if sc == "phase":
                 ph = f.split("/")[1]
                 for d, pg in tabs:
-                    if d.startswith(f"02_workshop-fullstack/{ph}/") and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
+                    if d.split("/")[1] == ph and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
                         add("WORK-ORDER", "error", f, "phase", f"tab {d} is not a step")
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
     by_phase = collections.defaultdict(collections.Counter)
