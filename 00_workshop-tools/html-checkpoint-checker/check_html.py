@@ -19,7 +19,7 @@ Rules (id · severity · what it checks):
   SHELL-MATCH    error    every page is in menu.json and every menu.json page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
   RECORD-FORMAT  error    a record in docs/, design/, contracts/ or observability/ is named with its file type (Example: docs/build/build-plan.json)
-  KIT-PATH       error    the copy-ready tools/ folder never names this repository, and every file + subtab + ID reference exists inside it
+  KIT-PATH       error    the copy-ready tools/workshop-kit/ folder never names this repository, and every file + subtab + ID reference exists inside it
   FOLDER-PATH    error    every folder path named in a checkpoint, at every depth, is in the strict folder lists (Folders tab)
   HTML-JSON      error    JSON checkpoint counts equal the HTML counts (Folders + every phase with a json/ folder)
   KIT-VERSION    error    every kit file carries the version in version.js
@@ -146,7 +146,7 @@ def kit_folder(jf):
 
 def check_kit():
     """KIT-PATH: the kit is copied alone into other projects, so no file may name this repository, and every file + subtab must exist in the kit."""
-    KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools"); refs = []; have = set()
+    KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit"); refs = []; have = set()
     def walk(x, f, own):
         if isinstance(x, list):
             for v in x: walk(v, f, own)
@@ -167,7 +167,7 @@ def check_kit():
 
 def check_folder_paths(pages):
     """FOLDER-PATH: a checkpoint may name only folders that the strict folder lists hold, at every depth."""
-    d = json.load(open(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "structure", "structure.json"), encoding="utf-8"))
+    d = json.load(open(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "structure", "structure.json"), encoding="utf-8"))
     E = [e for e in d["entries"] if e["kind"] == "folder"]; have = [(e["path"].rstrip("/").split("/"), e["closed"]) for e in E]
     have += [((m["path"] + e["path"][len(m["mirrors"]):]).rstrip("/").split("/"), e["closed"]) for m in E if "mirrors" in m for e in E if e["path"].startswith(m["mirrors"]) and e["path"] != m["mirrors"]]   # a test folder may hold the same subfolders as its source
     tops = sorted({h[0] for h, _ in have if not h[0].startswith("{")} | {"frontend", "backend", "shared"}, key=len, reverse=True)
@@ -255,12 +255,12 @@ def main():
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in menu.json")
         for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "menu.json lists a page that does not exist")
     # HTML = JSON
-    sj = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "structure", "structure.json")
+    sj = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
         d = json.load(open(sj)); jn = sum(len(G["checkpoints"]) for t in d["tabs"] for L in t["levels"] for G in L["groups"])
         hn = sum(v for k, v in counts.items() if k.startswith("02_workshop-fullstack/02_folders/"))
-        if jn != hn: add("HTML-JSON", "error", "00_other-repo-tools/fullstack/tools/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
-    for jf in sorted(glob.glob(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "checklists", "*", "[0-9]*.json"))):
+        if jn != hn: add("HTML-JSON", "error", "00_other-repo-tools/fullstack/tools/workshop-kit/structure/structure.json", "-", f"JSON {jn} checkpoints, HTML {hn}: run the converter")
+    for jf in sorted(glob.glob(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "checklists", "*", "[0-9]*.json"))):
         d = json.load(open(jf))
         folder = kit_folder(jf)
         if only and folder.split("/")[1] != only: continue
@@ -268,7 +268,7 @@ def main():
         if d["checkpointCount"] != hn: add("HTML-JSON", "error", os.path.relpath(jf, ROOT), "-", f"JSON {d['checkpointCount']} checkpoints, HTML {hn}: run the converter")
     # KIT-VERSION
     mv = re.search(r"WORKSHOP_VERSION = '([^']+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
-    KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools")
+    KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit")
     kit_files = [(sj, "manifestVersion")] + [(x, "checklistVersion") for x in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))]
     kit_files += [(os.path.join(KIT, "drawdb", "engine-types.json"), "version")] + [(os.path.join(KIT, "drawdb", n + ".schema.json"), "x-version") for n in ("conceptual", "logical", "physical")]
     for kf, key in kit_files if not only else []:

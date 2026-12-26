@@ -1,4 +1,4 @@
-"""Implementation stage flowchart -> tools/sequence/implementation-flow-checklist.json (+ schema): a complete checklist, no links.
+"""Implementation stage flowchart -> tools/workshop-kit/sequence/implementation-flow-checklist.json (+ schema): a complete checklist, no links.
 Each checkpoint line of the chart (02_workshop-fullstack/00_flowcharts/06_implementation/01_overview/01_phase-map.html) names its source checkpoint
 in data-check; title, pass condition and citation are read from there. data-title / data-condition replace the text where the source
 speaks about its own page (Example: "Groups 1-4 ticked"). IDs are step.item; the last group is checked on every pull request.
@@ -11,7 +11,7 @@ from map_version import map_version
 from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE, MAX_ANSWER
 from kit_ref import place
 from size_tiers import SCHEMA as TIERS_SCHEMA, checked as tiers_checked
-KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools")
+KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit")
 CHART = "02_workshop-fullstack/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
 text = open(os.path.join(WS, "..", CHART), encoding="utf-8").read()
 known = {}
@@ -36,7 +36,7 @@ def checks(part, group):
         title = html.unescape(title) or c["title"]; shown = norm(html.unescape(label)); want = f"{group}.{n} · "
         assert shown.startswith(want) and norm(title).startswith(shown[len(want):]), f"{src}: chart shows {shown!r}, expected {want}{title}"
         cond = html.unescape(cond) or c["condition"]
-        assert not re.search(r"subtab|\btabs?\b|Groups? \d|https?:|Workshop|workshop-|may start$", title + " " + cond, re.I), f"{want}not a complete checkpoint on its own: {title} — {cond}"
+        assert not re.search(r"subtab|\btabs?\b|Groups? \d|https?:|Workshop/|_workshop-|may start$", title + " " + cond, re.I), f"{want}not a complete checkpoint on its own: {title} — {cond}"
         out.append({"id": f"{group}.{n}", "title": title, "condition": cond, "citation": c["citation"]})
     assert out, "step without checkpoints"
     return out

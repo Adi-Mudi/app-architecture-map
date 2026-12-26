@@ -1,4 +1,4 @@
-"""Size tiers for features and small items, written once here and carried by tools/sequence/work-order.json and implementation-flow-checklist.json."""
+"""Size tiers for features and small items, written once here and carried by tools/workshop-kit/sequence/work-order.json and implementation-flow-checklist.json."""
 import os, json
 
 SIZE_TIERS = {
