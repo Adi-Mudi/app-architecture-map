@@ -11,7 +11,7 @@ from map_version import map_version
 from output_rule import OUTPUT_RULE, RULE_SCHEMA, EVIDENCE, MAX_ANSWER
 from kit_ref import place
 from size_tiers import SCHEMA as TIERS_SCHEMA, checked as tiers_checked
-KIT = os.path.join(WS, "00_other-repo-tools", "tools")
+KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools")
 CHART = "02_workshop-fullstack/00_flowcharts/06_implementation/01_overview/01_phase-map.html"
 text = open(os.path.join(WS, "..", CHART), encoding="utf-8").read()
 known = {}
