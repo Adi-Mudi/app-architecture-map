@@ -1,4 +1,4 @@
-// Flowcharts live in their own files (Workshop/00_flowcharts/). A page shows each one in a frame at the top.
+// Flowcharts live in their own files (02_workshop-fullstack/00_flowcharts/). A page shows each one in a frame at the top.
 // Inside a flowchart file this script reports its height; on the page it sets the frame to that height.
 (function () {
   if (window.parent !== window) {
