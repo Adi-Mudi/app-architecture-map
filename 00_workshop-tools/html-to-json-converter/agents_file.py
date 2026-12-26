@@ -85,7 +85,7 @@ def check(text):
     lines = text.count("\n")
     assert lines <= 200 and len(text.encode()) <= 16384, f"tools/AGENTS.md too long: {lines} lines"
     assert "<!--" not in text and not re.search(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]", text), "hidden text in tools/AGENTS.md"
-    assert not re.search(r"https?:|02_workshop-fullstack/|Architecture Map", text), "tools/AGENTS.md names something outside tools/"
+    assert not re.search(r"https?:|_workshop-|Architecture Map", text), "tools/AGENTS.md names something outside tools/"
     for p in re.findall(r"tools/([A-Za-z0-9_./-]+[A-Za-z0-9_])", text):
         p = p.split("/<")[0]
         if "<" in p: continue

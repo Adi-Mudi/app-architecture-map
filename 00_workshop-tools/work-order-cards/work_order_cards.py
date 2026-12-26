@@ -79,7 +79,7 @@ fo = [T("folders", "Overview", ONCE)] + [T("folders", "Agents", ONCE, "Step 1 ex
       T("folders", "Folder Lock", "Once per project; checked again when a stage starts", "Exits ticked for step 1, step 2 and every stage that has started; step 10 exit ticked when it was used")]
 card("02_workshop-fullstack/02_folders/01_overview/01_overview.json", "phase", "Where to start — Folders work order", "Overview primary tab exit ticked (map step 1)", fo)
 
-card("02_workshop-fullstack/03_agents/01_overview/01_agents-overview.json", "phase", "Where to start — Agents work order", "Folders › Overview exit ticked",
+card("01_workshop-shared/03_agents/01_overview/01_agents-overview.json", "phase", "Where to start — Agents work order", "Folders › Overview exit ticked",
      [T("agents", "Overview", ONCE), T("agents", "Tool Selection & Terms", ONCE), T("agents", "Rule Files", ONCE),
       T("agents", "Permissions & Sandbox", ONCE), T("agents", "Prompting & Context", "Set once; applied on every agent task"),
       T("agents", "Reviewing AI Output", "Set once; applied on every pull request with AI-written code"),
