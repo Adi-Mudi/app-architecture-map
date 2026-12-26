@@ -10,7 +10,7 @@ import glob, json, os, re, sys
 import jsonschema
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-KIT = os.path.join(ROOT, "02_workshop-fullstack", "00_other-repo-tools", "tools")
+KIT = os.path.join(ROOT, "00_other-repo-tools", "fullstack", "tools")
 V = jsonschema.Draft202012Validator
 findings = []
 

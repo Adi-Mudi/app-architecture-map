@@ -1,7 +1,7 @@
 """tools/AGENTS.md: how an AI coding agent uses this kit inside a project. Written from the text below; every tools/ path it names must exist."""
 import os, re
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_workshop-fullstack"))
-KIT = os.path.join(WS, "00_other-repo-tools", "tools")
+KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools")
 
 TEXT = """# AGENTS.md — how to use the checkpoint kit in tools/
 

@@ -1,4 +1,4 @@
-"""HTML to JSON converter: builds 02_workshop-fullstack/00_other-repo-tools/tools/structure/structure.json from the 11 Folders-tab pages.
+"""HTML to JSON converter: builds 00_other-repo-tools/fullstack/tools/structure/structure.json from the 11 Folders-tab pages.
 The "Strict folder list" table on each Folders page is the source of the entries.
 Run:  python3 00_workshop-tools/html-to-json-converter/html_to_json.py folders
 """
@@ -7,7 +7,7 @@ import html as _h, glob as _g
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
 from pages import html_of
 FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_workshop-fullstack", "02_folders"))
-OUT = os.path.join(os.path.dirname(FOLDERS), "00_other-repo-tools", "tools", "structure", "structure.json")  # copy-ready project kit
+OUT = os.path.join(os.path.dirname(FOLDERS), "..", "00_other-repo-tools", "fullstack", "tools", "structure", "structure.json")  # copy-ready project kit
 
 # The "Strict folder list" table on each Folders page is the one source of the entries.
 def _cell(x): return _h.unescape(re.sub(r"<[^>]+>", "", x)).strip()
