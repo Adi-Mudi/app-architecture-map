@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.859",
+  "checklistVersion": "2.5.860",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "System Architecture"
   },
   "source": "Architecture Map · Quant · Design › System Architecture",
-  "checkpointCount": 33,
+  "checkpointCount": 46,
   "subtabs": [
     {
       "order": 1,
@@ -294,6 +294,48 @@
                   "title": "SINGLE WRITER PER ACCOUNT",
                   "condition": "One live engine instance writes orders for an account at a time; designs with 2 active writers for one account = 0",
                   "citation": "Google SRE book ch. 23 leader election · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.6",
+                  "title": "KILL-SWITCH CONTROL PATH DRAWN",
+                  "condition": "The container view draws an independent kill-switch path that blocks new orders at the risk gate and sends cancels through the venue adapter without traversing the strategy process or trading UI; shared failure points with the strategy process = 0",
+                  "citation": "MiFID II RTS 6 Art. 12 (if RTS 6 applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.7",
+                  "title": "ONE AUTHORITATIVE POSITION STORE DRAWN",
+                  "condition": "The container view shows 1 authoritative store for live positions, cash and exposure; duplicate position stores on the live path = 0",
+                  "citation": "NautilusTrader Architecture (Example) · SEC Rule 15c3-5(b) (if 15c3-5 applies)"
+                },
+                {
+                  "id": "2.8",
+                  "title": "ASYNC TELEMETRY AND BATCH ISOLATION DRAWN",
+                  "condition": "The container view marks monitoring, post-trade analytics and batch backfills as asynchronous or separate-pool consumers outside the synchronous order path; synchronous blocking arrows from the order path to telemetry or batch containers = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022 · NautilusTrader Architecture (Example)"
+                },
+                {
+                  "id": "2.9",
+                  "title": "DROP-COPY SESSIONS READ-ONLY",
+                  "condition": "The container view draws each drop-copy session as a separate venue-adapter container with 0 order-entry arrows",
+                  "citation": "FIA Best Practices (2024) · NIST SP 800-207"
+                },
+                {
+                  "id": "2.10",
+                  "title": "RISK GATE FAILS CLOSED ON DEPENDENCY LOSS",
+                  "condition": "The container view specifies that if the risk gate, limit store or kill-switch service is unavailable, the order path rejects 100 % of new entry orders; bypass arrows around the risk gate = 0",
+                  "citation": "SEC Rule 15c3-5(c) (if 15c3-5 applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.11",
+                  "title": "APPEND-ONLY EVENT JOURNAL DRAWN",
+                  "condition": "The container view shows 1 append-only event journal holding market-data references, signals, risk decisions, orders and fills; containers on the order path without a journal arrow = 0",
+                  "citation": "NautilusTrader Architecture (Example) · SEC Rule 15c3-5(b) (if 15c3-5 applies)"
+                },
+                {
+                  "id": "2.12",
+                  "title": "PAPER ENVIRONMENT CUT OFF FROM LIVE VENUES",
+                  "condition": "The container view draws paper and simulation environments with 0 network arrows to live venue endpoints",
+                  "citation": "NIST SP 800-207"
                 }
               ]
             },
@@ -339,7 +381,7 @@
                 {
                   "id": "1.1",
                   "title": "LANGUAGE PER PART DECIDED",
-                  "condition": "A decision record names the language of research, backtest and live parts and the reason (latency, library support, team skill)",
+                  "condition": "A decision record in docs/adr/ names the language of the research, backtest and live parts and compares ≥ 2 options for each; parts without a recorded language = 0",
                   "citation": "MADR 4.0 · ISO/IEC 25010:2023"
                 },
                 {
@@ -359,6 +401,30 @@
                   "title": "HOSTING DECIDED",
                   "condition": "A decision record names cloud, data centre or colocation per part with the latency to each venue in ms",
                   "citation": "MADR 4.0 · arc42 §7"
+                },
+                {
+                  "id": "1.5",
+                  "title": "SINGLE-WRITER FENCING DECIDED",
+                  "condition": "A decision record in docs/adr/ selects the leader-election or fencing method that allows 1 live writer per account; designs allowing 2 live writers = 0",
+                  "citation": "MADR 4.0 · Google SRE book ch. 23"
+                },
+                {
+                  "id": "1.6",
+                  "title": "VENUE CONNECTIVITY DECIDED",
+                  "condition": "A decision record in docs/adr/ selects the session approach per venue adapter (Example: FIX engine or REST/WebSocket gateway); venues without a decision = 0",
+                  "citation": "MADR 4.0 · FIX Trading Community"
+                },
+                {
+                  "id": "1.7",
+                  "title": "STATE RECOVERY METHOD DECIDED",
+                  "condition": "A decision record in docs/adr/ selects the journal replay method that restores state with 0 lost accepted orders after a restart",
+                  "citation": "MADR 4.0 · Google SRE book ch. 23"
+                },
+                {
+                  "id": "1.8",
+                  "title": "CLOCK SYNC TIER DECIDED",
+                  "condition": "A decision record in docs/adr/ selects the host clock-sync tier (Example: NTP or PTP) that meets the clock accuracy target in the NFR file; hosts without a tier = 0",
+                  "citation": "MADR 4.0 · Commission Delegated Regulation (EU) 2025/1155 (if EU clock rules apply)"
                 }
               ]
             },
@@ -405,6 +471,12 @@
                   "title": "SCENARIO PER QUALITY DRIVER",
                   "condition": "Each top quality driver has 1 scenario with stimulus, response and a number",
                   "citation": "SEI ATAM · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.2",
+                  "title": "SCENARIOS COVER KEY QUANT FAILURE MODES",
+                  "condition": "Quality scenarios under design/architecture/ include stimulus, response and numeric target for tick-to-trade burst, mid-session OMS restart, venue disconnect and kill-switch activation; missing scenarios = 0",
+                  "citation": "SEI ATAM · MiFID II RTS 6 Art. 10, 12 (if RTS 6 applies)"
                 }
               ]
             },
@@ -429,6 +501,12 @@
                   "title": "STALE DATA RISK TREATED",
                   "condition": "The risk list holds the risk of trading on stale market data with the freshness check that stops trading",
                   "citation": "FIA Best Practices (2024) · ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SPLIT-BRAIN, DUPLICATE-ORDER AND DISCONNECT RISKS TREATED",
+                  "condition": "The risk list in design/architecture/ holds split-brain dual writers, duplicate orders on retry, silent venue disconnect with resting orders and bad-tick/corporate-action poison data, each mapped to 1 technical control; untreated risks = 0",
+                  "citation": "FIA Best Practices (2024) · ISO 31000:2018"
                 }
               ]
             },
@@ -485,8 +563,8 @@
                 },
                 {
                   "id": "1.3",
-                  "title": "VIEWS CONSISTENT",
-                  "condition": "Node IDs in the context, container and deployment views match; mismatches = 0",
+                  "title": "CONTEXT AND CONTAINER VIEW IDS MATCH",
+                  "condition": "Node IDs in the context and container views under design/architecture/ match; unmatched node IDs = 0",
                   "citation": "ISO/IEC/IEEE 42010:2022"
                 }
               ]
