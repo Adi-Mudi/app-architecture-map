@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.956",
+  "checklistVersion": "2.5.957",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "operations",
   "tab": {
@@ -9,12 +9,279 @@
     "label": "Reconciliation & Operations"
   },
   "source": "Architecture Map · Quant · Operations & Maintenance › Reconciliation & Operations",
-  "checkpointCount": 52,
+  "checkpointCount": 79,
   "subtabs": [
     {
       "order": 1,
+      "label": "Trade Capture & Allocation",
+      "subtab": "01_trade-capture-and-allocation",
+      "title": "Trade Capture & Allocation",
+      "lead": "Fills captured from the venue drop copy and allocated to strategy-account pairs every trading day, with corrections, busted trades and allocation records.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Trade Capture & Allocation",
+          "title": "Trade Capture & Allocation",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Capture",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "FILLS CARRY THE VENUE EXECUTION ID",
+                  "condition": "Every captured fill carries the venue execution ID from the drop copy; fills without one = 0",
+                  "citation": "FIX Trading Community (if FIX applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.2",
+                  "title": "FILL CAPTURED WITHIN 5 SECONDS",
+                  "condition": "Each fill is captured and written to the event log within 5 seconds of the venue execution report; fills captured later = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "CAPTURED FILL COUNT EQUALS THE VENUE COUNT",
+                  "condition": "The daily captured-fill count equals the venue drop-copy fill count per account; days with a difference of more than 0 fills = 0",
+                  "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.4",
+                  "title": "EVERY FILL NAMES ONE STRATEGY AND ONE ACCOUNT",
+                  "condition": "Every captured fill record carries 1 strategy ID and 1 account ID; fills with a missing or ambiguous ID = 0",
+                  "citation": "FIX Trading Community (if FIX applies) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.5",
+                  "title": "PARTIAL FILLS KEPT AS SEPARATE RECORDS",
+                  "condition": "Each partial fill is captured as its own record with its own quantity, price and venue execution ID; fills merged into aggregate records = 0",
+                  "citation": "FIX Trading Community (if FIX applies)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "FILL FEES CAPTURED WITH THE FILL",
+                  "condition": "Every captured fill records its venue and clearing fees in the fill currency; fills without a fee value = 0",
+                  "citation": "FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Allocation rules",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "ONE ALLOCATION PER FILL",
+                  "condition": "Each fill is allocated to exactly 1 strategy-account pair; fills with 0 or more than 1 allocation = 0",
+                  "citation": "FIX Trading Community (if FIX applies)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "ALLOCATION METHOD RECORDED BEFORE FIRST TRADE",
+                  "condition": "Each strategy's allocation method (Example: pro-rata, average price) is recorded in docs/strategies/{strategy-id}/ before its first live trade; live strategies without it = 0",
+                  "citation": "FIX Trading Community (if FIX applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "ALLOCATED QUANTITIES SUM TO THE FILL",
+                  "condition": "Allocated quantities of a fill sum exactly to the fill quantity; fills whose allocations do not sum = 0",
+                  "citation": "FIX4.4 Allocation Message (if FIX applies)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "AVERAGE-PRICE ALLOCATION USES THE WEIGHTED FILL PRICE",
+                  "condition": "Under average-price allocation every allocated account receives the weighted-average price of the parent order's fills rounded to the instrument tick; accounts at another price = 0",
+                  "citation": "FIX4.4 Allocation Message (if FIX applies)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "PRO-RATA RESIDUAL GOES TO ONE NAMED ACCOUNT",
+                  "condition": "Under pro-rata allocation the rounding residual (Example: 1 share or 1 lot) is allocated to 1 residual account named in the strategy record; fills with an unallocated residual = 0",
+                  "citation": "FIX Trading Community (if FIX applies)"
+                },
+                {
+                  "id": "2.6",
+                  "title": "ZERO AND NEGATIVE ALLOCATIONS ABSENT",
+                  "condition": "Allocation rows with quantity ≤ 0 = 0",
+                  "citation": "FIX4.4 Allocation Message (if FIX applies)"
+                },
+                {
+                  "id": "2.7",
+                  "title": "ALLOCATED FEES SUM TO THE CAPTURED FEES",
+                  "condition": "Allocated fees of a fill sum to the captured fill fee within 0.01 in the fill currency; fills with a larger difference = 0",
+                  "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 12207:2026"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Timing and breaks",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "ALLOCATIONS DONE BY END OF TRADE DATE",
+                  "condition": "Every fill traded today has its allocation record by 23:59 UTC of the trade date; fills unallocated at that time = 0",
+                  "citation": "SEC T+1 settlement rule (if T+1 applies) · FIX Trading Community (if FIX applies)"
+                },
+                {
+                  "id": "3.2",
+                  "title": "UNALLOCATED FILL ALERTS AFTER 60 MINUTES",
+                  "condition": "A fill unallocated for more than 60 minutes during trading hours raises an alert in observability/alerts/; fills past the threshold with no alert = 0",
+                  "citation": "Google SRE book ch. 5 · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "3.3",
+                  "title": "DAILY RECORD LISTS THE ALLOCATION SECTION",
+                  "condition": "The daily record in docs/operations/reconciliation/ lists allocations per strategy-account pair with quantity and price for every trading day; days without that section = 0",
+                  "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "3.4",
+                  "title": "CAPTURE-TO-ALLOCATION LAG RECORDED",
+                  "condition": "Each daily record shows the maximum minutes from fill capture to allocation; records without that maximum = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Corrections and busted trades",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "BUST REVERSES THE FULL ALLOCATION",
+                  "condition": "A busted fill reverses its allocation rows with equal and opposite quantities on the same trading day; partial reversals = 0",
+                  "citation": "FIA Best Practices (2024) · FIX Trading Community (if FIX applies)"
+                },
+                {
+                  "id": "4.2",
+                  "title": "ORIGINAL ALLOCATION NEVER OVERWRITTEN",
+                  "condition": "A correction writes a new versioned allocation record and leaves the prior record unchanged; overwritten allocation records = 0",
+                  "citation": "SEC Rule 17a-4 (if Rule 17a-4 applies) · IEEE 828-2012"
+                },
+                {
+                  "id": "4.3",
+                  "title": "AMENDED ALLOCATION LINKS ITS ORIGINAL",
+                  "condition": "Each amended allocation references the allocation ID it replaces; amendments without that link = 0",
+                  "citation": "FIX Trading Community (if FIX applies)"
+                },
+                {
+                  "id": "4.4",
+                  "title": "CORRECTION TIME AND REASON RECORDED",
+                  "condition": "Every corrected allocation records its UTC correction time and a reason code; corrections missing either = 0",
+                  "citation": "IEEE 1044-2009 · SEC Rule 17a-4 (if Rule 17a-4 applies)"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Allocation records",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "ALLOCATION RECORD HOLDS ALL FIELDS",
+                  "condition": "Every allocation record holds fill ID, venue execution ID, strategy ID, account ID, quantity, price, fee and UTC timestamp; records missing a field = 0",
+                  "citation": "FIX4.4 Allocation Message (if FIX applies)"
+                },
+                {
+                  "id": "5.2",
+                  "title": "ALLOCATION RECORDS RETAINED FOR THE SET PERIOD",
+                  "condition": "Allocation records are kept for the retention period in design/nfr/; records deleted earlier = 0",
+                  "citation": "SEC Rule 17a-4 (if Rule 17a-4 applies) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "5.3",
+                  "title": "ALLOCATION RECORD RETRIEVED MONTHLY",
+                  "condition": "A monthly test retrieves 1 allocation record by fill ID within 1 hour; failed or late retrievals = 0",
+                  "citation": "SEC Rule 17a-4 (if Rule 17a-4 applies) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "5.4",
+                  "title": "ALLOCATION REPLAY IS DETERMINISTIC",
+                  "condition": "Re-running allocation from the event log for any of the last 30 trading days reproduces the same allocations with 0 differences; failing days = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · IEEE 828-2012"
+                },
+                {
+                  "id": "5.5",
+                  "title": "EVERY FILL HAS A STATE TRAIL",
+                  "condition": "Every fill shows its state (captured, allocated, busted) with UTC transition times; fills without a trail = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Allocation gate",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "ALLOCATION CHECKS PASS",
+                  "condition": "Every check above passes for the latest trading day with its record in docs/operations/reconciliation/; failing checks = 0",
+                  "citation": "IEEE 828-2012"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "FIA Best Practices (2024)",
+        "FIX Trading Community (if FIX applies)",
+        "FIX4.4 Allocation Message (if FIX applies)",
+        "Google SRE book ch. 5",
+        "IEEE 1044-2009",
+        "IEEE 828-2012",
+        "ISO/IEC/IEEE 12207:2026",
+        "SEC Rule 17a-4 (if Rule 17a-4 applies)",
+        "SEC T+1 settlement rule (if T+1 applies)"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Reconciliation & Operations subtabs in order",
+          "beforeStep1": "Reconciliation & Operations entry met",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Trade Capture & Allocation",
+              "exitGate": "6.1",
+              "cadence": "Every trading day; gate every month",
+              "startsWhen": "Reconciliation & Operations entry met",
+              "doneWhen": "Exit 6.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Daily Reconciliation",
+              "exitGate": "2.1",
+              "cadence": "Every trading day; gate every month",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Clock & Latency Audit",
+              "exitGate": "2.1",
+              "cadence": "Every trading day; gate every month",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 4,
+              "work": "Drills",
+              "exitGate": "2.1",
+              "cadence": "Every trading day; gate every month",
+              "startsWhen": "Step 3 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
       "label": "Daily Reconciliation",
-      "subtab": "01_daily-reconciliation",
+      "subtab": "02_daily-reconciliation",
       "title": "Daily Reconciliation",
       "lead": "Positions, cash and fills against the broker every trading day.",
       "levels": [
@@ -198,9 +465,9 @@
       ]
     },
     {
-      "order": 2,
+      "order": 3,
       "label": "Clock & Latency Audit",
-      "subtab": "02_clock-and-latency-audit",
+      "subtab": "03_clock-and-latency-audit",
       "title": "Clock & Latency Audit",
       "lead": "Monthly audit of clock accuracy and latency.",
       "levels": [
@@ -328,9 +595,9 @@
       ]
     },
     {
-      "order": 3,
+      "order": 4,
       "label": "Drills",
-      "subtab": "03_drills",
+      "subtab": "04_drills",
       "title": "Drills",
       "lead": "Kill-switch and failover drills.",
       "levels": [
