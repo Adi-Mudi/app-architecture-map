@@ -296,10 +296,10 @@ card("02_workshop-fullstack/01_overview/01_overall-flow/01_full-sequence.json", 
 QM = menu("quant")
 QTABS = {p["id"]: [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": tab_pages(t)} for t in QM["tabs"][p["id"]]] for p in QM["primary"]}
 QCAD = {"overview": "Once per platform", "folders": "Once per platform", "agents": "Once per platform", "mandate": "Once per platform; mandate and spec once per strategy",
-        "design": "Once per platform", "implementation": "Once per platform; strategy build once per strategy", "validation": "Once per release",
+        "design": "Once per platform", "implementation": "Once per platform; strategy build once per strategy", "research": "Once per strategy; trials logged on every run", "validation": "Once per release",
         "review": "Once per release", "release": "Once per release", "operations": "Every trading day; gate every month", "decay-retirement": "Every 7 days per live strategy; retirement once per strategy"}
 QENTRY = {"overview": "a new quant platform is named", "folders": "Overview exit ticked", "mandate": "Agents Lock ticked",
-          "design": "Mandate & Spec baseline tagged", "implementation": "Design Gate passed", "validation": "Implementation Exit Gate ticked",
+          "design": "Mandate & Spec baseline tagged", "implementation": "Design Gate passed", "research": "Implementation Exit Gate ticked and Mandate & Spec approved for the strategy", "validation": "Research Gate ticked for the strategy",
           "review": "Validation Gate says go", "release": "Review Gate says go", "operations": "First Release Gate closed", "decay-retirement": "First Release Gate closed"}
 QSTART = {("release", "Deploy"): "Step 4 exit ticked; production run only after the go decision in step 7",
           ("release", "Rollback & Unwind"): "Staging run of step 5 complete",
