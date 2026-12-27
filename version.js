@@ -1,6 +1,6 @@
 /* Single source of truth for the Workshop version (SemVer 2.0.0).
    Bump ONLY this value on every change; every page header reads it. */
-window.WORKSHOP_VERSION = '2.5.871';
+window.WORKSHOP_VERSION = '2.5.872';
 (function () {
   function fill() {
     var els = document.querySelectorAll('[data-version]');
