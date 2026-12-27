@@ -295,19 +295,19 @@ card("02_workshop-fullstack/01_overview/01_overall-flow/01_full-sequence.json", 
 # ---------- Quant workshop: cards built from its own menu ----------
 QM = menu("quant")
 QTABS = {p["id"]: [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": tab_pages(t)} for t in QM["tabs"][p["id"]]] for p in QM["primary"]}
-QCAD = {"overview": "Once per platform", "folders": "Once per platform", "agents": "Once per platform", "requirements": "Once per platform; mandate and spec once per strategy",
-        "design": "Once per platform", "implementation": "Once per platform; strategy build once per strategy", "testing": "Once per release",
-        "review": "Once per release", "release": "Once per release", "maintenance": "Every trading day; gate every month"}
-QENTRY = {"overview": "a new quant platform is named", "folders": "Overview exit ticked", "requirements": "Agents Lock ticked",
-          "design": "Requirements baseline tagged", "implementation": "Design Gate passed", "testing": "Implementation Exit Gate ticked",
-          "review": "Testing Gate says go", "release": "Review Gate says go", "maintenance": "First Release Gate closed"}
+QCAD = {"overview": "Once per platform", "folders": "Once per platform", "agents": "Once per platform", "mandate": "Once per platform; mandate and spec once per strategy",
+        "design": "Once per platform", "implementation": "Once per platform; strategy build once per strategy", "validation": "Once per release",
+        "review": "Once per release", "release": "Once per release", "operations": "Every trading day; gate every month", "decay-retirement": "Every 7 days per live strategy; retirement once per strategy"}
+QENTRY = {"overview": "a new quant platform is named", "folders": "Overview exit ticked", "mandate": "Agents Lock ticked",
+          "design": "Mandate & Spec baseline tagged", "implementation": "Design Gate passed", "validation": "Implementation Exit Gate ticked",
+          "review": "Validation Gate says go", "release": "Review Gate says go", "operations": "First Release Gate closed", "decay-retirement": "First Release Gate closed"}
 QSTART = {("release", "Deploy"): "Step 4 exit ticked; production run only after the go decision in step 7",
           ("release", "Rollback & Unwind"): "Staging run of step 5 complete",
           ("release", "Capital Ramp"): "Go decision recorded in step 7 and production run of step 5 complete"}
 def QT(t, cad, start=None):
     gp, sub = t["pages"][-1]
     return (t["label"], gp, cad, start, "" if sub.lower() == t["label"].lower() else sub)
-card(QM["primary"][0]["path"], "map", "Where to start — the ten primary tabs in work order", "a new quant platform is named",
+card(QM["primary"][0]["path"], "map", "Where to start — the primary tabs in work order", "a new quant platform is named",
      [QT(QTABS[p["id"]][-1], QCAD[p["id"]], None) for p in QM["primary"]])
 for p in QM["primary"]:
     if p["id"] == "overview" or p["path"].startswith("01_workshop-shared/"): continue

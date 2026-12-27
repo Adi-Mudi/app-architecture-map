@@ -1,0 +1,118 @@
+{
+ "page": "08_validation/06_integration-venue/01_adapter-integration.json",
+ "title": "App Architecture Map — Quant · Testing · Integration & Venue · Adapter Integration",
+ "before": [
+  "",
+  "<section id=\"q-integration-venue-adapter-integration\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Adapter Integration</h1>",
+  "  <p class=\"lead\">Parts working together: engine, gate, order manager, adapters, store.</p>",
+  "  <!-- work-order:start -->",
+  "  <div class=\"card card-accent-green work-order\" data-work-order=\"tab\" style=\"margin-bottom:1.25rem;overflow-x:auto;\"><div class=\"pill pill-green\">Work order</div><h4>Where to start — Integration &amp; Venue subtabs in order</h4><p style=\"font-size:.84rem;color:var(--fg-muted);margin:0 0 .6rem;\">Before step 1: Integration &amp; Venue entry met. A step starts only when its entry is met and is done only when its exit gate is ticked (entry → task → verification → exit).</p><table class=\"layer-table\"><thead><tr><th>Step</th><th>Work</th><th>Cadence</th><th>Starts when</th><th>Done when</th></tr></thead><tbody><tr data-step=\"1\" data-ref=\"04_workshop-quant/08_validation/06_integration-venue/01_adapter-integration.json\" data-gate=\"2.1\"><td>1 <span class=\"pill pill-green\">Start here</span></td><td>Adapter Integration</td><td>Once per release</td><td>Integration &amp; Venue entry met</td><td>Exit 2.1 ticked</td></tr><tr data-step=\"2\" data-ref=\"04_workshop-quant/08_validation/06_integration-venue/02_venue-sandbox-and-drop-copy.json\" data-gate=\"2.1\"><td>2</td><td>Venue Sandbox &amp; Drop Copy</td><td>Once per release</td><td>Step 1 exit ticked</td><td>Exit 2.1 ticked</td></tr><tr data-step=\"3\" data-ref=\"04_workshop-quant/08_validation/06_integration-venue/03_integration-gate.json\" data-gate=\"1.1\"><td>3</td><td>Integration Gate</td><td>Once per release</td><td>Step 2 exit ticked</td><td>Exit 1.1 ticked</td></tr></tbody></table><p style=\"font-size:.78rem;color:var(--fg-muted);margin:.6rem 0 0;\">Basis: ETVX entry · task · verification · exit (Radice, IBM Systems Journal 1985) · ISO/IEC/IEEE 24774:2021 process description (purpose, outcomes, inputs, outputs) · Stage-Gate entry and exit criteria (Cooper) · numbered-step procedure rules (Microsoft Writing Style Guide, Google developer documentation style guide, Diátaxis how-to guides).</p></div>",
+  "  <!-- work-order:end -->",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-integration-venue-adapter-integration-lvl1",
+   "title": "Level 1 — Integration",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Tests",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "EVENT CONTRACT TESTS",
+        "condition": "Each internal event producer and consumer passes its schema test",
+        "citation": "AsyncAPI 3.0 · JSON Schema 2020-12"
+       },
+       {
+        "id": "1.2",
+        "title": "END-TO-END ORDER PATH TEST",
+        "condition": "A signal flows to a simulated fill and a reconciled position with 0 manual steps",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "1.3",
+        "title": "OLD EVENT VERSIONS STILL READ",
+        "condition": "Consumers read stored prior-version events from <code>contracts/events/</code> without errors in the integration test; compatibility failures = 0",
+        "citation": "AsyncAPI 3.0"
+       },
+       {
+        "id": "1.4",
+        "title": "ONE CORRELATION ID ACROSS THE TEST PATH",
+        "condition": "The end-to-end test in <code>tests/integration/</code> keeps 1 correlation ID across every hop from signal to event store; broken links = 0",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "1.5",
+        "title": "EVENT STORE PERSISTENCE AND RESTART RECOVERY TEST",
+        "condition": "Integration tests write order, fill, risk and reconciliation events to the backing store, restart the order manager and adapters with open orders, and verify 0 lost events, 0 sequence gaps and exact state reconstruction",
+        "citation": "ISO/IEC/IEEE 29119-4:2021 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.6",
+        "title": "IDEMPOTENT RETRIES AND DUPLICATE EXEC-ID DEDUP",
+        "condition": "Integration tests inject transport timeouts, retries and duplicate execution reports between engine, order manager and adapter, confirming 0 duplicate orders emitted and 0 double-counted fills or positions",
+        "citation": "FIX 4.4 Specification · IEEE 1012-2024"
+       },
+       {
+        "id": "1.7",
+        "title": "FAIL CLOSED ON COMPONENT OUTAGE",
+        "condition": "Killing or stalling the risk gate, event store or market-data feed refuses 100 % of new risk-increasing orders; bypasses to the adapter = 0",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.8",
+        "title": "MULTI-VENUE AND MULTI-ACCOUNT ISOLATION TEST",
+        "condition": "Integration tests simulate failure or limit breach on 1 venue/account/strategy while others remain active, confirming unaffected flows continue accurately with 0 cross-account order or position leakage",
+        "citation": "ISO/IEC/IEEE 29119-4:2021 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.9",
+        "title": "RISK-REJECT PATH TESTED END TO END",
+        "condition": "The end-to-end test also drives a signal that the risk gate rejects, and the reject reaches the event store",
+        "citation": "ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "1.10",
+        "title": "CANCELS PASS DURING AN OUTAGE",
+        "condition": "During the same outage tests, cancel requests still reach the venue",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.11",
+        "title": "OUTAGE ALERTS FIRE",
+        "condition": "During the same outage tests, the alerts in <code>observability/alerts/</code> fire for each failed component",
+        "citation": "FIA Best Practices (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Adapter gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "INTEGRATION PASSES",
+        "condition": "All integration tests pass",
+        "citation": "IEEE 1012-2024"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: ISO/IEC/IEEE 29119-4:2021 · AsyncAPI 3.0</p>",
+  "</section>",
+  ""
+ ]
+}

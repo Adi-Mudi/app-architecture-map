@@ -102,10 +102,11 @@ Replacing tools/workshop-kit/ deletes everything inside it. Filled checklist cop
 | When | Open |
 |---|---|
 | Start of the platform | `tools/workshop-kit/sequence/work-order.json` at `startHere`; set `tailoredFrom` to the copied `checklistVersion` |
-| Each new strategy | The Requirements Strategy Mandate and Strategy Spec checklists, then the strategy build and Quant Validation checklists |
+| Each new strategy | The Mandate & Spec Strategy Mandate and Strategy Spec checklists, then the strategy build and Quant Validation checklists |
 | Every pull request | The Coding Standards and Source and Branching checklists |
-| Each release | The Testing, Review and Release checklists, with the capital ramp |
-| Every trading day | The Maintenance checklists, with their monthly gate |
+| Each release | The Validation, Review and Release checklists, with the capital ramp |
+| Every trading day | The Operations & Maintenance checklists, with their monthly gate |
+| Every 7 days per live strategy | The Decay & Retirement checklists |
 
 ## How to tick a checkpoint
 

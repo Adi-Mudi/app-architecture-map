@@ -13,7 +13,7 @@ You edit only the page files (02_workshop-fullstack/<phase>/<tab>/<page>.json). 
   python3 00_workshop-tools/html-to-json-converter/html_to_json.py workorder      -> 00_other-repo-tools/fullstack/tools/workshop-kit/sequence/work-order.json (where to start: every work-order card)
   python3 00_workshop-tools/html-to-json-converter/html_to_json.py stage          -> 00_other-repo-tools/fullstack/tools/workshop-kit/sequence/implementation-flow-checklist.json (from the Implementation stage flowchart)
   python3 00_workshop-tools/html-to-json-converter/html_to_json.py agentfile      -> 00_other-repo-tools/fullstack/tools/workshop-kit/AGENTS.md (how an AI agent uses the kit)
-  python3 00_workshop-tools/html-to-json-converter/html_to_json.py quant-<phase>  -> the same for the Quant kit in 00_other-repo-tools/quant/tools/workshop-kit/ (quant-folders, quant-overview … quant-maintenance, quant-workorder, quant-agentfile)
+  python3 00_workshop-tools/html-to-json-converter/html_to_json.py quant-<phase>  -> the same for the Quant kit in 00_other-repo-tools/quant/tools/workshop-kit/ (quant-folders, quant-overview … quant-decay-retirement, quant-workorder, quant-agentfile)
   python3 00_workshop-tools/html-to-json-converter/html_to_json.py all            -> every phase above
 Each run stops with an error if a page and the kit disagree (checkpoint count or folder tree).
 """
@@ -34,7 +34,7 @@ PHASES = {
     "release":      ("checklist.py", {"PHASE": "release",      "PHASE_DIR": "09_release"}),
     "maintenance":  ("checklist.py", {"PHASE": "maintenance",  "PHASE_DIR": "10_maintenance"}),
     "workorder":    ("work_order.py", {}),
-    **{f"quant-{p}": ("checklist.py", {"PHASE": p, "PHASE_DIR": d, "KIND": "quant"}) for p, d in [("overview", "01_overview"), ("agents", "03_agents"), ("requirements", "04_requirements"), ("design", "05_design"), ("implementation", "06_implementation"), ("testing", "07_testing"), ("review", "08_review"), ("release", "09_release"), ("maintenance", "10_maintenance")]},
+    **{f"quant-{p}": ("checklist.py", {"PHASE": p, "PHASE_DIR": d, "KIND": "quant"}) for p, d in [("overview", "01_overview"), ("agents", "03_agents"), ("mandate", "04_mandate"), ("design", "05_design"), ("implementation", "06_implementation"), ("validation", "08_validation"), ("review", "09_review"), ("release", "10_release"), ("operations", "11_operations-maintenance"), ("decay-retirement", "12_decay-retirement")]},
     "quant-workorder": ("work_order.py", {"KIND": "quant"}),
     "quant-agentfile": ("agents_file.py", {"KIND": "quant"}),
     "stage":        ("stage_checklist.py", {}),  # after implementation: reads its checkpoint text

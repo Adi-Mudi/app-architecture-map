@@ -1,0 +1,285 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "2.5.920",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
+  "phase": "validation",
+  "tab": {
+    "order": 6,
+    "id": "q-ts-integration",
+    "label": "Integration & Venue"
+  },
+  "source": "Architecture Map · Quant · Validation › Integration & Venue",
+  "checkpointCount": 24,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Adapter Integration",
+      "subtab": "01_adapter-integration",
+      "title": "Adapter Integration",
+      "lead": "Parts working together: engine, gate, order manager, adapters, store.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Integration",
+          "title": "Integration",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "EVENT CONTRACT TESTS",
+                  "condition": "Each internal event producer and consumer passes its schema test",
+                  "citation": "AsyncAPI 3.0 · JSON Schema 2020-12"
+                },
+                {
+                  "id": "1.2",
+                  "title": "END-TO-END ORDER PATH TEST",
+                  "condition": "A signal flows to a simulated fill and a reconciled position with 0 manual steps",
+                  "citation": "ISO/IEC/IEEE 29119-4:2021"
+                },
+                {
+                  "id": "1.3",
+                  "title": "OLD EVENT VERSIONS STILL READ",
+                  "condition": "Consumers read stored prior-version events from contracts/events/ without errors in the integration test; compatibility failures = 0",
+                  "citation": "AsyncAPI 3.0"
+                },
+                {
+                  "id": "1.4",
+                  "title": "ONE CORRELATION ID ACROSS THE TEST PATH",
+                  "condition": "The end-to-end test in tests/integration/ keeps 1 correlation ID across every hop from signal to event store; broken links = 0",
+                  "citation": "ISO/IEC/IEEE 29119-4:2021"
+                },
+                {
+                  "id": "1.5",
+                  "title": "EVENT STORE PERSISTENCE AND RESTART RECOVERY TEST",
+                  "condition": "Integration tests write order, fill, risk and reconciliation events to the backing store, restart the order manager and adapters with open orders, and verify 0 lost events, 0 sequence gaps and exact state reconstruction",
+                  "citation": "ISO/IEC/IEEE 29119-4:2021 · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "IDEMPOTENT RETRIES AND DUPLICATE EXEC-ID DEDUP",
+                  "condition": "Integration tests inject transport timeouts, retries and duplicate execution reports between engine, order manager and adapter, confirming 0 duplicate orders emitted and 0 double-counted fills or positions",
+                  "citation": "FIX 4.4 Specification · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.7",
+                  "title": "FAIL CLOSED ON COMPONENT OUTAGE",
+                  "condition": "Killing or stalling the risk gate, event store or market-data feed refuses 100 % of new risk-increasing orders; bypasses to the adapter = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "MULTI-VENUE AND MULTI-ACCOUNT ISOLATION TEST",
+                  "condition": "Integration tests simulate failure or limit breach on 1 venue/account/strategy while others remain active, confirming unaffected flows continue accurately with 0 cross-account order or position leakage",
+                  "citation": "ISO/IEC/IEEE 29119-4:2021 · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.9",
+                  "title": "RISK-REJECT PATH TESTED END TO END",
+                  "condition": "The end-to-end test also drives a signal that the risk gate rejects, and the reject reaches the event store",
+                  "citation": "ISO/IEC/IEEE 29119-4:2021"
+                },
+                {
+                  "id": "1.10",
+                  "title": "CANCELS PASS DURING AN OUTAGE",
+                  "condition": "During the same outage tests, cancel requests still reach the venue",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.11",
+                  "title": "OUTAGE ALERTS FIRE",
+                  "condition": "During the same outage tests, the alerts in observability/alerts/ fire for each failed component",
+                  "citation": "FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Adapter gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "INTEGRATION PASSES",
+                  "condition": "All integration tests pass",
+                  "citation": "IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC/IEEE 29119-4:2021",
+        "AsyncAPI 3.0"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Integration & Venue subtabs in order",
+          "beforeStep1": "Integration & Venue entry met",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Adapter Integration",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Integration & Venue entry met",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Venue Sandbox & Drop Copy",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Integration Gate",
+              "exitGate": "1.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 1.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Venue Sandbox & Drop Copy",
+      "subtab": "02_venue-sandbox-and-drop-copy",
+      "title": "Venue Sandbox & Drop Copy",
+      "lead": "Tests against each venue's test environment and drop copy.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Venue",
+          "title": "Venue",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "REJECT CODES TESTED",
+                  "condition": "Each mapped reject code is triggered in the sandbox and handled",
+                  "citation": "FIX Trading Community FIX 4.4"
+                },
+                {
+                  "id": "1.2",
+                  "title": "DROP COPY MATCHES",
+                  "condition": "Drop copy fills match order manager fills for a sandbox session; differences = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "RARE REJECTS TESTED BY FAULT INJECTION",
+                  "condition": "Reject codes the sandbox cannot trigger are tested by deterministic fault injection, with the reason noted; untested mapped reject codes = 0",
+                  "citation": "FIX 4.4 Specification · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "FULL DROP-COPY RECONCILIATION",
+                  "condition": "For a full sandbox session, drop-copy open orders, cancels, rejects, fees and busted trades match the order manager, archived in docs/operations/reconciliation/; unexplained differences = 0",
+                  "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "SANDBOX SESSION RECOVERY, RESEND AND DISCONNECT",
+                  "condition": "Each live venue adapter passes sandbox tests for login/logout, heartbeat timeout, sequence-gap resend, PossDupFlag=Y replay deduplication, unplanned disconnect and cancel-on-disconnect/mass-cancel; orphaned open orders or duplicate fills = 0",
+                  "citation": "FIXT 1.1 Specification · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "SANDBOX ORDER TYPES, TIF, PARTIAL FILL AND REPLACE",
+                  "condition": "Each venue sandbox run exercises every supported order type, time-in-force (Example: DAY, IOC, FOK, GTC), partial fill, cancel, cancel/replace race, halt/auction phase and self-trade-prevention mode declared in contracts/venues/{venue}/; state mismatches = 0",
+                  "citation": "MiFID II RTS 6 Art. 6(2) (if RTS 6 applies) · FIX 4.4 Specification"
+                },
+                {
+                  "id": "1.7",
+                  "title": "SANDBOX THROTTLE TESTED",
+                  "condition": "Sandbox runs show order rates throttled below the venue limit; throttle rejects caused by the platform = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "SANDBOX ORDER TAGS PRESENT",
+                  "condition": "Sandbox runs show required order tags on every order; untagged orders = 0",
+                  "citation": "MiFID II RTS 6 (if RTS 6 applies)"
+                },
+                {
+                  "id": "1.9",
+                  "title": "SANDBOX CLOCK WITHIN BOUND",
+                  "condition": "Sandbox runs show timestamp difference from UTC within the bound in design/nfr/",
+                  "citation": "Commission Delegated Regulation (EU) 2025/1155 (if EU clock rules apply)"
+                },
+                {
+                  "id": "1.10",
+                  "title": "SANDBOX NEVER TOUCHES LIVE",
+                  "condition": "Sandbox runs make 0 live endpoint connections, with transcripts archived in docs/evidence/release-[version]/",
+                  "citation": "FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Venue gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "VENUE TESTS PASS",
+                  "condition": "Every live venue passes",
+                  "citation": "MiFID II RTS 6 Art. 6 (if RTS 6 applies)"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "MiFID II RTS 6 Art. 6",
+        "FIX Trading Community",
+        "FIA Best Practices (2024)"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Integration Gate",
+      "subtab": "03_integration-gate",
+      "title": "Integration Gate",
+      "lead": "Integration level exit.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Gate",
+          "title": "Gate",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Integration & Venue gate",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "INTEGRATION LEVEL DONE",
+                  "condition": "The Adapter and Venue gates are ticked, reports are in docs/testing/reports/, sandbox transcripts are in docs/evidence/release-[version]/ and sign-off is in docs/reviews/{gate}/",
+                  "citation": "ISO/IEC/IEEE 29119-2:2021 · IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC/IEEE 29119-2:2021"
+      ]
+    }
+  ]
+}

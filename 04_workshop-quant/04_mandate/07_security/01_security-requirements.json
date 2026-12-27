@@ -1,0 +1,171 @@
+{
+ "page": "04_mandate/07_security/01_security-requirements.json",
+ "title": "App Architecture Map — Quant · Requirements · Security",
+ "before": [
+  "",
+  "<section id=\"q-security-security-requirements\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Security Requirements</h1>",
+  "  <p class=\"lead\">Security requirements for keys, accounts, access and the order path: least-privilege broker keys, no withdrawal rights, separate accounts per strategy, two-person rules for limits.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-security-security-requirements-lvl1",
+   "title": "Level 1 — Security",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Keys and accounts",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "TRADE KEYS WITHOUT WITHDRAWAL RIGHTS",
+        "condition": "A requirement states broker and venue keys used by services have 0 withdrawal or transfer rights",
+        "citation": "OWASP ASVS 5.0 V13 · NIST SP 800-53 Rev. 5 AC-6"
+       },
+       {
+        "id": "1.2",
+        "title": "READ AND TRADE KEYS SEPARATE",
+        "condition": "A requirement states market data and research use read-only keys apart from trade keys",
+        "citation": "NIST SP 800-53 Rev. 5 AC-6 least privilege"
+       },
+       {
+        "id": "1.3",
+        "title": "ISOLATED ACCOUNT OR ENFORCED STRATEGY LIMITS",
+        "condition": "A requirement states each live strategy trades in its own sub-account/account (or, where the broker does not support sub-accounts, enforces per-strategy capital and position caps in the risk gate); unisolated live strategies = 0",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.4",
+        "title": "KEYS ROTATED",
+        "condition": "A requirement states the rotation period of every key in days",
+        "citation": "NIST SP 800-57 Part 1 Rev. 5"
+       },
+       {
+        "id": "1.5",
+        "title": "IP ALLOW-LIST ON KEYS",
+        "condition": "A requirement states trade keys work only from the platform's fixed egress addresses where the broker supports it",
+        "citation": "OWASP ASVS 5.0 V13 · NIST SP 800-53 Rev. 5 SC-7"
+       },
+       {
+        "id": "1.6",
+        "title": "KEYS ONLY IN THE SECRETS MANAGER",
+        "condition": "A requirement states broker and venue keys are read at run time from the secrets manager; keys found in files, images, notebooks or logs by the secret scan = 0",
+        "citation": "OWASP ASVS 5.0 V13 · NIST SP 800-57 Part 1 Rev. 5"
+       },
+       {
+        "id": "1.7",
+        "title": "SIGNED OR MUTUAL-TLS REQUESTS",
+        "condition": "A requirement states broker and venue order requests use mutual TLS or HMAC/asymmetric-signed requests with a bounded timestamp/nonce window where supported, rejecting replayed requests; unsigned requests when supported = 0",
+        "citation": "OWASP ASVS 5.0 V12 · RFC 8705 (for OAuth 2.0 mTLS only)"
+       },
+       {
+        "id": "1.8",
+        "title": "EMERGENCY KEY REVOCATION TIME SET",
+        "condition": "A requirement states the maximum revocation time in minutes (Example: ≤ 15 minutes) for a leaked key or departed operator across every broker, venue and secrets manager; venues without a revocation step = 0",
+        "citation": "NIST SP 800-57 Part 1 Rev. 5 · OWASP ASVS 5.0 V13"
+       },
+       {
+        "id": "1.9",
+        "title": "PAPER AND LIVE CREDENTIALS SEPARATE",
+        "condition": "A requirement states paper, staging and live environments use distinct broker/venue keys, accounts and vault paths with 0 shared credentials across environments",
+        "citation": "NIST SP 800-53 Rev. 5 AC-6 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.10",
+        "title": "MFA ON BROKER, VAULT, REPO AND TRADING UI",
+        "condition": "A requirement states human logins to broker portals, secrets manager, source repository and monitoring/kill-switch UI enforce multi-factor authentication (Example: hardware security key / FIDO2); single-factor admin accounts = 0",
+        "citation": "NIST SP 800-53 Rev. 5 IA-2 · OWASP ASVS 5.0 V6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Change control",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "TWO-PERSON RULE WITH RISK OWNER FOR LIMITS",
+        "condition": "A requirement states any raise, removal or disabling of a risk limit in <code>strategies/{strategy-id}/limits/</code> (or change to kill-switch or risk-gate code) requires 2 distinct approvers with at least 1 from the risk owner; single-role or self-approved limit changes = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AC-5 separation of duties · FIA Best Practices (2024)"
+       },
+       {
+        "id": "2.2",
+        "title": "TAMPER-EVIDENT SECURITY AND ORDER AUDIT LOGS",
+        "condition": "A requirement states key reads, limit edits, operator logins, kill-switch triggers and order/reject events write to an append-only store that trading services and developers cannot alter or delete; editable audit logs = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-9 · SEC Rule 15c3-5(b) (if 15c3-5 applies)"
+       },
+       {
+        "id": "2.3",
+        "title": "ZERO PUBLIC INBOUND PORTS ON LIVE HOSTS",
+        "condition": "A requirement states live trading hosts expose 0 direct public inbound ports",
+        "citation": "NIST SP 800-53 Rev. 5 SC-7 · NIST SP 800-207"
+       },
+       {
+        "id": "2.4",
+        "title": "ENCRYPTION IN TRANSIT",
+        "condition": "A requirement states all external and internal trading-service traffic uses TLS (Example: TLS 1.3); unencrypted channels = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SC-8 · OWASP ASVS 5.0 V12"
+       },
+       {
+        "id": "2.5",
+        "title": "NO STANDING WRITE ACCESS TO LIVE HOSTS",
+        "condition": "A requirement states developers and researchers hold 0 standing write/edit access to live trading hosts or production secrets (break-glass access is time-bounded, logged and triggers key rotation on close)",
+        "citation": "NIST SP 800-53 Rev. 5 AC-6 · SEC Rule 15c3-5(c) (if 15c3-5 applies)"
+       },
+       {
+        "id": "2.6",
+        "title": "SIGNED PROVENANCE ON LIVE BUILDS",
+        "condition": "A requirement states every live release build carries signed provenance and an SBOM; live builds without them = 0",
+        "citation": "SLSA v1.2 · NTIA SBOM minimum elements"
+       },
+       {
+        "id": "2.7",
+        "title": "ADMIN SESSIONS THROUGH A LOGGED BASTION",
+        "condition": "A requirement states every admin session to a live host passes a logged bastion or VPN; direct admin sessions = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SC-7 · NIST SP 800-207"
+       },
+       {
+        "id": "2.8",
+        "title": "ENCRYPTION AT REST",
+        "condition": "A requirement states trade journals, backups and key caches are encrypted at rest; unencrypted stores = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SC-28 · OWASP ASVS 5.0 V14"
+       },
+       {
+        "id": "2.9",
+        "title": "NO OPEN CRITICAL VULNERABILITY AT DEPLOY",
+        "condition": "A requirement states a live deploy carries 0 unaccepted vulnerabilities with CVSS ≥ 9.0",
+        "citation": "NIST SP 800-53 Rev. 5 SR-4 · CVSS v4.0"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Security gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "SECURITY LOCKED",
+        "condition": "Every security requirement carries 1 verification/test method (requirements missing one = 0) and the outline lock is signed in <code>docs/planning/locks/</code>",
+        "citation": "OWASP ASVS 5.0 · IEEE 828-2012"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: OWASP ASVS 5.0 · NIST SP 800-53 Rev. 5 · NIST SP 800-57 · ISO/IEC 27001:2022</p>",
+  "</section>",
+  ""
+ ]
+}

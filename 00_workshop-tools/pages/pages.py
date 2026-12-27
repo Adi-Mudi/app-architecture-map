@@ -21,7 +21,7 @@ LEVEL_STYLE = "border:2px solid {c};border-radius:14px;padding:.85rem 1rem 1.15r
 CARD_STYLE = "margin-bottom:.6rem;border:2px solid {c};background:#fff;"
 UL = '<ul class="check-list" style="margin-top:.75rem;">'
 NUMBERED_RX = re.compile(r"<strong>\d+\.\d+ (?:&middot;|·) ")
-PHASE_RX = re.compile(r"^(0[1-9]|10)_")
+PHASE_RX = re.compile(r"^(0[1-9]|1[0-2])_")
 
 
 def enc(s):

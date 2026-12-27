@@ -1,0 +1,308 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "2.5.920",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
+  "phase": "validation",
+  "tab": {
+    "order": 9,
+    "id": "q-ts-nfr",
+    "label": "Non-functional"
+  },
+  "source": "Architecture Map · Quant · Validation › Non-functional",
+  "checkpointCount": 28,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Latency & Load",
+      "subtab": "01_latency-and-load",
+      "title": "Latency & Load",
+      "lead": "Latency budget and peak load measured on staging.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Load",
+          "title": "Load",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "P99 WITHIN BUDGET",
+                  "condition": "Measured signal-to-order p99 is within the NFR target at peak rate",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PEAK RATE HANDLED",
+                  "condition": "Staging handles the designed peak messages per second for 30 minutes",
+                  "citation": "ISO/IEC 25010:2023 capacity"
+                },
+                {
+                  "id": "1.3",
+                  "title": "TICK-TO-TRADE P99.9 WITHIN BUDGET",
+                  "condition": "Measured tick-to-trade p99.9 at peak rate ≤ the target in design/nfr/, with per-hop histograms in docs/testing/reports/",
+                  "citation": "ISO/IEC 25010:2023 · Google SRE book ch. 4"
+                },
+                {
+                  "id": "1.4",
+                  "title": "PEAK LOAD DROPS NO EVENTS",
+                  "condition": "During the 30-minute peak-rate test, dropped order and fill events = 0",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.5",
+                  "title": "BURST TRIGGERS BACKPRESSURE",
+                  "condition": "Bursts ≥ 2 × peak rate trigger backpressure with 0 silent drops of order or fill events",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.6",
+                  "title": "FULL-SESSION SOAK SHOWS NO LEAKS",
+                  "condition": "A full-session soak in tests/performance/ shows 0 unbounded memory, file-descriptor or queue growth",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.7",
+                  "title": "BACKTEST AND DATA-READ THROUGHPUT BENCHMARK",
+                  "condition": "Benchmark backtest and parameter-sweep workloads under tests/performance/ finish within the maximum wall-clock runtime and meet minimum data-read throughput targets recorded in design/nfr/",
+                  "citation": "ISO/IEC 25010:2023 performance efficiency"
+                },
+                {
+                  "id": "1.8",
+                  "title": "LATENCY REGRESSION CHECK AGAINST PRIOR BASELINE",
+                  "condition": "Automated comparison of RC p50, p95, p99 and p99.9 distributions under tests/performance/ against the previous release baseline flags 0 unapproved regressions beyond the declared percentage/us threshold",
+                  "citation": "ISO/IEC 25010:2023 · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.9",
+                  "title": "LOAD GENERATOR IS OPEN-LOOP",
+                  "condition": "The peak-rate test uses an open-loop load generator free of coordinated omission",
+                  "citation": "Google SRE book ch. 4"
+                },
+                {
+                  "id": "1.10",
+                  "title": "NO RESTARTS OR RISK TIMEOUTS UNDER LOAD",
+                  "condition": "During the peak-rate test, process restarts = 0 and risk-gate timeouts = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.11",
+                  "title": "LATENCY RECOVERS AFTER A BURST",
+                  "condition": "After the burst, latency returns within the budget in design/nfr/ inside the target recovery time",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.12",
+                  "title": "RUNTIME PAUSES WITHIN CAP",
+                  "condition": "Garbage-collection and runtime pauses during the soak ≤ the p99.9 cap in design/nfr/",
+                  "citation": "ISO/IEC 25010:2023"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Load gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "LOAD PASSES",
+                  "condition": "Every test above passes",
+                  "citation": "IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC 25010:2023",
+        "Google SRE book ch. 4"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Non-functional subtabs in order",
+          "beforeStep1": "Non-functional entry met",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Latency & Load",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Non-functional entry met",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Failover & Recovery",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Non-functional Gate",
+              "exitGate": "1.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 1.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Failover & Recovery",
+      "subtab": "02_failover-and-recovery",
+      "title": "Failover & Recovery",
+      "lead": "Failover without duplicate orders and recovery within targets.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Failover",
+          "title": "Failover",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "FAILOVER WITHIN TARGET",
+                  "condition": "Killing the active engine switches to standby within the designed seconds",
+                  "citation": "ISO 22301:2019"
+                },
+                {
+                  "id": "1.2",
+                  "title": "NO DUPLICATE ORDERS ON FAILOVER",
+                  "condition": "After failover the venue simulator holds 0 duplicate orders",
+                  "citation": "Google SRE book ch. 23"
+                },
+                {
+                  "id": "1.3",
+                  "title": "CLOCK OFFSET WITHIN LIMIT",
+                  "condition": "Every host's measured clock offset is within the NFR limit for 1 trading day",
+                  "citation": "RFC 5905 · Commission Delegated Regulation (EU) 2025/1155, replacing RTS 25 (if EU clock rules apply)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "FAILOVER TESTED PER STATEFUL COMPONENT",
+                  "condition": "Killing the order manager, risk gate, message bus and primary store each switches to standby within the RTO in design/nfr/",
+                  "citation": "ISO 22301:2019"
+                },
+                {
+                  "id": "1.5",
+                  "title": "NETWORK-PARTITION SPLIT-BRAIN FENCING TEST",
+                  "condition": "Injecting a network partition leaving both former primary and standby running simultaneously confirms at most 1 active order writer per account at all times; split-brain concurrent order writers = 0",
+                  "citation": "Google SRE book ch. 23 · ISO 22301:2019"
+                },
+                {
+                  "id": "1.6",
+                  "title": "FULL RESTORE MEETS RTO AND RPO",
+                  "condition": "A full restore into an isolated environment meets the RTO and RPO, with RPO = 0 for order, fill and audit logs and matching checksums",
+                  "citation": "ISO 22301:2019"
+                },
+                {
+                  "id": "1.7",
+                  "title": "KILL SWITCH FAST UNDER LOAD",
+                  "condition": "At peak load, kill-switch stop time ≤ the cap in design/nfr/",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "SLO AND SAFETY ALERTS FIRE DURING NFR DRILLS",
+                  "condition": "During load, failover and clock-drift drills, the rules in observability/alerts/ fire within the target detection time; missed critical alerts = 0",
+                  "citation": "Google SRE book ch. 4 · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.9",
+                  "title": "FAILOVER KEEPS COMMITTED ORDERS",
+                  "condition": "After each failover, committed orders and fills lost = 0",
+                  "citation": "NIST SP 800-34 Rev. 1"
+                },
+                {
+                  "id": "1.10",
+                  "title": "OLD PRIMARY FENCED ON RETURN",
+                  "condition": "The former primary sends 0 orders after it comes back",
+                  "citation": "Google SRE book ch. 23"
+                },
+                {
+                  "id": "1.11",
+                  "title": "FAILBACK LOSES NO ORDERS",
+                  "condition": "Failback to the restored primary gives 0 lost or duplicate orders, logged in docs/operations/drills/",
+                  "citation": "NIST SP 800-34 Rev. 1"
+                },
+                {
+                  "id": "1.12",
+                  "title": "TELEMETRY OUTAGE NEVER BLOCKS ORDERS",
+                  "condition": "A telemetry collector outage at peak load adds 0 hot-path blocks",
+                  "citation": "Google SRE book ch. 4"
+                },
+                {
+                  "id": "1.13",
+                  "title": "DISK FULL UNDER LOAD FAILS CLOSED",
+                  "condition": "Disk-full or order-log failure at peak load fails closed with 0 silent order or fill losses",
+                  "citation": "FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Failover gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "FAILOVER PASSES",
+                  "condition": "All tests pass",
+                  "citation": "IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO 22301:2019",
+        "Google SRE book ch. 23"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Non-functional Gate",
+      "subtab": "03_non-functional-gate",
+      "title": "Non-functional Gate",
+      "lead": "Non-functional exit.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Gate",
+          "title": "Gate",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Non-functional gate",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "NON-FUNCTIONAL DONE",
+                  "condition": "The Load and Failover gates are ticked, reports are in docs/testing/reports/, drills are in docs/operations/drills/ and sign-off is in docs/reviews/{gate}/",
+                  "citation": "ISO/IEC 25010:2023 · IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC 25010:2023"
+      ]
+    }
+  ]
+}
