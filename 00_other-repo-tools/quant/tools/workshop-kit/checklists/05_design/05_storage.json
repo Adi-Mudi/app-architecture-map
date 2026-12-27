@@ -1,0 +1,463 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "2.5.834",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
+  "phase": "design",
+  "tab": {
+    "order": 5,
+    "id": "q-des-storage",
+    "label": "Storage"
+  },
+  "source": "Architecture Map · Quant · Design › Storage",
+  "checkpointCount": 28,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Overview",
+      "subtab": "01_overview",
+      "title": "Overview",
+      "lead": "How tick, bar, reference, order and trial data are stored: time-series model, snapshots, retention tiers and access.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Frame",
+          "title": "Frame",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "DATA AND RESEARCH LOCKS SIGNED",
+                  "condition": "The Market Data and Research locks are signed before the first storage design file",
+                  "citation": "IEEE 1028-2008 entry criteria"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Overview gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "STORAGE FRAME AGREED",
+                  "condition": "The storage owner is named for design/storage/",
+                  "citation": "ISO/IEC/IEEE 42010:2022"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Snodgrass (1999)",
+        "ISO/IEC 9075-2:2023",
+        "DAMA-DMBOK2",
+        "ISO 22301:2019"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Storage subtabs in order",
+          "beforeStep1": "Storage entry met",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Overview",
+              "exitGate": "2.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Storage entry met",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Tools",
+              "exitGate": "4.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 4.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Time-series Model",
+              "exitGate": "2.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 4,
+              "work": "Bitemporal & Snapshots",
+              "exitGate": "2.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 3 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 5,
+              "work": "Retention & Tiering",
+              "exitGate": "2.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 4 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 6,
+              "work": "Storage Lock",
+              "exitGate": "2.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 5 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Tools",
+      "subtab": "02_tools",
+      "title": "Tools",
+      "lead": "Which tool makes each kind of Storage design, how it was chosen and the proof that it works — fixed before the first design file of this tab is written.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Entry and selection",
+          "title": "Entry and selection",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ENTRY TICKS",
+                  "condition": "The Overview gate of this tab is ticked before its first tool is chosen",
+                  "citation": "IEEE 1028-2008 entry criteria"
+                },
+                {
+                  "id": "1.2",
+                  "title": "KINDS OF DESIGN LISTED",
+                  "condition": "The storage entry of design/tools.json lists every kind of design this tab produces (time-series model, snapshot design, retention tiers); produced kinds missing from the list = 0",
+                  "citation": "IEEE 828-2012 configuration identification"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Selection",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "OPTIONS COMPARED",
+                  "condition": "The decision record of each tool scores ≥ 2 options with weights that add up to 100",
+                  "citation": "MADR 4.0 · Kepner-Tregoe decision analysis"
+                },
+                {
+                  "id": "2.2",
+                  "title": "TEXT FORMAT IN THE REPOSITORY",
+                  "condition": "Every chosen tool saves its designs in a text format that a pull request diff shows; tools with binary-only files = 0",
+                  "citation": "IEEE 828-2012 · Git documentation"
+                },
+                {
+                  "id": "2.3",
+                  "title": "VERSION PINNED",
+                  "condition": "Each tool entry names an exact version or a checked-on date for hosted tools",
+                  "citation": "IEEE 828-2012 · NIST SSDF PS.3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Level 2 — Trial and gate",
+          "title": "Trial and gate",
+          "groups": [
+            {
+              "group": 3,
+              "title": "Trial",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "TRIAL DESIGN MADE",
+                  "condition": "One trial design of each kind is made with the chosen tool and committed under design/storage/",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · Thoughtworks spike practice"
+                },
+                {
+                  "id": "3.2",
+                  "title": "TRIAL DESIGN CHECKED BY ITS TOOL",
+                  "condition": "The tool's own validation runs on the trial design with 0 errors",
+                  "citation": "ISO/IEC/IEEE 42010:2022"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Tools gate",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "TOOLS GATE",
+                  "condition": "Every kind in the storage entry has a tool, version, decision record and trial design",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 828-2012",
+        "ISO/IEC/IEEE 42010:2022",
+        "MADR 4.0",
+        "ISO/IEC/IEEE 12207:2026"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Time-series Model",
+      "subtab": "03_time-series-model",
+      "title": "Time-series Model",
+      "lead": "Tick and bar tables, partitioning and keys.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Model",
+          "title": "Model",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tables",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "TICKS AND BARS SEPARATE",
+                  "condition": "Ticks and derived bars are separate tables; bars name the tick snapshot and bar rule that built them",
+                  "citation": "López de Prado AFML ch. 2"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PARTITION BY TIME AND INSTRUMENT",
+                  "condition": "Tables are partitioned by date and instrument ID",
+                  "citation": "DAMA-DMBOK2 ch. 9"
+                },
+                {
+                  "id": "1.3",
+                  "title": "TIMESTAMPS IN UTC WITH VENUE-MATCHING PRECISION",
+                  "condition": "Timestamps are stored in UTC with a precision ≥ the venue's",
+                  "citation": "ISO 8601-1:2019 · MiFID II RTS 25 (if RTS 25 applies)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "PRICES IN EXACT TYPES",
+                  "condition": "Prices and quantities use decimal or scaled integers; binary floats for stored prices = 0",
+                  "citation": "IEEE 754-2019 · ISO/IEC 9075-2:2023"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Model gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "MODEL REVIEWED",
+                  "condition": "The model is reviewed against 3 sample queries from the strategies",
+                  "citation": "IEEE 1028-2008"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO/IEC 9075-2:2023",
+        "Snodgrass (1999)",
+        "López de Prado AFML ch. 2"
+      ]
+    },
+    {
+      "order": 4,
+      "label": "Bitemporal & Snapshots",
+      "subtab": "04_bitemporal-and-snapshots",
+      "title": "Bitemporal & Snapshots",
+      "lead": "Snapshots freeze a dataset as of a time; a manifest with a hash makes every backtest repeatable.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Snapshots",
+          "title": "Snapshots",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Snapshots",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "SNAPSHOT MANIFEST FIELDS",
+                  "condition": "Each manifest in data/snapshots/ holds dataset, as-of time, row count, SHA-256 and storage path",
+                  "citation": "FIPS 180-4 · IEEE 828-2012"
+                },
+                {
+                  "id": "1.2",
+                  "title": "SNAPSHOTS IMMUTABLE",
+                  "condition": "Stored snapshot data cannot be changed or deleted before its retention ends (write-once storage)",
+                  "citation": "ISO/IEC 27001:2022 A.5.33 protection of records · NIST SP 800-53 Rev. 5 SI-12"
+                },
+                {
+                  "id": "1.3",
+                  "title": "HASH CHECKED ON READ",
+                  "condition": "The backtest engine checks the snapshot hash before a run; runs on a hash mismatch = 0",
+                  "citation": "FIPS 180-4"
+                },
+                {
+                  "id": "1.4",
+                  "title": "EVENT LOG APPEND-ONLY",
+                  "condition": "The design keeps one append-only log of inbound market data, signals, risk decisions, outbound orders and drop copy fills, in arrival order with sequence numbers, for deterministic replay",
+                  "citation": "Kleppmann, Designing Data-Intensive Applications (2017) ch. 11 · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.5",
+                  "title": "AS-OF JOIN INDEXED",
+                  "condition": "The design indexes knowledge time on every point-in-time table so an as-of join reads only rows with knowledge time ≤ the as-of time",
+                  "citation": "Snodgrass (1999) · ISO/IEC 9075-2:2023"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Snapshots gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "SNAPSHOT DESIGN REVIEWED",
+                  "condition": "The review checks the manifest design holds every field needed to rebuild a golden backtest; missing fields = 0",
+                  "citation": "IEEE 1028-2008"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Snodgrass (1999)",
+        "FIPS 180-4",
+        "IEEE 828-2012"
+      ]
+    },
+    {
+      "order": 5,
+      "label": "Retention & Tiering",
+      "subtab": "05_retention-and-tiering",
+      "title": "Retention & Tiering",
+      "lead": "How long each kind of data is kept, where (hot, warm, cold) and how it is backed up and restored.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Retention",
+          "title": "Retention",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tiers",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "TIER PER DATASET",
+                  "condition": "Each dataset has a hot, warm and cold tier with ages in days",
+                  "citation": "DAMA-DMBOK2 ch. 9"
+                },
+                {
+                  "id": "1.2",
+                  "title": "RETENTION PER RECORD TYPE",
+                  "condition": "Orders, fills and trial records have retention in years",
+                  "citation": "ISO/IEC 27001:2022 A.5.33"
+                },
+                {
+                  "id": "1.3",
+                  "title": "BACKUP AND RESTORE TARGETS",
+                  "condition": "The design states RPO and RTO in minutes per store",
+                  "citation": "ISO 22301:2019 · NIST SP 800-34 Rev. 1"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Retention gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "RETENTION REVIEWED",
+                  "condition": "Every dataset has a tier and retention",
+                  "citation": "ISO/IEC 27001:2022"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "ISO 22301:2019",
+        "ISO/IEC 27001:2022 A.8.13",
+        "NIST SP 800-34 Rev. 1"
+      ]
+    },
+    {
+      "order": 6,
+      "label": "Storage Lock",
+      "subtab": "06_storage-lock",
+      "title": "Storage Lock",
+      "lead": "The storage design baseline.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Lock",
+          "title": "Lock",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Lock checks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "PAGE GATES TICKED",
+                  "condition": "The Overview, Tools, Model, Snapshots and Retention gates are ticked",
+                  "citation": "IEEE 1028-2008"
+                },
+                {
+                  "id": "1.2",
+                  "title": "TOOLS GATE TICKED",
+                  "condition": "The Tools gate of this tab is ticked",
+                  "citation": "IEEE 828-2012"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Storage Lock gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "STORAGE DESIGN LOCKED",
+                  "condition": "The lock record in design/locks/ is signed and the tag storage-v1.0.0 exists",
+                  "citation": "IEEE 828-2012"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 828-2012"
+      ]
+    }
+  ]
+}

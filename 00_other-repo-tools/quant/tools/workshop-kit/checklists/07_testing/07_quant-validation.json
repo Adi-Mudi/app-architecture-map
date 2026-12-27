@@ -1,0 +1,318 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "2.5.834",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
+  "phase": "testing",
+  "tab": {
+    "order": 7,
+    "id": "q-ts-validation",
+    "label": "Quant Validation"
+  },
+  "source": "Architecture Map · Quant · Testing › Quant Validation",
+  "checkpointCount": 16,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Golden Backtests",
+      "subtab": "01_golden-backtests",
+      "title": "Golden Backtests",
+      "lead": "Reference strategies with exact expected trades, run on every release candidate.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Golden",
+          "title": "Golden",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "EXACT TRADE LIST",
+                  "condition": "Each golden backtest compares trade list, fees and P&L with expected values; differences beyond tolerance = 0",
+                  "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "1.2",
+                  "title": "CHANGED RESULTS EXPLAINED",
+                  "condition": "A changed expected result links an issue with the reason",
+                  "citation": "IEEE 828-2012"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Golden gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "GOLDEN PASS",
+                  "condition": "All golden backtests pass",
+                  "citation": "IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "IEEE 1012-2024",
+        "ISO/IEC/IEEE 29119-3:2021"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Quant Validation subtabs in order",
+          "beforeStep1": "Quant Validation entry met",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Golden Backtests",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Quant Validation entry met",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Leakage & Look-ahead",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Overfitting Tests",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 4,
+              "work": "Cost Stress Tests",
+              "exitGate": "2.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 3 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 5,
+              "work": "Validation Gate",
+              "exitGate": "1.1",
+              "cadence": "Once per release",
+              "startsWhen": "Step 4 exit ticked",
+              "doneWhen": "Exit 1.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Leakage & Look-ahead",
+      "subtab": "02_leakage-and-look-ahead",
+      "title": "Leakage & Look-ahead",
+      "lead": "Release-level checks that the strategy results hold no future data.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Leakage",
+          "title": "Leakage",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "DELAYED-DATA TEST",
+                  "condition": "Delaying every input by one bar changes results by no more than the tolerance in the validation record",
+                  "citation": "Aronson (2006) · Chan (2021) ch. 3"
+                },
+                {
+                  "id": "1.2",
+                  "title": "UNIVERSE AS-OF TEST",
+                  "condition": "The backtest universe on 3 sample dates equals the as-of membership",
+                  "citation": "Elton, Gruber and Blake (1996)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Leakage gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "NO LEAKAGE FOUND",
+                  "condition": "Both tests pass for every strategy in scope",
+                  "citation": "IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "López de Prado AFML ch. 7",
+        "Aronson (2006)"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Overfitting Tests",
+      "subtab": "03_overfitting-tests",
+      "title": "Overfitting Tests",
+      "lead": "Deflated Sharpe, PBO and parameter stability per strategy against its mandate.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Overfitting",
+          "title": "Overfitting",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "DSR MEETS THE MANDATE",
+                  "condition": "Each strategy's deflated Sharpe probability ≥ its mandate threshold",
+                  "citation": "Bailey and López de Prado (2014)"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PBO MEETS THE MANDATE",
+                  "condition": "Each strategy's PBO ≤ its mandate threshold",
+                  "citation": "Bailey et al. (2017)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "HOLDOUT READ ONCE",
+                  "condition": "The holdout result is the first holdout read in the registry",
+                  "citation": "López de Prado AFML ch. 11"
+                },
+                {
+                  "id": "1.4",
+                  "title": "PARAMETER NEIGHBOURS HOLD",
+                  "condition": "Results at neighbouring parameter values stay within the band in the validation record",
+                  "citation": "Pardo (2008)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "REGIME RESULTS WITHIN BOUNDS",
+                  "condition": "Each strategy's drawdown in every regime and stress period named in the validation design is within its mandate drawdown limit",
+                  "citation": "BCBS Stress testing principles (2018) · López de Prado AFML ch. 17 structural breaks"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Overfitting gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "OVERFITTING TESTS PASS",
+                  "condition": "All tests pass for every strategy in scope",
+                  "citation": "SR 11-7 §V"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Bailey and López de Prado (2014)",
+        "Bailey et al. (2017)",
+        "Pardo (2008)"
+      ]
+    },
+    {
+      "order": 4,
+      "label": "Cost Stress Tests",
+      "subtab": "04_cost-stress-tests",
+      "title": "Cost Stress Tests",
+      "lead": "Strategies still earn money with costs multiplied.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Costs",
+          "title": "Costs",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Tests",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "COST MULTIPLIER SURVIVED",
+                  "condition": "Net return stays positive with costs × the mandate multiplier",
+                  "citation": "Kissell (2014)"
+                },
+                {
+                  "id": "1.2",
+                  "title": "CAPACITY CHECKED",
+                  "condition": "At the planned capital the modelled impact is within the mandate",
+                  "citation": "Almgren and Chriss (2000)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Cost gate",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "COST TESTS PASS",
+                  "condition": "Both tests pass per strategy",
+                  "citation": "IEEE 1012-2024"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Kissell (2014)"
+      ]
+    },
+    {
+      "order": 5,
+      "label": "Validation Gate",
+      "subtab": "05_validation-gate",
+      "title": "Validation Gate",
+      "lead": "Quant validation exit.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Gate",
+          "title": "Gate",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Quant Validation gate",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "VALIDATION DONE",
+                  "condition": "The Golden, Leakage, Overfitting and Cost gates are ticked and stored in each docs/strategies/[strategy-id]/",
+                  "citation": "SR 11-7 §V"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "SR 11-7"
+      ]
+    }
+  ]
+}
