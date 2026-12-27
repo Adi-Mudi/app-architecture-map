@@ -1,0 +1,205 @@
+{
+ "page": "05_design/06_execution-risk/03_portfolio-construction.json",
+ "title": "App Architecture Map — Quant · Design · Execution & Risk · Portfolio Construction",
+ "before": [
+  "",
+  "<section id=\"q-execution-risk-portfolio-construction\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Portfolio Construction</h1>",
+  "  <p class=\"lead\">Design checks for live portfolio construction and order generation: dated risk inputs, one sizing rule, numeric constraints, netted target books, the holdings diff into parent orders, rebalance timing and explicit optimizer failure handling.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-execution-risk-portfolio-construction-lvl1",
+   "title": "Level 1 — Portfolio Construction",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Inputs and risk model",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "RISK MODEL INPUT DATED AND PINNED",
+        "condition": "Each construction cycle records 1 risk-model version and 1 risk snapshot date used; cycles missing either = 0",
+        "citation": "IEEE 828-2012 · López de Prado AFML ch. 15"
+       },
+       {
+        "id": "1.2",
+        "title": "STALE INPUTS STOP CONSTRUCTION",
+        "condition": "Construction stops when any input price or risk snapshot is older than the max-age limit in ms; target positions emitted from stale inputs = 0",
+        "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · NIST SP 800-53 Rev. 5 SI-10"
+       },
+       {
+        "id": "1.3",
+        "title": "SIGNALS CARRY A CYCLE TIMESTAMP",
+        "condition": "Every signal entering a construction cycle carries a UTC timestamp no older than 1 cycle interval; undated signals = 0",
+        "citation": "RFC 3339 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "1.4",
+        "title": "ONE PRICE SOURCE PER CYCLE",
+        "condition": "Each cycle prices the book from 1 named price source; mixed-source valuations within 1 cycle = 0",
+        "citation": "IEEE 828-2012 · ISO/IEC 25010:2023"
+       },
+       {
+        "id": "1.5",
+        "title": "COVARIANCE INPUT POSITIVE SEMI-DEFINITE",
+        "condition": "The covariance matrix passed to sizing is checked as positive semi-definite; matrices failing the check used in a cycle = 0",
+        "citation": "López de Prado AFML ch. 16 · Ledoit and Wolf (2004)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Sizing rule and constraints",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "SIZING METHOD NAMED WITH SETTINGS",
+        "condition": "The design names 1 sizing method (Example: mean-variance optimizer, risk parity, fixed-fraction rule) and its settings; methods without settings = 0",
+        "citation": "López de Prado AFML ch. 16 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "2.2",
+        "title": "CONSTRAINT SET STATED AS NUMBERS",
+        "condition": "The design states numeric caps for gross exposure, net exposure, single-instrument weight and turnover per cycle; caps missing = 0",
+        "citation": "López de Prado AFML ch. 15 · MiFID II RTS 6 (if RTS 6 applies)"
+       },
+       {
+        "id": "2.3",
+        "title": "EVERY CONSTRAINT HAS ONE AUTOMATED CHECK",
+        "condition": "Every constraint has 1 automated check that fails the cycle when breached; constraints without a check = 0",
+        "citation": "ISO/IEC/IEEE 29119-1 · IEEE 828-2012"
+       },
+       {
+        "id": "2.4",
+        "title": "INFEASIBLE PROBLEM HAS A STATED RULE",
+        "condition": "The design states the action when constraints are jointly infeasible (Example: relax the turnover cap, hold last targets); designs without such a rule = 0",
+        "citation": "López de Prado AFML ch. 16 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "2.5",
+        "title": "TARGET POSITIONS CARRY FULL KEYS",
+        "condition": "Each target-position record stores strategy ID, account ID, instrument ID, target quantity, cycle ID and UTC timestamp; records missing any field = 0",
+        "citation": "IEEE 828-2012 · ISO/IEC 11179-3:2023"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Netting and holdings diff",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "ONE NETTED TARGET BOOK PER ACCOUNT",
+        "condition": "Construction produces 1 netted target book per account; per-strategy target books that bypass netting = 0",
+        "citation": "selected tool's documentation · ISO/IEC/IEEE 42010:2022"
+       },
+       {
+        "id": "3.2",
+        "title": "NETTING RULE STATED",
+        "condition": "The design states how same-instrument targets from several strategies net (Example: summed quantity, capped by account limit); designs without a rule = 0",
+        "citation": "ISO/IEC/IEEE 42010:2022 · Fowler PoEAA"
+       },
+       {
+        "id": "3.3",
+        "title": "DIFF ACCOUNTS FOR WORKING ORDERS",
+        "condition": "The diff subtracts current position and working order quantity from the target; double parent orders for 1 target gap = 0",
+        "citation": "selected tool's documentation · IEEE 828-2012"
+       },
+       {
+        "id": "3.4",
+        "title": "NO-TRADE BAND APPLIED IN THE DIFF",
+        "condition": "The diff applies the no-trade band so drift inside the band creates 0 parent orders; orders from in-band drift = 0",
+        "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "3.5",
+        "title": "DELTAS ROUNDED TO LOT AND TICK",
+        "condition": "The diff rounds target deltas to the instrument lot size and price increment from the security master; orders below lot size = 0",
+        "citation": "FIX Trading Community order handling · selected tool's documentation"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Rebalance timing and failure",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "REBALANCE SCHEDULE FIXED PER STRATEGY",
+        "condition": "The design states 1 rebalance schedule per strategy (Example: every 60 minutes, on signal threshold) with its UTC timing rule; strategies without a schedule = 0",
+        "citation": "ISO 8601-1:2019 · RFC 3339"
+       },
+       {
+        "id": "4.2",
+        "title": "CYCLE DEADLINE SET IN MILLISECONDS",
+        "condition": "Each construction cycle has a completion deadline in ms; cycles without a deadline = 0",
+        "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "4.3",
+        "title": "OPTIMIZER FAILURE HAS ONE NAMED FALLBACK",
+        "condition": "The design names 1 fallback for an optimizer failure or timeout (Example: keep last targets, rule-based sizing); designs without a fallback = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+       },
+       {
+        "id": "4.4",
+        "title": "FALLBACK USE LOGGED PER CYCLE",
+        "condition": "Every cycle that used the fallback records it in the cycle log; fallback cycles without a log entry = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+       },
+       {
+        "id": "4.5",
+        "title": "FAILED CYCLE EMITS NOTHING",
+        "condition": "A failed cycle emits 0 target positions and 0 parent orders for that cycle; partial target sets from failed cycles = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SI-12 · IEEE 828-2012"
+       },
+       {
+        "id": "4.6",
+        "title": "CONSECUTIVE FAILURES STOP ORDER GENERATION",
+        "condition": "After 3 consecutive failed cycles, new parent-order generation for that strategy stops until 1 successful cycle; designs without the stop = 0",
+        "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · NIST SP 800-53 Rev. 5 CP-10"
+       },
+       {
+        "id": "4.7",
+        "title": "EVERY CYCLE LEAVES A LOG ROW",
+        "condition": "Each construction cycle logs cycle ID, input snapshot IDs, constraint check results, target count and outcome; cycles without a log row = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-2 · IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Portfolio construction gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "PORTFOLIO CONSTRUCTION DESIGN REVIEWED",
+        "condition": "The design in <code>design/execution/</code> passes its review with 0 open findings and every group above is ticked",
+        "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · FIX Trading Community order handling · IEEE 828-2012 · ISO 8601-1:2019 · ISO/IEC/IEEE 12207:2026 · ISO/IEC/IEEE 29119-1 · ISO/IEC/IEEE 42010:2022 · López de Prado AFML ch. 15 · López de Prado AFML ch. 16 · NIST SP 800-53 Rev. 5 AU-2 · NIST SP 800-53 Rev. 5 SI-12 · RFC 3339 · selected tool's documentation</p>",
+  "</section>",
+  ""
+ ]
+}

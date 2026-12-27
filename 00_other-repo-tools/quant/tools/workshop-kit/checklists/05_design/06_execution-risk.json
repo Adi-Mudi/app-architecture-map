@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.947",
+  "checklistVersion": "2.5.948",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Execution & Risk"
   },
   "source": "Architecture Map · Quant · Design › Execution & Risk",
-  "checkpointCount": 82,
+  "checkpointCount": 105,
   "subtabs": [
     {
       "order": 1,
@@ -82,15 +82,15 @@
             },
             {
               "step": 3,
-              "work": "Order Lifecycle",
-              "exitGate": "2.1",
+              "work": "Portfolio Construction",
+              "exitGate": "5.1",
               "cadence": "Once per platform",
               "startsWhen": "Step 2 exit ticked",
-              "doneWhen": "Exit 2.1 ticked"
+              "doneWhen": "Exit 5.1 ticked"
             },
             {
               "step": 4,
-              "work": "Venue Connectivity",
+              "work": "Order Lifecycle",
               "exitGate": "2.1",
               "cadence": "Once per platform",
               "startsWhen": "Step 3 exit ticked",
@@ -98,7 +98,7 @@
             },
             {
               "step": 5,
-              "work": "Execution Algorithms",
+              "work": "Venue Connectivity",
               "exitGate": "2.1",
               "cadence": "Once per platform",
               "startsWhen": "Step 4 exit ticked",
@@ -106,34 +106,42 @@
             },
             {
               "step": 6,
-              "work": "Pre-trade Risk",
-              "exitGate": "4.1",
-              "cadence": "Once per platform",
-              "startsWhen": "Step 5 exit ticked",
-              "doneWhen": "Exit 4.1 ticked"
-            },
-            {
-              "step": 7,
-              "work": "Kill Switch",
+              "work": "Execution Algorithms",
               "exitGate": "2.1",
               "cadence": "Once per platform",
-              "startsWhen": "Step 6 exit ticked",
+              "startsWhen": "Step 5 exit ticked",
               "doneWhen": "Exit 2.1 ticked"
             },
             {
-              "step": 8,
-              "work": "Post-trade Risk",
+              "step": 7,
+              "work": "Pre-trade Risk",
               "exitGate": "4.1",
               "cadence": "Once per platform",
-              "startsWhen": "Step 7 exit ticked",
+              "startsWhen": "Step 6 exit ticked",
               "doneWhen": "Exit 4.1 ticked"
             },
             {
+              "step": 8,
+              "work": "Kill Switch",
+              "exitGate": "2.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 7 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
               "step": 9,
+              "work": "Post-trade Risk",
+              "exitGate": "4.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 8 exit ticked",
+              "doneWhen": "Exit 4.1 ticked"
+            },
+            {
+              "step": 10,
               "work": "Execution & Risk Lock",
               "exitGate": "2.1",
               "cadence": "Once per platform",
-              "startsWhen": "Step 8 exit ticked",
+              "startsWhen": "Step 9 exit ticked",
               "doneWhen": "Exit 2.1 ticked"
             }
           ]
@@ -244,8 +252,208 @@
     },
     {
       "order": 3,
+      "label": "Portfolio Construction",
+      "subtab": "03_portfolio-construction",
+      "title": "Portfolio Construction",
+      "lead": "Design checks for live portfolio construction and order generation: dated risk inputs, one sizing rule, numeric constraints, netted target books, the holdings diff into parent orders, rebalance timing and explicit optimizer failure handling.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Portfolio Construction",
+          "title": "Portfolio Construction",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Inputs and risk model",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "RISK MODEL INPUT DATED AND PINNED",
+                  "condition": "Each construction cycle records 1 risk-model version and 1 risk snapshot date used; cycles missing either = 0",
+                  "citation": "IEEE 828-2012 · López de Prado AFML ch. 15"
+                },
+                {
+                  "id": "1.2",
+                  "title": "STALE INPUTS STOP CONSTRUCTION",
+                  "condition": "Construction stops when any input price or risk snapshot is older than the max-age limit in ms; target positions emitted from stale inputs = 0",
+                  "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · NIST SP 800-53 Rev. 5 SI-10"
+                },
+                {
+                  "id": "1.3",
+                  "title": "SIGNALS CARRY A CYCLE TIMESTAMP",
+                  "condition": "Every signal entering a construction cycle carries a UTC timestamp no older than 1 cycle interval; undated signals = 0",
+                  "citation": "RFC 3339 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.4",
+                  "title": "ONE PRICE SOURCE PER CYCLE",
+                  "condition": "Each cycle prices the book from 1 named price source; mixed-source valuations within 1 cycle = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "1.5",
+                  "title": "COVARIANCE INPUT POSITIVE SEMI-DEFINITE",
+                  "condition": "The covariance matrix passed to sizing is checked as positive semi-definite; matrices failing the check used in a cycle = 0",
+                  "citation": "López de Prado AFML ch. 16 · Ledoit and Wolf (2004)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Sizing rule and constraints",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "SIZING METHOD NAMED WITH SETTINGS",
+                  "condition": "The design names 1 sizing method (Example: mean-variance optimizer, risk parity, fixed-fraction rule) and its settings; methods without settings = 0",
+                  "citation": "López de Prado AFML ch. 16 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "2.2",
+                  "title": "CONSTRAINT SET STATED AS NUMBERS",
+                  "condition": "The design states numeric caps for gross exposure, net exposure, single-instrument weight and turnover per cycle; caps missing = 0",
+                  "citation": "López de Prado AFML ch. 15 · MiFID II RTS 6 (if RTS 6 applies)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "EVERY CONSTRAINT HAS ONE AUTOMATED CHECK",
+                  "condition": "Every constraint has 1 automated check that fails the cycle when breached; constraints without a check = 0",
+                  "citation": "ISO/IEC/IEEE 29119-1 · IEEE 828-2012"
+                },
+                {
+                  "id": "2.4",
+                  "title": "INFEASIBLE PROBLEM HAS A STATED RULE",
+                  "condition": "The design states the action when constraints are jointly infeasible (Example: relax the turnover cap, hold last targets); designs without such a rule = 0",
+                  "citation": "López de Prado AFML ch. 16 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "2.5",
+                  "title": "TARGET POSITIONS CARRY FULL KEYS",
+                  "condition": "Each target-position record stores strategy ID, account ID, instrument ID, target quantity, cycle ID and UTC timestamp; records missing any field = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC 11179-3:2023"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Netting and holdings diff",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "ONE NETTED TARGET BOOK PER ACCOUNT",
+                  "condition": "Construction produces 1 netted target book per account; per-strategy target books that bypass netting = 0",
+                  "citation": "selected tool's documentation · ISO/IEC/IEEE 42010:2022"
+                },
+                {
+                  "id": "3.2",
+                  "title": "NETTING RULE STATED",
+                  "condition": "The design states how same-instrument targets from several strategies net (Example: summed quantity, capped by account limit); designs without a rule = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022 · Fowler PoEAA"
+                },
+                {
+                  "id": "3.3",
+                  "title": "DIFF ACCOUNTS FOR WORKING ORDERS",
+                  "condition": "The diff subtracts current position and working order quantity from the target; double parent orders for 1 target gap = 0",
+                  "citation": "selected tool's documentation · IEEE 828-2012"
+                },
+                {
+                  "id": "3.4",
+                  "title": "NO-TRADE BAND APPLIED IN THE DIFF",
+                  "condition": "The diff applies the no-trade band so drift inside the band creates 0 parent orders; orders from in-band drift = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "3.5",
+                  "title": "DELTAS ROUNDED TO LOT AND TICK",
+                  "condition": "The diff rounds target deltas to the instrument lot size and price increment from the security master; orders below lot size = 0",
+                  "citation": "FIX Trading Community order handling · selected tool's documentation"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Rebalance timing and failure",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "REBALANCE SCHEDULE FIXED PER STRATEGY",
+                  "condition": "The design states 1 rebalance schedule per strategy (Example: every 60 minutes, on signal threshold) with its UTC timing rule; strategies without a schedule = 0",
+                  "citation": "ISO 8601-1:2019 · RFC 3339"
+                },
+                {
+                  "id": "4.2",
+                  "title": "CYCLE DEADLINE SET IN MILLISECONDS",
+                  "condition": "Each construction cycle has a completion deadline in ms; cycles without a deadline = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "4.3",
+                  "title": "OPTIMIZER FAILURE HAS ONE NAMED FALLBACK",
+                  "condition": "The design names 1 fallback for an optimizer failure or timeout (Example: keep last targets, rule-based sizing); designs without a fallback = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+                },
+                {
+                  "id": "4.4",
+                  "title": "FALLBACK USE LOGGED PER CYCLE",
+                  "condition": "Every cycle that used the fallback records it in the cycle log; fallback cycles without a log entry = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+                },
+                {
+                  "id": "4.5",
+                  "title": "FAILED CYCLE EMITS NOTHING",
+                  "condition": "A failed cycle emits 0 target positions and 0 parent orders for that cycle; partial target sets from failed cycles = 0",
+                  "citation": "NIST SP 800-53 Rev. 5 SI-12 · IEEE 828-2012"
+                },
+                {
+                  "id": "4.6",
+                  "title": "CONSECUTIVE FAILURES STOP ORDER GENERATION",
+                  "condition": "After 3 consecutive failed cycles, new parent-order generation for that strategy stops until 1 successful cycle; designs without the stop = 0",
+                  "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · NIST SP 800-53 Rev. 5 CP-10"
+                },
+                {
+                  "id": "4.7",
+                  "title": "EVERY CYCLE LEAVES A LOG ROW",
+                  "condition": "Each construction cycle logs cycle ID, input snapshot IDs, constraint check results, target count and outcome; cycles without a log row = 0",
+                  "citation": "NIST SP 800-53 Rev. 5 AU-2 · IEEE 828-2012"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Portfolio construction gate",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "PORTFOLIO CONSTRUCTION DESIGN REVIEWED",
+                  "condition": "The design in design/execution/ passes its review with 0 open findings and every group above is ticked",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)",
+        "FIX Trading Community order handling",
+        "IEEE 828-2012",
+        "ISO 8601-1:2019",
+        "ISO/IEC/IEEE 12207:2026",
+        "ISO/IEC/IEEE 29119-1",
+        "ISO/IEC/IEEE 42010:2022",
+        "López de Prado AFML ch. 15",
+        "López de Prado AFML ch. 16",
+        "NIST SP 800-53 Rev. 5 AU-2",
+        "NIST SP 800-53 Rev. 5 SI-12",
+        "RFC 3339",
+        "selected tool's documentation"
+      ]
+    },
+    {
+      "order": 4,
       "label": "Order Lifecycle",
-      "subtab": "03_order-lifecycle",
+      "subtab": "04_order-lifecycle",
       "title": "Order Lifecycle",
       "lead": "One order state machine with unique client order IDs, so a retry never sends a second order.",
       "levels": [
@@ -331,9 +539,9 @@
       ]
     },
     {
-      "order": 4,
+      "order": 5,
       "label": "Venue Connectivity",
-      "subtab": "04_venue-connectivity",
+      "subtab": "05_venue-connectivity",
       "title": "Venue Connectivity",
       "lead": "Sessions, sequence numbers, throttles and failover for every venue and broker connection.",
       "levels": [
@@ -425,9 +633,9 @@
       ]
     },
     {
-      "order": 5,
+      "order": 6,
       "label": "Execution Algorithms",
-      "subtab": "05_execution-algorithms",
+      "subtab": "06_execution-algorithms",
       "title": "Execution Algorithms",
       "lead": "How target positions become child orders: schedule, participation, limit placement and cost measurement.",
       "levels": [
@@ -519,9 +727,9 @@
       ]
     },
     {
-      "order": 6,
+      "order": 7,
       "label": "Pre-trade Risk",
-      "subtab": "06_pre-trade-risk",
+      "subtab": "07_pre-trade-risk",
       "title": "Pre-trade Risk",
       "lead": "The risk gate checks every order before it leaves: limits, price collar, size, rate, credit and duplicates — in a separate process that fails closed.",
       "levels": [
@@ -680,9 +888,9 @@
       ]
     },
     {
-      "order": 7,
+      "order": 8,
       "label": "Kill Switch",
-      "subtab": "07_kill-switch",
+      "subtab": "08_kill-switch",
       "title": "Kill Switch",
       "lead": "One action stops new orders and cancels open ones, per strategy, account or whole platform.",
       "levels": [
@@ -780,9 +988,9 @@
       ]
     },
     {
-      "order": 8,
+      "order": 9,
       "label": "Post-trade Risk",
-      "subtab": "08_post-trade-risk",
+      "subtab": "09_post-trade-risk",
       "title": "Post-trade Risk",
       "lead": "Positions, exposures, P&L and risk measures from fills, reconciled with the broker and stress-tested.",
       "levels": [
@@ -887,9 +1095,9 @@
       ]
     },
     {
-      "order": 9,
+      "order": 10,
       "label": "Execution & Risk Lock",
-      "subtab": "09_execution-risk-lock",
+      "subtab": "10_execution-risk-lock",
       "title": "Execution & Risk Lock",
       "lead": "The execution and risk design baseline.",
       "levels": [
