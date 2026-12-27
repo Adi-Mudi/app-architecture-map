@@ -129,6 +129,8 @@
     border-color: var(--active-bg);
     font-weight: 600;
   }
+  button.tab.phase.workshop.active { background: #1A1D23; border-color: #1A1D23; color: #fff; }
+  button.tab.workshop.planned, button.tab.workshop.planned:hover { opacity: 0.5; cursor: not-allowed; border-color: var(--line); color: var(--fg); }
   button.tab.phase.primary.active {
     background: var(--r1);
     border-color: var(--r1);
@@ -164,6 +166,10 @@
     <span class="hint">Pages are JSON files · this page draws them</span>
   </div>
 
+  <div class="row" id="workshop-row" role="tablist" aria-label="Workshops">
+    <span class="row-label">Workshop</span>
+  </div>
+
   <div class="row" id="primary-row" role="tablist" aria-label="Phases">
     <span class="row-label">Primary</span>
   </div>
@@ -191,6 +197,7 @@
 (function () {
   var frame = document.getElementById("content");
   var rows = {
+    workshop: document.getElementById("workshop-row"),
     primary: document.getElementById("primary-row"),
     secondary: document.getElementById("secondary-row"),
     third: document.getElementById("third-row"),
@@ -198,11 +205,12 @@
   };
   var STATE_KEY = "arch-map-layout-state";
   var MENU = null;
-  var state = { primary: "", secondary: "", section: "" };
+  var WORKSHOPS = [];
+  var state = { workshop: "", primary: "", secondary: "", section: "" };
 
   function clearRow(name) {
     rows[name].querySelectorAll("button.tab").forEach(function (b) { b.remove(); });
-    if (name !== "primary") rows[name].hidden = true;
+    if (name !== "primary" && name !== "workshop") rows[name].hidden = true;
   }
 
   function addButton(name, label, active, onClick) {
@@ -212,18 +220,20 @@
     b.textContent = label;
     b.addEventListener("click", onClick);
     rows[name].appendChild(b);
+    return b;
   }
 
   function saveState() {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-    try { history.replaceState(null, "", "#" + state.primary + "/" + (state.secondary || "-") + "/" + (state.section || "-")); } catch (e) {}
+    try { history.replaceState(null, "", "#" + state.workshop + "/" + state.primary + "/" + (state.secondary || "-") + "/" + (state.section || "-")); } catch (e) {}
   }
 
   function loadState() {
     var h = (location.hash || "").replace(/^#/, "");
     if (h.indexOf("/") !== -1) {
       var p = h.split("/");
-      return { primary: p[0], secondary: p[1] === "-" ? "" : p[1], section: p.slice(2).join("/") === "-" ? "" : p.slice(2).join("/") };
+      var ws = WORKSHOPS.some(function (w) { return w.id === p[0]; }) ? p.shift() : "fullstack";
+      return { workshop: ws, primary: p[0], secondary: p[1] === "-" ? "" : p[1], section: p.slice(2).join("/") === "-" ? "" : p.slice(2).join("/") };
     }
     try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { return null; }
   }
@@ -290,20 +300,43 @@
     openTab(tab, known ? section : null);
   }
 
-  fetch("menu.json", { cache: "no-store" })
+  function serverHint(file) {
+    frame.srcdoc = '<p style="font-family:sans-serif;padding:2rem">Cannot read ' + file + '. Open this map through a web server: python3 -m http.server, then http://localhost:8000/</p>';
+  }
+
+  function openWorkshop(id, st) {
+    var ready = WORKSHOPS.filter(function (w) { return w.status === "ready"; });
+    var w = ready.find(function (x) { return x.id === id; }) || ready[0];
+    st = st || {};
+    fetch(w.menu, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (m) {
+        MENU = m;
+        state.workshop = w.id;
+        rows.workshop.querySelectorAll("button.tab").forEach(function (b) { b.classList.toggle("active", b.dataset.id === w.id); });
+        clearRow("primary");
+        m.primary.forEach(function (p) {
+          addButton("primary", p.label, false, function () { openPrimary(p.id); }).dataset.id = p.id;
+        });
+        openPrimary(st.primary, st.secondary, st.section);
+      })
+      .catch(function () { serverHint(w.menu); });
+  }
+
+  fetch("workshops.json", { cache: "no-store" })
     .then(function (r) { return r.json(); })
-    .then(function (m) {
-      MENU = m;
-      m.primary.forEach(function (p) {
-        addButton("primary", p.label, false, function () { openPrimary(p.id); });
-        rows.primary.lastChild.dataset.id = p.id;
+    .then(function (list) {
+      WORKSHOPS = list.workshops;
+      WORKSHOPS.forEach(function (w) {
+        var planned = w.status !== "ready";
+        var b = addButton("workshop", planned ? w.label + " · planned" : w.label, false, function () { if (!planned && w.id !== state.workshop) openWorkshop(w.id); });
+        b.dataset.id = w.id;
+        if (planned) { b.classList.add("planned"); b.disabled = true; b.title = "Planned: no pages yet"; }
       });
       var st = loadState() || {};
-      openPrimary(st.primary, st.secondary, st.section);
+      openWorkshop(st.workshop || "fullstack", st);
     })
-    .catch(function () {
-      frame.srcdoc = '<p style="font-family:sans-serif;padding:2rem">Cannot read menu.json. Open this map through a web server: python3 -m http.server, then http://localhost:8000/</p>';
-    });
+    .catch(function () { serverHint("workshops.json"); });
 })();
 </script>
 </body>
