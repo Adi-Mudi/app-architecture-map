@@ -1,0 +1,225 @@
+{
+ "page": "11_operations-maintenance/02_monitoring/03_scraper-health.json",
+ "title": "App Architecture Map — Quant · Operations & Maintenance · Monitoring · Scraper Health",
+ "before": [
+  "",
+  "<section id=\"q-monitoring-scraper-health\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Scraper Health</h1>",
+  "  <p class=\"lead\">Daily health of the scraped market-data sources and the bought live feed: fill rate, freshness, layout changes, blocks and errors, row counts, second-source price jumps, alert ownership and fallback switch time.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-monitoring-scraper-health-lvl1",
+   "title": "Level 1 — Scraper Health",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Run health",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "FILL RATE PER FIELD AT OR ABOVE 95 PERCENT",
+        "condition": "Every enabled source's latest run reports a fill rate of at least 95 % for each required field; runs below it ending as success = 0",
+        "citation": "ISO/IEC 25012:2008 · ISO 8000-1:2022"
+       },
+       {
+        "id": "1.2",
+        "title": "SOURCE FRESHNESS WITHIN ITS CONTRACT LIMIT",
+        "condition": "Every scraped source's newest row age is within the freshness limit of its data contract; sources past the limit = 0",
+        "citation": "ISO/IEC 25012:2008 · RFC 9111"
+       },
+       {
+        "id": "1.3",
+        "title": "ROW COUNT WITHIN 10 PERCENT OF EXPECTED",
+        "condition": "Each run's row count is within 10 % of the expected count in its source contract; runs outside the band = 0",
+        "citation": "ISO 8000-1:2022 · ISO/IEC 25012:2008"
+       },
+       {
+        "id": "1.4",
+        "title": "RUN FINISHES INSIDE ITS TIMEOUT",
+        "condition": "Every scheduled scrape run finishes within its timeout in minutes from the source config; runs killed by the timeout = 0",
+        "citation": "selected tool's documentation · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "1.5",
+        "title": "RUN METRICS PUBLISHED EVERY RUN",
+        "condition": "Each run publishes pages fetched, items saved, items rejected, fill rate per field and blocked count to the metrics system; runs without metrics = 0",
+        "citation": "Google SRE book ch. 6 · ISO 8000-1:2022"
+       },
+       {
+        "id": "1.6",
+        "title": "PUBLISHED DATASET AGE VISIBLE ON THE DASHBOARD",
+        "condition": "<code>observability/dashboards/</code> shows each dataset's age in minutes against its freshness limit; enabled datasets missing from the view = 0",
+        "citation": "Google SRE book ch. 6 · ISO/IEC 25012:2008"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Layout and parse",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "CANARY VALUES CHECKED EVERY RUN",
+        "condition": "Each run first fetches 1 known page and compares its known values; mismatches that do not stop the run = 0",
+        "citation": "selected tool's documentation · ISO/IEC 25012:2008"
+       },
+       {
+        "id": "2.2",
+        "title": "LAYOUT CHANGE PAUSES THE SOURCE",
+        "condition": "A required field empty on the canary page pauses that source and alerts its owner; runs continuing with an empty required field = 0",
+        "citation": "RFC 9110 · ISO/IEC 25012:2008"
+       },
+       {
+        "id": "2.3",
+        "title": "SCHEMA REJECTION SHARE ABOVE 5 PERCENT ALERTS",
+        "condition": "A run whose rejected-row share exceeds 5 % raises an alert naming the source and the rejection reason; runs above it without an alert = 0",
+        "citation": "ISO 8000-1:2022 · Google SRE book ch. 5"
+       },
+       {
+        "id": "2.4",
+        "title": "VALUE DRIFT COMPARED WITH THE LAST 7 RUNS",
+        "condition": "Each run compares per-field median and 95th percentile with the last 7 runs and alerts over the configured limit; runs without the comparison = 0",
+        "citation": "ISO/IEC 25012:2008 · Lopez de Prado, Advances in Financial Machine Learning (2018)"
+       },
+       {
+        "id": "2.5",
+        "title": "MISSING ROWS PER DAY WITHIN THE DATASET LIMIT",
+        "condition": "Daily missing rows per dataset stay within the numeric limit in <code>data/catalog/</code>; days above it without an alert = 0",
+        "citation": "ISO/IEC 25012:2008 · ISO 8000-1:2022"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Blocks and errors",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "BLOCK RATE ABOVE 1 PERCENT ALERTS THE OWNER",
+        "condition": "Days where a source's blocked-request share exceeds 1 % without an alert to its owner = 0",
+        "citation": "RFC 9110 · Google SRE book ch. 5"
+       },
+       {
+        "id": "3.2",
+        "title": "SERVER ERROR RATE ABOVE 2 PERCENT ALERTS",
+        "condition": "Days where a source's 5xx-response share exceeds 2 % without an alert = 0",
+        "citation": "RFC 9110 · Google SRE book ch. 5"
+       },
+       {
+        "id": "3.3",
+        "title": "BLOCKED RUNS SAVE DIAGNOSTIC EVIDENCE",
+        "condition": "Every blocked run saves the status code, response body and screenshot of its first blocked page; runs without evidence = 0",
+        "citation": "selected tool's documentation · RFC 9110"
+       },
+       {
+        "id": "3.4",
+        "title": "429 BLOCK ENDS AFTER THE RATE IS LOWERED",
+        "condition": "After a 429 block the source's request delay is raised until 1 full run returns 0 blocks; sources with a recurring 429 block = 0",
+        "citation": "selected tool's documentation · RFC 9110"
+       },
+       {
+        "id": "3.5",
+        "title": "ALERTS NAME THE SOURCE, PROBLEM AND FIX FIELD",
+        "condition": "Every scraper alert names the source, the problem class and the config field to check; alerts missing any of the 3 = 0",
+        "citation": "Google SRE book ch. 5 · selected tool's documentation"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Second source and vendor gaps",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "PRICE JUMP AGAINST THE SECOND SOURCE ALERTS",
+        "condition": "A scraped price differing from its second source by more than the limit in the dataset definition raises an alert within 5 minutes; breaches without an alert = 0",
+        "citation": "ISO/IEC 25012:2008 · Lopez de Prado, Advances in Financial Machine Learning (2018)"
+       },
+       {
+        "id": "4.2",
+        "title": "CROSS-CHECK RUNS EVERY TRADING DAY",
+        "condition": "Each trading day every scraped price series is compared with its second source; days without a comparison = 0",
+        "citation": "ISO/IEC 25012:2008 · ISO 8000-1:2022"
+       },
+       {
+        "id": "4.3",
+        "title": "VENDOR FEED GAP OF 15 MINUTES ALERTS",
+        "condition": "A live vendor feed with 0 updates for 15 minutes during its session raises an alert; gaps without an alert = 0",
+        "citation": "Google SRE book ch. 5 · ISO/IEC 25012:2008"
+       },
+       {
+        "id": "4.4",
+        "title": "CROSS-CHECK FAILURES LISTED IN THE DAILY RECORD",
+        "condition": "The daily record lists every cross-check failure with instrument, both values and the limit; failures missing from the list = 0",
+        "citation": "ISO 8000-1:2022 · RFC 9110"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Fallback and ownership",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "FALLBACK SWITCH COMPLETE WITHIN 15 MINUTES",
+        "condition": "When a source passes its failure trigger, the next fallback source serves within 15 minutes; switches slower than that = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · Google SRE book ch. 5"
+       },
+       {
+        "id": "5.2",
+        "title": "FALLBACK ENGAGEMENT LOGGED AND ALERTED",
+        "condition": "Every fallback engagement writes 1 log line and 1 alert naming the dataset, the old source and the new source; silent switches = 0",
+        "citation": "Google SRE book ch. 5 · ISO 8000-1:2022"
+       },
+       {
+        "id": "5.3",
+        "title": "RECOVERY REQUIRES ONE PASSING RUN",
+        "condition": "Sources that return to the primary role without 1 passing run against their fill-rate and freshness limits = 0",
+        "citation": "ISO/IEC 25012:2008 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "5.4",
+        "title": "SCRAPER ALERTS REACH THE SOURCE OWNER",
+        "condition": "A test alert to each source's owner address is confirmed received within 2 minutes; sources whose owner does not confirm = 0",
+        "citation": "Google SRE book ch. 5"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Scraper health gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "SCRAPER HEALTH CHECKS PASS",
+        "condition": "Every check above passes for the latest run of every enabled source with its record in <code>docs/operations/</code>; failing checks = 0",
+        "citation": "IEEE 828-2012 · ISO 8000-1:2022"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: Google SRE book ch. 5 · Google SRE book ch. 6 · IEEE 828-2012 · ISO 8000-1:2022 · ISO/IEC 25012:2008 · ISO/IEC/IEEE 12207:2026 · RFC 9110 · selected tool's documentation</p>",
+  "</section>",
+  ""
+ ]
+}
