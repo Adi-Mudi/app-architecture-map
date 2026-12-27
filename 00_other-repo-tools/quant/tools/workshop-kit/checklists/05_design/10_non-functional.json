@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.867",
+  "checklistVersion": "2.5.868",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Non-functional"
   },
   "source": "Architecture Map · Quant · Design › Non-functional",
-  "checkpointCount": 21,
+  "checkpointCount": 42,
   "subtabs": [
     {
       "order": 1,
@@ -133,7 +133,7 @@
                 {
                   "id": "1.2",
                   "title": "KINDS OF DESIGN LISTED",
-                  "condition": "The nfr entry of design/tools.json lists every kind of design this tab produces (latency budget, capacity model, determinism rules); produced kinds missing from the list = 0",
+                  "condition": "The nfr entry of design/tools.json lists every kind of design this tab produces (latency budget, capacity model, determinism rules, availability and failover design); produced kinds missing from the list = 0",
                   "citation": "IEEE 828-2012 configuration identification"
                 }
               ]
@@ -234,9 +234,57 @@
                 },
                 {
                   "id": "1.2",
-                  "title": "PEAK RATE PER PART",
-                  "condition": "Each part has its peak messages per second from the busiest recorded session × 2",
-                  "citation": "ISO/IEC 25010:2023 capacity"
+                  "title": "PEAK MESSAGE RATE PER PART",
+                  "condition": "Every component has a designed peak message rate ≥ 2x the busiest recorded session, or ≥ 2x the venue throttle limit when no session is recorded, with the source named in design/nfr/",
+                  "citation": "ISO/IEC 25010:2023 capacity · MiFID II RTS 6 Art. 11 (if RTS 6 applies)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "TAIL COMPOSITION METHOD NOTED",
+                  "condition": "design/nfr/latency-budget.json names the method used to combine hop tail latencies (Example: measured end-to-end p99, not a sum of hop p99 values)",
+                  "citation": "Google SRE book ch. 4"
+                },
+                {
+                  "id": "1.4",
+                  "title": "QUEUE DEPTH LIMITS SET",
+                  "condition": "Every market-data, signal, risk and order queue in design/nfr/ has a maximum depth in messages or bytes; unbounded queues = 0",
+                  "citation": "ISO/IEC 25010:2023 · FIA July 2024"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ORDER-PATH P99.9 LATENCY CAP SET",
+                  "condition": "design/nfr/ states the order-path p99.9 latency cap in µs or ms",
+                  "citation": "ISO/IEC 25010:2023 · Google SRE book ch. 4"
+                },
+                {
+                  "id": "1.6",
+                  "title": "BENCHMARK BACKTEST RUNTIME SET",
+                  "condition": "design/nfr/ records the maximum wall-clock runtime in minutes for a benchmark backtest and parameter sweep",
+                  "citation": "ISO/IEC 25010:2023 performance efficiency · SR 11-7"
+                },
+                {
+                  "id": "1.7",
+                  "title": "QUEUE OVERFLOW POLICY SET",
+                  "condition": "Every queue in design/nfr/ names its overflow policy (Example: coalesce market data, throttle, reject new entries); queues without one = 0",
+                  "citation": "ISO/IEC 25010:2023 · FIA July 2024"
+                },
+                {
+                  "id": "1.8",
+                  "title": "NO SILENT DROP OF ORDERS OR FILLS",
+                  "condition": "The overflow policy of order and fill queues drops 0 events silently",
+                  "citation": "ISO/IEC 25010:2023 · FIA July 2024"
+                },
+                {
+                  "id": "1.9",
+                  "title": "RUNTIME STALL CONTROLS NAMED",
+                  "condition": "design/nfr/ names the control for each runtime stall source on the order path (Example: garbage-collection pause limit, CPU pinning); stall sources without a control = 0",
+                  "citation": "ISO/IEC 25010:2023 · Google SRE book ch. 4"
+                },
+                {
+                  "id": "1.10",
+                  "title": "DATA READ THROUGHPUT SET",
+                  "condition": "design/nfr/ records the minimum data read throughput in rows or MB per second for backtests",
+                  "citation": "ISO/IEC 25010:2023 performance efficiency · SR 11-7"
                 }
               ]
             },
@@ -288,6 +336,42 @@
                   "title": "NUMERIC RULE",
                   "condition": "Money and prices use decimal or scaled integers in order and position code",
                   "citation": "IEEE 754-2019"
+                },
+                {
+                  "id": "1.3",
+                  "title": "CLOCK SYNC PROTOCOL RECORDED",
+                  "condition": "design/nfr/ names the clock-sync protocol for every trading-path host (Example: NTP or PTP); trading-path hosts without one = 0",
+                  "citation": "Commission Delegated Regulation (EU) 2025/1155 (if EU clock rules apply) · RFC 5905"
+                },
+                {
+                  "id": "1.4",
+                  "title": "FLOATING-POINT ROUNDING RULES SET",
+                  "condition": "design/nfr/ states the floating-point rounding mode for signal and research math",
+                  "citation": "IEEE 754-2019"
+                },
+                {
+                  "id": "1.5",
+                  "title": "MAXIMUM CLOCK DRIFT SET",
+                  "condition": "design/nfr/ sets the maximum drift from UTC in ms or µs per trading activity",
+                  "citation": "Commission Delegated Regulation (EU) 2025/1155 (if EU clock rules apply) · RFC 5905"
+                },
+                {
+                  "id": "1.6",
+                  "title": "TIMESTAMP GRANULARITY SET",
+                  "condition": "design/nfr/ sets the minimum timestamp granularity per trading activity",
+                  "citation": "Commission Delegated Regulation (EU) 2025/1155 (if EU clock rules apply) · RFC 5905"
+                },
+                {
+                  "id": "1.7",
+                  "title": "DETERMINISTIC PARALLEL REDUCTION",
+                  "condition": "design/nfr/ requires a fixed-order parallel reduction or single-threaded replay; non-deterministic reductions = 0",
+                  "citation": "Sandve et al. (2013)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "TIE-BREAK FOR SIMULTANEOUS TIMESTAMPS",
+                  "condition": "design/nfr/ sets 1 total order for events with the same timestamp; unspecified tie-breaks = 0",
+                  "citation": "Sandve et al. (2013)"
                 }
               ]
             },
@@ -306,6 +390,42 @@
                   "title": "NO SPLIT BRAIN",
                   "condition": "The failover design guarantees 1 active order writer per account",
                   "citation": "Google SRE book ch. 23"
+                },
+                {
+                  "id": "2.3",
+                  "title": "FAIL-CLOSED ON FEED OR RISK LOSS",
+                  "condition": "design/nfr/ requires the order path to reject new entries on loss of the market feed or risk service",
+                  "citation": "ISO 22301:2019 · NIST SP 800-34 Rev. 1 · FIA July 2024"
+                },
+                {
+                  "id": "2.4",
+                  "title": "TRADING-HOUR AVAILABILITY SET",
+                  "condition": "design/nfr/ states the availability target in % for trading hours",
+                  "citation": "ISO/IEC 25010:2023 reliability · Google SRE book ch. 3"
+                },
+                {
+                  "id": "2.5",
+                  "title": "KILL-SWITCH EXECUTION TIME SET",
+                  "condition": "design/nfr/ sets the maximum kill-switch execution time in ms or s",
+                  "citation": "ISO 22301:2019 · NIST SP 800-34 Rev. 1 · FIA July 2024"
+                },
+                {
+                  "id": "2.6",
+                  "title": "ORDER STATE RPO ZERO ACROSS FAILOVER",
+                  "condition": "design/nfr/ sets RPO = 0 for live order and fill state across failover",
+                  "citation": "ISO 22301:2019 · NIST SP 800-34 Rev. 1 · FIA July 2024"
+                },
+                {
+                  "id": "2.7",
+                  "title": "MONTHLY DOWNTIME BUDGET SET",
+                  "condition": "design/nfr/ states the monthly downtime error budget in minutes",
+                  "citation": "ISO/IEC 25010:2023 reliability · Google SRE book ch. 3"
+                },
+                {
+                  "id": "2.8",
+                  "title": "MAINTENANCE OUTSIDE TRADING SESSIONS",
+                  "condition": "design/nfr/ places every scheduled maintenance window outside active trading sessions; windows inside sessions = 0",
+                  "citation": "ISO/IEC 25010:2023 reliability · Google SRE book ch. 3"
                 }
               ]
             },
@@ -315,9 +435,9 @@
               "checkpoints": [
                 {
                   "id": "3.1",
-                  "title": "QUALITY DESIGN REVIEWED",
-                  "condition": "Every NFR target maps to a design rule",
-                  "citation": "IEEE 1028-2008"
+                  "title": "NFR TRACEABILITY MATRIX COMPLETE",
+                  "condition": "Every NFR target in docs/planning/ maps to 1 design rule in design/nfr/ and 1 verification method planned for the test plan; unmapped NFR targets = 0",
+                  "citation": "IEEE 1028-2008 · ISO/IEC/IEEE 29148:2018"
                 }
               ]
             }
@@ -359,6 +479,12 @@
                   "title": "TOOLS GATE TICKED",
                   "condition": "The Tools gate of this tab is ticked",
                   "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "1.3",
+                  "title": "NFR OUTPUT FILES PRESENT",
+                  "condition": "Every NFR file this tab names (latency budget, capacity model, determinism rules, clock sync, failover design) exists under design/nfr/; missing files = 0",
+                  "citation": "IEEE 828-2012 · IEEE 1028-2008"
                 }
               ]
             },
