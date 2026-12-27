@@ -1,4 +1,4 @@
-"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared or 02_workshop-fullstack), one per page, listed in menu.json.
+"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared or 02_workshop-fullstack), one per page, listed in the menu of its workshop (workshops.json at the root lists the workshops and their menus).
 index.html reads a page file and draws it with render.js; the tools here draw the same page with html_of().
   python3 00_workshop-tools/pages/pages.py check            schema, menu = files, same drawing in Python and render.js
   python3 00_workshop-tools/pages/pages.py render <page>    print the drawn page"""
@@ -12,7 +12,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 WS = os.path.join(ROOT, "02_workshop-fullstack")
 WORKSHOPS = ["01_workshop-shared", "02_workshop-fullstack"]
 HERE = os.path.dirname(os.path.abspath(__file__))
-MENU = os.path.join(ROOT, "menu.json")
+WORKSHOPS_FILE = os.path.join(ROOT, "workshops.json")
 START = "<!-- checkpoints:start -->"
 END = "<!-- checkpoints:end -->"
 FONTS = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
@@ -143,8 +143,15 @@ def save_html(path, text):
         f.write(dump(d))
 
 
-def menu():
-    with open(MENU, encoding="utf-8") as f:
+def workshops(ready_only=True):
+    with open(WORKSHOPS_FILE, encoding="utf-8") as f:
+        ws = json.load(f)["workshops"]
+    return [w for w in ws if w["status"] == "ready"] if ready_only else ws
+
+
+def menu(ws="fullstack"):
+    w = [x for x in workshops() if x["id"] == ws][0]
+    with open(os.path.join(ROOT, w["menu"]), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -158,13 +165,16 @@ def tab_pages(tab):
     return out
 
 
-def menu_pages():
-    m = menu()
+def menu_pages(ws=None):
     out = []
-    for p in m["primary"]:
-        for t in m["tabs"][p["id"]]:
-            out += [x for x, _ in tab_pages(t)]
-    return out
+    for w in workshops():
+        if ws and w["id"] != ws:
+            continue
+        m = menu(w["id"])
+        for p in m["primary"]:
+            for t in m["tabs"][p["id"]]:
+                out += [x for x, _ in tab_pages(t)]
+    return list(dict.fromkeys(out))
 
 
 def page_files(scope=""):
@@ -203,12 +213,20 @@ def problems():
                 out.append(f"{p}: numbered checkpoint or level in {k}; it belongs in levels or items")
     listed = menu_pages()
     for x in sorted(set(listed) - set(files)):
-        out.append(f"menu.json: lists {x}, which does not exist")
+        out.append(f"a workshop menu lists {x}, which does not exist")
     for x in sorted(set(f for f in files if f.endswith(".json")) - set(listed)):
-        out.append(f"{x}: not listed in menu.json")
-    for p in menu()["primary"]:
-        if p["path"] not in listed:
-            out.append(f"menu.json: primary {p['id']} starts at {p['path']}, which no tab lists")
+        out.append(f"{x}: not listed in any workshop menu")
+    for w in workshops(ready_only=False):
+        if w["status"] == "ready" and not os.path.isfile(os.path.join(ROOT, w["menu"])):
+            out.append(f"workshops.json: {w['id']} is ready but {w['menu']} does not exist")
+    for w in workshops():
+        own = set(menu_pages(w["id"]))
+        for p in menu(w["id"])["primary"]:
+            if p["path"] not in own:
+                out.append(f"{w['menu']}: primary {p['id']} starts at {p['path']}, which no tab lists")
+        folder = w["menu"].split("/")[0] + "/"
+        for x in sorted(f for f in files if f.startswith(folder) and f.endswith(".json") and f not in own):
+            out.append(f"{x}: not listed in {w['menu']}")
     return out
 
 
