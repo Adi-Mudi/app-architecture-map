@@ -30,6 +30,7 @@ Replacing tools/workshop-kit/ deletes everything inside it. Filled checklist cop
 - `pass` needs 1 line of evidence; `fail` and `n/a` need 1 line of reason; each line is ≤ 300 characters.
 - Never change `id`, `title`, `condition`, `citation` or `outputRule`, and never delete a checkpoint.
 - A checkpoint that starts with "If …" is n/a with 1 line of reason when the strategy or venue does not match.
+- Markets: the platform lists the markets it trades once, at the start (equities, futures, options, crypto, fx). Every checkpoint whose condition starts with "If the strategy trades <market>:" for a market not on that list is n/a with the reason "market not traded"; when a market is added later, its checkpoints go back to open.
 - Validate every filled file against the schema in its folder on every pull request.
 
 ## Gates stop the work

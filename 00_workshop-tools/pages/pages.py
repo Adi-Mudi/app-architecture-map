@@ -21,6 +21,8 @@ LEVEL_STYLE = "border:2px solid {c};border-radius:14px;padding:.85rem 1rem 1.15r
 CARD_STYLE = "margin-bottom:.6rem;border:2px solid {c};background:#fff;"
 UL = '<ul class="check-list" style="margin-top:.75rem;">'
 NUMBERED_RX = re.compile(r"<strong>\d+\.\d+ (?:&middot;|·) ")
+MARKETS = ("equities", "futures", "options", "crypto", "fx")
+MARKET_RX = re.compile(r"^If the strategy trades (" + "|".join(MARKETS) + r"): ")
 PHASE_RX = re.compile(r"^(0[1-9]|1[0-2])_")
 
 
@@ -229,6 +231,14 @@ def problems():
         folder = w["menu"].split("/")[0] + "/"
         for x in sorted(f for f in files if f.startswith(folder) and f.endswith(".json") and f not in own):
             out.append(f"{x}: not listed in {w['menu']}")
+    for p in files:
+        if not (p.startswith("04_workshop-quant/") and p.endswith(".json")):
+            continue
+        for cl in checkpoint_lists(load(p)):
+            for c in cl:
+                m = MARKET_RX.match(c.get("condition", ""))
+                if c.get("condition", "").startswith("If the strategy trades ") and not m:
+                    out.append(f"{p} {c.get('id')}: a market condition reads 'If the strategy trades <{'|'.join(MARKETS)}>: ...'")
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "rename"))
     import rename_label
     out += rename_label.leftovers()
