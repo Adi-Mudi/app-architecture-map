@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.886",
+  "checklistVersion": "2.5.887",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "testing",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Quant Validation"
   },
   "source": "Architecture Map · Quant · Testing › Quant Validation",
-  "checkpointCount": 16,
+  "checkpointCount": 35,
   "subtabs": [
     {
       "order": 1,
@@ -38,6 +38,24 @@
                   "title": "CHANGED RESULTS EXPLAINED",
                   "condition": "A changed expected result links an issue with the reason",
                   "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "1.3",
+                  "title": "GOLDEN POSITIONS AND CASH MATCH",
+                  "condition": "Each golden backtest in tests/golden-backtests/ matches expected positions and cash curve on its pinned snapshot; order and decimal differences = 0",
+                  "citation": "IEEE 1012-2024 · IEEE 828-2012"
+                },
+                {
+                  "id": "1.4",
+                  "title": "GOLDEN BACKTESTS DETERMINISTIC",
+                  "condition": "Every golden backtest run twice on the release candidate gives 0 trade-list differences",
+                  "citation": "Sandve et al. (2013) · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.5",
+                  "title": "TOLERANCE CHANGES REVIEWED",
+                  "condition": "Every widened golden tolerance links an approved review; unapproved widenings = 0",
+                  "citation": "IEEE 1012-2024"
                 }
               ]
             },
@@ -138,6 +156,18 @@
                   "title": "UNIVERSE AS-OF TEST",
                   "condition": "The backtest universe on 3 sample dates equals the as-of membership",
                   "citation": "Elton, Gruber and Blake (1996)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "TWO-BAR DELAY DECAY RECORDED",
+                  "condition": "Delaying inputs by 1 and 2 bars records return and Sharpe decay; decay outside the band in docs/strategies/{strategy-id}/ = 0",
+                  "citation": "Aronson (2006) · Chan (2021) ch. 3"
+                },
+                {
+                  "id": "1.4",
+                  "title": "UNIVERSE AS-OF ON EVERY REBALANCE DATE",
+                  "condition": "Backtest universe membership equals as-of membership on every rebalance date, including delistings, additions and ticker changes; extra or missing members = 0",
+                  "citation": "Elton, Gruber and Blake (1996) · IEEE 1012-2024"
                 }
               ]
             },
@@ -148,7 +178,7 @@
                 {
                   "id": "2.1",
                   "title": "NO LEAKAGE FOUND",
-                  "condition": "Both tests pass for every strategy in scope",
+                  "condition": "Every test above passes for every strategy in scope",
                   "citation": "IEEE 1012-2024"
                 }
               ]
@@ -207,6 +237,48 @@
                   "title": "REGIME RESULTS WITHIN BOUNDS",
                   "condition": "Each strategy's drawdown in every regime and stress period named in the validation design is within its mandate drawdown limit",
                   "citation": "BCBS Stress testing principles (2018) · López de Prado AFML ch. 17 structural breaks"
+                },
+                {
+                  "id": "1.6",
+                  "title": "HOLDOUT PARAMETERS LOCKED BEFORE THE READ",
+                  "condition": "The record in research/trials/ shows commit, snapshot hash and parameters locked before the holdout run; unrecorded earlier holdout reads = 0",
+                  "citation": "López de Prado AFML ch. 11"
+                },
+                {
+                  "id": "1.7",
+                  "title": "FULL TRIAL COUNT N RECONCILED WITH REGISTRY",
+                  "condition": "The trial count N used in DSR and PBO equals the row count in research/trials/ for the strategy, including failed and discarded runs; reduced counts = 0",
+                  "citation": "Bailey and López de Prado (2014) · Bailey et al. (2017)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "WALK-FORWARD EFFICIENCY REPORTED",
+                  "condition": "Validation reports out-of-sample over in-sample walk-forward efficiency per strategy; strategies without it = 0",
+                  "citation": "Pardo (2008)"
+                },
+                {
+                  "id": "1.9",
+                  "title": "TRACK RECORD LONG ENOUGH",
+                  "condition": "Each strategy's observation count ≥ its minimum track record length at the mandate confidence level",
+                  "citation": "Bailey and López de Prado (2012)"
+                },
+                {
+                  "id": "1.10",
+                  "title": "BENCHMARK COMPARISON REPORTED",
+                  "condition": "Validation reports net-of-cost excess return against a declared benchmark (Example: buy-and-hold, random entry); strategies without one = 0",
+                  "citation": "SR 11-7 §V · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.11",
+                  "title": "RETURN SHAPE REPORTED",
+                  "condition": "Validation reports skewness, excess kurtosis and maximum drawdown duration per strategy",
+                  "citation": "SR 11-7 §V · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.12",
+                  "title": "PROFIT NOT CONCENTRATED",
+                  "condition": "The top-k trades' share of P&L ≤ the mandate concentration cap",
+                  "citation": "SR 11-7 §V · IEEE 1012-2024"
                 }
               ]
             },
@@ -217,8 +289,8 @@
                 {
                   "id": "2.1",
                   "title": "OVERFITTING TESTS PASS",
-                  "condition": "All tests pass for every strategy in scope",
-                  "citation": "SR 11-7 §V"
+                  "condition": "All tests pass for every strategy in scope, with reports in docs/testing/reports/ reviewed by a non-author",
+                  "citation": "SR 11-7 §V · IEEE 1012-2024"
                 }
               ]
             }
@@ -259,6 +331,48 @@
                   "title": "CAPACITY CHECKED",
                   "condition": "At the planned capital the modelled impact is within the mandate",
                   "citation": "Almgren and Chriss (2000)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "SPREAD SHOCK TESTED",
+                  "condition": "Net return and drawdown stay within mandate bounds with the bid-ask spread shocked by the mandate factor",
+                  "citation": "Kissell (2014) · SR 11-7 §V"
+                },
+                {
+                  "id": "1.4",
+                  "title": "BREAKEVEN COST MULTIPLIER REPORTED",
+                  "condition": "Validation reports the cost multiplier at which net expectancy = 0 per strategy",
+                  "citation": "Almgren and Chriss (2000)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "FILL RATE SHOCK TESTED",
+                  "condition": "Net return and drawdown stay within mandate bounds with passive fill probability cut by the mandate factor",
+                  "citation": "Kissell (2014) · SR 11-7 §V"
+                },
+                {
+                  "id": "1.6",
+                  "title": "LATENCY SHOCK TESTED",
+                  "condition": "Net return and drawdown stay within mandate bounds with execution delayed by the mandate latency",
+                  "citation": "Kissell (2014) · SR 11-7 §V"
+                },
+                {
+                  "id": "1.7",
+                  "title": "FINANCING SHOCK TESTED",
+                  "condition": "Net return and drawdown stay within mandate bounds with borrow and funding rates shocked (if the strategy borrows or uses margin)",
+                  "citation": "Kissell (2014) · SR 11-7 §V"
+                },
+                {
+                  "id": "1.8",
+                  "title": "VOLUME PARTICIPATION WITHIN BOUND",
+                  "condition": "Peak share of daily volume per instrument ≤ the bound in docs/strategies/{strategy-id}/",
+                  "citation": "Almgren and Chriss (2000)"
+                },
+                {
+                  "id": "1.9",
+                  "title": "STRESSED EXIT TIME WITHIN BOUND",
+                  "condition": "The stressed liquidation horizon per strategy ≤ the bound in docs/strategies/{strategy-id}/",
+                  "citation": "Almgren and Chriss (2000)"
                 }
               ]
             },
@@ -269,7 +383,7 @@
                 {
                   "id": "2.1",
                   "title": "COST TESTS PASS",
-                  "condition": "Both tests pass per strategy",
+                  "condition": "Every test above passes per strategy",
                   "citation": "IEEE 1012-2024"
                 }
               ]
@@ -301,8 +415,8 @@
                 {
                   "id": "1.1",
                   "title": "VALIDATION DONE",
-                  "condition": "The Golden, Leakage, Overfitting and Cost gates are ticked and stored in each docs/strategies/[strategy-id]/",
-                  "citation": "SR 11-7 §V"
+                  "condition": "The Golden, Leakage, Overfitting and Cost gates are ticked, reports pinned to the candidate commit and snapshot hash are in each docs/strategies/[strategy-id]/, and a non-author validator signs",
+                  "citation": "SR 11-7 §V · IEEE 1012-2024"
                 }
               ]
             }
