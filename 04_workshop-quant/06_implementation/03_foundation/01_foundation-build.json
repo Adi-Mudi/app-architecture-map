@@ -26,9 +26,27 @@
       "checkpoints": [
        {
         "id": "1.1",
-        "title": "PIPELINE RUNS ON EVERY PULL REQUEST",
-        "condition": "The pipeline runs lint, unit tests, golden backtest and structure check on every pull request",
-        "citation": "ISO/IEC 20246:2017 · DORA 2025"
+        "title": "PR CI PIPELINE RUNS CORE QUALITY GATES",
+        "condition": "The CI pipeline runs on every pull request and blocks merge on any failure across: lint/type check, unit tests, contract/schema check, structure check, dependency vulnerability scan, secret scan and the skeleton golden backtest fixture in <code>tests/golden-backtests/</code>; failed required checks bypassed = 0",
+        "citation": "NIST SP 800-218 PW.7 · IEEE 828-2012"
+       },
+       {
+        "id": "1.2",
+        "title": "DECLARATIVE ENVIRONMENT BOOTSTRAP FROM REPOSITORY",
+        "condition": "One scripted command provisions local, paper and staging skeleton environments from <code>deploy/base/</code>, <code>deploy/overlays/{environment}/</code> and <code>config/environments/</code> using pinned digests; undocumented manual host steps = 0",
+        "citation": "Twelve-Factor App X · IEEE 828-2012"
+       },
+       {
+        "id": "1.3",
+        "title": "NO KEYS IN REPOSITORY HISTORY OR CI",
+        "condition": "Secret scanning finds 0 committed keys across repository history and CI configuration",
+        "citation": "NIST SP 800-218 PS.1"
+       },
+       {
+        "id": "1.4",
+        "title": "NO LIVE ORDER KEYS ON SKELETON HOSTS",
+        "condition": "Skeleton paper and staging hosts hold 0 live venue order-entry credentials",
+        "citation": "FIA Best Practices (2024)"
        }
       ]
      }
@@ -73,6 +91,66 @@
         "title": "MONITORING ON",
         "condition": "Every part sends metrics to the monitoring stack",
         "citation": "OpenTelemetry specification"
+       },
+       {
+        "id": "2.7",
+        "title": "STALE QUOTE ORDER REFUSED IN THE SKELETON",
+        "condition": "A paper test order priced on a quote older than the stale-data limit is refused by the risk gate",
+        "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
+       },
+       {
+        "id": "2.8",
+        "title": "RESEARCH READS THE BACKTEST SNAPSHOT",
+        "condition": "A smoke notebook in <code>research/notebooks/</code> reads the same snapshot manifest in <code>data/snapshots/</code> as the backtest engine",
+        "citation": "Sandve et al. (2013) · Bailey and López de Prado (2014)"
+       },
+       {
+        "id": "2.9",
+        "title": "EVERY ORDER STATE CHANGE PERSISTED",
+        "condition": "The skeleton order manager persists every state transition (new, acknowledged, partial fill, filled, cancelled, rejected); unpersisted transitions in tests = 0",
+        "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
+       },
+       {
+        "id": "2.10",
+        "title": "ONE CORRELATION ID ON THE SKELETON PATH",
+        "condition": "Every skeleton order-path hop logs structured records with 1 shared correlation ID; hops without it = 0",
+        "citation": "OpenTelemetry specification · FIA Best Practices (2024)"
+       },
+       {
+        "id": "2.11",
+        "title": "DETERMINISTIC REPLAY FIXTURE PASSES",
+        "condition": "Running the skeleton replay test in <code>tests/replay/</code> twice against the pinned fixture in <code>data/fixtures/</code> produces byte-identical order events, fills and final positions; diffs between run 1 and run 2 = 0",
+        "citation": "Sandve et al. (2013) · MiFID II RTS 6 Art. 5 (if RTS 6 applies)"
+       },
+       {
+        "id": "2.12",
+        "title": "RISK GATE FAILS CLOSED IN THE SKELETON",
+        "condition": "Paper test orders sent while the risk service is unreachable are refused; orders passed = 0",
+        "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
+       },
+       {
+        "id": "2.13",
+        "title": "POINT-IN-TIME QUERY TEST PASSES",
+        "condition": "An automated point-in-time query test returns 0 rows with knowledge time after the query cutoff",
+        "citation": "Sandve et al. (2013) · Bailey and López de Prado (2014)"
+       },
+       {
+        "id": "2.14",
+        "title": "REPEATED CLIENT ORDER IDS REJECTED",
+        "condition": "The skeleton order manager rejects a repeated client order ID; duplicate orders emitted on retry = 0",
+        "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
+       },
+       {
+        "id": "2.15",
+        "title": "OPERATOR DASHBOARD SHOWS LIVE SKELETON DATA",
+        "condition": "The dashboard in <code>observability/dashboards/</code> shows live data from every skeleton part",
+        "citation": "OpenTelemetry specification · FIA Best Practices (2024)"
+       },
+       {
+        "id": "2.16",
+        "title": "TEST ALERT REACHES THE OPERATOR CHANNEL",
+        "condition": "1 synthetic alert from <code>observability/alerts/</code> reaches the out-of-band operator channel end to end",
+        "citation": "OpenTelemetry specification · FIA Best Practices (2024)"
        }
       ]
      }
@@ -85,8 +163,8 @@
        {
         "id": "3.1",
         "title": "SKELETON RUNS END TO END",
-        "condition": "One command runs data → backtest → paper order → fill → reconciliation",
-        "citation": "Thoughtworks walking skeleton"
+        "condition": "One command runs data ingest → snapshot → backtest → paper order → fill → reconciliation with exit code 0 in CI",
+        "citation": "ISO/IEC/IEEE 12207:2026"
        }
       ]
      }
