@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.957",
+  "checklistVersion": "2.5.958",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Integration"
   },
   "source": "Architecture Map · Quant · Design › Integration",
-  "checkpointCount": 92,
+  "checkpointCount": 112,
   "subtabs": [
     {
       "order": 1,
@@ -113,10 +113,18 @@
             },
             {
               "step": 7,
+              "work": "Event Bus & Messaging",
+              "exitGate": "5.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 6 exit ticked",
+              "doneWhen": "Exit 5.1 ticked"
+            },
+            {
+              "step": 8,
               "work": "Integration Lock",
               "exitGate": "2.1",
               "cadence": "Once per platform",
-              "startsWhen": "Step 6 exit ticked",
+              "startsWhen": "Step 7 exit ticked",
               "doneWhen": "Exit 2.1 ticked"
             }
           ]
@@ -906,8 +914,191 @@
     },
     {
       "order": 7,
+      "label": "Event Bus & Messaging",
+      "subtab": "07_event-bus-and-messaging",
+      "title": "Event Bus & Messaging",
+      "lead": "The design of the live event bus between platform parts: channel inventory and partition keys, delivery, replay and back-pressure, latency budget, and the separation from the append-only journal.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Event Bus & Messaging",
+          "title": "Event Bus & Messaging",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Channels and keys",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "CHANNEL INVENTORY PER DOMAIN",
+                  "condition": "design/integration/ lists the bus channels for orders, fills, positions, market data and limits with the service that produces each; domains without a channel = 0",
+                  "citation": "arc42 (2023)"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PARTITION COUNT STATED PER CHANNEL",
+                  "condition": "Each channel states its partition count and the basis for it (Example: one partition per venue); channels without a count = 0",
+                  "citation": "selected messaging tool's documentation"
+                },
+                {
+                  "id": "1.3",
+                  "title": "ORDER CHANNELS SEPARATE FROM MARKET DATA",
+                  "condition": "Order, fill and limit events share 0 channels with market data events; shared channels = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "ONE PRODUCER PER CHANNEL",
+                  "condition": "Each channel names exactly 1 producing service in design/integration/; channels with 2 or more producers = 0",
+                  "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ORDER EVENTS KEYED FOR PER-ORDER ORDERING",
+                  "condition": "Order and fill events are keyed by client order ID so every event of 1 order lands in 1 partition in send order; out-of-order events per order found in tests = 0",
+                  "citation": "selected messaging tool's documentation · Hohpe and Woolf (2003)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "EVENT SCHEMAS VERSIONED IN ONE REGISTRY",
+                  "condition": "Every channel's event schema has a version in 1 schema registry and producers publish only registered versions; unregistered events published = 0",
+                  "citation": "CNCF CloudEvents 1.0 · Semantic Versioning 2.0.0"
+                },
+                {
+                  "id": "1.7",
+                  "title": "BREAKING EVENT CHANGE GETS A NEW VERSION",
+                  "condition": "A breaking event schema change raises the major version while consumers of the old version keep receiving it until they move; breaking changes released in place = 0",
+                  "citation": "Semantic Versioning 2.0.0"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Delivery, replay and back-pressure",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "CONSUMERS DEDUPLICATE BY EVENT ID",
+                  "condition": "Consumers of the order and fill channels drop repeated events by their event id; duplicate processing found in tests = 0",
+                  "citation": "Hohpe and Woolf (2003) idempotent receiver"
+                },
+                {
+                  "id": "2.2",
+                  "title": "RETENTION WINDOW STATED PER CHANNEL",
+                  "condition": "Each channel states its retention in hours or days and the replay window it gives consumers; channels without both = 0",
+                  "citation": "selected messaging tool's documentation"
+                },
+                {
+                  "id": "2.3",
+                  "title": "REPLAY REBUILDS CONSUMER STATE",
+                  "condition": "A test replays each order-path channel from its retained start and the consumer state matches the live state with 0 differences",
+                  "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "2.4",
+                  "title": "CONSUMER LAG PAGES ON ORDER CHANNELS",
+                  "condition": "Each order-path channel has a consumer-lag alert that pages when lag passes the limit in design/nfr/; order channels without the alert = 0",
+                  "citation": "Google SRE Book ch. 6"
+                },
+                {
+                  "id": "2.5",
+                  "title": "BACK-PRESSURE ACTION STATED PER CHANNEL",
+                  "condition": "Each channel states its slow-consumer action (Example: shed market-data samples, block never on orders); channels without an action = 0",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "2.6",
+                  "title": "ORDER-PATH CHANNELS DROP ZERO MESSAGES",
+                  "condition": "Order, fill and limit channels deliver 0 dropped messages in the load test at the peak rate in design/nfr/",
+                  "citation": "FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Latency, journal separation and topology",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "BUS HOP LATENCY BUDGET SET",
+                  "condition": "design/nfr/ sets the p99 latency budget for one bus hop on the order path in ms or µs; a budget without a unit = 0",
+                  "citation": "ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "3.2",
+                  "title": "JOURNAL ENTRY BEFORE BUS PUBLISH",
+                  "condition": "An order decision is written to the append-only journal before its event publishes on the bus; events published with no journal entry = 0",
+                  "citation": "SEC Rule 15c3-5(b) recordkeeping (if 15c3-5 applies)"
+                },
+                {
+                  "id": "3.3",
+                  "title": "CONSUMER GROUPS NAMED PER CHANNEL",
+                  "condition": "Each channel names its consumer groups and the purpose of each group; channels without a group map = 0",
+                  "citation": "selected messaging tool's documentation"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Access and visibility",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "BUS ACCESS LEAST-PRIVILEGE",
+                  "condition": "Producers and consumers hold bus credentials scoped to their channels; channels writable by any service = 0",
+                  "citation": "NIST SP 800-53 Rev. 5 AC-3"
+                },
+                {
+                  "id": "4.2",
+                  "title": "NO SECRETS IN EVENT PAYLOADS",
+                  "condition": "A scheduled scan of published event payloads finds 0 plaintext secrets; findings = 0",
+                  "citation": "OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "4.3",
+                  "title": "CHANNEL LAG AND RATE ON THE DASHBOARD",
+                  "condition": "Publish rate and consumer lag for every order-path channel appear on the panels in observability/dashboards/; channels missing either = 0",
+                  "citation": "Google SRE Book ch. 6"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Gate",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "EVENT BUS DESIGN REVIEWED",
+                  "condition": "The event bus design in design/integration/ passes its review with 0 open findings and every group above is ticked",
+                  "citation": "IEEE 1028-2008"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "CNCF CloudEvents 1.0",
+        "FIA Best Practices (2024)",
+        "Google SRE Book ch. 6",
+        "Hohpe and Woolf (2003) idempotent receiver",
+        "IEEE 1012-2024",
+        "IEEE 1028-2008",
+        "IEEE 828-2012 configuration identification",
+        "ISO/IEC 25010:2023",
+        "NIST SP 800-53 Rev. 5 AC-3",
+        "OWASP Logging Cheat Sheet",
+        "SEC Rule 15c3-5(b) recordkeeping (if 15c3-5 applies)",
+        "Semantic Versioning 2.0.0",
+        "arc42 (2023)",
+        "selected messaging tool's documentation"
+      ]
+    },
+    {
+      "order": 8,
       "label": "Integration Lock",
-      "subtab": "07_integration-lock",
+      "subtab": "08_integration-lock",
       "title": "Integration Lock",
       "lead": "The integration design baseline.",
       "levels": [

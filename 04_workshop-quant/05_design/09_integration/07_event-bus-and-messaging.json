@@ -1,0 +1,187 @@
+{
+ "page": "05_design/09_integration/07_event-bus-and-messaging.json",
+ "title": "App Architecture Map — Quant · Design · Integration · Event Bus & Messaging",
+ "before": [
+  "",
+  "<section id=\"q-integration-event-bus-and-messaging\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Event Bus &amp; Messaging</h1>",
+  "  <p class=\"lead\">The design of the live event bus between platform parts: channel inventory and partition keys, delivery, replay and back-pressure, latency budget, and the separation from the append-only journal.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-integration-event-bus-and-messaging-lvl1",
+   "title": "Level 1 — Event Bus & Messaging",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Channels and keys",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "CHANNEL INVENTORY PER DOMAIN",
+        "condition": "<code>design/integration/</code> lists the bus channels for orders, fills, positions, market data and limits with the service that produces each; domains without a channel = 0",
+        "citation": "arc42 (2023)"
+       },
+       {
+        "id": "1.2",
+        "title": "PARTITION COUNT STATED PER CHANNEL",
+        "condition": "Each channel states its partition count and the basis for it (Example: one partition per venue); channels without a count = 0",
+        "citation": "selected messaging tool's documentation"
+       },
+       {
+        "id": "1.3",
+        "title": "ORDER CHANNELS SEPARATE FROM MARKET DATA",
+        "condition": "Order, fill and limit events share 0 channels with market data events; shared channels = 0",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.4",
+        "title": "ONE PRODUCER PER CHANNEL",
+        "condition": "Each channel names exactly 1 producing service in <code>design/integration/</code>; channels with 2 or more producers = 0",
+        "citation": "IEEE 828-2012 configuration identification"
+       },
+       {
+        "id": "1.5",
+        "title": "ORDER EVENTS KEYED FOR PER-ORDER ORDERING",
+        "condition": "Order and fill events are keyed by client order ID so every event of 1 order lands in 1 partition in send order; out-of-order events per order found in tests = 0",
+        "citation": "selected messaging tool's documentation · Hohpe and Woolf (2003)"
+       },
+       {
+        "id": "1.6",
+        "title": "EVENT SCHEMAS VERSIONED IN ONE REGISTRY",
+        "condition": "Every channel's event schema has a version in 1 schema registry and producers publish only registered versions; unregistered events published = 0",
+        "citation": "CNCF CloudEvents 1.0 · Semantic Versioning 2.0.0"
+       },
+       {
+        "id": "1.7",
+        "title": "BREAKING EVENT CHANGE GETS A NEW VERSION",
+        "condition": "A breaking event schema change raises the major version while consumers of the old version keep receiving it until they move; breaking changes released in place = 0",
+        "citation": "Semantic Versioning 2.0.0"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Delivery, replay and back-pressure",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "CONSUMERS DEDUPLICATE BY EVENT ID",
+        "condition": "Consumers of the order and fill channels drop repeated events by their event id; duplicate processing found in tests = 0",
+        "citation": "Hohpe and Woolf (2003) idempotent receiver"
+       },
+       {
+        "id": "2.2",
+        "title": "RETENTION WINDOW STATED PER CHANNEL",
+        "condition": "Each channel states its retention in hours or days and the replay window it gives consumers; channels without both = 0",
+        "citation": "selected messaging tool's documentation"
+       },
+       {
+        "id": "2.3",
+        "title": "REPLAY REBUILDS CONSUMER STATE",
+        "condition": "A test replays each order-path channel from its retained start and the consumer state matches the live state with 0 differences",
+        "citation": "IEEE 1012-2024"
+       },
+       {
+        "id": "2.4",
+        "title": "CONSUMER LAG PAGES ON ORDER CHANNELS",
+        "condition": "Each order-path channel has a consumer-lag alert that pages when lag passes the limit in <code>design/nfr/</code>; order channels without the alert = 0",
+        "citation": "Google SRE Book ch. 6"
+       },
+       {
+        "id": "2.5",
+        "title": "BACK-PRESSURE ACTION STATED PER CHANNEL",
+        "condition": "Each channel states its slow-consumer action (Example: shed market-data samples, block never on orders); channels without an action = 0",
+        "citation": "ISO/IEC 25010:2023"
+       },
+       {
+        "id": "2.6",
+        "title": "ORDER-PATH CHANNELS DROP ZERO MESSAGES",
+        "condition": "Order, fill and limit channels deliver 0 dropped messages in the load test at the peak rate in <code>design/nfr/</code>",
+        "citation": "FIA Best Practices (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Latency, journal separation and topology",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "BUS HOP LATENCY BUDGET SET",
+        "condition": "<code>design/nfr/</code> sets the p99 latency budget for one bus hop on the order path in ms or µs; a budget without a unit = 0",
+        "citation": "ISO/IEC 25010:2023"
+       },
+       {
+        "id": "3.2",
+        "title": "JOURNAL ENTRY BEFORE BUS PUBLISH",
+        "condition": "An order decision is written to the append-only journal before its event publishes on the bus; events published with no journal entry = 0",
+        "citation": "SEC Rule 15c3-5(b) recordkeeping (if 15c3-5 applies)"
+       },
+       {
+        "id": "3.3",
+        "title": "CONSUMER GROUPS NAMED PER CHANNEL",
+        "condition": "Each channel names its consumer groups and the purpose of each group; channels without a group map = 0",
+        "citation": "selected messaging tool's documentation"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Access and visibility",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "BUS ACCESS LEAST-PRIVILEGE",
+        "condition": "Producers and consumers hold bus credentials scoped to their channels; channels writable by any service = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AC-3"
+       },
+       {
+        "id": "4.2",
+        "title": "NO SECRETS IN EVENT PAYLOADS",
+        "condition": "A scheduled scan of published event payloads finds 0 plaintext secrets; findings = 0",
+        "citation": "OWASP Logging Cheat Sheet"
+       },
+       {
+        "id": "4.3",
+        "title": "CHANNEL LAG AND RATE ON THE DASHBOARD",
+        "condition": "Publish rate and consumer lag for every order-path channel appear on the panels in <code>observability/dashboards/</code>; channels missing either = 0",
+        "citation": "Google SRE Book ch. 6"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "EVENT BUS DESIGN REVIEWED",
+        "condition": "The event bus design in <code>design/integration/</code> passes its review with 0 open findings and every group above is ticked",
+        "citation": "IEEE 1028-2008"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: CNCF CloudEvents 1.0 · FIA Best Practices (2024) · Google SRE Book ch. 6 · Hohpe and Woolf (2003) idempotent receiver · IEEE 1012-2024 · IEEE 1028-2008 · IEEE 828-2012 configuration identification · ISO/IEC 25010:2023 · NIST SP 800-53 Rev. 5 AC-3 · OWASP Logging Cheat Sheet · SEC Rule 15c3-5(b) recordkeeping (if 15c3-5 applies) · Semantic Versioning 2.0.0 · arc42 (2023) · selected messaging tool's documentation</p>",
+  "</section>",
+  ""
+ ]
+}
