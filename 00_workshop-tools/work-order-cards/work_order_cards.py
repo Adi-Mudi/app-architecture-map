@@ -308,7 +308,7 @@ def QT(t, cad, start=None):
     gp, sub = t["pages"][-1]
     return (t["label"], gp, cad, start, "" if sub.lower() == t["label"].lower() else sub)
 card(QM["primary"][0]["path"], "map", "Where to start — the primary tabs in work order", "a new quant platform is named",
-     [QT(QTABS[p["id"]][-1], QCAD[p["id"]], None) for p in QM["primary"]])
+     [QT([t for t in QTABS[p["id"]] if last_id(t["pages"][-1][0])][-1], QCAD[p["id"]], None) for p in QM["primary"]])
 for p in QM["primary"]:
     if p["id"] == "overview" or p["path"].startswith("01_workshop-shared/"): continue
     card(p["path"], "phase", f"Where to start — {p['label']} work order", QENTRY[p["id"]], [QT(t, QCAD[p["id"]], QSTART.get((p["id"], t["label"]))) for t in QTABS[p["id"]]])
