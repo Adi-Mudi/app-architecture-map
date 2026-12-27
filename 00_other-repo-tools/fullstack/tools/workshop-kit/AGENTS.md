@@ -36,7 +36,7 @@ Replacing tools/workshop-kit/ deletes everything inside it. Filled checklist cop
 
 ## Gates stop the work
 
-- A step starts only when every step in its `startsAfter` has passed.
+- A step starts only when its `startsWhen` condition holds.
 - A gate passes with 0 `open` and 0 `fail`; until then the next step does not start.
 - A `fail` is fixed inside the same step and checked again.
 
