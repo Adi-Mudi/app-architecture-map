@@ -1,0 +1,237 @@
+{
+ "page": "05_design/09_integration/05_data-source-contracts.json",
+ "title": "App Architecture Map — Quant · Design · Integration · Data Source Contracts",
+ "before": [
+  "",
+  "<section id=\"q-integration-data-source-contracts\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Data Source Contracts</h1>",
+  "  <p class=\"lead\">Design checks for one contract per data source: the source config fields, the shared output schema, the ordered fallback chain and switching rule, contract versions, and what the live vendor API contract fixes.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-integration-data-source-contracts-lvl1",
+   "title": "Level 1 — Data Source Contracts",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · One contract per source",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "ONE CONTRACT ENTRY PER DATA SOURCE",
+        "condition": "Each data source, scraped or API, has 1 contract entry in <code>design/integration/</code> naming its kind, owner and URL pattern; sources without an entry = 0",
+        "citation": "IEEE 828-2012 · ISO/IEC 11179-3:2023"
+       },
+       {
+        "id": "1.2",
+        "title": "CONTRACT STATES SIX CORE SETTINGS",
+        "condition": "Each contract states fields, units, currency, time zone, schedule and freshness limit in minutes; contracts missing any of the 6 = 0",
+        "citation": "ISO 8000-8:2015 · RFC 3339"
+       },
+       {
+        "id": "1.3",
+        "title": "EXPECTED ROW COUNT PER RUN STATED",
+        "condition": "Each contract states the expected row count per scheduled run (Example: 1 row per instrument per session); contracts without the count = 0",
+        "citation": "ISO/IEC 25012:2008"
+       },
+       {
+        "id": "1.4",
+        "title": "CONTRACT CARRIES A SEMVER VERSION",
+        "condition": "Each contract carries 1 SemVer version; contracts without a version = 0",
+        "citation": "Semantic Versioning 2.0.0 · IEEE 828-2012"
+       },
+       {
+        "id": "1.5",
+        "title": "RELEASED CONTRACTS NEVER EDITED IN PLACE",
+        "condition": "A contract change creates a new version with the change recorded against the old one; in-place edits of a released contract = 0",
+        "citation": "IEEE 828-2012 baselines"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Shared output schema",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "ONE OUTPUT SCHEMA FOR SCRAPED AND API DATA",
+        "condition": "Scraped and API sources deliver into 1 output schema per dataset with 1 schema version; datasets with separate schemas per source kind = 0",
+        "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+       },
+       {
+        "id": "2.2",
+        "title": "SOURCE FIELDS MAPPED IN THE CONTRACT",
+        "condition": "Each contract maps its source fields to the output schema fields; stored fields without a mapping = 0",
+        "citation": "ISO/IEC 11179-3:2023 · ISO 8000-8:2015"
+       },
+       {
+        "id": "2.3",
+        "title": "UNITS CURRENCY AND TIME ZONE CONVERTED AT INTAKE",
+        "condition": "Each contract states the unit, currency and time zone per field and intake converts them to the output schema; stored rows in a source-native unit or zone = 0",
+        "citation": "ISO 4217 · RFC 3339"
+       },
+       {
+        "id": "2.4",
+        "title": "BREAKING SCHEMA CHANGES RAISE THE MAJOR VERSION",
+        "condition": "A breaking output-schema change raises the major version; breaking changes released without a major bump = 0",
+        "citation": "Semantic Versioning 2.0.0 · IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Fallback order and switching",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "FALLBACK CHAIN ORDERED PER DATASET",
+        "condition": "Each dataset names an ordered fallback chain of at least 2 sources (Example: scraped A, scraped B, vendor API); datasets without a chain = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · IEEE 828-2012"
+       },
+       {
+        "id": "3.2",
+        "title": "FALLBACK TRIGGER STATED AS A NUMBER",
+        "condition": "Each chain step names its numeric failure trigger (Example: 3 failed runs or freshness over 15 minutes); triggers without a number = 0",
+        "citation": "ISO/IEC 25012:2008 · FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+       },
+       {
+        "id": "3.3",
+        "title": "EVERY AUTOMATIC SWITCH LOGGED",
+        "condition": "Every automatic switch logs dataset ID, from-source, to-source, trigger and UTC time; switches without a log row = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-2 · IEEE 828-2012"
+       },
+       {
+        "id": "3.4",
+        "title": "RECOVERY NEEDS ONE PASSING RUN",
+        "condition": "A source returns to the primary role only after 1 scheduled run passes its fill-rate and freshness limits; auto-reverts without a passing run = 0",
+        "citation": "ISO/IEC 25012:2008"
+       },
+       {
+        "id": "3.5",
+        "title": "FALLBACK SOURCES DELIVER THE SAME SCHEMA",
+        "condition": "Every fallback source delivers the same output schema version as the primary; fallback rows failing that schema = 0",
+        "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+       },
+       {
+        "id": "3.6",
+        "title": "LIVE DATASETS FALL BACK ONLY TO API SOURCES",
+        "condition": "The fallback chain of every dataset read by live trading holds only vendor API sources; scraped sources in a live chain = 0",
+        "citation": "FIA Best Practices for Automated Trading Risk Controls (2024)"
+       },
+       {
+        "id": "3.7",
+        "title": "LIVE FEED LOSS STOPS NEW ORDERS",
+        "condition": "When every API source of a live dataset passes its freshness limit, the strategies reading it send 0 new orders until a source recovers",
+        "citation": "FIA Best Practices for Automated Trading Risk Controls (2024) · MiFID II RTS 6 Art. 16 (if RTS 6 applies)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Live vendor API contract",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "API FIELD LIST FIXED IN THE CONTRACT",
+        "condition": "The live API contract states the exact field list and types it consumes; fields consumed outside that list = 0",
+        "citation": "RFC 9110 · ISO/IEC 11179-3:2023"
+       },
+       {
+        "id": "4.2",
+        "title": "RECONNECT RULE WITH COUNT AND BACKOFF",
+        "condition": "The API contract states the reconnect attempt count and the backoff between attempts; contracts missing either = 0",
+        "citation": "RFC 9110 · IEEE 828-2012"
+       },
+       {
+        "id": "4.3",
+        "title": "SEQUENCE GAPS DETECTED WHEN SEQUENCE NUMBERS EXIST",
+        "condition": "When the API delivers sequence numbers, the contract states how a gap is detected from them; APIs with sequence numbers and no gap rule = 0",
+        "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+       },
+       {
+        "id": "4.4",
+        "title": "BACKFILL RULE FOR UNSEQUENCED FEEDS",
+        "condition": "When the API has no sequence numbers, the contract states the backfill rule for missing intervals (Example: refetch the last 15 minutes); contracts without the rule = 0",
+        "citation": "RFC 9111 · ISO/IEC 25012:2008"
+       },
+       {
+        "id": "4.5",
+        "title": "STALE SOURCE MOVES THE CHAIN",
+        "condition": "When a source passes its freshness limit, the contract names the next fallback source that takes over; stale sources serving past the limit = 0",
+        "citation": "ISO/IEC 25012:2008 · FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Contract checks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "CANARY REQUEST PER SCHEDULE WINDOW",
+        "condition": "Each API source makes 1 canary request per schedule window and records its status and latency; sources without a canary record = 0",
+        "citation": "RFC 9110 · ISO/IEC 25012:2008"
+       },
+       {
+        "id": "5.2",
+        "title": "CONTRACT TEST RUNS ON SAVED SAMPLES",
+        "condition": "Each contract has 1 automated test run against saved sample responses of that source; contracts without a test = 0",
+        "citation": "ISO/IEC/IEEE 29119-4 · IEEE 828-2012"
+       },
+       {
+        "id": "5.3",
+        "title": "RUN RECORD NAMES CONTRACT AND SOURCE",
+        "condition": "Each delivery run records the contract version and source ID it read; runs missing either = 0",
+        "citation": "IEEE 828-2012 · NIST SP 800-53 Rev. 5 AU-3"
+       },
+       {
+        "id": "5.4",
+        "title": "ROW COUNT CHECKED AGAINST THE CONTRACT",
+        "condition": "Each run fails when its row count deviates from the contract's expected count by more than 10%; runs outside that band marked success = 0",
+        "citation": "ISO/IEC 25012:2008 · ISO 8000-8:2015"
+       },
+       {
+        "id": "5.5",
+        "title": "FAILED CALLS SAVE EVIDENCE BEFORE RETRY CHANGES",
+        "condition": "A failed API call saves its status, response body and UTC time before any retry change; failures without saved evidence = 0",
+        "citation": "RFC 9110 · NIST SP 800-53 Rev. 5 AU-3"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Data source contracts gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "DATA SOURCE CONTRACTS REVIEWED",
+        "condition": "The contracts in <code>design/integration/</code> pass their review with 0 open findings and every group above is ticked",
+        "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: FIA Best Practices for Automated Trading Risk Controls (2024) · IEEE 828-2012 · IEEE 828-2012 baselines · ISO 4217 · ISO 8000-8:2015 · ISO/IEC 11179-3:2023 · ISO/IEC 25012:2008 · ISO/IEC/IEEE 12207:2026 · ISO/IEC/IEEE 29119-4 · NIST SP 800-53 Rev. 5 AU-2 · RFC 9110 · RFC 9111 · Semantic Versioning 2.0.0</p>",
+  "</section>",
+  ""
+ ]
+}
