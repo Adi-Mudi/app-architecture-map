@@ -39,8 +39,8 @@
        },
        {
         "id": "1.2",
-        "title": "MARKET DATA FOUND AND MOVED OUT",
-        "condition": "Data files > 10 MB found by the inventory are moved to storage with a snapshot manifest before the move; data files left in the repository = 0",
+        "title": "MARKET DATA MOVED TO EXTERNAL STORAGE WITH MANIFEST",
+        "condition": "Data files > 10 MB and raw market-data files outside <code>data/fixtures/</code> (Example: <code>*.parquet</code>, <code>*.h5</code>, <code>*.pcap</code>) are moved to external storage with a manifest in <code>data/snapshots/</code>; such files left in the target tree = 0",
         "citation": "Git documentation · DAMA-DMBOK2 ch. 8"
        },
        {
@@ -48,6 +48,18 @@
         "title": "NOTEBOOK LOGIC FOUND",
         "condition": "Functions defined in notebooks and used by a live strategy are listed for moving into <code>packages/</code>; listed functions left in notebooks after the run = 0",
         "citation": "Sandve et al. (2013) · ISO/IEC 25010:2023 modularity"
+       },
+       {
+        "id": "1.4",
+        "title": "SECRETS SCANNED AND REMOVED BEFORE MOVE",
+        "condition": "A secret scan covers the legacy repository and its history before moving; unrotated broker keys, API tokens or credentials left in files = 0",
+        "citation": "OWASP ASVS 5.0 V13 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.5",
+        "title": "TRIALS, PARAMETERS AND LIMITS INVENTORIED",
+        "condition": "The inventory maps every existing trial log, strategy parameter version and risk-limit file to <code>research/trials/</code>, <code>strategies/{strategy-id}/params/</code> and <code>strategies/{strategy-id}/limits/</code>; lost records after the move = 0",
+        "citation": "SR 11-7 §IV · Bailey and López de Prado (2014)"
        }
       ]
      }
@@ -65,9 +77,27 @@
        },
        {
         "id": "2.2",
-        "title": "MOVE COMMITS IGNORED BY BLAME",
-        "condition": "Every move commit SHA is in <code>.git-blame-ignore-revs</code>",
-        "citation": "Git documentation"
+        "title": "FULL MOVE COMMIT SHAS IGNORED BY BLAME",
+        "condition": "Every move-only commit appears in <code>.git-blame-ignore-revs</code> as a full 40-character SHA-1 commit ID; missing or shortened SHAs = 0",
+        "citation": "Git documentation (git-blame --ignore-revs-file)"
+       },
+       {
+        "id": "2.3",
+        "title": "PRE-MOVE ROLLBACK TAG CREATED",
+        "condition": "The commit immediately before the first move-only commit carries an immutable tag (Example: <code>pre-restructure-[date]</code>) recorded in <code>docs/restructure/{date}/</code>; restructure runs without a rollback tag = 0",
+        "citation": "IEEE 828-2012 baselines · Git documentation"
+       },
+       {
+        "id": "2.4",
+        "title": "PATH AND IMPORT UPDATES IN SEPARATE COMMIT",
+        "condition": "Import rewrites, pipeline paths, config references and guard paths change in commits separate from move-only commits; mixed move-and-edit commits = 0",
+        "citation": "Beck, Tidy First? (2023) · Git documentation"
+       },
+       {
+        "id": "2.5",
+        "title": "MOVE MERGED OUTSIDE TRADING HOURS",
+        "condition": "For an active live repository, the restructure branch merges outside trading hours with live deploys frozen and the window recorded in <code>docs/restructure/{date}/</code>; merges during live trading = 0",
+        "citation": "ITIL 4 change enablement · FIA Best Practices (2024)"
        }
       ]
      }
@@ -88,8 +118,8 @@
       "checkpoints": [
        {
         "id": "3.1",
-        "title": "SAME HASHES AFTER THE MOVE",
-        "condition": "Every file of the inventory has the same SHA-256 at its target path; differences = 0",
+        "title": "MOVE-ONLY FILES KEEP THE SAME HASH",
+        "condition": "Every unmodified file moved in a move-only commit keeps its inventory SHA-256 at its target path in that commit (excluding files moved to external storage under 1.2 and planned extraction or import-update commits recorded in <code>docs/restructure/{date}/</code>); unexplained hash differences = 0",
         "citation": "FIPS 180-4 · IEEE 828-2012"
        },
        {
@@ -97,6 +127,12 @@
         "title": "SAME BACKTEST RESULTS AFTER THE MOVE",
         "condition": "Every golden backtest gives the same trade list and P&L before and after the move; differences = 0",
         "citation": "IEEE 1012-2024 · ISO/IEC/IEEE 29119-4:2021"
+       },
+       {
+        "id": "3.3",
+        "title": "GUARDS, PIPELINES AND RISK-LIMIT PATHS RESOLVE POST-MOVE",
+        "condition": "After the move, every path referenced by <code>.agents/guards/</code>, <code>config/environments/</code>, <code>deploy/overlays/{environment}/</code> and CI workflows resolves to an existing file or folder; stale pre-move paths = 0",
+        "citation": "FIA Best Practices (2024) · IEEE 828-2012"
        }
       ]
      }
