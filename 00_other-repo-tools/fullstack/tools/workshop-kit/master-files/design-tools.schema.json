@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "design-tools.schema.json",
+  "title": "Design tools per design area",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "areas"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Path of this schema"
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "area",
+          "status",
+          "tools"
+        ],
+        "properties": {
+          "area": {
+            "enum": [
+              "architecture",
+              "frontend",
+              "contract",
+              "database",
+              "backend",
+              "security",
+              "integration",
+              "nfr",
+              "deployment",
+              "observability"
+            ]
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "locked"
+            ]
+          },
+          "approver": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Name and role of the person who locked the entry"
+          },
+          "lockedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|02-(0[1-9]|[12]\\d))$"
+          },
+          "tools": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "tool",
+                "source",
+                "decision"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "version"
+                  ]
+                },
+                {
+                  "required": [
+                    "checkedOn"
+                  ]
+                }
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "description": "Kind of design this tool makes"
+                },
+                "tool": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "description": "Tool name"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^\\S+$",
+                  "maxLength": 80,
+                  "description": "Exact tool version"
+                },
+                "checkedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|02-(0[1-9]|[12]\\d))$",
+                  "description": "Date a hosted tool's version was last checked"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "description": "Project link or source path from the project root",
+                  "pattern": "^(https://\\S+|[^/\\\\\\s][^\\s]*)$"
+                },
+                "decision": {
+                  "type": "string",
+                  "pattern": "^\\S+$",
+                  "maxLength": 80,
+                  "description": "ID of the decision record that chose the tool"
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "locked"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "approver",
+                "lockedOn"
+              ]
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  }
+}
