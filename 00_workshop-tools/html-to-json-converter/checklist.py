@@ -1,5 +1,5 @@
 """Checklist phases: <01_workshop-shared or 02_workshop-fullstack>/<NN_phase>/NN_<tab>/*.json -> 00_other-repo-tools/fullstack/tools/workshop-kit/checklists/<NN_phase>/NN_<tab>.json (one file per tab).
-Tab and subtab names come from menu.json. Content comes from the pages.
+Tab and subtab names come from the workshop menu (workshops.json). Content comes from the pages.
 Stops if any checkpoint of a page is missing from the JSON."""
 import os, re, json, html, collections, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
