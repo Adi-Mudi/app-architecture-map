@@ -146,7 +146,9 @@ def save_html(path, text):
 def workshops(ready_only=True):
     with open(WORKSHOPS_FILE, encoding="utf-8") as f:
         ws = json.load(f)["workshops"]
-    return [w for w in ws if w["status"] == "ready"] if ready_only else ws
+    if ready_only:
+        ws = [w for w in ws if w["status"] == "ready" and os.path.isfile(os.path.join(ROOT, w["menu"]))]
+    return ws
 
 
 def menu(ws="fullstack"):
@@ -211,14 +213,14 @@ def problems():
         for k in ("before", "after"):
             if any(NUMBERED_RX.search(x) or 'class="level-box"' in x for x in d.get(k, [])):
                 out.append(f"{p}: numbered checkpoint or level in {k}; it belongs in levels or items")
+    for w in workshops(ready_only=False):
+        if w["status"] == "ready" and not os.path.isfile(os.path.join(ROOT, w["menu"])):
+            out.append(f"workshops.json: {w['id']} is ready but {w['menu']} does not exist")
     listed = menu_pages()
     for x in sorted(set(listed) - set(files)):
         out.append(f"a workshop menu lists {x}, which does not exist")
     for x in sorted(set(f for f in files if f.endswith(".json")) - set(listed)):
         out.append(f"{x}: not listed in any workshop menu")
-    for w in workshops(ready_only=False):
-        if w["status"] == "ready" and not os.path.isfile(os.path.join(ROOT, w["menu"])):
-            out.append(f"workshops.json: {w['id']} is ready but {w['menu']} does not exist")
     for w in workshops():
         own = set(menu_pages(w["id"]))
         for p in menu(w["id"])["primary"]:

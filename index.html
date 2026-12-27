@@ -129,7 +129,7 @@
     border-color: var(--active-bg);
     font-weight: 600;
   }
-  button.tab.phase.workshop.active { background: #1A1D23; border-color: #1A1D23; color: #fff; }
+  button.tab.phase.workshop.active { background: var(--active-bg); border-color: var(--active-bg); color: var(--active-fg); }
   button.tab.workshop.planned, button.tab.workshop.planned:hover { opacity: 0.5; cursor: not-allowed; border-color: var(--line); color: var(--fg); }
   button.tab.phase.primary.active {
     background: var(--r1);
@@ -307,9 +307,10 @@
   function openWorkshop(id, st) {
     var ready = WORKSHOPS.filter(function (w) { return w.status === "ready"; });
     var w = ready.find(function (x) { return x.id === id; }) || ready[0];
+    if (!w) { frame.srcdoc = '<p style="font-family:sans-serif;padding:2rem">workshops.json lists no ready workshop.</p>'; return; }
     st = st || {};
     fetch(w.menu, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status + " " + w.menu); return r.json(); })
       .then(function (m) {
         MENU = m;
         state.workshop = w.id;
@@ -320,11 +321,14 @@
         });
         openPrimary(st.primary, st.secondary, st.section);
       })
-      .catch(function () { serverHint(w.menu); });
+      .catch(function () {
+        rows.workshop.querySelectorAll("button.tab").forEach(function (b) { b.classList.toggle("active", b.dataset.id === state.workshop); });
+        serverHint(w.menu);
+      });
   }
 
   fetch("workshops.json", { cache: "no-store" })
-    .then(function (r) { return r.json(); })
+    .then(function (r) { if (!r.ok) throw new Error(r.status + " workshops.json"); return r.json(); })
     .then(function (list) {
       WORKSHOPS = list.workshops;
       WORKSHOPS.forEach(function (w) {
