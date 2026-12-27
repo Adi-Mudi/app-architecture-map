@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.877",
+  "checklistVersion": "2.5.878",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "implementation",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Strategy & Backtest Build"
   },
   "source": "Architecture Map · Quant · Implementation › Strategy & Backtest Build",
-  "checkpointCount": 15,
+  "checkpointCount": 32,
   "subtabs": [
     {
       "order": 1,
@@ -38,6 +38,30 @@
                   "title": "BOTH ENGINES USE IT",
                   "condition": "A test runs one strategy through the backtest and paper engines on the same events and compares orders; differences = 0",
                   "citation": "IEEE 1012-2024"
+                },
+                {
+                  "id": "1.3",
+                  "title": "NO ENGINE-SPECIFIC STRATEGY FORKS",
+                  "condition": "Backtest-only or live-only copies of strategy code = 0",
+                  "citation": "ISO/IEC 25010:2023 · NautilusTrader Architecture Docs"
+                },
+                {
+                  "id": "1.4",
+                  "title": "STRATEGY PARAMETERS READ FROM FILES",
+                  "condition": "Each strategy reads tunable parameters from strategies/{strategy-id}/params/ validated against a schema on load; hard-coded strategy constants = 0",
+                  "citation": "Twelve-Factor App · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "STRATEGY STATE SERIALIZATION AND MID-SESSION RESTART",
+                  "condition": "A replay test under tests/replay/ stops the strategy mid-session, serializes and restores its state object, and continues processing events; order and fill diffs versus an uninterrupted run = 0",
+                  "citation": "ISO/IEC 25010:2023 reliability · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.6",
+                  "title": "STRATEGY LIMITS READ FROM FILES",
+                  "condition": "Each strategy reads its risk bounds from strategies/{strategy-id}/limits/ validated against a schema on load; hard-coded limits = 0",
+                  "citation": "Twelve-Factor App · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -136,8 +160,14 @@
                 {
                   "id": "1.2",
                   "title": "RERUN TEST",
-                  "condition": "A test reruns 1 registry row and gets the same metrics",
-                  "citation": "Sandve et al. (2013)"
+                  "condition": "A test reruns 1 row from research/trials/ and gets the same order and fill lists; differences = 0",
+                  "citation": "Sandve et al. (2013) · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.3",
+                  "title": "TRIAL ROWS APPEND-ONLY",
+                  "condition": "Overwrite or delete permissions on rows in research/trials/ held by the runner or researchers = 0",
+                  "citation": "Bailey and López de Prado (2014) · Sandve et al. (2013)"
                 }
               ]
             },
@@ -148,7 +178,7 @@
                 {
                   "id": "2.1",
                   "title": "LOGGING TESTED",
-                  "condition": "Both checks above pass",
+                  "condition": "Every check above passes",
                   "citation": "IEEE 1012-2024"
                 }
               ]
@@ -195,6 +225,42 @@
                   "title": "PARTICIPATION CAP TEST",
                   "condition": "A test shows fills capped at the participation limit",
                   "citation": "Kissell (2014)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "MARKET ORDERS FILL AFTER THE DELAY",
+                  "condition": "A test shows market orders fill no earlier than the next quote after decision time plus the configured delay; earlier fills = 0",
+                  "citation": "Chan (2021) ch. 3 · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.5",
+                  "title": "FEES, SPREAD, SLIPPAGE AND FINANCING UNIT TESTS",
+                  "condition": "Hand-calculated unit-test fixtures verify exact deductions for venue commissions/fees, bid-ask spread crossing, slippage/market-impact formula and borrow/funding/margin charges (if applicable); rounding or sign-error diffs = 0",
+                  "citation": "Perold (1988) · Kissell (2014) · SR 11-7"
+                },
+                {
+                  "id": "1.6",
+                  "title": "EXCHANGE CONSTRAINTS, HALTS AND MARGIN REJECTIONS",
+                  "condition": "Backtest engine tests confirm orders violating tick size, lot size, minimum notional, trading-session hours/halts from data/calendars/, shortability or buying-power/margin limits are rejected; impossible fills accepted = 0",
+                  "citation": "FIA Best Practices (2024) · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.7",
+                  "title": "ORDER-FLIGHT DELAY APPLIED",
+                  "condition": "The backtest engine applies configurable signal-to-venue and venue-to-ack delays set from design/nfr/; runs without a delay setting = 0",
+                  "citation": "SR 11-7 · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.8",
+                  "title": "NO PASSIVE FILL ON A BARE TOUCH",
+                  "condition": "A test shows passive limit orders do not fill when price only touches the limit; touch fills = 0",
+                  "citation": "Chan (2021) ch. 3 · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.9",
+                  "title": "LATENCY MONOTONICITY TEST",
+                  "condition": "A test shows a higher simulated latency never fills an order earlier in event time",
+                  "citation": "SR 11-7 · IEEE 1012-2024"
                 }
               ]
             },
@@ -253,6 +319,42 @@
                   "title": "PBO CHECKED ON RANDOM STRATEGIES",
                   "condition": "PBO on random strategies is near 0.5 within the tolerance set in the test",
                   "citation": "Bailey et al. (2017)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "OVERFIT FIXTURE SCORES ABOVE 0.5",
+                  "condition": "A synthetic overfit fixture scores PBO > 0.5 in the validation suite test",
+                  "citation": "Bailey et al. (2017) · IEEE 1012-2024"
+                },
+                {
+                  "id": "1.5",
+                  "title": "TRIAL COUNT READ FROM THE REGISTRY",
+                  "condition": "The deflated Sharpe calculation reads trial count N from research/trials/, failed and discarded runs included; hard-coded N = 0",
+                  "citation": "Bailey and López de Prado (2014) · SR 11-7"
+                },
+                {
+                  "id": "1.6",
+                  "title": "DSR NON-NORMAL ADJUSTMENT TESTED",
+                  "condition": "A unit test checks the skewness and excess-kurtosis terms of the deflated Sharpe ratio against reference values",
+                  "citation": "Bailey and López de Prado (2014) · SR 11-7"
+                },
+                {
+                  "id": "1.7",
+                  "title": "TUNING RUNS CANNOT READ THE HOLDOUT",
+                  "condition": "An access check blocks parameter-tuning runs from reading the sealed holdout date range; holdout reads by tuning runs = 0",
+                  "citation": "Bailey and López de Prado (2014) · SR 11-7"
+                },
+                {
+                  "id": "1.8",
+                  "title": "COST STRESS MODULE RUNS",
+                  "condition": "The validation suite runs the 2x cost and slippage stress on every candidate; candidates without results = 0",
+                  "citation": "Bailey and López de Prado (2014) · SR 11-7"
+                },
+                {
+                  "id": "1.9",
+                  "title": "PARAMETER STABILITY GRID RUNS",
+                  "condition": "The validation suite runs a neighbouring-parameter stability grid on every candidate; candidates without results = 0",
+                  "citation": "Bailey and López de Prado (2014) · SR 11-7"
                 }
               ]
             },
