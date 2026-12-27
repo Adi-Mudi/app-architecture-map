@@ -16,7 +16,7 @@ Rules (id · severity · what it checks):
   STACK-NAME     warning  a non-fixed product is named without "Example" (fixed: Flutter, Stitch, DrawDB, Liquibase)
   NO-GROUP       warning  a checkpoint sits outside a level or group heading
   PAGE-SHAPE     error    page links workshop.css, has no <style> in <head>, no nav or header
-  SHELL-MATCH    error    every page is in menu.json and every menu.json page exists
+  SHELL-MATCH    error    every page is in a workshop menu (workshops.json) and every menu page exists
   DOC-FORMAT     error    no document file format named (.md); name the record and its folder (exception: platform files such as README.md, CHANGELOG.md; record files are .json)
   RECORD-FORMAT  error    a record in docs/, design/, contracts/ or observability/ is named with its file type (Example: docs/build/build-plan.json)
   KIT-PATH       error    the copy-ready tools/workshop-kit/ folder never names this repository, and every file + subtab + ID reference exists inside it
@@ -252,8 +252,8 @@ def main():
     if not only: check_kit(); check_folder_paths(pages)
     listed = shell_pages(); files = set(counts)
     if not only:
-        for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in menu.json")
-        for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "menu.json lists a page that does not exist")
+        for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in any workshop menu")
+        for f in sorted(listed - files): add("SHELL-MATCH", "error", f, "-", "a workshop menu lists a page that does not exist")
     # HTML = JSON
     sj = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "structure", "structure.json")
     if os.path.exists(sj) and (not only or only == "02_folders"):
