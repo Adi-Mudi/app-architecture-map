@@ -229,6 +229,9 @@ def problems():
         folder = w["menu"].split("/")[0] + "/"
         for x in sorted(f for f in files if f.startswith(folder) and f.endswith(".json") and f not in own):
             out.append(f"{x}: not listed in {w['menu']}")
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "rename"))
+    import rename_label
+    out += rename_label.leftovers()
     return out
 
 
