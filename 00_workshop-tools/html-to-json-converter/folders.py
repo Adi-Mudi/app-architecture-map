@@ -84,10 +84,7 @@ PLACEHOLDERS = {
     "study": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "search-ranking"},
     "dataset": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "postal-codes"},
     "model": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "demand-forecast"},
-    "test-ext":     {"pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$", "example": "test.ts"},
-    "strategy-id":  {"pattern": "^STRAT-[0-9]{3,}$", "example": "STRAT-001"},
-    "venue":        {"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "example": "venue-a"},
-    "environment":  {"pattern": "^(research|paper|staging|production)$", "example": "paper"}
+    "test-ext":     {"pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$", "example": "test.ts"}
   },
   "tailoring": {
     "platform-folder":        {"example": ".github", "description": "Source-platform folder"},
@@ -108,6 +105,11 @@ PLACEHOLDERS = {
   }
 }
 
+if KIND == "quant":   # placeholders used only by the quant folder lists
+    PLACEHOLDERS["variables"].update({
+        "strategy-id": {"pattern": "^STRAT-[0-9]{3,}$", "example": "STRAT-001"},
+        "venue":       {"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "example": "venue-a"},
+        "environment": {"pattern": "^(research|paper|staging|production)$", "example": "paper"}})
 entries = read_entries()
 
 # integrity checks before writing
