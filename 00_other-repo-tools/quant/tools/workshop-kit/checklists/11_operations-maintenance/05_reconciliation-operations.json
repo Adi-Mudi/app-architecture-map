@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.959",
+  "checklistVersion": "2.5.960",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "operations",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Reconciliation & Operations"
   },
   "source": "Architecture Map · Quant · Operations & Maintenance › Reconciliation & Operations",
-  "checkpointCount": 79,
+  "checkpointCount": 100,
   "subtabs": [
     {
       "order": 1,
@@ -260,18 +260,26 @@
             },
             {
               "step": 3,
-              "work": "Clock & Latency Audit",
-              "exitGate": "2.1",
+              "work": "Shadow Book & NAV Check",
+              "exitGate": "5.1",
               "cadence": "Every trading day; gate every month",
               "startsWhen": "Step 2 exit ticked",
-              "doneWhen": "Exit 2.1 ticked"
+              "doneWhen": "Exit 5.1 ticked"
             },
             {
               "step": 4,
-              "work": "Drills",
+              "work": "Clock & Latency Audit",
               "exitGate": "2.1",
               "cadence": "Every trading day; gate every month",
               "startsWhen": "Step 3 exit ticked",
+              "doneWhen": "Exit 2.1 ticked"
+            },
+            {
+              "step": 5,
+              "work": "Drills",
+              "exitGate": "2.1",
+              "cadence": "Every trading day; gate every month",
+              "startsWhen": "Step 4 exit ticked",
               "doneWhen": "Exit 2.1 ticked"
             }
           ]
@@ -466,8 +474,191 @@
     },
     {
       "order": 3,
+      "label": "Shadow Book & NAV Check",
+      "subtab": "03_shadow-book-and-nav-check",
+      "title": "Shadow Book & NAV Check",
+      "lead": "The fund's shadow book compared with the administrator's books every trading day and at month-end: positions, cash, P&L, NAV, tolerances in basis points, break ageing and price-source differences.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Shadow Book & NAV Check",
+          "title": "Shadow Book & NAV Check",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Shadow book",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "SHADOW POSITIONS BUILT FROM CAPTURED FILLS",
+                  "condition": "Every trading day the shadow book's position per instrument equals the sum of its captured fill quantities; days with a difference of more than 0 units = 0",
+                  "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.2",
+                  "title": "EACH VALUATION NAMES ITS PRICE SOURCE",
+                  "condition": "Every shadow valuation record names its price source and its UTC pricing time; valuations missing either = 0",
+                  "citation": "SEC Rule 2a-5 (if Rule 2a-5 applies) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.3",
+                  "title": "SHADOW NAV RECOMPUTED FROM POSITIONS AND CASH",
+                  "condition": "Each trading day the shadow NAV is recomputed as positions valued at the close price plus cash minus accrued fees; days without a recomputation = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.4",
+                  "title": "SHADOW BOOK SEALED DAILY",
+                  "condition": "Each day's shadow book carries a SHA-256 digest in a write-once store; days without a digest = 0",
+                  "citation": "SEC Rule 17a-4 (if Rule 17a-4 applies) · IEEE 828-2012"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ADMINISTRATOR FILE DELIVERY CONFIRMED DAILY",
+                  "condition": "Each trading day the trade and position files to the administrator are delivered and the acknowledgment is recorded with a UTC time; days without a recorded acknowledgment = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009) · FIA Best Practices (2024)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Daily comparison",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "POSITIONS MATCH PER INSTRUMENT AND ACCOUNT",
+                  "condition": "The daily shadow-to-administrator comparison shows 0 unexplained position differences per instrument and account; days with an unexplained difference = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "CASH BALANCES MATCH PER CURRENCY",
+                  "condition": "Cash differences above 0.01 in any currency between the shadow book and the administrator without a break record = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "DAILY P&L DIFFERENCE WITHIN 5 BASIS POINTS",
+                  "condition": "Daily P&L differences above 5 basis points of shadow NAV between the shadow book and the administrator without a break record = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "DAILY NAV DIFFERENCE WITHIN 2 BASIS POINTS",
+                  "condition": "Daily NAV differences above 2 basis points of NAV between the shadow book and the administrator without a break record = 0",
+                  "citation": "SEC Rule 2a-5 (if Rule 2a-5 applies)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "FEES AND ACCRUALS COMPARED DAILY",
+                  "condition": "Shadow fees and accrued interest equal the administrator's values within 0.01 per currency per trading day; differences above it without a break record = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009)"
+                },
+                {
+                  "id": "2.6",
+                  "title": "EVERY OPEN SHADOW-ADMIN BREAK HAS AN OWNER",
+                  "condition": "Each open shadow-to-administrator break names 1 owner and shows its age in hours; breaks without an owner = 0",
+                  "citation": "FIA Best Practices (2024) · Google SRE book ch. 5"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Month-end check",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "MONTH-END NAV COMPARED AND RECORDED",
+                  "condition": "Each month-end the shadow NAV and the administrator NAV are compared per strategy and recorded in docs/operations/reconciliation/; months without the record = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009) · SEC Rule 2a-5 (if Rule 2a-5 applies)"
+                },
+                {
+                  "id": "3.2",
+                  "title": "MONTH-END NAV DIFFERENCE WITHIN 0.5 BASIS POINTS",
+                  "condition": "Month-end NAV differences above 0.5 basis points of NAV without a break record = 0",
+                  "citation": "AIMA Guide to Sound Practices for Hedge Fund Administrators"
+                },
+                {
+                  "id": "3.3",
+                  "title": "MONTH-END POSITIONS UNEXPLAINED DIFFERENCE ZERO",
+                  "condition": "The month-end position comparison against the administrator statement shows 0 unexplained differences; unexplained differences = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009)"
+                },
+                {
+                  "id": "3.4",
+                  "title": "PRICE SOURCE DIFFERENCES QUANTIFIED MONTHLY",
+                  "condition": "Each month every instrument priced from different sources by the shadow book and the administrator is listed with its price gap in basis points; unlisted price differences = 0",
+                  "citation": "SEC Rule 2a-5 (if Rule 2a-5 applies) · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "3.5",
+                  "title": "MONTH-END CLOSES WITH ZERO UNEXPLAINED BREAKS",
+                  "condition": "Month-end closes with 0 open unexplained shadow-to-administrator breaks; closes carrying one = 0",
+                  "citation": "Guide to Sound Practices for Hedge Fund Administrators (2009)"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Breaks and ageing",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "BREAKS RESOLVED BY THE NEXT TRADING SESSION",
+                  "condition": "Shadow-to-administrator breaks above tolerance are resolved by the next trading session or the strategy pauses; older open breaks = 0",
+                  "citation": "FIA Best Practices (2024) · Guide to Sound Practices for Hedge Fund Administrators (2009)"
+                },
+                {
+                  "id": "4.2",
+                  "title": "EVERY BREAK CARRIES ONE CATEGORY TAG",
+                  "condition": "Every shadow-to-administrator break carries 1 category tag (price, timing, corporate action, FX, fee); untagged breaks = 0",
+                  "citation": "ISO/IEC/IEEE 12207:2026 · IEEE 1044-2009"
+                },
+                {
+                  "id": "4.3",
+                  "title": "OPEN BREAKS VISIBLE ON THE DASHBOARD",
+                  "condition": "observability/dashboards/ holds a view of open shadow-to-administrator breaks with age in hours and owner, updated within 60 seconds; a missing view = 0",
+                  "citation": "Google SRE book ch. 5"
+                },
+                {
+                  "id": "4.4",
+                  "title": "BREAK LOG IS APPEND-ONLY",
+                  "condition": "The shadow-to-administrator break log accepts 0 in-place edits and corrections append new rows; edited rows = 0",
+                  "citation": "IEEE 828-2012 · SEC Rule 17a-4 (if Rule 17a-4 applies)"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Shadow book gate",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "SHADOW BOOK CHECKS PASS",
+                  "condition": "Every check above passes for the latest trading day with its record in docs/operations/reconciliation/; failing checks = 0",
+                  "citation": "IEEE 828-2012"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "AIMA Guide to Sound Practices for Hedge Fund Administrators",
+        "FIA Best Practices (2024)",
+        "Google SRE book ch. 5",
+        "Guide to Sound Practices for Hedge Fund Administrators (2009)",
+        "IEEE 828-2012",
+        "ISO/IEC/IEEE 12207:2026",
+        "SEC Rule 17a-4 (if Rule 17a-4 applies)",
+        "SEC Rule 2a-5 (if Rule 2a-5 applies)"
+      ]
+    },
+    {
+      "order": 4,
       "label": "Clock & Latency Audit",
-      "subtab": "03_clock-and-latency-audit",
+      "subtab": "04_clock-and-latency-audit",
       "title": "Clock & Latency Audit",
       "lead": "Monthly audit of clock accuracy and latency.",
       "levels": [
@@ -595,9 +786,9 @@
       ]
     },
     {
-      "order": 4,
+      "order": 5,
       "label": "Drills",
-      "subtab": "04_drills",
+      "subtab": "05_drills",
       "title": "Drills",
       "lead": "Kill-switch and failover drills.",
       "levels": [
