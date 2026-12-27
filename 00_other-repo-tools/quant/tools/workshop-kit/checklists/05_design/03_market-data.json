@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.946",
+  "checklistVersion": "2.5.947",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Market Data"
   },
   "source": "Architecture Map · Quant · Design › Market Data",
-  "checkpointCount": 56,
+  "checkpointCount": 80,
   "subtabs": [
     {
       "order": 1,
@@ -120,10 +120,18 @@
             },
             {
               "step": 7,
+              "work": "Security Master",
+              "exitGate": "5.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 6 exit ticked",
+              "doneWhen": "Exit 5.1 ticked"
+            },
+            {
+              "step": 8,
               "work": "Market Data Lock",
               "exitGate": "2.1",
               "cadence": "Once per platform",
-              "startsWhen": "Step 6 exit ticked",
+              "startsWhen": "Step 7 exit ticked",
               "doneWhen": "Exit 2.1 ticked"
             }
           ]
@@ -643,8 +651,215 @@
     },
     {
       "order": 7,
+      "label": "Security Master",
+      "subtab": "07_security-master",
+      "title": "Security Master",
+      "lead": "Design checks for the security master: one immutable internal instrument ID, dated identifier history, listing and delisting states, contract specifications, as-of lookups and controlled changes.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Security Master",
+          "title": "Security Master",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Identity",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ONE INTERNAL ID PER INSTRUMENT",
+                  "condition": "Every instrument has exactly 1 internal instrument ID that stays unchanged for its whole life; 1 ID used by 2 instruments = 0",
+                  "citation": "ISO 6166:2021 · IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "1.2",
+                  "title": "TICKER REUSE GETS A NEW ID",
+                  "condition": "A ticker later assigned to a different issuer is stored as a new internal instrument ID; live instruments sharing 1 ticker = 0",
+                  "citation": "ISO 6166:2021 · López de Prado AFML ch. 2"
+                },
+                {
+                  "id": "1.3",
+                  "title": "IDENTIFIER NAMESPACES DECLARED",
+                  "condition": "Each stored identifier type (Example: ISIN, FIGI, MIC, vendor symbol) names its issuing namespace and validity rule in design/data/; identifier types without both = 0",
+                  "citation": "ISO 6166:2021 · ISO 10383 · OMG FIGI"
+                },
+                {
+                  "id": "1.4",
+                  "title": "VENDOR SYMBOL MAPPING HAS DATED WINDOWS",
+                  "condition": "Each vendor symbol maps to 1 internal instrument ID through a window with effective-from and effective-to dates; vendor symbols without a window = 0",
+                  "citation": "ISO/IEC 11179-3:2023 · IEEE 828-2012"
+                },
+                {
+                  "id": "1.5",
+                  "title": "INSTRUMENT ATTRIBUTES READ FROM ONE RECORD",
+                  "condition": "Every part reads instrument attributes (Example: currency, lot size, price increment) from the security master record; attribute copies in code or config = 0",
+                  "citation": "DAMA-DMBOK2 ch. 12 · ISO/IEC/IEEE 42010:2022"
+                },
+                {
+                  "id": "1.6",
+                  "title": "IDENTIFIER CHECKS ON LOAD",
+                  "condition": "Every stored ISIN passes its check-digit test and every stored MIC appears in the current MIC list; invalid codes = 0",
+                  "citation": "ISO 6166:2021 · ISO 10383"
+                },
+                {
+                  "id": "1.7",
+                  "title": "DUPLICATE ACTIVE RECORDS REJECTED",
+                  "condition": "A load that would create a second active record for the same ISIN or the same vendor symbol with MIC and date window is rejected; duplicate active records = 0",
+                  "citation": "ISO 6166:2021 · DAMA-DMBOK2 ch. 12"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Listing and delisting",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "LISTING STATES AND TRANSITIONS DEFINED",
+                  "condition": "The design defines instrument states (Example: active, suspended, delisted, expired) and 1 transition rule per state change; states without a transition rule = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "2.2",
+                  "title": "DELISTED RECORDS KEPT INTACT",
+                  "condition": "A delisted instrument keeps its internal instrument ID, full attribute history and delisting timestamp; deleted delisted records = 0",
+                  "citation": "López de Prado AFML ch. 2 · ISO 6166:2021"
+                },
+                {
+                  "id": "2.3",
+                  "title": "SUSPENSION STATE UPDATED WITHIN 60 MINUTES",
+                  "condition": "A venue suspension notice changes the instrument state in the security master within 60 minutes; notices applied later = 0",
+                  "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · MiFID II RTS 6 (if RTS 6 applies)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SUSPENDED INSTRUMENT BLOCKED AT THE RISK GATE",
+                  "condition": "The pre-trade risk gate rejects new orders on an instrument in the suspended state; orders accepted on suspended instruments = 0",
+                  "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024) · MiFID II RTS 6 (if RTS 6 applies)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "FUTURES EXPIRY STORED IN UTC",
+                  "condition": "If the strategy trades futures: every dated contract stores its expiry timestamp in UTC in the security master; contracts without one = 0",
+                  "citation": "ISO 8601-1:2019 · selected tool's documentation"
+                },
+                {
+                  "id": "2.6",
+                  "title": "MULTI-LISTED SHARES ONE ID",
+                  "condition": "The same instrument listed on 2 or more venues holds 1 internal instrument ID with 1 listing row per venue; a second instrument record per venue = 0",
+                  "citation": "ISO 10383 · ISO/IEC 11179-3:2023"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Contract specifications",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "CLASS SPECS COMPLETE PER RECORD",
+                  "condition": "Each instrument record carries the specs its class requires (Example: currency, price precision, lot size); records missing a required spec = 0",
+                  "citation": "selected tool's documentation · ISO/IEC 11179-3:2023"
+                },
+                {
+                  "id": "3.2",
+                  "title": "FUTURES MULTIPLIER AND TICK FROM VENUE SPEC",
+                  "condition": "If the strategy trades futures: contract multiplier and tick size are stored from the venue specification; multiplier or tick constants in strategy code = 0",
+                  "citation": "selected venue's contract specification · ISO/IEC 25010:2023"
+                },
+                {
+                  "id": "3.3",
+                  "title": "PRICE AND SIZE INCREMENTS ON EVERY TRADABLE",
+                  "condition": "Every tradable instrument stores 1 price increment and 1 size increment used by order generation; tradable instruments missing either = 0",
+                  "citation": "selected tool's documentation · FIX Trading Community order handling"
+                },
+                {
+                  "id": "3.4",
+                  "title": "SPEC CHANGES VERSIONED NOT OVERWRITTEN",
+                  "condition": "A contract-spec change adds a new version row with an effective-from timestamp; in-place edits of a released spec = 0",
+                  "citation": "IEEE 828-2012 baselines"
+                },
+                {
+                  "id": "3.5",
+                  "title": "OPTION RECORD COMPLETE",
+                  "condition": "If the strategy trades options: each option record stores underlying instrument ID, expiry, strike, exercise style and currency; incomplete records = 0",
+                  "citation": "ISO 6166:2021 · selected tool's documentation"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Lookups and change control",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "AS-OF LOOKUP MODE DEFINED",
+                  "condition": "The design states that every security-master lookup passes an as-of time and returns the record version with knowledge time ≤ as-of; lookups without an as-of mode = 0",
+                  "citation": "ISO/IEC 11179-3:2023 · IEEE 828-2012"
+                },
+                {
+                  "id": "4.2",
+                  "title": "CHANGES CARRY TWO TIMES",
+                  "condition": "Every security-master change row stores effective time and knowledge time as 2 fields; change rows with 1 time = 0",
+                  "citation": "IEEE 828-2012 configuration control"
+                },
+                {
+                  "id": "4.3",
+                  "title": "WRITE ACCESS LIMITED TO NAMED OWNERS",
+                  "condition": "Only the data-owner role named in CODEOWNERS for data/ can write the security master; write paths for other roles = 0",
+                  "citation": "NIST SP 800-53 Rev. 5 AC-6 · IEEE 828-2012"
+                },
+                {
+                  "id": "4.4",
+                  "title": "EVERY CHANGE LEAVES AN AUDIT ROW",
+                  "condition": "Every change to the security master records actor, field, old value, new value and UTC timestamp; changes without an audit row = 0",
+                  "citation": "NIST SP 800-53 Rev. 5 AU-2 · IEEE 828-2012"
+                },
+                {
+                  "id": "4.5",
+                  "title": "UNMAPPED SYMBOLS HOLD LOADS",
+                  "condition": "A dataset row whose vendor symbol has no effective mapping window is held from strategies until mapped; unmapped rows served to strategies = 0",
+                  "citation": "DAMA-DMBOK2 ch. 12 · ISO/IEC 11179-3:2023"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Security master gate",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "SECURITY MASTER DESIGN COMPLETE",
+                  "condition": "The security master design in design/data/ passes its review with 0 open findings and every group above is ticked",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "DAMA-DMBOK2 ch. 12",
+        "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)",
+        "IEEE 828-2012",
+        "IEEE 828-2012 baselines",
+        "IEEE 828-2012 configuration control",
+        "ISO 10383",
+        "ISO 6166:2021",
+        "ISO 8601-1:2019",
+        "ISO/IEC 11179-3:2023",
+        "López de Prado AFML ch. 2",
+        "NIST SP 800-53 Rev. 5 AC-6",
+        "NIST SP 800-53 Rev. 5 AU-2",
+        "selected tool's documentation",
+        "selected venue's contract specification"
+      ]
+    },
+    {
+      "order": 8,
       "label": "Market Data Lock",
-      "subtab": "07_data-lock",
+      "subtab": "08_data-lock",
       "title": "Market Data Lock",
       "lead": "The data design baseline signed as one version.",
       "levels": [
