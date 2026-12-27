@@ -1,0 +1,237 @@
+{
+ "page": "05_design/09_integration/06_prime-broker-and-administrator.json",
+ "title": "App Architecture Map — Quant · Design · Integration · Prime Broker & Administrator",
+ "before": [
+  "",
+  "<section id=\"q-integration-prime-broker-and-administrator\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Prime Broker &amp; Administrator</h1>",
+  "  <p class=\"lead\">The design of every daily file exchanged with prime brokers and fund administrators: statement schemas and cutoffs in, trade and position files out, checksums, late and missing file handling, and the inputs for statement-to-book matching.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-integration-prime-broker-and-administrator-lvl1",
+   "title": "Level 1 — Prime Broker & Administrator",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Statements in",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "STATEMENT FILE INVENTORY FIXED",
+        "condition": "<code>design/integration/</code> lists every daily statement file per counterparty (position, cash, margin, financing) with its format and delivery day; files not listed = 0",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.2",
+        "title": "STATEMENT SCHEMA PINNED",
+        "condition": "Each statement file has a pinned schema version and field list in <code>design/integration/</code>; files parsed outside their pinned schema = 0",
+        "citation": "IEEE 828-2012 configuration identification"
+       },
+       {
+        "id": "1.3",
+        "title": "DELIVERY CUTOFF TIME STATED",
+        "condition": "Each statement file names its latest delivery time in UTC and the trading day it covers; files without a cutoff = 0",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "1.4",
+        "title": "CHECKSUM VERIFIED ON RECEIPT",
+        "condition": "Every received statement file is checked against its delivered checksum before parsing; files failing the check and still parsed = 0",
+        "citation": "FIPS 180-4"
+       },
+       {
+        "id": "1.5",
+        "title": "STATEMENT CALENDAR FROM CALENDAR DATA",
+        "condition": "Statement days, holidays and half-days per counterparty read from <code>data/calendars/</code>; hardcoded statement dates in the parser = 0",
+        "citation": "ISO 8601-1:2019 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.6",
+        "title": "LATE FILE RULE STATED AS NUMBERS",
+        "condition": "Each statement file names the minutes after cutoff that raise an alert and the minutes after which the platform runs on the previous statement; files without both numbers = 0",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "1.7",
+        "title": "MISSING FILE HAS A DEFINED ACTION",
+        "condition": "The design names the action when a statement is absent at cutoff (Example: page the operator, hold the match); statement types without an action = 0",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.8",
+        "title": "MARGIN AND FINANCING FIELDS MAPPED",
+        "condition": "Every margin balance, financing accrual and collateral field of the statement maps to a field of the internal ledger; unmapped fields = 0",
+        "citation": "ISO/IEC 11179-3"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Files out",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "DAILY TRADE FILE TO THE ADMINISTRATOR",
+        "condition": "A trade file for every trading day is generated from the order and fill records with its schema version named in <code>design/integration/</code>; days without a file = 0",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "2.2",
+        "title": "DAILY POSITION FILE TO THE ADMINISTRATOR",
+        "condition": "A position file as of the session close is generated for every trading day with 1 row per instrument and account; days without a file = 0",
+        "citation": "ISO 8000-8:2015"
+       },
+       {
+        "id": "2.3",
+        "title": "OUTGOING ROWS CARRY CURRENCY AND UTC TIME",
+        "condition": "Each row of the outgoing files carries a currency code and a UTC execution or as-of timestamp; rows missing either = 0",
+        "citation": "ISO 4217"
+       },
+       {
+        "id": "2.4",
+        "title": "OUTGOING FILE CHECKSUM SENT",
+        "condition": "Each outgoing file is delivered with its SHA-256 checksum in the same delivery; files sent without a checksum = 0",
+        "citation": "FIPS 180-4"
+       },
+       {
+        "id": "2.5",
+        "title": "OUTGOING DELIVERY CONFIRMED",
+        "condition": "The design states the acknowledgment or pickup confirmation for the administrator file and its latest UTC time; files without a confirmation rule = 0",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "2.6",
+        "title": "OUTGOING ROW COUNT STATED",
+        "condition": "Each outgoing file names its expected row count per trading day (Example: 1 row per fill); files without the count = 0",
+        "citation": "ISO 8000-8:2015"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Statement-to-book matching",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "MATCH KEYS DEFINED",
+        "condition": "The design names the match keys for statement-to-book comparison (Example: account, instrument, trade ID, settlement date); designs without keys = 0",
+        "citation": "ISO/IEC 11179-3"
+       },
+       {
+        "id": "3.2",
+        "title": "TOLERANCE PER MATCHED FIELD STATED",
+        "condition": "Each matched field (quantity, cash, financing) has a numeric tolerance in its own unit; fields without a tolerance = 0",
+        "citation": "FIA Best Practices (2024)"
+       },
+       {
+        "id": "3.3",
+        "title": "BREAK ABOVE TOLERANCE OPENS AN INCIDENT",
+        "condition": "A statement-to-book break above tolerance opens an incident record in <code>docs/operations/incidents/</code> within the same session; breaks without an incident = 0",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "3.4",
+        "title": "STATEMENT LINE TYPES MAPPED",
+        "condition": "Every corporate action, fee and interest line type in the statement maps to a ledger record type; unmapped line types = 0",
+        "citation": "ISO/IEC 11179-3"
+       },
+       {
+        "id": "3.5",
+        "title": "MATCH COMPLETES BEFORE THE NEXT SESSION",
+        "condition": "The statement-to-book match for trading day T completes before the session on T+1 opens; matches later = 0",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Access and storage",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "TRANSFER CHANNEL PINNED PER COUNTERPARTY",
+        "condition": "Each counterparty file path uses 1 named transfer channel with its transport settings recorded in <code>design/integration/</code> (Example: SFTP with key auth); channels without a record = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SC-8"
+       },
+       {
+        "id": "4.2",
+        "title": "TRANSFER CREDENTIALS EXPIRE ON A DATE",
+        "condition": "Every counterparty transfer credential has a tracked expiry date; credentials without an expiry date = 0",
+        "citation": "NIST SP 800-57 Part 1 Rev. 5"
+       },
+       {
+        "id": "4.3",
+        "title": "TRANSFER ENDPOINTS ALLOW-LISTED",
+        "condition": "Counterparty transfers are restricted to allow-listed hosts or keys in <code>design/integration/</code>; unrestricted endpoints = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SC-7"
+       },
+       {
+        "id": "4.4",
+        "title": "RECEIVED STATEMENTS STORED BEFORE PARSING",
+        "condition": "Every received statement is stored with its checksum in the write-once store before parsing; statements not stored = 0",
+        "citation": "SEC Rule 17a-4(f) (if 17a-4 applies)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Late, missing and stale files",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "SECONDARY DELIVERY PATH NAMED",
+        "condition": "Each critical statement file names 1 alternate delivery path (Example: portal download) and the trigger to use it; critical files without one = 0",
+        "citation": "FIA Best Practices (2024) · EU DORA Art. 28 (if DORA applies)"
+       },
+       {
+        "id": "5.2",
+        "title": "PARSE FAILURE SAVES EVIDENCE",
+        "condition": "A statement that fails its schema or checksum check is saved with its error and UTC time before any retry; failures saved without evidence = 0",
+        "citation": "Google SRE Book ch. 12"
+       },
+       {
+        "id": "5.3",
+        "title": "STALE STATEMENT STOPS NEW RISK",
+        "condition": "When a prime broker position statement passes its freshness limit, the affected account sends 0 risk-increasing orders until a fresh statement loads",
+        "citation": "FIA Best Practices (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "PRIME BROKER AND ADMINISTRATOR DESIGN REVIEWED",
+        "condition": "The prime broker and administrator design in <code>design/integration/</code> passes its review with 0 open findings and every group above is ticked",
+        "citation": "IEEE 1028-2008"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: FIA Best Practices (2024) · FIPS 180-4 · Google SRE Book ch. 12 · IEEE 1028-2008 · IEEE 828-2012 configuration identification · ISO 4217 · ISO 8000-8:2015 · ISO 8601-1:2019 · ISO/IEC 11179-3 · ISO/IEC 20000-1:2018 §8.7 · NIST SP 800-53 Rev. 5 SC-7 · NIST SP 800-53 Rev. 5 SC-8 · NIST SP 800-57 Part 1 Rev. 5 · SEC Rule 17a-4(f) (if 17a-4 applies)</p>",
+  "</section>",
+  ""
+ ]
+}
