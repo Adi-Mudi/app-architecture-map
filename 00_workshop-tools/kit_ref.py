@@ -22,6 +22,6 @@ def to_kit(x, links=False):
             if links: out[k] = "#".join(place(v))
         else: out[k] = to_kit(v, links)
     return out
-FILE = {"description": "File inside this tools/workshop-kit/ folder.", "type": "string", "pattern": r"^(checklists/[0-9]{2}_[a-z]+/[0-9]{2}_[a-z-]+|structure/structure)\.json$"}
+FILE = {"description": "File inside this tools/workshop-kit/ folder.", "type": "string", "pattern": r"^(checklists/[0-9]{2}_[a-z-]+/[0-9]{2}_[a-z-]+|structure/structure)\.json$"}
 SUBTAB = {"description": "Name of one part of a checklist file.", "type": "string", "pattern": "^[0-9]{2}_[a-z0-9-]+(/[0-9]{2}_[a-z0-9-]+)?$"}
 START = {"description": "file#subtab inside this tools/workshop-kit/ folder.", "type": "string", "pattern": r"^[a-z]+/.+\.json#[0-9]{2}_.+$"}
