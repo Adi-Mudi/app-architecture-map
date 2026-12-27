@@ -6,6 +6,9 @@
   "<section id=\"q-platform-architecture-platform-architecture\" class=\"page visible\" role=\"tabpanel\">",
   "  <h1>Platform Architecture</h1>",
   "  <p class=\"lead\">The reference shape of a quant platform: data pipeline → point-in-time store → research environment and backtest engine → shared strategy library → live engine → pre-trade risk gate → order manager → venue adapters, with post-trade risk, reconciliation and monitoring around them.</p>",
+  "  <!-- flowcharts:start -->",
+  "  <div class=\"flow-card flow-wide\"><iframe class=\"flow-frame\" src=\"../../00_flowcharts/01_overview/02_platform-architecture/01_platform-architecture.html\" title=\"Flowchart: Where Data Comes From and Where It Goes — Quant Platform\" scrolling=\"no\"></iframe><a class=\"flow-open\" href=\"../../00_flowcharts/01_overview/02_platform-architecture/01_platform-architecture.html\" target=\"_blank\" rel=\"noopener\">Open this flowchart alone</a></div>",
+  "  <!-- flowcharts:end -->",
   ""
  ],
  "levels": [
@@ -74,6 +77,72 @@
         "title": "LIVE MARKET-DATA PATH ISOLATED FROM BATCH DATA JOBS",
         "condition": "Real-time market-data feed handling runs in a separate container from batch ingestion and historical queries over <code>data/snapshots/</code>; batch backfills sharing CPU or memory pools with live feeds = 0",
         "citation": "ISO/IEC/IEEE 42010:2022 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.10",
+        "title": "SECURITY MASTER IS ONE PART",
+        "condition": "One security master maps every vendor symbol and identifier to 1 internal instrument ID; parts keeping their own symbol map = 0 in the container view",
+        "citation": "DAMA-DMBOK2 ch. 10"
+       },
+       {
+        "id": "1.11",
+        "title": "PORTFOLIO CONSTRUCTION IS ONE PART",
+        "condition": "Portfolio construction (signals + risk model + limits → target positions) runs as 1 part between the strategy and the order manager in the container view",
+        "citation": "López de Prado, Advances in Financial Machine Learning (2018)"
+       },
+       {
+        "id": "1.12",
+        "title": "ORDER GENERATION DIFFS TARGETS AGAINST HOLDINGS",
+        "condition": "Parent orders are produced only by subtracting current holdings from target positions; order paths that bypass the diff = 0",
+        "citation": "López de Prado, Advances in Financial Machine Learning (2018)"
+       },
+       {
+        "id": "1.13",
+        "title": "TRADE CAPTURE AND ALLOCATION IS ONE PART",
+        "condition": "Fills from the drop copy are captured and allocated to strategy and account by 1 part separate from reconciliation in the container view",
+        "citation": "FIX Trading Community, Drop Copy recommended practices"
+       },
+       {
+        "id": "1.14",
+        "title": "PRIME BROKER STATEMENTS ARE A NAMED INPUT",
+        "condition": "Reconciliation reads the prime broker's daily position, cash and financing statements as a named input in the container view",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "1.15",
+        "title": "SHADOW BOOK IS ONE PART",
+        "condition": "1 shadow-book part keeps the fund's own copy of trades, positions and P&L for comparison with the administrator's books",
+        "citation": "ISO/IEC 20000-1:2018 §8.7"
+       },
+       {
+        "id": "1.16",
+        "title": "ADMINISTRATOR FILE INTERFACE NAMED",
+        "condition": "The daily trade and position file to the fund administrator is listed as an interface with its schema and delivery time in the container view",
+        "citation": "OpenAPI / JSON Schema 2020-12"
+       },
+       {
+        "id": "1.17",
+        "title": "TRADE SURVEILLANCE IS ONE PART",
+        "condition": "Restricted-list checks and trade-surveillance alerts run in 1 named part that reads orders and fills; container views without it = 0 (if MAR or FINRA 3110 applies)",
+        "citation": "FIA Best Practices for Automated Trading Risk Controls and System Safeguards (2024)"
+       },
+       {
+        "id": "1.18",
+        "title": "EVENT BUS NAMED FOR LIVE CONSUMERS",
+        "condition": "Live consumers (risk, P&L, monitoring) receive order, fill and position events from 1 named event bus, separate from the append-only journal",
+        "citation": "CNCF CloudEvents 1.0"
+       },
+       {
+        "id": "1.19",
+        "title": "TCA LOOP CLOSES TO RESEARCH",
+        "condition": "Transaction cost analysis reads live fills and writes measured costs back to the cost model used by the backtest engine; container views without this flow = 0",
+        "citation": "Kissell, The Science of Algorithmic Trading (2013)"
+       },
+       {
+        "id": "1.20",
+        "title": "BORROW AND LOCATE IS ONE PART",
+        "condition": "A borrow-and-locate part tracks short availability, fees and recalls and is read by the risk gate before short orders (if the strategy sells short)",
+        "citation": "SEC Regulation SHO Rule 203(b) (if Reg SHO applies)"
        }
       ]
      }
