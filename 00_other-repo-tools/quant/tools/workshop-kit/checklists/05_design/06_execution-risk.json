@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.863",
+  "checklistVersion": "2.5.864",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Execution & Risk"
   },
   "source": "Architecture Map · Quant · Design › Execution & Risk",
-  "checkpointCount": 55,
+  "checkpointCount": 75,
   "subtabs": [
     {
       "order": 1,
@@ -165,7 +165,7 @@
                 {
                   "id": "1.2",
                   "title": "KINDS OF DESIGN LISTED",
-                  "condition": "The execution entry of design/tools.json lists every kind of design this tab produces (order state machine, risk gate design, kill switch design, post-trade risk design); produced kinds missing from the list = 0",
+                  "condition": "The execution entry of design/tools.json lists every kind of design this tab produces (order state machine, venue connectivity design, execution algorithm design, risk gate design, kill switch design, post-trade risk design); produced kinds missing from the list = 0",
                   "citation": "IEEE 828-2012 configuration identification"
                 }
               ]
@@ -287,6 +287,24 @@
                   "title": "STATE REBUILT ON RESTART",
                   "condition": "After a restart the order manager rebuilds open orders from the venue or drop copy before trading resumes",
                   "citation": "FIX Trading Community session recovery practice · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "EXECUTION REPORTS DEDUPLICATED",
+                  "condition": "The state machine deduplicates execution reports by venue execution ID; double-counted fills in replay tests = 0",
+                  "citation": "FIX Trading Community FIX 4.4 · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.7",
+                  "title": "OUT-OF-ORDER STATUS MESSAGES HANDLED",
+                  "condition": "The state machine defines the action for every status message that arrives out of order; unhandled order-state pairs = 0",
+                  "citation": "FIX Trading Community FIX 4.4 · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "FILLS DURING PENDING CANCEL OR REPLACE KEPT",
+                  "condition": "The state machine applies fills that arrive in pending-cancel or pending-replace state; dropped fills in race tests = 0",
+                  "citation": "FIX Trading Community FIX 4.4 · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -331,8 +349,8 @@
                 {
                   "id": "1.1",
                   "title": "SESSION RECOVERY DESIGNED",
-                  "condition": "Each FIX session design states sequence number reset and resend rules",
-                  "citation": "FIX Trading Community FIXT 1.1"
+                  "condition": "Each venue or broker session design (Example: FIX, WebSocket, REST) states its sequence or offset tracking rule; sessions without one = 0",
+                  "citation": "FIX Trading Community FIXT 1.1 (Example) · FIA Best Practices (2024)"
                 },
                 {
                   "id": "1.2",
@@ -351,6 +369,24 @@
                   "title": "BACKUP CONNECTION",
                   "condition": "Each live venue has a backup session or route with a switch rule",
                   "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "DROP-COPY SESSION SEPARATE FROM ORDER ENTRY",
+                  "condition": "Each order-entry connection is paired with a read-only drop-copy or independent fill session holding 0 order-entry permissions; order venues without an independent fill channel = 0",
+                  "citation": "FIA Best Practices (2024) · FIX Trading Community drop copy practice"
+                },
+                {
+                  "id": "1.6",
+                  "title": "SESSION RESET SCHEDULE IN UTC",
+                  "condition": "Each venue or broker session design states its reset schedule in UTC; sessions without one = 0",
+                  "citation": "FIX Trading Community FIXT 1.1 (Example) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.7",
+                  "title": "GAP RESEND RULE PER SESSION",
+                  "condition": "Each venue or broker session design states how a message gap is detected and resent; sessions without a gap rule = 0",
+                  "citation": "FIX Trading Community FIXT 1.1 (Example) · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -415,6 +451,30 @@
                   "title": "ROUTING RULE FOR SEVERAL VENUES",
                   "condition": "If an instrument trades on 2 or more venues, the design states the routing rule (price, fees, fill rate) and the data it reads",
                   "citation": "Kissell (2014) · SEC Regulation NMS Rule 611 (if Reg NMS applies)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "MAXIMUM CHILD SLICE SIZE SET",
+                  "condition": "Each execution algorithm design states the maximum child order size; algorithms without one = 0",
+                  "citation": "Kissell (2014) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "STALE-PRICE PAUSE RULE SET",
+                  "condition": "Each execution algorithm design states the price age in ms that pauses slicing; algorithms without one = 0",
+                  "citation": "Kissell (2014) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.7",
+                  "title": "AUCTION AND HALT BEHAVIOUR SET",
+                  "condition": "Each execution algorithm design states its action during auctions and halts; algorithms without one = 0",
+                  "citation": "Kissell (2014) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "UNFILLED REMAINDER RULE SET",
+                  "condition": "Each execution algorithm design states the action on the unfilled remainder at window end; algorithms without one = 0",
+                  "citation": "Kissell (2014) · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -521,6 +581,30 @@
                   "title": "SHORT-LOCATE CHECK",
                   "condition": "If the strategy sells equities short, the gate refuses a short sale with no locate record for that instrument and date",
                   "citation": "SEC Regulation SHO Rule 203(b) (if Reg SHO applies)"
+                },
+                {
+                  "id": "2.9",
+                  "title": "STALE MARKET DATA BLOCKS ENTRIES",
+                  "condition": "The risk gate rejects new entry orders when reference market data is older than the max-age limit in ms; entries accepted on stale data in tests = 0",
+                  "citation": "MiFID II RTS 6 Art. 15(1)(d) (if RTS 6 applies) · CME Rule 575 (if venue rules apply)"
+                },
+                {
+                  "id": "2.10",
+                  "title": "RISK-REDUCING ORDERS DISTINGUISHED FROM NEW RISK",
+                  "condition": "The risk gate design allows order cancels and risk-reducing/flattening orders while blocking risk-increasing entries when an exposure or loss limit is breached; designs that block cancels during a breach = 0",
+                  "citation": "FIA Best Practices (2024) · SEC Rule 15c3-5(c) (if 15c3-5 applies)"
+                },
+                {
+                  "id": "2.11",
+                  "title": "EVERY RISK-GATE DECISION AUDIT-LOGGED",
+                  "condition": "The risk gate records client order ID, UTC timestamp, limit-file version, evaluated check results, allow/reject outcome and reject reason code to the append-only log for 100 % of orders; unlogged checks = 0",
+                  "citation": "SEC Rule 15c3-5(b) (if 15c3-5 applies) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
+                },
+                {
+                  "id": "2.12",
+                  "title": "ORDER-TO-TRADE RATIO CHECK",
+                  "condition": "The risk gate rejects new orders when the order-to-trade or cancel rate passes the configured threshold; designs without the check = 0",
+                  "citation": "MiFID II RTS 6 Art. 15(1)(d) (if RTS 6 applies) · CME Rule 575 (if venue rules apply)"
                 }
               ]
             },
@@ -531,8 +615,14 @@
                 {
                   "id": "3.1",
                   "title": "LIMITS LOADED FROM VERSIONED FILES",
-                  "condition": "The gate loads limits only from signed files in strategies/[strategy-id]/limits/",
-                  "citation": "IEEE 828-2012 · FIA Best Practices (2024)"
+                  "condition": "The gate loads limits only from signed files in strategies/{strategy-id}/limits/; unsigned limit files accepted = 0",
+                  "citation": "IEEE 828-2012 · SEC Rule 15c3-5(c) (if 15c3-5 applies)"
+                },
+                {
+                  "id": "3.2",
+                  "title": "STRATEGY CANNOT WRITE ITS LIMITS",
+                  "condition": "The strategy process holds 0 write permissions on strategies/{strategy-id}/limits/",
+                  "citation": "SEC Rule 15c3-5(c) (if 15c3-5 applies) · NIST SP 800-53 Rev. 5 AC-6"
                 }
               ]
             },
@@ -610,6 +700,24 @@
                   "title": "RESTART NEEDS APPROVAL",
                   "condition": "Restart after a kill needs the risk owner's approval recorded",
                   "citation": "FIA Best Practices (2024) · NIST SP 800-53 Rev. 5 AC-5"
+                },
+                {
+                  "id": "1.7",
+                  "title": "CANCELS CONFIRMED AFTER KILL SWITCH",
+                  "condition": "After kill-switch activation the design confirms open orders = 0 through drop copy or venue query within the stop-time limit",
+                  "citation": "MiFID II RTS 6 Art. 12 (if RTS 6 applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "UNREACHABLE VENUE ESCALATION PATH",
+                  "condition": "The design sends uncancelled orders or unreachable venues to a secondary venue kill path within the stop-time limit; venues without a secondary path = 0",
+                  "citation": "MiFID II RTS 6 Art. 12 (if RTS 6 applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.9",
+                  "title": "FLATTEN MODE SEPARATE FROM CANCEL",
+                  "condition": "The kill-switch design defines flatten as a separate mode from cancel-all; designs where cancel-all also flattens = 0",
+                  "citation": "MiFID II RTS 6 Art. 12 (if RTS 6 applies) · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -680,6 +788,18 @@
                   "title": "STRESS SCENARIOS DESIGNED",
                   "condition": "The design lists historical and hypothetical stress scenarios with their shocks",
                   "citation": "BCBS Stress testing principles (2018)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "INTRADAY MARGIN USE MONITORED",
+                  "condition": "Post-trade risk recomputes exposure, loss and margin use at intervals ≤ 60 seconds; monitors with longer intervals = 0",
+                  "citation": "FIA Best Practices (2024)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "MARKET-ABUSE PATTERNS LOGGED",
+                  "condition": "Post-trade risk logs market-abuse patterns (Example: cancel-to-fill spikes, wash trades); designs without the log = 0",
+                  "citation": "MiFID II RTS 6 Art. 17 (if RTS 6 applies) · CME Rule 575 (if venue rules apply)"
                 }
               ]
             },
