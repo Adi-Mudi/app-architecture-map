@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.950",
+  "checklistVersion": "2.5.951",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Market Data"
   },
   "source": "Architecture Map · Quant · Design › Market Data",
-  "checkpointCount": 80,
+  "checkpointCount": 114,
   "subtabs": [
     {
       "order": 1,
@@ -128,10 +128,18 @@
             },
             {
               "step": 8,
+              "work": "Scraped Market Data",
+              "exitGate": "7.1",
+              "cadence": "Once per platform",
+              "startsWhen": "Step 7 exit ticked",
+              "doneWhen": "Exit 7.1 ticked"
+            },
+            {
+              "step": 9,
               "work": "Market Data Lock",
               "exitGate": "2.1",
               "cadence": "Once per platform",
-              "startsWhen": "Step 7 exit ticked",
+              "startsWhen": "Step 8 exit ticked",
               "doneWhen": "Exit 2.1 ticked"
             }
           ]
@@ -858,8 +866,288 @@
     },
     {
       "order": 8,
+      "label": "Scraped Market Data",
+      "subtab": "08_scraped-market-data",
+      "title": "Scraped Market Data",
+      "lead": "Design checks for market data collected by scraping: per-source fields and measured delay, source and collected timestamps in UTC, point-in-time storage with revisions, calendar-aware gaps, cross-checks, block diagnosis and the strategy horizons each delay allows.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Scraped Market Data",
+          "title": "Scraped Market Data",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Sources and delay",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "SOURCE REGISTER CARRIES FIELDS AND DELAY",
+                  "condition": "Each scraped source entry in design/data/ records the fields it gives (Example: delayed quotes, OHLC, volume, corporate actions, fundamentals) and its delay in minutes; entries missing the delay = 0",
+                  "citation": "ISO 8000-8:2015 · RFC 9110"
+                },
+                {
+                  "id": "1.2",
+                  "title": "DELAY MEASURED FROM TIMESTAMPS",
+                  "condition": "Each source's delay is computed as collected timestamp minus source timestamp on at least 10 samples per week and the median is recorded; sources without a recorded median = 0",
+                  "citation": "ISO/IEC 25012:2008 · RFC 3339"
+                },
+                {
+                  "id": "1.3",
+                  "title": "TWO UTC TIMESTAMP PER SCRAPED RECORD",
+                  "condition": "Every scraped record stores 1 source timestamp and 1 collected timestamp, both in UTC; records missing either timestamp = 0",
+                  "citation": "RFC 3339 · ISO 8000-8:2015"
+                },
+                {
+                  "id": "1.4",
+                  "title": "VENDOR FEED ROWS MARKED SEPARATELY",
+                  "condition": "Rows from the bought live feed carry their own source class value so scraped and vendor rows never mix in 1 dataset; datasets mixing both without the mark = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ONE OWNER PER SCRAPED SOURCE",
+                  "condition": "Every scraped source names 1 owner in the register under design/data/; sources without an owner = 0",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                },
+                {
+                  "id": "1.6",
+                  "title": "SOURCE CLASS CHOSEN PER DATA NEED",
+                  "condition": "Every data need in the source register records its source class (scraped or vendor API) and 1 reason for the choice; data needs without a class = 0",
+                  "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+                },
+                {
+                  "id": "1.7",
+                  "title": "LIVE TRADING DATA FROM THE VENDOR API ONLY",
+                  "condition": "The live engine, the pre-trade risk gate and intraday signals read market data only from the vendor API feed; scraped rows in the live path = 0",
+                  "citation": "FIA Best Practices for Automated Trading Risk Controls (2024)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "SCRAPED SOURCE SWITCHES TO API WITHOUT CODE CHANGE",
+                  "condition": "Moving a data need from a scraped source to an API source changes only its source register entry; switches that change strategy code = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Point-in-time storage and revisions",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "COLLECTED TIME IS THE KNOWLEDGE TIME",
+                  "condition": "Every scraped row stores its collected timestamp as knowledge time so an as-of query returns what was known at time T; rows without knowledge time = 0",
+                  "citation": "ISO/IEC 11179-3:2023 · López de Prado AFML ch. 2"
+                },
+                {
+                  "id": "2.2",
+                  "title": "REVISIONS APPEND NEW ROWS",
+                  "condition": "A corrected value from a later scrape becomes a new row with a new knowledge time; overwritten scraped values = 0",
+                  "citation": "IEEE 828-2012 baselines · López de Prado AFML ch. 2"
+                },
+                {
+                  "id": "2.3",
+                  "title": "RAW RESPONSE ARCHIVED BEFORE PARSING",
+                  "condition": "Each scrape stores the raw response with status, content hash and collected timestamp before parsing; parsed rows without an archived raw response = 0",
+                  "citation": "Sandve et al. (2013) rule 1 · RFC 9110"
+                },
+                {
+                  "id": "2.4",
+                  "title": "ONE ROW PER SOURCE KEY AND SOURCE TIME",
+                  "condition": "Re-scraping the same source key at the same source timestamp updates 1 row instead of adding a duplicate; duplicate rows = 0",
+                  "citation": "ISO 8000-8:2015 · ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "2.5",
+                  "title": "RECORDS VALIDATED AGAINST PINNED SCHEMA",
+                  "condition": "Every scraped record validates against its pinned schema version; records with schema violations loaded = 0",
+                  "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Gaps, holidays and run health",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "MISSING BARS CLASSIFIED AGAINST THE CALENDAR",
+                  "condition": "Each run compares delivered bars with the trading calendar in data/calendars/ so a holiday is not counted as a gap; unclassified missing bars = 0",
+                  "citation": "RFC 3339 · ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "3.2",
+                  "title": "GAP ALERT WITH A NUMERIC TRIGGER",
+                  "condition": "A source that misses 1 scheduled session or 5 consecutive scheduled bars raises an alert to its owner; gaps without an alert = 0",
+                  "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+                },
+                {
+                  "id": "3.3",
+                  "title": "CANARY VALUE CHECKED FIRST EACH RUN",
+                  "condition": "Each run fetches 1 known canary value first and stops on mismatch; runs that continue after a canary mismatch = 0",
+                  "citation": "RFC 9111 · ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "3.4",
+                  "title": "FILL RATE PER REQUIRED FIELD AT 95 PERCENT",
+                  "condition": "Each run reports fill rate per required field and a run below 95% for any required field ends with status failed; below-threshold runs marked success = 0",
+                  "citation": "ISO/IEC 25012:2008 · ISO 8000-8:2015"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Cross-checks",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "SECOND SOURCE PER PRICE SERIES",
+                  "condition": "Every scraped price series has 1 second source (another scrape or the bought feed) compared at least every trading day; series without a second source = 0",
+                  "citation": "ISO 8000-8:2015 · IEEE 828-2012"
+                },
+                {
+                  "id": "4.2",
+                  "title": "DISCREPANCY LIMIT STATED IN BPS",
+                  "condition": "Each cross-check defines its discrepancy limit in basis points; comparisons without a numeric limit = 0",
+                  "citation": "ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "4.3",
+                  "title": "BREACH HOLDS THE ROW FROM STRATEGIES",
+                  "condition": "A comparison beyond the limit holds the scraped row from strategies until resolved; rows beyond the limit served to strategies = 0",
+                  "citation": "ISO 8000-8:2015 · IEEE 828-2012"
+                },
+                {
+                  "id": "4.4",
+                  "title": "EVERY CROSS-CHECK RUN LOGGED",
+                  "condition": "Each cross-check run logs series ID, compared values, difference and outcome; runs without a log row = 0",
+                  "citation": "NIST SP 800-53 Rev. 5 AU-2 · IEEE 828-2012"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Fetch, blocks and diagnosis",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "BLOCK RESPONSES PAUSE THE SOURCE",
+                  "condition": "A 403, a repeated 429, a CAPTCHA page or a login wall pauses that source and alerts its owner; blocked runs that continue = 0",
+                  "citation": "RFC 9110"
+                },
+                {
+                  "id": "5.2",
+                  "title": "BLOCK RESPONSE SAVED AS EVIDENCE",
+                  "condition": "Every block response is saved in full (status, headers, body) with the run ID; block events without a saved response = 0",
+                  "citation": "RFC 9110"
+                },
+                {
+                  "id": "5.3",
+                  "title": "RATE PER SOURCE SET AS NUMBERS",
+                  "condition": "Each source sets requests in parallel per host (default 1) and the delay between requests (default at least 1 s); sources missing either number = 0",
+                  "citation": "RFC 9110 · selected tool's documentation"
+                },
+                {
+                  "id": "5.4",
+                  "title": "RETRY-AFTER RESPECTED",
+                  "condition": "429 and 503 responses wait at least the Retry-After value before the next request; requests sent earlier = 0",
+                  "citation": "RFC 9110 §10.2.3"
+                },
+                {
+                  "id": "5.5",
+                  "title": "OTHER FAILURES RETRY AT MOST 3 TIMES WITH BACKOFF",
+                  "condition": "Other 5xx responses and timeouts retry at most 3 times with exponential backoff and jitter; runs with more than 3 retries per request = 0",
+                  "citation": "RFC 9110"
+                },
+                {
+                  "id": "5.6",
+                  "title": "CONDITIONAL REQUESTS ON REPEAT FETCHES",
+                  "condition": "A repeat fetch sends If-None-Match or If-Modified-Since and a 304 reuses the stored response; unconditional repeat fetches of unchanged pages = 0",
+                  "citation": "RFC 9111"
+                },
+                {
+                  "id": "5.7",
+                  "title": "DIAGNOSIS REPLAYS THE BROWSER REQUEST",
+                  "condition": "A failed fetch is diagnosed by replaying the browser's request for the same URL before parser changes; fixes without a recorded request difference = 0",
+                  "citation": "selected tool's documentation · RFC 9110"
+                },
+                {
+                  "id": "5.8",
+                  "title": "URLS AND SELECTORS LIVE OUTSIDE CODE",
+                  "condition": "Scraper code holds 0 URL literals and 0 selector strings; they live only in the source register under design/data/ and in tests",
+                  "citation": "IEEE 828-2012 · selected tool's documentation"
+                }
+              ]
+            },
+            {
+              "group": 6,
+              "title": "Delay and strategy horizons",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "HORIZON MAPPING PER DELAY CLASS",
+                  "condition": "The design maps each source delay class to the strategy horizons it may feed (Example: end-of-day data to daily rebalancing only, intraday signals from the bought feed only); mappings missing = 0",
+                  "citation": "López de Prado AFML ch. 2 · ISO/IEC 25012:2008"
+                },
+                {
+                  "id": "6.2",
+                  "title": "INTRADAY STRATEGIES READ ONLY FRESH ROWS",
+                  "condition": "Strategies with a holding period below 1 day read 0 rows from sources whose median delay exceeds 5 minutes; delayed rows inside intraday signals = 0",
+                  "citation": "ISO/IEC 25012:2008 · López de Prado AFML ch. 2"
+                },
+                {
+                  "id": "6.3",
+                  "title": "DAILY REBALANCE READS UP TO THE SESSION CLOSE",
+                  "condition": "If the strategy trades equities: a daily rebalance uses only rows whose source timestamp is at or before that session's close; rebalances using later rows = 0",
+                  "citation": "RFC 3339 · López de Prado AFML ch. 2"
+                },
+                {
+                  "id": "6.4",
+                  "title": "DELAY RISE RE-DECIDES THE MAPPING",
+                  "condition": "When a source's measured median delay rises by at least 15 minutes, its horizon mapping is re-decided before the next run; runs continuing under the old mapping = 0",
+                  "citation": "ISO/IEC 25012:2008 · IEEE 828-2012"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Scraped data gate",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "SCRAPED MARKET DATA DESIGN REVIEWED",
+                  "condition": "The design in design/data/ passes its review with 0 open findings and every group above is ticked",
+                  "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "FIA Best Practices for Automated Trading Risk Controls (2024)",
+        "IEEE 828-2012",
+        "IEEE 828-2012 baselines",
+        "ISO 8000-8:2015",
+        "ISO/IEC 11179-3:2023",
+        "ISO/IEC 25012:2008",
+        "ISO/IEC/IEEE 42010:2022",
+        "López de Prado AFML ch. 2",
+        "NIST SP 800-53 Rev. 5 AU-2",
+        "RFC 3339",
+        "RFC 9110",
+        "RFC 9110 §10.2.3",
+        "RFC 9111",
+        "Sandve et al. (2013) rule 1",
+        "selected tool's documentation"
+      ]
+    },
+    {
+      "order": 9,
       "label": "Market Data Lock",
-      "subtab": "08_data-lock",
+      "subtab": "09_data-lock",
       "title": "Market Data Lock",
       "lead": "The data design baseline signed as one version.",
       "levels": [
