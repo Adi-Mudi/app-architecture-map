@@ -28,7 +28,7 @@ Violations are audit **HIGH** findings (display order broken for learners).
 
 ## Design tabs (frozen)
 
-11 secondary tabs, order fixed in `menu.json`:
+11 secondary tabs, order fixed in `02_workshop-fullstack/menu.json`:
 
 1. Overview
 2. Front End
