@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.835",
+  "checklistVersion": "2.5.836",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "overview",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Overall Flow"
   },
   "source": "Architecture Map · Quant · Overview › Overall Flow",
-  "checkpointCount": 65,
+  "checkpointCount": 76,
   "subtabs": [
     {
       "order": 1,
@@ -394,6 +394,18 @@
                   "title": "SECRETS AND CLOCK IN THE SKELETON",
                   "condition": "The walking skeleton reads its paper keys from the secrets manager and every host reports a clock offset metric",
                   "citation": "OWASP ASVS 5.0 V13 · RFC 5905"
+                },
+                {
+                  "id": "2.7",
+                  "title": "INDEPENDENT FILL FEED IN THE SKELETON",
+                  "condition": "The walking skeleton receives execution reports from a second channel (Example: venue drop copy) and matches 100 % of paper fills with the order manager log",
+                  "citation": "FIA Best Practices (2024) · SEC Rule 15c3-5(c)(2) (if 15c3-5 applies)"
+                },
+                {
+                  "id": "2.8",
+                  "title": "ORDER STATE RECOVERED ON RESTART",
+                  "condition": "Restarting the paper order manager mid-session rebuilds 100 % of open orders and positions from stored events or the venue session, with 0 duplicate orders sent",
+                  "citation": "FIX Trading Community session protocol · NautilusTrader architecture (Example)"
                 }
               ]
             },
@@ -471,6 +483,12 @@
                   "title": "OUT-OF-SAMPLE DATA KEPT CLOSED",
                   "condition": "The final holdout period of the mandate is read once, after the strategy is frozen; holdout reads in the registry before the freeze = 0",
                   "citation": "López de Prado AFML ch. 11 · Aronson, Evidence-Based Technical Analysis (2006)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "DROPPED STRATEGY TRIALS KEPT",
+                  "condition": "A strategy dropped at any gate keeps 100 % of its trial rows in research/trials/ with status rejected; deleted trial rows = 0",
+                  "citation": "Bailey and López de Prado (2014) · Bailey et al. (2015)"
                 }
               ]
             },
@@ -487,7 +505,7 @@
                 {
                   "id": "3.2",
                   "title": "REVIEW SIGNED",
-                  "condition": "The Model Risk Review gate is signed before paper trading ends",
+                  "condition": "The Model Risk Review gate is signed before paper trading starts; strategies in paper before the sign-off = 0",
                   "citation": "SR 11-7 §V"
                 }
               ]
@@ -507,6 +525,12 @@
                   "title": "CAPITAL RAMP FOLLOWED",
                   "condition": "Each step of the capital ramp starts only after the previous step's live-versus-backtest check passes",
                   "citation": "Google SRE Workbook ch. 16"
+                },
+                {
+                  "id": "4.3",
+                  "title": "VENUE CONFORMANCE PASSED BEFORE LIVE",
+                  "condition": "Every order-manager build passes the venue or broker conformance test in its test environment before the first live order; venues without a recorded pass = 0",
+                  "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 6 (if RTS 6 applies)"
                 }
               ]
             },
@@ -567,6 +591,18 @@
                   "title": "DEPLOY OUTSIDE TRADING HOURS",
                   "condition": "Production deploys happen outside the trading hours of every venue the strategy trades (for 24-hour venues: with the strategies paused), unless an emergency change record says otherwise",
                   "citation": "ITIL 4 change enablement"
+                },
+                {
+                  "id": "1.4",
+                  "title": "ROLLBACK TARGET READY BEFORE DEPLOY",
+                  "condition": "Each release record names the previous pinned bundle and a paper dry run of the rollback to it passed before the production deploy; releases without a rollback target = 0",
+                  "citation": "SEC Release 34-70694 (Knight Capital, 2013) · Google SRE Workbook ch. 16"
+                },
+                {
+                  "id": "1.5",
+                  "title": "MATERIAL CHANGE RE-RUNS VALIDATION AND REVIEW",
+                  "condition": "A change to a live strategy's signal code, parameter set, data source or venue adapter passes the Validation and Model Risk Review gates again before deploy; material changes deployed without both = 0",
+                  "citation": "SR 11-7 §V · MiFID II RTS 6 Art. 5 (if RTS 6 applies)"
                 }
               ]
             },
@@ -650,19 +686,25 @@
                   "id": "2.2",
                   "title": "DAILY CLOCK CHECK",
                   "condition": "Clock offset of every trading host is checked against the reference every trading day; days without the check = 0",
-                  "citation": "MiFID II RTS 25 Art. 4 (if RTS 25 applies) · RFC 5905"
+                  "citation": "Commission Delegated Regulation (EU) 2025/1155, replacing RTS 25 (if EU clock rules apply) · RFC 5905"
                 },
                 {
                   "id": "2.3",
                   "title": "DATA QUALITY CHECK PER LOAD",
                   "condition": "Every dataset load runs its quality checks before strategies read it; loads read without checks = 0",
                   "citation": "ISO 8000-8:2015 · DAMA-DMBOK2 ch. 13"
+                },
+                {
+                  "id": "2.4",
+                  "title": "PRE-OPEN READINESS CHECK PASSED",
+                  "condition": "Before the first order each trading day an automated check confirms venue sessions connected, risk limits loaded, start positions matched and kill switch armed; days trading started after a failed check = 0",
+                  "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 15 (if RTS 6 applies)"
                 }
               ]
             },
             {
               "group": 3,
-              "title": "Every week and every month",
+              "title": "Every week, month, release and year",
               "checkpoints": [
                 {
                   "id": "3.1",
@@ -681,6 +723,18 @@
                   "title": "MONTHLY KEY REVIEW",
                   "condition": "Broker and venue API keys are compared with the access list every 30 days; keys not on the list = 0",
                   "citation": "NIST SP 800-53 Rev. 5 AC-2 · OWASP ASVS 5.0 V13"
+                },
+                {
+                  "id": "3.4",
+                  "title": "RELEASE CHECKS RUN",
+                  "condition": "Every release record holds the bundle pin, the rollback dry run, the conformance result and the 60-minute watch-window record; releases missing one of the 4 = 0",
+                  "citation": "ISO/IEC 20000-1:2018 §9.1"
+                },
+                {
+                  "id": "3.5",
+                  "title": "YEARLY STRESS TEST RUN",
+                  "condition": "Every 365 days the trading stack runs at 2 × the peak message and order rate of the last 6 months with 0 missed risk-gate checks",
+                  "citation": "MiFID II RTS 6 Art. 10 (if RTS 6 applies) · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -821,8 +875,14 @@
                 {
                   "id": "1.4",
                   "title": "SURVIVORSHIP CHECKED FOR A DATA SOURCE",
-                  "condition": "The trial shows the source keeps delisted instruments with their history; sources without delisted instruments are refused for backtests",
+                  "condition": "For a dataset whose instruments can delist or expire, the trial shows delisted and expired instruments keep their full history; such sources without them are refused for backtests, other datasets record n/a",
                   "citation": "Elton, Gruber and Blake, Survivorship Bias and Mutual Fund Performance (1996)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "CORPORATE ACTIONS AND RESTATEMENTS CHECKED",
+                  "condition": "The data source trial shows splits, dividends, symbol changes and restated values carry their own event time and as-of time over ≥ 30 trading days; overwrites without an as-of time = 0",
+                  "citation": "Snodgrass, Developing Time-Oriented Database Applications in SQL (1999) · Zipline corporate actions (Example)"
                 }
               ]
             },
@@ -841,6 +901,12 @@
                   "title": "ONE WRAPPER PER OUTSIDE PART",
                   "condition": "Code calls the library, vendor, broker or venue only through one wrapper package; direct calls outside it found by the import check = 0",
                   "citation": "Fowler, Patterns of Enterprise Application Architecture (2002) gateway"
+                },
+                {
+                  "id": "2.3",
+                  "title": "FALLBACK NAMED FOR A CRITICAL OUTSIDE PART",
+                  "condition": "The decision record of each critical data vendor, broker or venue names the action when it stops responding for > 60 seconds (Example: halt new entries, switch to the second feed); critical parts without one = 0",
+                  "citation": "FIA Best Practices (2024) · EU DORA Art. 28 (if DORA applies)"
                 }
               ]
             },
