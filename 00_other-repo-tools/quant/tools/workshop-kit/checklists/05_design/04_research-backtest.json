@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.861",
+  "checklistVersion": "2.5.862",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Research & Backtest"
   },
   "source": "Architecture Map · Quant · Design › Research & Backtest",
-  "checkpointCount": 41,
+  "checkpointCount": 55,
   "subtabs": [
     {
       "order": 1,
@@ -147,7 +147,7 @@
                 {
                   "id": "1.2",
                   "title": "KINDS OF DESIGN LISTED",
-                  "condition": "The research entry of design/tools.json lists every kind of design this tab produces (research environment design, cost and fill models, validation method designs); produced kinds missing from the list = 0",
+                  "condition": "The research entry of design/tools.json lists every kind of design this tab produces (research environment design, trial registry schema, cost and fill models, validation method designs); produced kinds missing from the list = 0",
                   "citation": "IEEE 828-2012 configuration identification"
                 }
               ]
@@ -251,6 +251,18 @@
                   "title": "SEEDS RECORDED",
                   "condition": "The design states every random seed is set and written to the trial registry",
                   "citation": "Sandve et al. (2013) rule 6"
+                },
+                {
+                  "id": "1.3",
+                  "title": "NOTEBOOK OUTPUTS STRIPPED ON COMMIT",
+                  "condition": "The research environment design strips cell outputs from notebooks in research/notebooks/ on commit; committed notebooks with outputs = 0",
+                  "citation": "Sandve et al. (2013) rule 2 · ISO/IEC 25010:2023 modularity"
+                },
+                {
+                  "id": "1.4",
+                  "title": "NO IMPORTS FROM RESEARCH IN PRODUCTION CODE",
+                  "condition": "The research environment design forbids imports from research/ inside apps/ or packages/; allowed reverse imports = 0",
+                  "citation": "Sandve et al. (2013) rule 2 · ISO/IEC 25010:2023 modularity"
                 }
               ]
             },
@@ -269,6 +281,18 @@
                   "title": "EVENT-DRIVEN BACKTEST FOR RELEASE",
                   "condition": "Strategies are approved on an event-driven backtest that runs the same interface as live; vectorised results alone approve 0 strategies",
                   "citation": "López de Prado AFML ch. 11 · Chan (2021) ch. 3"
+                },
+                {
+                  "id": "2.3",
+                  "title": "ONE CLOCK INTERFACE FOR STRATEGIES",
+                  "condition": "The strategy interface passes time only through 1 clock interface (simulated in backtest, UTC in live); direct wall-clock calls allowed inside strategy code = 0",
+                  "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SAME-TIMESTAMP EVENT ORDER FIXED",
+                  "condition": "The strategy interface defines 1 deterministic sort order for events with the same timestamp; event types without a sort rank = 0",
+                  "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
                 }
               ]
             },
@@ -312,8 +336,8 @@
               "checkpoints": [
                 {
                   "id": "1.1",
-                  "title": "REGISTRY FIELDS DESIGNED",
-                  "condition": "The trial registry design holds trial ID, strategy ID, code commit, parameters, snapshot manifest, seed, metrics and start time",
+                  "title": "REGISTRY FIELDS MATCH RERUN INPUTS",
+                  "condition": "The trial registry schema in research/trials/ records trial ID, strategy ID, code commit, parameters, snapshot manifest, cost-model version, environment image digest, random seed, holdout flag, start time and metrics; fields required for rerun missing from the schema = 0",
                   "citation": "Bailey and López de Prado (2014) · Sandve et al. (2013)"
                 },
                 {
@@ -333,6 +357,24 @@
                   "title": "RERUN FROM REGISTRY",
                   "condition": "The design states any trial reruns from its registry row alone with the same metrics",
                   "citation": "Sandve et al. (2013) rule 1"
+                },
+                {
+                  "id": "1.5",
+                  "title": "TRIAL REGISTERED BEFORE IT RUNS",
+                  "condition": "The trial runner writes the registry row in research/trials/ before the run starts; results older than their registration row = 0",
+                  "citation": "Bailey and López de Prado (2014) · Sandve et al. (2013) rule 1"
+                },
+                {
+                  "id": "1.6",
+                  "title": "CORRELATED-TRIAL ADJUSTMENT DEFINED",
+                  "condition": "The design specifies how effective independent trial count is estimated from correlated parameter sweeps in research/trials/ (Example: return-correlation clustering or raw count as conservative upper bound); undefined clustering rules = 0",
+                  "citation": "Bailey and López de Prado (2014) · López de Prado AFML ch. 14"
+                },
+                {
+                  "id": "1.7",
+                  "title": "TRIAL STATUS APPEND-ONLY",
+                  "condition": "Trial status changes in research/trials/ are appended as new events; edited or deleted registry rows = 0",
+                  "citation": "Bailey and López de Prado (2014) · Sandve et al. (2013) rule 1"
                 }
               ]
             },
@@ -391,6 +433,12 @@
                   "title": "BORROW AND FINANCING COSTS",
                   "condition": "If short selling or leverage is used, the model charges borrow fee and financing rate",
                   "citation": "Kissell (2014)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "COMMISSIONS, FEES, SPREAD AND TAXES MODELLED",
+                  "condition": "The cost model design includes per-instrument commission/maker-taker fees, exchange/clearing fees, applicable transaction levies (if venue rules apply) and half the quoted spread per side; omitted fee components = 0",
+                  "citation": "Perold (1988) · Kissell (2014)"
                 }
               ]
             },
@@ -415,6 +463,24 @@
                   "title": "PARTICIPATION CAP",
                   "condition": "The fill model caps fills at a % of traded volume per bar",
                   "citation": "Kissell (2014)"
+                },
+                {
+                  "id": "2.4",
+                  "title": "ORDER LATENCY MODELLED",
+                  "condition": "The fill model design states the simulated order-to-venue latency in ms or bars; fill models without a latency value = 0",
+                  "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
+                },
+                {
+                  "id": "2.5",
+                  "title": "PARTIAL FILLS MODELLED",
+                  "condition": "The fill model design states the partial-fill rule based on volume or queue position; fill models without a partial-fill rule = 0",
+                  "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
+                },
+                {
+                  "id": "2.6",
+                  "title": "VENUE REJECTS MODELLED",
+                  "condition": "The fill model design simulates venue rejects (Example: tick or lot size violation, trading halt); fill models without simulated rejects = 0",
+                  "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
                 }
               ]
             },
@@ -480,6 +546,12 @@
                   "title": "WALK-FORWARD DESIGNED",
                   "condition": "The design holds a walk-forward test with fixed training and test window lengths",
                   "citation": "Pardo, The Evaluation and Optimization of Trading Strategies (2008)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "DEPENDENCE-AWARE SAMPLING AND BOOTSTRAP",
+                  "condition": "For overlapping labels or autocorrelated returns, the validation design specifies sample-uniqueness weighting or block/stationary bootstrap lengths rather than IID resampling; IID-only significance tests on overlapping series = 0",
+                  "citation": "López de Prado AFML ch. 4 · Hansen (2005)"
                 }
               ]
             },
@@ -489,8 +561,8 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "DEFLATED SHARPE DESIGNED",
-                  "condition": "The design computes the deflated Sharpe ratio from trial count, skew and kurtosis",
+                  "title": "DEFLATED SHARPE INPUTS COMPLETE",
+                  "condition": "The deflated Sharpe ratio design specifies all required inputs: observed Sharpe, track-record length (T), skewness, kurtosis, effective trial count (N) and cross-trial Sharpe variance from research/trials/; missing formula inputs = 0",
                   "citation": "Bailey and López de Prado (2014)"
                 },
                 {
@@ -522,6 +594,18 @@
                   "title": "HOLDOUT LOCKED BY ACCESS",
                   "condition": "The design blocks reads of holdout dates for the strategy until the freeze is recorded; holdout reads before the freeze = 0 in the registry",
                   "citation": "López de Prado AFML ch. 11 · Aronson (2006)"
+                },
+                {
+                  "id": "2.7",
+                  "title": "COST STRESS AT 2X RUN",
+                  "condition": "The validation design runs every candidate strategy at ≥ 2x baseline costs and records net Sharpe and the breakeven cost multiplier; candidates without cost-stress results = 0",
+                  "citation": "Kissell (2014) · López de Prado AFML ch. 14"
+                },
+                {
+                  "id": "2.8",
+                  "title": "DELAYED EXECUTION STRESS RUN",
+                  "condition": "The validation design runs every candidate strategy with execution delayed by 1 bar or the configured latency in ms; candidates without delay-stress results = 0",
+                  "citation": "Kissell (2014) · López de Prado AFML ch. 14"
                 }
               ]
             },
