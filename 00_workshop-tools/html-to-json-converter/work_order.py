@@ -62,7 +62,8 @@ if __name__ == "__main__":
     ROOT = os.path.dirname(WS)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
     from pages import html_of, menu, tab_pages
-    m = menu()
+    KIND = globals().get("KIND", "fullstack")
+    m = menu(KIND)
     pages = [p["path"] for p in m["primary"]]
     for p in m["primary"]:
         for t in m["tabs"][p["id"]]: pages += [x for x, _ in tab_pages(t)]
@@ -76,14 +77,15 @@ if __name__ == "__main__":
     for c in cards:
         for s in c["steps"]:
             if s["page"]: assert os.path.exists(os.path.join(ROOT, s["page"])), s["page"]
-    kit = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "sequence")
+    kit = os.path.join(WS, "..", "00_other-repo-tools", KIND, "tools", "workshop-kit", "sequence"); os.makedirs(kit, exist_ok=True)
     doc = {"$schema": "./work-order.schema.json", "title": "Where to start — work order of the Architecture Map",
            "source": "Architecture Map · work order", "outputRule": OUTPUT_RULE,
            "startHere": cards[0]["startHere"] if cards else "", "cardCount": len(cards),
-           "stepCount": sum(len(c["steps"]) for c in cards), "sizeTiers": tiers_checked(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit")), "cards": cards}
+           "stepCount": sum(len(c["steps"]) for c in cards), "sizeTiers": tiers_checked(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit")) if KIND == "fullstack" else None, "cards": cards}
+    if KIND != "fullstack": del doc["sizeTiers"]
     schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "work-order.schema.json",
               "title": "Work order of the Architecture Map", "type": "object", "additionalProperties": False,
-              "required": ["$schema", "title", "source", "outputRule", "startHere", "cardCount", "stepCount", "sizeTiers", "cards"],
+              "required": [k for k in ["$schema", "title", "source", "outputRule", "startHere", "cardCount", "stepCount", "sizeTiers", "cards"] if KIND == "fullstack" or k != "sizeTiers"],
               "properties": {"$schema": {"type": "string"}, "title": {"type": "string"}, "source": {"type": "string"}, "outputRule": RULE_SCHEMA,
                              "startHere": START, "cardCount": {"type": "integer"}, "stepCount": {"type": "integer"}, "sizeTiers": TIERS_SCHEMA,
                              "cards": SCHEMA_DEF}}

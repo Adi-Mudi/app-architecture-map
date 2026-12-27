@@ -1,4 +1,4 @@
-"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared or 02_workshop-fullstack), one per page, listed in the menu of its workshop (workshops.json at the root lists the workshops and their menus).
+"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared, 02_workshop-fullstack or 04_workshop-quant), one per page, listed in the menu of its workshop (workshops.json at the root lists the workshops and their menus).
 index.html reads a page file and draws it with render.js; the tools here draw the same page with html_of().
   python3 00_workshop-tools/pages/pages.py check            schema, menu = files, same drawing in Python and render.js
   python3 00_workshop-tools/pages/pages.py render <page>    print the drawn page"""
@@ -10,7 +10,7 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 WS = os.path.join(ROOT, "02_workshop-fullstack")
-WORKSHOPS = ["01_workshop-shared", "02_workshop-fullstack"]
+WORKSHOPS = ["01_workshop-shared", "02_workshop-fullstack", "04_workshop-quant"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKSHOPS_FILE = os.path.join(ROOT, "workshops.json")
 START = "<!-- checkpoints:start -->"
@@ -21,7 +21,9 @@ LEVEL_STYLE = "border:2px solid {c};border-radius:14px;padding:.85rem 1rem 1.15r
 CARD_STYLE = "margin-bottom:.6rem;border:2px solid {c};background:#fff;"
 UL = '<ul class="check-list" style="margin-top:.75rem;">'
 NUMBERED_RX = re.compile(r"<strong>\d+\.\d+ (?:&middot;|·) ")
-PHASE_RX = re.compile(r"^(0[1-9]|10)_")
+MARKETS = ("equities", "futures", "options", "crypto", "fx")
+MARKET_RX = re.compile(r"^If the strategy trades (" + "|".join(MARKETS) + r"): ")
+PHASE_RX = re.compile(r"^(0[1-9]|1[0-2])_")
 
 
 def enc(s):
@@ -229,6 +231,17 @@ def problems():
         folder = w["menu"].split("/")[0] + "/"
         for x in sorted(f for f in files if f.startswith(folder) and f.endswith(".json") and f not in own):
             out.append(f"{x}: not listed in {w['menu']}")
+    for p in files:
+        if not (p.startswith("04_workshop-quant/") and p.endswith(".json")):
+            continue
+        for cl in checkpoint_lists(load(p)):
+            for c in cl:
+                m = MARKET_RX.match(c.get("condition", ""))
+                if c.get("condition", "").startswith("If the strategy trades ") and not m:
+                    out.append(f"{p} {c.get('id')}: a market condition reads 'If the strategy trades <{'|'.join(MARKETS)}>: ...'")
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "rename"))
+    import rename_label
+    out += rename_label.leftovers()
     return out
 
 

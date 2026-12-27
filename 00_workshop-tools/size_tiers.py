@@ -35,7 +35,7 @@ SCHEMA = {"description": "Size tiers S, M and L: limits, paths, tier L triggers,
                          "tiers": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "object", "additionalProperties": False, "required": ["tier", "limit", "path"], "properties": {"tier": {"enum": ["S", "M", "L"]}, "limit": T, "path": T}}},
                          "tierLTriggers": {"type": "array", "minItems": 1, "items": T},
                          "grouping": {"type": "array", "minItems": 1, "items": T},
-                         "checkpoints": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["file", "subtab", "ids"], "properties": {"file": {"type": "string", "pattern": "^checklists/[0-9]{2}_[a-z]+/[0-9]{2}_[a-z-]+\\.json$"}, "subtab": T, "ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}}}}}}}
+                         "checkpoints": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["file", "subtab", "ids"], "properties": {"file": {"type": "string", "pattern": "^checklists/[0-9]{2}_[a-z-]+/[0-9]{2}_[a-z-]+\\.json$"}, "subtab": T, "ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}}}}}}}
 
 
 def checked(kit):

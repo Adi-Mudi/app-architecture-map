@@ -6,7 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from work_order import parse as parse_work_order, SCHEMA_NO_LINKS as WORK_ORDER_DEF
 WS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_workshop-fullstack"))
 ROOT = os.path.dirname(WS)
-OUT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "checklists", PHASE_DIR)  # copy-ready project kit
+KIND = globals().get("KIND", "fullstack")  # workshop kind: fullstack or quant
+OUT = os.path.join(WS, "..", "00_other-repo-tools", KIND, "tools", "workshop-kit", "checklists", PHASE_DIR)  # copy-ready project kit
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from map_version import map_version
 from kit_ref import to_kit, SUBTAB
@@ -33,7 +34,8 @@ def split_cite(sub):
             if d == 0: return t[:i].rstrip(), t[i+1:-1].strip()
     return sub.strip(), ""
 
-TABS = [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": t["pages"]} for t in menu()["tabs"][PHASE]]
+PHASE_LABEL = next((p["label"] for p in menu(KIND)["primary"] if p["id"] == PHASE), PHASE.capitalize())
+TABS = [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": t["pages"]} for t in menu(KIND)["tabs"][PHASE]]
 
 LEVEL = re.compile(r'<div[^>]*class="section-divider"[^>]*>\s*<span[^>]*>((?:Level |[A-Z]+ L)([0-9]+) — (.*?))</span>', re.S)
 PILL = re.compile(r'<div class="pill"[^>]*>\s*([0-9]+) (?:&middot;|·) (.*?)</div>'
@@ -160,13 +162,13 @@ for ti, tab in enumerate(TABS, 1):
     slug = os.path.basename(tab["dir"])
     doc = {"$schema": "./checklist.schema.json", "checklistVersion": VERSION, "outputRule": OUTPUT_RULE, "phase": PHASE,
            "tab": {"order": ti, "id": tab["id"], "label": tab["label"]},
-           "source": f"Architecture Map · {PHASE.capitalize()} › {tab['label']}",
+           "source": f"Architecture Map{' · Quant' if KIND == 'quant' else ''} · {PHASE_LABEL} › {tab['label']}",
            "checkpointCount": tab_n, "subtabs": subtabs}
     out = os.path.join(OUT, slug + ".json")
     with open(out, "w", encoding="utf-8") as fh: json.dump(to_kit(doc), fh, indent=2, ensure_ascii=False); fh.write("\n")
     written.append((slug, len(subtabs), tab_n)); total += tab_n
 tpl = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.schema.template.json"), encoding="utf-8"))
-tpl["title"] = f"{PHASE.capitalize()} checklist (one {PHASE.capitalize()} tab)"
+tpl["title"] = f"{PHASE_LABEL} checklist (one {PHASE_LABEL} tab)"
 tpl["properties"]["phase"] = {"const": PHASE}
 tpl["properties"]["outputRule"] = RULE_SCHEMA; tpl["required"].append("outputRule")
 tpl["$defs"]["checkpoint"]["properties"]["evidence"]["pattern"] = EVIDENCE

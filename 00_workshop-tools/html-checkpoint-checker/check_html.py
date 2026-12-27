@@ -1,6 +1,6 @@
 """HTML checkpoint checker for the Architecture Flow workshop (report only, changes nothing).
 
-Checks every page (01_workshop-shared/ and 02_workshop-fullstack/, phases 01_… – 10_…, one JSON file each, drawn as index.html shows it) against the checkpoint rules in AGENTS.md and writes a JSON report:
+Checks every page (01_workshop-shared/, 02_workshop-fullstack/ and 04_workshop-quant/, phases 01_… – 10_…, one JSON file each, drawn as index.html shows it) against the checkpoint rules in AGENTS.md and writes a JSON report:
   python3 00_workshop-tools/html-checkpoint-checker/check_html.py            -> .IDE_Plans/workshop-check/YYYY-MM-DD-report.json
   python3 00_workshop-tools/html-checkpoint-checker/check_html.py --phase 05_design
 Exit code 1 when any error is found (for use in a pipeline later).
@@ -31,9 +31,9 @@ Rules (id · severity · what it checks):
 import os, re, sys, json, glob, html, datetime, collections
 TOOL = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "02_workshop-fullstack"); ROOT = os.path.dirname(WS)
-WSS = [os.path.join(ROOT, w) for w in ("01_workshop-shared", "02_workshop-fullstack")]
+WSS = [os.path.join(ROOT, w) for w in ("01_workshop-shared", "02_workshop-fullstack", "04_workshop-quant")]
 sys.path.insert(0, os.path.join(os.path.dirname(TOOL), "pages"))
-from pages import html_of, menu, menu_pages, tab_pages
+from pages import html_of, menu, menu_pages, tab_pages, workshops
 def page_text(p):
     p = p if os.path.isabs(p) else os.path.join(ROOT, p)
     return html_of(p) if p.endswith(".json") else open(p, encoding="utf-8").read()
@@ -165,9 +165,11 @@ def check_kit():
     for f, a, b, i in refs:
         if (a, b, i or None) not in have: add("KIT-PATH", "error", f, "-", f"points to a place that is not in the kit: {a}#{b} {i or ''}")
 
-def check_folder_paths(pages):
-    """FOLDER-PATH: a checkpoint may name only folders that the strict folder lists hold, at every depth."""
-    d = json.load(open(os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "structure", "structure.json"), encoding="utf-8"))
+def check_folder_paths(pages, kind="fullstack"):
+    """FOLDER-PATH: a checkpoint may name only folders that the strict folder lists of its workshop hold, at every depth."""
+    sj = os.path.join(ROOT, "00_other-repo-tools", kind, "tools", "workshop-kit", "structure", "structure.json")
+    if not os.path.exists(sj) or not pages: return
+    d = json.load(open(sj, encoding="utf-8"))
     E = [e for e in d["entries"] if e["kind"] == "folder"]; have = [(e["path"].rstrip("/").split("/"), e["closed"]) for e in E]
     have += [((m["path"] + e["path"][len(m["mirrors"]):]).rstrip("/").split("/"), e["closed"]) for m in E if "mirrors" in m for e in E if e["path"].startswith(m["mirrors"]) and e["path"] != m["mirrors"]]   # a test folder may hold the same subfolders as its source
     tops = sorted({h[0] for h, _ in have if not h[0].startswith("{")} | {"frontend", "backend", "shared"}, key=len, reverse=True)
@@ -249,7 +251,10 @@ def main():
     for p in pages: counts[os.path.relpath(p, ROOT)] = check_page(p)
     check_flowcharts(pages, only)
     check_glance(pages)
-    if not only: check_kit(); check_folder_paths(pages)
+    if not only:
+        check_kit()
+        check_folder_paths([p for p in pages if "04_workshop-quant" not in p])
+        check_folder_paths([p for p in pages if "04_workshop-quant" in p], "quant")
     listed = shell_pages(); files = set(counts)
     if not only:
         for f in sorted(files - listed): add("SHELL-MATCH", "error", f, "-", "page exists but is not in any workshop menu")
@@ -275,9 +280,9 @@ def main():
         kv = json.load(open(kf, encoding="utf-8")).get(key)
         if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
     # WORK-ORDER
-    M = menu()
-    primary = [p["path"] for p in M["primary"]]
-    tabs = [(t["dir"], [x for x, _ in tab_pages(t)]) for p in M["primary"] for t in M["tabs"][p["id"]]]
+    MS = [menu(w["id"]) for w in workshops()]   # every ready workshop: its start pages and multi-page tabs carry cards
+    primary = list(dict.fromkeys(p["path"] for M in MS for p in M["primary"]))
+    tabs = list(dict.fromkeys((t["dir"], tuple(x for x, _ in tab_pages(t))) for M in MS for p in M["primary"] for t in M["tabs"][p["id"]]))
     lastid = lambda f: (re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ', page_text(f)) or [""])[-1]
     def passlock(f):  # pass 1 (outline) lock: the '… LOCKED' checkpoint in a 'Pass 1 lock' group is a valid work-order gate
         t = page_text(f)
@@ -312,7 +317,7 @@ def main():
             if sc == "phase":
                 ph = f.split("/")[1]
                 for d, pg in tabs:
-                    if d.split("/")[1] == ph and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
+                    if d.split("/")[1] == ph and (d.split("/")[0] == f.split("/")[0] or d.startswith("01_workshop-shared/")) and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
                         add("WORK-ORDER", "error", f, "phase", f"tab {d} is not a step")
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
     by_phase = collections.defaultdict(collections.Counter)
