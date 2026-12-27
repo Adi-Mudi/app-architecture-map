@@ -589,3 +589,4 @@ One line per version: `version · what changed · pages touched`. The version nu
 - 2.5.904 · Quant research R69: Release Rollback & Unwind — +32 checkpoints; prior digests, unwind caps, numeric triggers, pause before swap, all-host revert, reconcile before resume, out-of-band kill switch
 - 2.5.905 · Quant research R70: Release Pre-flight Checklist — +28 checkpoints; risk bypass off, feed gaps, session and certificate checks, all-host digests, clocks, dashboards, calendar, margin, stage 1 size
 - 2.5.906 · Quant research R71: Release Capital Ramp — +28 checkpoints; shadow without live orders, canary limits and isolation, numeric step-down and kill triggers, two-person step-ups, same-window replay, step reconciliation
+- 2.5.907 · Quant research R72: Release Live Watch — +26 checkpoints; session phases covered, order and cancel rates, reconciliation, latency and feed gaps, host health and digests, abort triggers acted on, alerts and handoffs
