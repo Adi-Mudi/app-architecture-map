@@ -200,8 +200,8 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
             rows = [("Overview", pg["Overview"], ONCE, None, ""),
                 ("Inputs · Path A — pass 1: outline inputs (scope, entities, owners)", pg["Inputs · Path A"], A1[0], "Step 1 exit ticked; Path A chosen, so step 3 is skipped", "", 1),
                 ("Inputs · Path B — pass 1: outline inputs (scope, entities, owners)", pg["Inputs · Path B"], A1[1], "Step 1 exit ticked; Path B chosen, so step 2 is skipped", "", 1),
-                ("Requirements Coverage — pass 1: entity level", pg["Requirements Coverage"], ONCE, "Step 2 or step 3 pass 1 lock ticked", "", 1),
-                ("Tools", pg["Tools"], ONCE, None, ""),
+                ("Tools", pg["Tools"], ONCE, "Step 2 or step 3 pass 1 lock ticked", ""),
+                ("Requirements Coverage — pass 1: entity level", pg["Requirements Coverage"], ONCE, None, "", 1),
                 ("Select — pass 1: modelling conventions", pg["Select"], ONCE, None, "", 1),
                 ("Conceptual — pass 1: outline (subject areas, main entities)", pg["Conceptual"], ONCE, None, "", 1),
                 ("Governance & Security — pass 1: entity-level policy", pg["Governance & Security"], ONCE, None, "", 1),
@@ -238,7 +238,7 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
             for k, st in enumerate(outl):
                 rows.append((f"{st} — pass 2: detail", pg[st], SEL, "Step 10 pass 1 lock ticked (or the stage skipped at Stage 0)" if k == 0 else None, ""))
             rows += [("5 · Governance & Evolution", pg["5 · Governance & Evolution"], ONCE, None, ""), ("6 · Contract Lock", pg["6 · Contract Lock"], ONCE, None, "")]
-            card(host, "tab", "Where to start — Contract work order: the tab numbers 1–6 are the steps; step 4 runs pass 1 (outline) of every chosen stage, then pass 2 (detail) of each",
+            card(host, "tab", "Where to start — Contract work order: the tab numbers 1–6 are the tab groups (Inputs and Tools both belong to group 2); tab group 4 runs pass 1 (outline) of every chosen stage, then pass 2 (detail) of each",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "System Architecture":
             pg = dict((l, p) for p, l in t["pages"])
