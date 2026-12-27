@@ -301,6 +301,9 @@ QCAD = {"overview": "Once per platform", "folders": "Once per platform", "agents
 QENTRY = {"overview": "a new quant platform is named", "folders": "Overview exit ticked", "requirements": "Agents Lock ticked",
           "design": "Requirements baseline tagged", "implementation": "Design Gate passed", "testing": "Implementation Exit Gate ticked",
           "review": "Testing Gate says go", "release": "Review Gate says go", "maintenance": "First Release Gate closed"}
+QSTART = {("release", "Deploy"): "Step 4 exit ticked; production run only after the go decision in step 7",
+          ("release", "Rollback & Unwind"): "Staging run of step 5 complete",
+          ("release", "Capital Ramp"): "Go decision recorded in step 7 and production run of step 5 complete"}
 def QT(t, cad, start=None):
     gp, sub = t["pages"][-1]
     return (t["label"], gp, cad, start, "" if sub.lower() == t["label"].lower() else sub)
@@ -308,7 +311,7 @@ card(QM["primary"][0]["path"], "map", "Where to start — the ten primary tabs i
      [QT(QTABS[p["id"]][-1], QCAD[p["id"]], None) for p in QM["primary"]])
 for p in QM["primary"]:
     if p["id"] == "overview" or p["path"].startswith("01_workshop-shared/"): continue
-    card(p["path"], "phase", f"Where to start — {p['label']} work order", QENTRY[p["id"]], [QT(t, QCAD[p["id"]]) for t in QTABS[p["id"]]])
+    card(p["path"], "phase", f"Where to start — {p['label']} work order", QENTRY[p["id"]], [QT(t, QCAD[p["id"]], QSTART.get((p["id"], t["label"]))) for t in QTABS[p["id"]]])
 for p in QM["primary"]:
     for t in QTABS[p["id"]]:
         if len(t["pages"]) < 2 or t["dir"].startswith("01_workshop-shared/"): continue
