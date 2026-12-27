@@ -47,9 +47,33 @@
        },
        {
         "id": "1.5",
-        "title": "VENUE ADAPTERS ARE THE ONLY VENUE CALLERS",
-        "condition": "Only venue adapters send messages to brokers or venues; other parts with network access to a venue = 0",
+        "title": "VENUE ADAPTERS ARE THE ONLY VENUE CONNECTIONS",
+        "condition": "Only venue adapters open send or receive sessions (including read-only drop-copy sessions) with brokers or venues; other parts with direct network access to a venue = 0",
         "citation": "ISO/IEC/IEEE 42010:2022 · NIST SP 800-207 zero trust"
+       },
+       {
+        "id": "1.6",
+        "title": "KILL SWITCH ON AN INDEPENDENT CONTROL PATH",
+        "condition": "The kill switch cancels open orders and blocks new orders through a path outside the strategy process and trading UI; single points of failure shared with the strategy process = 0 in the container view",
+        "citation": "MiFID II RTS 6 Art. 12 (if RTS 6 applies) · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.7",
+        "title": "RISK LIMITS KEPT OUTSIDE STRATEGY CONTROL",
+        "condition": "Pre-trade risk limits in <code>strategies/{strategy-id}/limits/</code> are loaded read-only by the risk gate from a path the strategy process cannot write; strategy write permissions on risk-limit files = 0",
+        "citation": "SEC Rule 15c3-5(c) exclusive control (if 15c3-5 applies) · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.8",
+        "title": "PORTFOLIO AND POSITION STATE HAS ONE OWNER",
+        "condition": "One state component (Example: account cache or portfolio engine) owns current positions, cash, exposure and P&L across all active strategies; duplicate position stores on the live path = 0",
+        "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
+       },
+       {
+        "id": "1.9",
+        "title": "LIVE MARKET-DATA PATH ISOLATED FROM BATCH DATA JOBS",
+        "condition": "Real-time market-data feed handling runs in a separate container from batch ingestion and historical queries over <code>data/snapshots/</code>; batch backfills sharing CPU or memory pools with live feeds = 0",
+        "citation": "ISO/IEC/IEEE 42010:2022 · FIA Best Practices (2024)"
        }
       ]
      }
@@ -94,6 +118,30 @@
         "title": "CLOCK SOURCE NAMED",
         "condition": "Every trading host syncs to one named time source by NTP or PTP and reports its offset as a metric",
         "citation": "RFC 5905 · IEEE 1588-2019 · Commission Delegated Regulation (EU) 2025/1155, replacing RTS 25 (if EU clock rules apply)"
+       },
+       {
+        "id": "2.7",
+        "title": "APPEND-ONLY EVENT JOURNAL RECORDS ORDER DECISIONS",
+        "condition": "Every market event reference, signal, pre-trade risk decision, order, fill and active parameter hash is written to 1 append-only event store; mutable updates or deletes allowed on historical rows = 0",
+        "citation": "SEC Rule 15c3-5(b) recordkeeping (if 15c3-5 applies) · NautilusTrader Architecture (Example)"
+       },
+       {
+        "id": "2.8",
+        "title": "PAPER AND LIVE ENVIRONMENTS ISOLATED",
+        "condition": "Paper and live engines run in separate accounts, networks and configuration files under <code>config/environments/</code> with 0 shared broker keys or order-routing endpoints",
+        "citation": "FIA Best Practices (2024) · NIST SP 800-207 zero trust"
+       },
+       {
+        "id": "2.9",
+        "title": "STRATEGY TIME COMES FROM ONE CLOCK INTERFACE",
+        "condition": "Backtest, replay and live engines inject time through 1 clock interface (simulated clock in backtest/replay, UTC host clock in live); direct OS wall-clock calls inside strategy packages under <code>packages/{name}/src/</code> = 0",
+        "citation": "NautilusTrader Architecture (Example) · QuantConnect LEAN Engine (Example)"
+       },
+       {
+        "id": "2.10",
+        "title": "TELEMETRY AND POST-TRADE CONSUMERS DO NOT BLOCK ORDERS",
+        "condition": "Telemetry export, logging and post-trade consumers receive copies asynchronously outside the synchronous order path; synchronous calls from the order path to monitoring or analytics containers = 0",
+        "citation": "OpenTelemetry Specification · NautilusTrader Architecture (Example)"
        }
       ]
      }
