@@ -292,6 +292,29 @@ ov_rows = subtab_rows("overview", "Overall Flow", "Once per project", {
 card("02_workshop-fullstack/01_overview/01_overall-flow/01_full-sequence.json", "tab", "Where to start — Overall Flow charts in reading order",
      "a new project is named", ov_rows)
 
+# ---------- Quant workshop: cards built from its own menu ----------
+QM = menu("quant")
+QTABS = {p["id"]: [{"id": t["id"], "label": t["label"], "dir": t["dir"], "pages": tab_pages(t)} for t in QM["tabs"][p["id"]]] for p in QM["primary"]}
+QCAD = {"overview": "Once per platform", "folders": "Once per platform", "agents": "Once per platform", "requirements": "Once per platform; mandate and spec once per strategy",
+        "design": "Once per platform", "implementation": "Once per platform; strategy build once per strategy", "testing": "Once per release",
+        "review": "Once per release", "release": "Once per release", "maintenance": "Every trading day; gate every month"}
+QENTRY = {"overview": "a new quant platform is named", "folders": "Overview exit ticked", "requirements": "Agents Lock ticked",
+          "design": "Requirements baseline tagged", "implementation": "Design Gate passed", "testing": "Implementation Exit Gate ticked",
+          "review": "Testing Gate says go", "release": "Review Gate says go", "maintenance": "First Release Gate closed"}
+def QT(t, cad, start=None):
+    gp, sub = t["pages"][-1]
+    return (t["label"], gp, cad, start, "" if sub.lower() == t["label"].lower() else sub)
+card(QM["primary"][0]["path"], "map", "Where to start — the ten primary tabs in work order", "a new quant platform is named",
+     [QT(QTABS[p["id"]][-1], QCAD[p["id"]], None) for p in QM["primary"]])
+for p in QM["primary"]:
+    if p["id"] == "overview" or p["path"].startswith("01_workshop-shared/"): continue
+    card(p["path"], "phase", f"Where to start — {p['label']} work order", QENTRY[p["id"]], [QT(t, QCAD[p["id"]]) for t in QTABS[p["id"]]])
+for p in QM["primary"]:
+    for t in QTABS[p["id"]]:
+        if len(t["pages"]) < 2 or t["dir"].startswith("01_workshop-shared/"): continue
+        card(t["pages"][0][0], "tab", f"Where to start — {t['label']} subtabs in order", f"{t['label']} entry met",
+             [(l, pg, QCAD[p["id"]], None, "") for pg, l in t["pages"]])
+
 # ---------- render ----------
 def esc(x): return html.escape(x, quote=False)
 BASIS = ("Basis: ETVX entry · task · verification · exit (Radice, IBM Systems Journal 1985) · ISO/IEC/IEEE 24774:2021 process description "

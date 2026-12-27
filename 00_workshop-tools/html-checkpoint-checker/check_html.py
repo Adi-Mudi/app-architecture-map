@@ -33,7 +33,7 @@ TOOL = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "02_workshop-fullstack"); ROOT = os.path.dirname(WS)
 WSS = [os.path.join(ROOT, w) for w in ("01_workshop-shared", "02_workshop-fullstack", "04_workshop-quant")]
 sys.path.insert(0, os.path.join(os.path.dirname(TOOL), "pages"))
-from pages import html_of, menu, menu_pages, tab_pages
+from pages import html_of, menu, menu_pages, tab_pages, workshops
 def page_text(p):
     p = p if os.path.isabs(p) else os.path.join(ROOT, p)
     return html_of(p) if p.endswith(".json") else open(p, encoding="utf-8").read()
@@ -280,9 +280,9 @@ def main():
         kv = json.load(open(kf, encoding="utf-8")).get(key)
         if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
     # WORK-ORDER
-    M = menu()
-    primary = [p["path"] for p in M["primary"]]
-    tabs = [(t["dir"], [x for x, _ in tab_pages(t)]) for p in M["primary"] for t in M["tabs"][p["id"]]]
+    MS = [menu(w["id"]) for w in workshops()]   # every ready workshop: its start pages and multi-page tabs carry cards
+    primary = list(dict.fromkeys(p["path"] for M in MS for p in M["primary"]))
+    tabs = list(dict.fromkeys((t["dir"], tuple(x for x, _ in tab_pages(t))) for M in MS for p in M["primary"] for t in M["tabs"][p["id"]]))
     lastid = lambda f: (re.findall(r'<strong>([0-9]+\.[0-9]+) (?:&middot;|·) ', page_text(f)) or [""])[-1]
     def passlock(f):  # pass 1 (outline) lock: the '… LOCKED' checkpoint in a 'Pass 1 lock' group is a valid work-order gate
         t = page_text(f)
@@ -317,7 +317,7 @@ def main():
             if sc == "phase":
                 ph = f.split("/")[1]
                 for d, pg in tabs:
-                    if d.split("/")[1] == ph and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
+                    if d.split("/")[1] == ph and (d.split("/")[0] == f.split("/")[0] or d.startswith("01_workshop-shared/")) and not any(r.startswith(d + "/") for r in refs) and any(r for r in refs):
                         add("WORK-ORDER", "error", f, "phase", f"tab {d} is not a step")
     by_rule = collections.Counter((f["rule"], f["severity"]) for f in findings)
     by_phase = collections.defaultdict(collections.Counter)
