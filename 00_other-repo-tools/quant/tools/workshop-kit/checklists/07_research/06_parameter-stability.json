@@ -1,0 +1,324 @@
+{
+  "$schema": "./checklist.schema.json",
+  "checklistVersion": "2.5.926",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
+  "phase": "research",
+  "tab": {
+    "order": 6,
+    "id": "q-res-parameter-stability",
+    "label": "Parameter Stability"
+  },
+  "source": "Architecture Map · Quant · Research › Parameter Stability",
+  "checkpointCount": 25,
+  "subtabs": [
+    {
+      "order": 1,
+      "label": "Parameter Plateaus",
+      "subtab": "01_parameter-plateaus",
+      "title": "Parameter Plateaus",
+      "lead": "Checks parameter neighborhood plateaus, isolated-spike rejection, execution-timing shifts, cost multipliers, and outlier concentration.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Parameter Plateaus",
+          "title": "Parameter Plateaus",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Neighborhood sensitivity",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "PARAMETER NEIGHBORHOOD GRID EVALUATED",
+                  "condition": "Each tunable parameter under strategies/{strategy-id}/params/ is perturbed across a declared neighborhood grid (Example: +/-20% step range) with results logged under research/trials/",
+                  "citation": "Pardo (2008)"
+                },
+                {
+                  "id": "1.2",
+                  "title": "PLATEAU RETENTION FLOOR MET",
+                  "condition": "The selected parameter vector retains at least the declared fraction (Example: ≥ 70%) of its primary metric across adjacent grid neighbors",
+                  "citation": "Pardo (2008)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "ISOLATED SPIKE CANDIDATES REJECTED",
+                  "condition": "Candidates whose adjacent parameter neighbors drop below the plateau floor or flip return sign are marked spike and blocked from promotion",
+                  "citation": "Ernest Chan, Quantitative Trading (2021)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "DEGREES-OF-FREEDOM RATIO RECORDED",
+                  "condition": "Each candidate dossier under docs/strategies/{strategy-id}/ logs exact free-parameter count and observations per free parameter",
+                  "citation": "Bailey et al. (2017)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Perturbation and concentration checks",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "EXECUTION TIMING SHIFT TESTED",
+                  "condition": "Shifting entry timing by +/- 1 bar or adding declared fill delay is recorded under research/trials/ to quantify timing fragility",
+                  "citation": "Ernest Chan, Quantitative Trading (2021)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "COST MULTIPLIER SENSITIVITY MEASURED",
+                  "condition": "Candidate returns are evaluated at 1.0x, 1.5x, and 2.0x modeled fees and slippage to record exact cost breakeven multiplier",
+                  "citation": "Kissell (2020, 2nd ed.)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "TOP-CONTRIBUTOR REMOVAL TESTED",
+                  "condition": "Excluding the top 5% single-instrument return contributors leaves net strategy expectancy above the declared stability floor",
+                  "citation": "López de Prado, AFML (2018) ch. 11"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Plateau gate",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "PARAMETER PLATEAU CONFIRMED",
+                  "condition": "Every check above passes for every candidate strategy",
+                  "citation": "Pardo (2008) · Ernest Chan, Quantitative Trading (2021)"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Bailey et al. (2017)",
+        "Ernest Chan, Quantitative Trading (2021)",
+        "Kissell (2020, 2nd ed.)",
+        "López de Prado, AFML (2018) ch. 11",
+        "Pardo (2008)"
+      ],
+      "workOrder": [
+        {
+          "scope": "tab",
+          "title": "Where to start — Parameter Stability subtabs in order",
+          "beforeStep1": "Parameter Stability entry met",
+          "steps": [
+            {
+              "step": 1,
+              "work": "Parameter Plateaus",
+              "exitGate": "3.1",
+              "cadence": "Once per strategy; trials logged on every run",
+              "startsWhen": "Parameter Stability entry met",
+              "doneWhen": "Exit 3.1 ticked"
+            },
+            {
+              "step": 2,
+              "work": "Regime & Walk-Forward",
+              "exitGate": "3.1",
+              "cadence": "Once per strategy; trials logged on every run",
+              "startsWhen": "Step 1 exit ticked",
+              "doneWhen": "Exit 3.1 ticked"
+            },
+            {
+              "step": 3,
+              "work": "Holdout Lock",
+              "exitGate": "3.1",
+              "cadence": "Once per strategy; trials logged on every run",
+              "startsWhen": "Step 2 exit ticked",
+              "doneWhen": "Exit 3.1 ticked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "label": "Regime & Walk-Forward",
+      "subtab": "02_regime-and-walk-forward",
+      "title": "Regime & Walk-Forward",
+      "lead": "Checks sub-period consistency, market-regime slicing, structural breaks, and walk-forward efficiency across rolling windows.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Regime & Walk-Forward",
+          "title": "Regime & Walk-Forward",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Sub-period and regime stability",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "NON-OVERLAPPING SUB-PERIODS REPORTED",
+                  "condition": "Candidate metrics report Sharpe ratio, net return, and max drawdown across equal non-overlapping calendar blocks (Example: yearly or semi-annual slices)",
+                  "citation": "López de Prado, AFML (2018) ch. 14"
+                },
+                {
+                  "id": "1.2",
+                  "title": "MARKET REGIME SLICES RECORDED",
+                  "condition": "Performance is sliced across calm, normal, and crisis volatility regimes with losing regimes listed explicitly under docs/strategies/{strategy-id}/",
+                  "citation": "BCBS Stress testing principles (2018)"
+                },
+                {
+                  "id": "1.3",
+                  "title": "STRUCTURAL BREAK WINDOWS COMPARED",
+                  "condition": "Pre-identified structural break dates (Example: tick-size, venue-rule, or rate-regime shifts) record separate pre-break and post-break metrics",
+                  "citation": "López de Prado, AFML (2018) ch. 17"
+                },
+                {
+                  "id": "1.4",
+                  "title": "BEST SUB-PERIOD REMOVAL CHECKED",
+                  "condition": "Removing the single strongest calendar sub-period keeps annualized net Sharpe ratio at or above the declared minimum",
+                  "citation": "Bailey et al. (2017)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Walk-forward analysis",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "WALK-FORWARD SCHEDULE FIXED",
+                  "condition": "Walk-forward runs record rolling versus anchored mode, training-window length, forward-step length, and re-optimization count under research/trials/",
+                  "citation": "Pardo (2008)"
+                },
+                {
+                  "id": "2.2",
+                  "title": "WALK-FORWARD EFFICIENCY MEETS FLOOR",
+                  "condition": "Out-of-sample versus in-sample annualized metric ratio (Walk-Forward Efficiency) meets or exceeds the declared floor (Example: WFE ≥ 50%)",
+                  "citation": "Pardo (2008)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "WINDOW PARAMETER DRIFT LOGGED",
+                  "condition": "Optimal parameter values chosen in each walk-forward window are logged alongside step-to-step change variance under research/trials/",
+                  "citation": "Pardo (2008)"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Stability gate",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "REGIME AND WALK-FORWARD VERIFIED",
+                  "condition": "Every check above passes for every candidate strategy",
+                  "citation": "Pardo (2008) · López de Prado, AFML (2018) ch. 17"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "BCBS Stress testing principles (2018)",
+        "Bailey et al. (2017)",
+        "López de Prado, AFML (2018) ch. 14",
+        "López de Prado, AFML (2018) ch. 17",
+        "Pardo (2008)"
+      ]
+    },
+    {
+      "order": 3,
+      "label": "Holdout Lock",
+      "subtab": "03_holdout-lock",
+      "title": "Holdout Lock",
+      "lead": "Checks strict isolation, identity restriction, single-use rules, and pre-committed hashes for the untouched out-of-sample holdout.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Level 1 — Holdout Lock",
+          "title": "Holdout Lock",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Untouched holdout isolation",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "HOLDOUT UNREAD DURING TUNING",
+                  "condition": "Data-access audit logs on data/snapshots/ confirm 0 read queries from exploratory tuning jobs targeting the final holdout date range",
+                  "citation": "Bailey et al. (2017)"
+                },
+                {
+                  "id": "1.2",
+                  "title": "HOLDOUT ACCESS IDENTITY-RESTRICTED",
+                  "condition": "Separate access policies prevent exploratory research identities from reading or decrypting the final holdout partition prior to unlock",
+                  "citation": "NIST SP 800-53 Rev. 5 AC-6"
+                },
+                {
+                  "id": "1.3",
+                  "title": "HOLDOUT LENGTH MEETS MINIMUM",
+                  "condition": "The reserved holdout slice holds at least the declared minimum observation count",
+                  "citation": "SR 26-2 (if SR 26-2 applies)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "HOLDOUT SPANS A REGIME SHIFT",
+                  "condition": "The reserved holdout slice spans at least 1 volatility-regime transition",
+                  "citation": "SR 26-2 (if SR 26-2 applies)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "SINGLE-USE HOLDOUT ENFORCED",
+                  "condition": "Unlock counters on data/snapshots/ confirm 0 repeated parameter-tuning iterations executed against a previously unlocked holdout partition",
+                  "citation": "Nosek et al. (2018)"
+                }
+              ]
+            },
+            {
+              "group": 2,
+              "title": "Pre-unlock lock record",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "CODE AND PARAMS HASHED BEFORE UNLOCK",
+                  "condition": "Commit hash, parameter file under strategies/{strategy-id}/params/, and cost-model hash are frozen under docs/strategies/{strategy-id}/ prior to holdout unlock",
+                  "citation": "ISO/IEC/IEEE 12207:2026 §6.3.5"
+                },
+                {
+                  "id": "2.2",
+                  "title": "ACCEPTANCE BOUNDS PRE-COMMITTED",
+                  "condition": "Holdout pass/fail bounds (metric, sign, and drawdown ceiling) carry a UTC timestamp strictly earlier than the holdout unlock event",
+                  "citation": "Nosek et al. (2018)"
+                },
+                {
+                  "id": "2.3",
+                  "title": "CONSUMED HOLDOUT TAGGED PERMANENTLY",
+                  "condition": "Any rejected post-unlock holdout slice under data/snapshots/ is tagged consumed so future candidates cannot treat it as untouched",
+                  "citation": "Bailey et al. (2017)"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Holdout lock gate",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "HOLDOUT LOCK READY FOR CHALLENGE",
+                  "condition": "Every check above passes for every candidate strategy",
+                  "citation": "Bailey et al. (2017) · SR 26-2 (if SR 26-2 applies)"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "Bailey et al. (2017)",
+        "ISO/IEC/IEEE 12207:2026 §6.3.5",
+        "NIST SP 800-53 Rev. 5 AC-6",
+        "Nosek et al. (2018)",
+        "SR 26-2 (if SR 26-2 applies)"
+      ]
+    }
+  ]
+}
