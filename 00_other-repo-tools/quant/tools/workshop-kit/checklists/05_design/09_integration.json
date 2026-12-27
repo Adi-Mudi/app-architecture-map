@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.866",
+  "checklistVersion": "2.5.867",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "design",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Integration"
   },
   "source": "Architecture Map · Quant · Design › Integration",
-  "checkpointCount": 21,
+  "checkpointCount": 38,
   "subtabs": [
     {
       "order": 1,
@@ -228,8 +228,8 @@
                 {
                   "id": "1.1",
                   "title": "ONE WRAPPER PER VENDOR",
-                  "condition": "Each vendor is reached through one wrapper package",
-                  "citation": "Fowler PoEAA gateway"
+                  "condition": "Each data vendor is reached only through 1 wrapper package under packages/{name}/; direct vendor calls outside wrappers = 0",
+                  "citation": "Fowler PoEAA gateway · ISO/IEC 25010:2023 modularity"
                 },
                 {
                   "id": "1.2",
@@ -242,6 +242,60 @@
                   "title": "VENDOR FIELD MAP",
                   "condition": "Each vendor field maps to a catalog field",
                   "citation": "ISO/IEC 11179-3:2023"
+                },
+                {
+                  "id": "1.4",
+                  "title": "VENDOR REQUEST TIMEOUT SET",
+                  "condition": "Each data-vendor wrapper design states its request timeout in ms; wrappers without one = 0",
+                  "citation": "EU DORA Art. 28 (if DORA applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.5",
+                  "title": "VENDOR SCHEMA DRIFT REJECTED",
+                  "condition": "Each vendor wrapper rejects payloads with unexpected field types or missing columns before ingestion; unvalidated payloads passed to strategies = 0",
+                  "citation": "ISO 8000-8:2015 · DAMA-DMBOK2 ch. 13"
+                },
+                {
+                  "id": "1.6",
+                  "title": "CRITICAL VENDOR EXIT AND SWITCHING DESIGN",
+                  "condition": "Each critical data vendor, broker or venue in design/integration/ names 1 alternate provider or exit path with a switchover time in days; critical providers without an exit path = 0",
+                  "citation": "EU DORA Art. 28(8) (if DORA applies) · ISO/IEC 27036"
+                },
+                {
+                  "id": "1.7",
+                  "title": "CROSS-VENDOR SYMBOL AND TIMEZONE NORMALIZATION",
+                  "condition": "Each vendor wrapper maps external instrument symbols, timestamps and corporate-action identifiers to the platform's canonical IDs and UTC inside the wrapper; unmapped raw vendor symbols leaking into strategies = 0",
+                  "citation": "ISO 10383 · ISO 8601-1:2019"
+                },
+                {
+                  "id": "1.8",
+                  "title": "IMPORT CHECK BLOCKS DIRECT VENDOR CALLS",
+                  "condition": "An automated import check on every pull request fails on a direct vendor client import outside its wrapper package",
+                  "citation": "Fowler PoEAA gateway · ISO/IEC 25010:2023 modularity"
+                },
+                {
+                  "id": "1.9",
+                  "title": "VENDOR RETRY WITH JITTERED BACKOFF",
+                  "condition": "Each data-vendor wrapper design states its retry count and jittered backoff; wrappers without them = 0",
+                  "citation": "EU DORA Art. 28 (if DORA applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.10",
+                  "title": "VENDOR RATE-LIMIT BUDGET SET",
+                  "condition": "Each data-vendor wrapper design states its request budget below the vendor rate limit; wrappers without one = 0",
+                  "citation": "EU DORA Art. 28 (if DORA applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.11",
+                  "title": "VENDOR CIRCUIT BREAKER SET",
+                  "condition": "Each data-vendor wrapper design states the circuit-breaker switch to a secondary vendor or safe hold; wrappers without one = 0",
+                  "citation": "EU DORA Art. 28 (if DORA applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.12",
+                  "title": "SILENT VENDOR RESTATEMENTS FLAGGED",
+                  "condition": "Each vendor wrapper flags values that differ from the stored snapshot for the same event time; unflagged restatements in tests = 0",
+                  "citation": "ISO 8000-8:2015 · DAMA-DMBOK2 ch. 13"
                 }
               ]
             },
@@ -298,8 +352,56 @@
                 {
                   "id": "1.3",
                   "title": "DROP COPY PER ACCOUNT",
-                  "condition": "Each live account has a drop copy feed",
-                  "citation": "FIA Best Practices (2024)"
+                  "condition": "Each live account has 1 independent read-only drop-copy or fill-report session with 0 order-entry permissions; live accounts without one = 0",
+                  "citation": "FIA Best Practices (2024) · FIX Trading Community drop copy practice"
+                },
+                {
+                  "id": "1.4",
+                  "title": "CLEARING AND EOD STATEMENT INTEGRATION DESIGNED",
+                  "condition": "Each clearing firm or prime broker used for live trading has 1 integration design for its end-of-day statement in design/integration/, or is marked not applicable; clearing links without a design = 0",
+                  "citation": "FIA Best Practices (2024) · ISO 20022"
+                },
+                {
+                  "id": "1.5",
+                  "title": "VENUE ONBOARDING CHECKLIST",
+                  "condition": "Each broker or venue in design/integration/ holds an onboarding checklist (vault credentials, registered egress IP, certification endpoint, test accounts apart from live); venues without a checklist = 0",
+                  "citation": "MiFID II RTS 6 Art. 6 (if RTS 6 applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "ADAPTER TIMEOUTS SET",
+                  "condition": "Each broker or venue adapter design states connect and read timeouts in ms; adapters without them = 0",
+                  "citation": "FIX Trading Community · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.7",
+                  "title": "VENUE STATUS FEED MONITORED",
+                  "condition": "Each live venue entry in design/integration/ links the venue status feed and the monitoring check that reads it; venues without one = 0",
+                  "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 12 (if RTS 6 applies)"
+                },
+                {
+                  "id": "1.8",
+                  "title": "SANDBOX-VERSUS-LIVE GAPS LISTED",
+                  "condition": "Each broker or venue in design/integration/ lists the known behaviour differences between its sandbox and live endpoints; venues without the list = 0",
+                  "citation": "MiFID II RTS 6 Art. 6 (if RTS 6 applies) · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.9",
+                  "title": "IDEMPOTENT RESEND WITH ORIGINAL ORDER ID",
+                  "condition": "Each broker or venue adapter design resends an order only with its original client order ID; resends with a new ID = 0",
+                  "citation": "FIX Trading Community · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.10",
+                  "title": "THROTTLE HEADROOM BELOW VENUE CAP",
+                  "condition": "Each broker or venue adapter design keeps its message rate at a stated headroom below the venue cap (Example: 80 % of the cap); adapters without a headroom = 0",
+                  "citation": "FIX Trading Community · FIA Best Practices (2024)"
+                },
+                {
+                  "id": "1.11",
+                  "title": "OUT-OF-BAND CANCEL PATH PER VENUE",
+                  "condition": "Each live venue entry in design/integration/ names the out-of-band cancel path used when the API is unreachable (Example: broker portal or emergency desk); venues without one = 0",
+                  "citation": "FIA Best Practices (2024) · MiFID II RTS 6 Art. 12 (if RTS 6 applies)"
                 }
               ]
             },
