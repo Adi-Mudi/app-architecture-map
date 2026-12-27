@@ -34,7 +34,7 @@ PHASES = {
     "release":      ("checklist.py", {"PHASE": "release",      "PHASE_DIR": "09_release"}),
     "maintenance":  ("checklist.py", {"PHASE": "maintenance",  "PHASE_DIR": "10_maintenance"}),
     "workorder":    ("work_order.py", {}),
-    **{f"quant-{p}": ("checklist.py", {"PHASE": p, "PHASE_DIR": d, "KIND": "quant"}) for p, d in [("overview", "01_overview"), ("agents", "03_agents"), ("mandate", "04_mandate"), ("design", "05_design"), ("implementation", "06_implementation"), ("validation", "08_validation"), ("review", "09_review"), ("release", "10_release"), ("operations", "11_operations-maintenance"), ("decay-retirement", "12_decay-retirement")]},
+    **{f"quant-{p}": ("checklist.py", {"PHASE": p, "PHASE_DIR": d, "KIND": "quant"}) for p, d in [("overview", "01_overview"), ("agents", "03_agents"), ("mandate", "04_mandate"), ("design", "05_design"), ("implementation", "06_implementation"), ("research", "07_research"), ("validation", "08_validation"), ("review", "09_review"), ("release", "10_release"), ("operations", "11_operations-maintenance"), ("decay-retirement", "12_decay-retirement")]},
     "quant-workorder": ("work_order.py", {"KIND": "quant"}),
     "quant-agentfile": ("agents_file.py", {"KIND": "quant"}),
     "stage":        ("stage_checklist.py", {}),  # after implementation: reads its checkpoint text
