@@ -201,19 +201,20 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
                 ("Inputs · Path A — pass 1: outline inputs (scope, entities, owners)", pg["Inputs · Path A"], A1[0], "Step 1 exit ticked; Path A chosen, so step 3 is skipped", "", 1),
                 ("Inputs · Path B — pass 1: outline inputs (scope, entities, owners)", pg["Inputs · Path B"], A1[1], "Step 1 exit ticked; Path B chosen, so step 2 is skipped", "", 1),
                 ("Requirements Coverage — pass 1: entity level", pg["Requirements Coverage"], ONCE, "Step 2 or step 3 pass 1 lock ticked", "", 1),
+                ("Tools", pg["Tools"], ONCE, None, ""),
                 ("Select — pass 1: modelling conventions", pg["Select"], ONCE, None, "", 1),
                 ("Conceptual — pass 1: outline (subject areas, main entities)", pg["Conceptual"], ONCE, None, "", 1),
                 ("Governance & Security — pass 1: entity-level policy", pg["Governance & Security"], ONCE, None, "", 1),
                 ("Operations & Resilience — pass 1: targets and topology", pg["Operations & Resilience"], ONCE, None, "", 1),
                 ("Migrations — pass 1: strategy (outline baseline complete)", pg["Migrations"], ONCE, None, "", 1),
-                ("Inputs · Path A — pass 2: detail inputs", pg["Inputs · Path A"], A1[0], "Step 9 pass 1 lock ticked; Path A chosen, so step 11 is skipped", ""),
-                ("Inputs · Path B — pass 2: detail inputs", pg["Inputs · Path B"], A1[1], "Step 9 pass 1 lock ticked; Path B chosen, so step 10 is skipped", ""),
-                ("Conceptual — pass 2: full entity model", pg["Conceptual"], ONCE, "Step 10 or step 11 exit ticked", ""),
+                ("Inputs · Path A — pass 2: detail inputs", pg["Inputs · Path A"], A1[0], "Step 10 pass 1 lock ticked; Path A chosen, so step 12 is skipped", ""),
+                ("Inputs · Path B — pass 2: detail inputs", pg["Inputs · Path B"], A1[1], "Step 10 pass 1 lock ticked; Path B chosen, so step 11 is skipped", ""),
+                ("Conceptual — pass 2: full entity model", pg["Conceptual"], ONCE, "Step 11 or step 12 exit ticked", ""),
                 ("Select — pass 2: engine-bound conventions (engine chosen after the conceptual model)", pg["Select"], ONCE, None, ""),
                 ("Logical — pass 1: key-based", pg["Logical"], ONCE, None, "", 1),
-                ("Requirements Coverage — pass 2: field level", pg["Requirements Coverage"], ONCE, "Step 14 pass 1 lock ticked; runs alongside step 16", ""),
-                ("Logical — pass 2: fully attributed", pg["Logical"], ONCE, "Step 14 pass 1 lock ticked; exit only after step 15 exit ticked", ""),
-                ("Physical — pass 1: transformation", pg["Physical"], ONCE, "Step 16 exit ticked", "", 1),
+                ("Requirements Coverage — pass 2: field level", pg["Requirements Coverage"], ONCE, "Step 15 pass 1 lock ticked; runs alongside step 17", ""),
+                ("Logical — pass 2: fully attributed", pg["Logical"], ONCE, "Step 15 pass 1 lock ticked; exit only after step 16 exit ticked", ""),
+                ("Physical — pass 1: transformation", pg["Physical"], ONCE, "Step 17 exit ticked", "", 1),
                 ("Physical — pass 2: tuned", pg["Physical"], ONCE, None, ""),
                 ("Governance & Security — pass 2: column-level controls", pg["Governance & Security"], ONCE, None, ""),
                 ("Operations & Resilience — pass 2: mechanisms", pg["Operations & Resilience"], ONCE, None, ""),
@@ -230,38 +231,38 @@ for phase in ["agents", "requirements", "design", "implementation", "testing", "
             outl = {"4 · Stage 1 · External API": "API profile (style, audience, endpoint outline)", "4 · Stage 2 · Internal Layers": "layer map",
                     "4 · Stage 3 · Inter-service": "link map", "4 · Stage 4 · Async & Events": "event catalog",
                     "4 · Stage 5 · Third-party": "vendor map", "4 · Stage 6 · Component": "component inventory"}
-            rows = [("1 · Overview", pg["1 · Overview"], ONCE, None, ""), ("2 · Inputs", pg["2 · Inputs"], ONCE, None, ""),
+            rows = [("1 · Overview", pg["1 · Overview"], ONCE, None, ""), ("2 · Inputs", pg["2 · Inputs"], ONCE, None, ""), ("2 · Tools", pg["2 · Tools"], ONCE, None, ""),
                     ("3 · Stage 0 · Kind of talk", pg["3 · Stage 0 · Kind of talk"], ONCE, None, "")]
             for k, (st, what) in enumerate(outl.items()):
-                rows.append((f"{st} — pass 1: {what}", pg[st], SEL, "Step 3 exit ticked" if k == 0 else None, "", 1))
+                rows.append((f"{st} — pass 1: {what}", pg[st], SEL, "Step 4 exit ticked" if k == 0 else None, "", 1))
             for k, st in enumerate(outl):
-                rows.append((f"{st} — pass 2: detail", pg[st], SEL, "Step 9 pass 1 lock ticked (or the stage skipped at Stage 0)" if k == 0 else None, ""))
+                rows.append((f"{st} — pass 2: detail", pg[st], SEL, "Step 10 pass 1 lock ticked (or the stage skipped at Stage 0)" if k == 0 else None, ""))
             rows += [("5 · Governance & Evolution", pg["5 · Governance & Evolution"], ONCE, None, ""), ("6 · Contract Lock", pg["6 · Contract Lock"], ONCE, None, "")]
             card(host, "tab", "Where to start — Contract work order: the tab numbers 1–6 are the steps; step 4 runs pass 1 (outline) of every chosen stage, then pass 2 (detail) of each",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "System Architecture":
             pg = dict((l, p) for p, l in t["pages"])
-            two = [k for k in pg if k not in ("Overview", "Lock")]
+            two = [k for k in pg if k not in ("Overview", "Tools", "Lock")]
             ol = dict(zip(two, ["system, actors, externals and boundary", "container list, data owners and edges", "decision list and the 8 mandatory decisions", "top quality goals and top risks", "isolation model per store, tenant context and tier limits"]))
-            rows = [("Overview", pg["Overview"], ONCE, None, "")]
+            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Tools", pg["Tools"], ONCE, "Step 1 exit ticked", "")]
             for k, st in enumerate(two):
-                rows.append((f"{st} — pass 1: {ol[st]}", pg[st], ONCE, "Step 1 exit ticked" if k == 0 else None, "", 1))
+                rows.append((f"{st} — pass 1: {ol[st]}", pg[st], ONCE, "Step 2 exit ticked" if k == 0 else None, "", 1))
             for k, st in enumerate(two):
-                rows.append((f"{st} — pass 2: detail", pg[st], ONCE, f"Step {1 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
+                rows.append((f"{st} — pass 2: detail", pg[st], ONCE, f"Step {2 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
             rows.append(("Lock", pg["Lock"], ONCE, None, ""))
             card(host, "tab", "Where to start — System Architecture work order: every subtab's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
         if t["label"] == "Back End":
             pg = dict((l, p) for p, l in t["pages"])
-            two = [k for k in pg if k not in ("Overview", "Inputs", "Output & gate")]
+            two = [k for k in pg if k not in ("Overview", "Inputs", "Tools", "Output & gate")]
             hl = {k: v for k, v in zip(two, ["layer count, rules and slices", "scope, consumers, style and resource outline",
                   "transaction, concurrency, query and cache strategy", "async inventory, tool and queues", "auth method and authorisation model",
                   "integration inventory and ownership", "sources, permission, fetch method ladder and tools", "error model and logging standard", "configuration and process model", "model, data sent, limits and fallback", "engine, index fields, language and ranking rules"])}
-            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, "")]
+            rows = [("Overview", pg["Overview"], ONCE, None, ""), ("Inputs", pg["Inputs"], ONCE, None, ""), ("Tools", pg["Tools"], ONCE, None, "")]
             for k, st in enumerate(two):
-                rows.append((f"{st} — pass 1: {hl[st]}", pg[st], ONCE, "Step 2 exit ticked" if k == 0 else None, "", 1))
+                rows.append((f"{st} — pass 1: {hl[st]}", pg[st], ONCE, "Step 3 exit ticked" if k == 0 else None, "", 1))
             for k, st in enumerate(two):
-                rows.append((f"{st} — pass 2: detailed design", pg[st], ONCE, f"Step {2 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
+                rows.append((f"{st} — pass 2: detailed design", pg[st], ONCE, f"Step {3 + len(two)} pass 1 lock ticked" if k == 0 else None, ""))
             rows.append(("Output & gate", pg["Output & gate"], ONCE, None, ""))
             card(host, "tab", "Where to start — Back End work order: every subtab's pass 1 (outline design) is locked before any pass 2 (detailed design) starts (work order differs from subtab order)",
                  "Design Overview exit ticked; the previous Design tab locked", rows); continue
