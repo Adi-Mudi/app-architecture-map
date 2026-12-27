@@ -219,8 +219,10 @@ manifest = {
     "duplicateAllowed": ["**/LICENSE", "**/.gitkeep", "**/README.md"],
     "documentsListed": False
   },
-  "neverCommitted": ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp",
+  "neverCommitted": {"fullstack": ["build/", ".dart_tool/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp",
                      ".DS_Store", "Thumbs.db", ".env", "key.properties", "*.jks", "*.keystore", ".IDE_Plans/"],
+                     "quant": ["build/", "coverage/", "tmp/", "*.log", "*.bak", "*.orig", "*.swp", ".DS_Store", "Thumbs.db",
+                     ".env", "*.pem", "*.key", ".ipynb_checkpoints/", "__pycache__/", ".venv/", ".IDE_Plans/"]}[KIND],
   "placeholders": PLACEHOLDERS,
   "entries": entries,
   "tabs": tabs
