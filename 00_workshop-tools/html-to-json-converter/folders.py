@@ -6,8 +6,10 @@ import json, re, sys, os
 import html as _h, glob as _g
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
 from pages import html_of
-FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "02_workshop-fullstack", "02_folders"))
-OUT = os.path.join(os.path.dirname(FOLDERS), "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit", "structure", "structure.json")  # copy-ready project kit
+KIND = globals().get("KIND", "fullstack")   # fullstack or quant: the workshop whose Folders pages are read
+WSDIR = {"fullstack": "02_workshop-fullstack", "quant": "04_workshop-quant"}[KIND]
+FOLDERS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", WSDIR, "02_folders"))
+OUT = os.path.join(os.path.dirname(FOLDERS), "..", "00_other-repo-tools", KIND, "tools", "workshop-kit", "structure", "structure.json")  # copy-ready project kit
 
 # The "Strict folder list" table on each Folders page is the one source of the entries.
 def _cell(x): return _h.unescape(re.sub(r"<[^>]+>", "", x)).strip()
@@ -82,7 +84,10 @@ PLACEHOLDERS = {
     "study": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "search-ranking"},
     "dataset": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "postal-codes"},
     "model": {"pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$", "example": "demand-forecast"},
-    "test-ext":     {"pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$", "example": "test.ts"}
+    "test-ext":     {"pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$", "example": "test.ts"},
+    "strategy-id":  {"pattern": "^STRAT-[0-9]{3,}$", "example": "STRAT-001"},
+    "venue":        {"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "example": "venue-a"},
+    "environment":  {"pattern": "^(research|paper|staging|production)$", "example": "paper"}
   },
   "tailoring": {
     "platform-folder":        {"example": ".github", "description": "Source-platform folder"},
@@ -135,7 +140,7 @@ def _split(sub):
 def read_tab(path):
     t = html_of(path)
     slug = os.path.basename(os.path.dirname(path))
-    tab = {"order": int(slug[:2]), "stage": slug[3:], "page": "02_workshop-fullstack/02_folders/" + slug + "/" + os.path.basename(path),
+    tab = {"order": int(slug[:2]), "stage": slug[3:], "page": WSDIR + "/02_folders/" + slug + "/" + os.path.basename(path),
            "title": _txt(re.search(r"<h1>(.*?)</h1>", t).group(1)), "lead": _txt(re.search(r'<p class="lead">(.*?)</p>', t, re.S).group(1)),
            "syntax": _h.unescape(re.sub(r"<[^>]+>", "", re.search(r"<pre[^>]*>(.*?)</pre>", t, re.S).group(1))).split("\n"),
            "levels": []}
@@ -199,7 +204,7 @@ manifest = {
   "$schema": "./structure.schema.json",
   "manifestVersion": map_version(),
   "outputRule": OUTPUT_RULE,
-  "title": "Repository folder structure — web + Android full-stack application",
+  "title": {"fullstack": "Repository folder structure — web + Android full-stack application", "quant": "Repository folder structure — quantitative research and trading platform"}[KIND],
   "source": "Architecture Map · Folders",
   "rules": {
     "unlistedTopLevel": "error",
