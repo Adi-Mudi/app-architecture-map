@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.850",
+  "checklistVersion": "2.5.851",
   "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/workshop-kit/master-files/record.schema.json; a central list holds the fields its own schema in tools/workshop-kit/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/workshop-kit/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "phase": "requirements",
   "tab": {
@@ -9,7 +9,7 @@
     "label": "Documentation"
   },
   "source": "Architecture Map · Quant · Requirements › Documentation",
-  "checkpointCount": 25,
+  "checkpointCount": 30,
   "subtabs": [
     {
       "order": 1,
@@ -48,8 +48,14 @@
                 {
                   "id": "1.4",
                   "title": "LIVE VERSION AND CAPITAL",
-                  "condition": "Each live row names the release version and allocated capital in the base currency (Example: USD)",
+                  "condition": "Each row with status live names its release version and allocated capital in the platform base currency (Example: USD); live rows missing either = 0",
                   "citation": "SR 11-7 §IV · IEEE 828-2012"
+                },
+                {
+                  "id": "1.5",
+                  "title": "MODEL TIER AND RETIREMENT DETAILS RECORDED",
+                  "condition": "Each row in docs/planning/strategy-inventory.json carries asset class, venues, risk tier (Example: tier 1, tier 2, tier 3) and, when status is retired, retirement date and reason; rows missing required fields = 0",
+                  "citation": "SR 11-7 §IV · PRA SS1/23 Principle 1 (if SS1/23 applies)"
                 }
               ]
             },
@@ -59,8 +65,8 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "INVENTORY MATCHES THE FOLDERS",
-                  "condition": "A script finds every inventory ID as a folder in docs/strategies/ and strategies/, and every folder in the inventory",
+                  "title": "INVENTORY MATCHES FOLDERS BY STATUS",
+                  "condition": "A script finds every inventory ID in docs/strategies/ (and in strategies/ for statuses past mandate approval) and every folder in the inventory; mismatches = 0",
                   "citation": "SR 11-7 §IV · IEEE 828-2012"
                 }
               ]
@@ -165,6 +171,12 @@
                   "title": "STRATEGY-TO-COMPONENT MAP",
                   "condition": "Every strategy row maps to the datasets, features and venue adapters it uses",
                   "citation": "ISO/IEC/IEEE 29148:2018 traceability"
+                },
+                {
+                  "id": "1.4",
+                  "title": "EXTERNAL DEPENDENCY CRITICALITY RECORDED",
+                  "condition": "Each third-party data vendor, broker, venue or critical library in docs/planning/component-inventory.json is marked critical or non-critical with its outage fallback action; untagged external dependencies = 0",
+                  "citation": "EU DORA Art. 28 (if DORA applies) · FIA Best Practices (2024)"
                 }
               ]
             },
@@ -174,8 +186,8 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "COMPONENTS MATCH THE CODE",
-                  "condition": "A script finds every service and package folder in the inventory and every inventory row in the code",
+                  "title": "COMPONENT INVENTORY COMPLETE AND UNIQUE",
+                  "condition": "docs/planning/component-inventory.json lists every planned service, package, dataset and venue adapter; duplicate rows = 0",
                   "citation": "IEEE 828-2012"
                 }
               ]
@@ -227,8 +239,20 @@
                 {
                   "id": "1.4",
                   "title": "INSTRUMENT CLASS CODE",
-                  "condition": "Each instrument carries a CFI code",
+                  "condition": "Each instrument carries an ISO 10962 CFI code (or 1 documented internal class code where no CFI exists, Example: spot crypto, custom index); unclassified instruments = 0",
                   "citation": "ISO 10962:2021"
+                },
+                {
+                  "id": "1.5",
+                  "title": "ACCOUNT, STRATEGY AND PORTFOLIO LINKED",
+                  "condition": "The domain model links every order, fill and position to 1 strategy ID and 1 account ID, supporting multi-strategy netting at portfolio level; unattributed orders or fills = 0",
+                  "citation": "FIA Best Practices (2024) · Evans (2003)"
+                },
+                {
+                  "id": "1.6",
+                  "title": "EXACT DECIMAL TYPE FOR PRICE, QUANTITY AND CASH",
+                  "condition": "The domain model defines exact decimal/fixed-point types, currency code (ISO 4217 where applicable) and tick/lot precision for prices, quantities, fees and cash; bare floating-point money fields = 0",
+                  "citation": "FIX Trading Community · ISO 4217"
                 }
               ]
             },
@@ -288,6 +312,12 @@
                   "title": "TIME TERMS DEFINED",
                   "condition": "As-of time, event time, ingestion time, trading day and session are defined with their time zone",
                   "citation": "ISO 8601-1:2019 · Snodgrass (1999)"
+                },
+                {
+                  "id": "1.4",
+                  "title": "VALIDATION AND BIAS TERMS DEFINED",
+                  "condition": "docs/planning/glossary.json defines probability of backtest overfitting (PBO), capacity, holdout, purging, embargo, slippage and trial count with exact formulas or units; terms named in the page lead missing a definition = 0",
+                  "citation": "ISO 704:2022 · Bailey et al. (2017)"
                 }
               ]
             },
@@ -331,20 +361,20 @@
               "checkpoints": [
                 {
                   "id": "1.1",
-                  "title": "ONE MATRIX",
-                  "condition": "docs/planning/traceability.json links requirement → design file → code path → test → strategy",
+                  "title": "ONE MATRIX STARTED AT REQUIREMENTS",
+                  "condition": "docs/planning/traceability.json links every requirement to its strategy and its planned verification method; requirements without a planned method = 0",
                   "citation": "ISO/IEC/IEEE 29148:2018 §5.2.8"
                 },
                 {
                   "id": "1.2",
-                  "title": "NO ORPHANS",
-                  "condition": "A script finds 0 requirements without a test and 0 tests without a requirement",
+                  "title": "NO REQUIREMENT WITHOUT A PLANNED TEST",
+                  "condition": "A script finds 0 requirements without a planned test ID in the test plan",
                   "citation": "IEEE 1012-2024 · ISO/IEC/IEEE 29148:2018"
                 },
                 {
                   "id": "1.3",
-                  "title": "RISK LIMITS TRACED TO TESTS",
-                  "condition": "Every limit in a strategy limit file has a risk gate test that hits it",
+                  "title": "RISK LIMITS TRACED TO PLANNED TESTS",
+                  "condition": "Every limit in a strategy limit file maps to 1 planned risk-gate test ID in the test plan; unmapped limits = 0",
                   "citation": "FIA Best Practices (2024) · IEEE 1012-2024"
                 }
               ]
