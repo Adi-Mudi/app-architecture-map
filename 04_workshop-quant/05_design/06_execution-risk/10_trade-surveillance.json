@@ -1,0 +1,193 @@
+{
+ "page": "05_design/06_execution-risk/10_trade-surveillance.json",
+ "title": "App Architecture Map — Quant · Design · Execution & Risk · Trade Surveillance",
+ "before": [
+  "",
+  "<section id=\"q-execution-risk-trade-surveillance\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Trade Surveillance</h1>",
+  "  <p class=\"lead\">Design checks for trade surveillance as a technical control: versioned restricted and watch lists, numeric detection rules for manipulation patterns, alert handling deadlines and tamper-evident alert data.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-execution-risk-trade-surveillance-lvl1",
+   "title": "Level 1 — Trade Surveillance",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Lists and pre-send checks",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "RESTRICTED LIST LIVES IN ONE VERSIONED FILE",
+        "condition": "The restricted list sits in 1 versioned file under <code>config/</code> and the risk gate loads it by version; gate runs with an unversioned list = 0",
+        "citation": "IEEE 828-2012 · MiFID II RTS 6 (if RTS 6 applies)"
+       },
+       {
+        "id": "1.2",
+        "title": "WATCH LIST HIT HAS A STATED ACTION",
+        "condition": "The design states 1 action per watch-list hit (Example: block the order, raise an alert before send); watch lists without an action = 0",
+        "citation": "FINRA Manipulative Trading report (2025) · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "1.3",
+        "title": "LISTS REFRESH EVERY TRADING DAY",
+        "condition": "Restricted and watch lists refresh at least every 1 trading day from their named source; refresh intervals longer than 1 trading day = 0",
+        "citation": "IEEE 828-2012 · FINRA Rule 3110 (if FINRA 3110 applies)"
+       },
+       {
+        "id": "1.4",
+        "title": "EVERY LIST HIT IS LOGGED",
+        "condition": "Every list hit logs instrument ID, strategy ID, list version and UTC timestamp; hits without a log row = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-2 · IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Detection rules",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "SPOOFING RULE CARRIES NUMERIC THRESHOLDS",
+        "condition": "The spoofing rule states a numeric cancel-to-fill ratio threshold (Example: cancel ratio ≥ 0.9 within 500 ms) and the order side it scans; rules without numbers = 0",
+        "citation": "FINRA Manipulative Trading report (2023) · SEC Rule 10b-5 (if 10b-5 applies)"
+       },
+       {
+        "id": "2.2",
+        "title": "LAYERING RULE STATES PRICE LEVEL COUNT",
+        "condition": "The layering rule states the minimum price levels on 1 side of the book (Example: ≥ 3 levels) and the depth scanned; rules without the level count = 0",
+        "citation": "FINRA Manipulative Trading report (2023)"
+       },
+       {
+        "id": "2.3",
+        "title": "WASH TRADE RULE HAS A MATCHING WINDOW",
+        "condition": "The wash-trade rule matches offsetting same-instrument trades across accounts within 1 configured window in seconds; designs without the window = 0",
+        "citation": "SEC Rule 10b-5 (if 10b-5 applies)"
+       },
+       {
+        "id": "2.4",
+        "title": "MARKING-THE-CLOSE RULE SCANS A FIXED WINDOW",
+        "condition": "The marking-the-close rule scans trades in the final 10 minutes before the close against the instrument's close price; rules without a window = 0",
+        "citation": "FINRA Manipulative Trading report (2023) · SEC Rule 10b-5 (if 10b-5 applies)"
+       },
+       {
+        "id": "2.5",
+        "title": "MOMENTUM-IGNITION RULE HAS PRICE AND TIME NUMBERS",
+        "condition": "The momentum-ignition rule flags order bursts that move the price by ≥ 1 configured bps within 1 configured second window; rules without both numbers = 0",
+        "citation": "FINRA Manipulative Trading report (2025)"
+       },
+       {
+        "id": "2.6",
+        "title": "CROSS-PRODUCT SCANS COVER OPTION AND UNDERLYING",
+        "condition": "If the strategy trades options: the layering and momentum rules scan the option series and its underlying together; scans covering only 1 of the pair = 0",
+        "citation": "FINRA Manipulative Trading report (2025)"
+       },
+       {
+        "id": "2.7",
+        "title": "EVERY RULE HAS AN OWNER AND INPUT LIST",
+        "condition": "The design lists every surveillance rule with its pattern, input feeds and owner; rules without an owner = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SI-4 · IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Alert handling",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "ALERT STORES FULL EVIDENCE",
+        "condition": "Every surveillance alert stores rule ID, instrument IDs, order IDs, UTC time range, price-impact figure and an evidence reference; alerts missing any field = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-3 · FIX Trading Community execution reports"
+       },
+       {
+        "id": "3.2",
+        "title": "FIRST REVIEW WITHIN 4 BUSINESS HOURS",
+        "condition": "Every alert reaches a named reviewer within 4 business hours of generation; alerts older than 4 business hours without review = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-6 · FINRA Rule 3110 (if FINRA 3110 applies)"
+       },
+       {
+        "id": "3.3",
+        "title": "ALERT STATES AND TRANSITIONS LISTED",
+        "condition": "The design lists alert states (Example: open, under review, cleared, escalated) with 1 transition rule each; states without a transition rule = 0",
+        "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "3.4",
+        "title": "ESCALATION DEADLINE STATED IN HOURS",
+        "condition": "The design states the escalation target and a maximum of 4 business hours from open to escalation for a confirmed alert; designs without the limit = 0",
+        "citation": "NIST SP 800-53 Rev. 5 IR-4 · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "3.5",
+        "title": "ALERTS CLOSE ONLY WITH A DISPOSITION CODE",
+        "condition": "Every closed alert records 1 disposition code; closures without a disposition code = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-6 · IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Alert data",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ALERT DATA KEPT FIVE YEARS",
+        "condition": "Surveillance alert records and their evidence are retained for ≥ 5 years; records deleted earlier = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-11 · SEC Rule 17a-4 (if 17a-4 applies)"
+       },
+       {
+        "id": "4.2",
+        "title": "CLOSED ALERTS NEVER EDITED",
+        "condition": "Alert records are write-protected after closure; records edited after closure = 0",
+        "citation": "NIST SP 800-53 Rev. 5 AU-9"
+       },
+       {
+        "id": "4.3",
+        "title": "ALERT PINS ITS SOURCE SNAPSHOT",
+        "condition": "Each alert pins the order and fill data snapshot (event IDs or content hash) that produced it; alerts without a pinned snapshot = 0",
+        "citation": "IEEE 828-2012 baselines · NIST SP 800-53 Rev. 5 AU-9"
+       },
+       {
+        "id": "4.4",
+        "title": "SURVEILLANCE READS 100 PERCENT OF ORDER FLOW",
+        "condition": "The surveillance part reads 100% of orders and fills from the event journal; sampled order flow used for surveillance = 0",
+        "citation": "NIST SP 800-53 Rev. 5 SI-4 · MiFID II RTS 6 (if RTS 6 applies)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Trade surveillance gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "TRADE SURVEILLANCE DESIGN REVIEWED",
+        "condition": "The design in <code>design/execution/</code> passes its review with 0 open findings and every group above is ticked",
+        "citation": "IEEE 828-2012 · ISO/IEC/IEEE 12207:2026"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: FINRA Manipulative Trading report (2023) · FINRA Manipulative Trading report (2025) · IEEE 828-2012 · IEEE 828-2012 baselines · NIST SP 800-53 Rev. 5 AU-11 · NIST SP 800-53 Rev. 5 AU-2 · NIST SP 800-53 Rev. 5 AU-3 · NIST SP 800-53 Rev. 5 AU-6 · NIST SP 800-53 Rev. 5 AU-9 · NIST SP 800-53 Rev. 5 IR-4 · NIST SP 800-53 Rev. 5 SI-4 · SEC Rule 10b-5 (if 10b-5 applies)</p>",
+  "</section>",
+  ""
+ ]
+}
