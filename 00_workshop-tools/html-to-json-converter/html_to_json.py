@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # phase name -> (script, settings)
 PHASES = {
     "folders":      ("folders.py",   {}),
+    "quant-folders": ("folders.py", {"KIND": "quant"}),
     "drawdb":       ("../drawdb-level-schemas/build_drawdb_kit.py", {}),
     "overview":     ("checklist.py", {"PHASE": "overview",     "PHASE_DIR": "01_overview"}),
     "agents":       ("checklist.py", {"PHASE": "agents",       "PHASE_DIR": "03_agents"}),

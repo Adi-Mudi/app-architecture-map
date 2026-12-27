@@ -1,4 +1,4 @@
-"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared or 02_workshop-fullstack), one per page, listed in the menu of its workshop (workshops.json at the root lists the workshops and their menus).
+"""Workshop pages are JSON files: <NN_workshop-kind>/<NN_phase>/<NN_tab>/<NN_page>.json (01_workshop-shared, 02_workshop-fullstack or 04_workshop-quant), one per page, listed in the menu of its workshop (workshops.json at the root lists the workshops and their menus).
 index.html reads a page file and draws it with render.js; the tools here draw the same page with html_of().
   python3 00_workshop-tools/pages/pages.py check            schema, menu = files, same drawing in Python and render.js
   python3 00_workshop-tools/pages/pages.py render <page>    print the drawn page"""
@@ -10,7 +10,7 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 WS = os.path.join(ROOT, "02_workshop-fullstack")
-WORKSHOPS = ["01_workshop-shared", "02_workshop-fullstack"]
+WORKSHOPS = ["01_workshop-shared", "02_workshop-fullstack", "04_workshop-quant"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKSHOPS_FILE = os.path.join(ROOT, "workshops.json")
 START = "<!-- checkpoints:start -->"
