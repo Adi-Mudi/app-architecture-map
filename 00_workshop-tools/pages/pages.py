@@ -239,6 +239,12 @@ def problems():
                 m = MARKET_RX.match(c.get("condition", ""))
                 if c.get("condition", "").startswith("If the strategy trades ") and not m:
                     out.append(f"{p} {c.get('id')}: a market condition reads 'If the strategy trades <{'|'.join(MARKETS)}>: ...'")
+    for p in files:
+        if not p.endswith(".json"):
+            continue
+        d = load(p)
+        if isinstance(d, dict) and "flow-frame" in "".join(d.get("before", [])) and not d.get("flowchartScript"):
+            out.append(f"{p}: shows a flowchart but has no \"flowchartScript\": true, so the frame stays 240px high")
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "rename"))
     import rename_label
     out += rename_label.leftovers()
