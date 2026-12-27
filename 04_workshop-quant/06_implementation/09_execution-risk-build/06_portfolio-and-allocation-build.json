@@ -1,0 +1,213 @@
+{
+ "page": "06_implementation/09_execution-risk-build/06_portfolio-and-allocation-build.json",
+ "title": "App Architecture Map — Quant · Implementation · Execution & Risk Build · Portfolio & Allocation Build",
+ "before": [
+  "",
+  "<section id=\"q-execution-risk-build-portfolio-and-allocation-build\" class=\"page visible\" role=\"tabpanel\">",
+  "  <h1>Portfolio &amp; Allocation Build</h1>",
+  "  <p class=\"lead\">Tests for the portfolio construction, order generation and fill allocation parts: target-minus-holdings diff, constraints, optimizer fallback, allocation fixtures, shared backtest-live code and rebalance latency.</p>",
+  ""
+ ],
+ "levels": [
+  {
+   "level": "Level 1",
+   "anchor": "q-execution-risk-build-portfolio-and-allocation-build-lvl1",
+   "title": "Level 1 — Portfolio & Allocation Build",
+   "color": "#7C5CFC",
+   "background": "#F4F1FE",
+   "items": [
+    {
+     "group": {
+      "title": "1 · Target diff tests",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "1.1",
+        "title": "DIFF EMITS ONLY THE DELTA",
+        "condition": "Tests show the emitted order quantity equals target minus current holdings for every fixture; orders equal to the full target = 0",
+        "citation": "ISO/IEC/IEEE 29119-3 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.2",
+        "title": "NO-TRADE BAND EMITS ZERO ORDERS",
+        "condition": "A fixture with a target delta below the no-trade band emits 0 orders for that instrument; fixtures emitting sub-band orders = 0",
+        "citation": "ISO/IEC/IEEE 29119-3 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.3",
+        "title": "DIFF AND RISK GATE READ ONE HOLDINGS SNAPSHOT",
+        "condition": "A test shows the diff and the risk gate read the same holdings snapshot ID for 1 cycle; cycles with different snapshot IDs = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "1.4",
+        "title": "HOLDINGS UPDATE AFTER EACH FILL",
+        "condition": "A test sends 2 partial fills and shows the next diff uses the updated holdings; diffs using pre-fill holdings = 0",
+        "citation": "ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "1.5",
+        "title": "LOT ROUNDING PRODUCES WHOLE UNITS",
+        "condition": "A test rounds every target to the instrument lot size and shows 0 fractional order quantities; fractional quantities in output = 0",
+        "citation": "ISO/IEC/IEEE 29119-3 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "1.6",
+        "title": "BUY, SELL AND FLAT CASES COVERED",
+        "condition": "Tests cover a buy delta, a sell delta and a flat target that emits 0 orders; missing any of the 3 cases = 0",
+        "citation": "ISO/IEC/IEEE 29119-3"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "2 · Constraint tests",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "2.1",
+        "title": "EACH CONSTRAINT TESTED INSIDE AND OUTSIDE",
+        "condition": "Every numeric constraint has 1 test at 1 unit inside and 1 unit outside its limit; constraints without both tests = 0",
+        "citation": "ISO/IEC/IEEE 29119-3 · FIA Best Practices (2024)"
+       },
+       {
+        "id": "2.2",
+        "title": "BREACHED CONSTRAINT EMITS NO ORDERS",
+        "condition": "A fixture that breaches the gross-exposure cap produces 0 new orders in that cycle; cycles emitting orders after a breach = 0",
+        "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "2.3",
+        "title": "JOINTLY INFEASIBLE INPUTS END WITH THE STATED RULE",
+        "condition": "A fixture with conflicting caps (Example: gross cap 0 and net cap 1) ends with the design's infeasible rule and 0 new orders; silent successes = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "2.4",
+        "title": "CONSTRAINTS LOAD FROM THE SIGNED LIMITS FILE",
+        "condition": "A test shows caps load from <code>strategies/{strategy-id}/limits/</code>; tests using hard-coded caps = 0",
+        "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "2.5",
+        "title": "TURNOVER CAP HELD PER CYCLE",
+        "condition": "A fixture exceeding the per-cycle turnover cap emits 0 orders above the cap; orders above the cap in test = 0",
+        "citation": "ISO/IEC/IEEE 29119-3 · FIA Best Practices (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "3 · Optimizer failure and fallback",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "3.1",
+        "title": "OPTIMIZER TIMEOUT ENDS WITH THE NAMED FALLBACK",
+        "condition": "A fixture that hangs the optimizer past its timeout ends with the named fallback (Example: keep last targets); hangs without the fallback = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "3.2",
+        "title": "FALLBACK EMITS FULL OR ZERO TARGETS",
+        "condition": "A fallback run emits either the full fallback target set or 0 targets; runs emitting a partial target set = 0",
+        "citation": "ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "3.3",
+        "title": "FALLBACK RAISES AN ALERT IN TEST",
+        "condition": "Every optimizer fallback in the test run hits 1 alert rule in <code>observability/alerts/</code>; silent fallbacks = 0",
+        "citation": "Google SRE book ch. 5 · FIA Best Practices (2024)"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "4 · Allocation tests",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "4.1",
+        "title": "ALLOCATED QUANTITIES SUM TO THE FILL",
+        "condition": "Tests split fills across accounts and show allocated quantities sum exactly to the fill quantity on 3 fixtures; fixtures failing = 0",
+        "citation": "FIX4.4 Allocation Message (if FIX applies) · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "4.2",
+        "title": "PRO-RATA SPLIT SENDS THE RESIDUAL TO ONE ACCOUNT",
+        "condition": "A fixture splits 100 units across 3 accounts pro-rata and shows the rounding residual goes to 1 named account with quantities summing to 100; failing fixtures = 0",
+        "citation": "FIX4.4 Allocation Message (if FIX applies)"
+       },
+       {
+        "id": "4.3",
+        "title": "AVERAGE-PRICE FIXTURE EXACT TO THE TICK",
+        "condition": "A fixture with fills at 3 different prices allocates the weighted-average price rounded to the instrument tick to every account; price mismatches = 0",
+        "citation": "FIX4.4 Allocation Message (if FIX applies) · ISO/IEC/IEEE 29119-3"
+       },
+       {
+        "id": "4.4",
+        "title": "BUST REVERSAL REVERSES THE ALLOCATION",
+        "condition": "A fixture that busts 1 allocated fill shows equal and opposite allocation rows on the same run; partial reversals = 0",
+        "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 29119-3"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "5 · Shared code and latency",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "5.1",
+        "title": "ONE STRATEGY LIBRARY FOR BACKTEST AND LIVE",
+        "condition": "Static tests find 1 copy of the strategy and portfolio code used by both the backtest runner and the live runner; divergent copies = 0",
+        "citation": "NIST SP 800-218 SSDF · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "5.2",
+        "title": "SAME SNAPSHOT GIVES SAME TARGETS",
+        "condition": "Running the construction cycle twice on 1 snapshot gives 0 differences in target positions and emitted orders; differences = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "5.3",
+        "title": "REBALANCE CYCLE LATENCY WITHIN BUDGET",
+        "condition": "The p99 rebalance cycle time from snapshot read to order emit is measured and stays within the budget in <code>design/nfr/</code>; cycles above budget = 0",
+        "citation": "FIA Best Practices (2024) · ISO/IEC/IEEE 12207:2026"
+       },
+       {
+        "id": "5.4",
+        "title": "EVERY TEST CYCLE WRITES ONE LOG ROW",
+        "condition": "Every construction cycle in the test run writes 1 log row with cycle ID, snapshot ID and outcome; cycles without a row = 0",
+        "citation": "ISO/IEC/IEEE 12207:2026 · IEEE 828-2012"
+       }
+      ]
+     }
+    },
+    {
+     "group": {
+      "title": "6 · Portfolio and allocation gate",
+      "color": "#7C5CFC",
+      "checkpoints": [
+       {
+        "id": "6.1",
+        "title": "PORTFOLIO AND ALLOCATION TESTED",
+        "condition": "Every check above passes with the test report in <code>docs/testing/reports/</code>; failing checks = 0",
+        "citation": "ISO/IEC/IEEE 29119-3 · IEEE 828-2012"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "after": [
+  "  <p class=\"muted\" style=\"font-size:.84rem;\">Standards basis: FIA Best Practices (2024) · FIX4.4 Allocation Message (if FIX applies) · Google SRE book ch. 5 · ISO/IEC/IEEE 12207:2026 · ISO/IEC/IEEE 29119-3 · NIST SP 800-218 SSDF</p>",
+  "</section>",
+  ""
+ ]
+}
