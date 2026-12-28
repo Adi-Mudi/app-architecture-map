@@ -206,6 +206,8 @@
   var STATE_KEY = "arch-map-layout-state";
   var MENU = null;
   var WORKSHOPS = [];
+  function known(id) { return WORKSHOPS.some(function (w) { return w.id === id && w.status === "ready"; }); }
+  function firstWorkshop() { var r = WORKSHOPS.filter(function (w) { return w.status === "ready"; })[0] || WORKSHOPS[0]; return r ? r.id : ""; }
   var state = { workshop: "", primary: "", secondary: "", section: "" };
 
   function clearRow(name) {
@@ -232,7 +234,7 @@
     var h = (location.hash || "").replace(/^#/, "");
     if (h.indexOf("/") !== -1) {
       var p = h.split("/");
-      var ws = WORKSHOPS.some(function (w) { return w.id === p[0]; }) ? p.shift() : "fullstack";
+      var ws = WORKSHOPS.some(function (w) { return w.id === p[0]; }) ? p.shift() : firstWorkshop();
       return { workshop: ws, primary: p[0], secondary: p[1] === "-" ? "" : p[1], section: p.slice(2).join("/") === "-" ? "" : p.slice(2).join("/") };
     }
     try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { return null; }
@@ -338,7 +340,8 @@
         if (planned) { b.classList.add("planned"); b.disabled = true; b.title = "Planned: no pages yet"; }
       });
       var st = loadState() || {};
-      openWorkshop(st.workshop || "fullstack", st);
+      if (!known(st.workshop)) st = {};
+      openWorkshop(st.workshop || firstWorkshop(), st);
     })
     .catch(function () { serverHint("workshops.json"); });
 })();

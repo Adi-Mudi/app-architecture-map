@@ -9,12 +9,14 @@ LOG = os.path.join(HERE, "renames.json")
 
 def folder(ws):
     with open(os.path.join(ROOT, "workshops.json"), encoding="utf-8") as f:
-        w = [x for x in json.load(f)["workshops"] if x["id"] == ws][0]
-    return os.path.join(ROOT, w["menu"].split("/")[0])
+        w = [x for x in json.load(f)["workshops"] if x["id"] == ws]
+    return os.path.join(ROOT, w[0]["menu"].split("/")[0]) if w else None
 
 
 def files(ws):
     out = []
+    if folder(ws) is None:
+        return out
     for d, _, fs in os.walk(folder(ws)):
         out += [os.path.join(d, f) for f in fs if f.endswith(".json")]
     return sorted(out)

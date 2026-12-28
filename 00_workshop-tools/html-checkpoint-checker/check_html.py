@@ -147,6 +147,7 @@ def kit_folder(jf):
 def check_kit():
     """KIT-PATH: the kit is copied alone into other projects, so no file may name this repository, and every file + subtab must exist in the kit."""
     KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit"); refs = []; have = set()
+    if not os.path.isdir(KIT): return
     def walk(x, f, own):
         if isinstance(x, list):
             for v in x: walk(v, f, own)
@@ -168,6 +169,7 @@ def check_kit():
 def check_folder_paths(pages, kind="fullstack"):
     """FOLDER-PATH: a checkpoint may name only folders that the strict folder lists of its workshop hold, at every depth."""
     sj = os.path.join(ROOT, "00_other-repo-tools", kind, "tools", "workshop-kit", "structure", "structure.json")
+    if not os.path.exists(sj): return
     if not os.path.exists(sj) or not pages: return
     d = json.load(open(sj, encoding="utf-8"))
     E = [e for e in d["entries"] if e["kind"] == "folder"]; have = [(e["path"].rstrip("/").split("/"), e["closed"]) for e in E]
@@ -276,7 +278,7 @@ def main():
     KIT = os.path.join(WS, "..", "00_other-repo-tools", "fullstack", "tools", "workshop-kit")
     kit_files = [(sj, "manifestVersion")] + [(x, "checklistVersion") for x in sorted(glob.glob(os.path.join(KIT, "checklists", "*", "[0-9]*.json")))]
     kit_files += [(os.path.join(KIT, "drawdb", "engine-types.json"), "version")] + [(os.path.join(KIT, "drawdb", n + ".schema.json"), "x-version") for n in ("conceptual", "logical", "physical")]
-    for kf, key in kit_files if not only else []:
+    for kf, key in kit_files if not only and os.path.isdir(KIT) else []:
         kv = json.load(open(kf, encoding="utf-8")).get(key)
         if kv != mv: add("KIT-VERSION", "error", os.path.relpath(kf, ROOT), "-", f"{key} {kv}, version.js {mv}: run the converter")
     # WORK-ORDER

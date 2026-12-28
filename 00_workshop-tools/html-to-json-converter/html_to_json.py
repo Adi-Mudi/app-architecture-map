@@ -43,7 +43,11 @@ PHASES = {
 arg = sys.argv[1] if len(sys.argv) > 1 else ""
 if arg not in list(PHASES) + ["all"]:
     sys.exit("usage: html_to_json.py " + " | ".join(list(PHASES) + ["all"]))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+HOME = {"fullstack": "02_workshop-fullstack", "quant": "04_workshop-quant"}
 for name in (PHASES if arg == "all" else [arg]):
     script, settings = PHASES[name]
+    if arg == "all" and not os.path.isfile(os.path.join(ROOT, HOME[settings.get("KIND", "fullstack")], "menu.json")):
+        continue
     print(f"== {name}")
     runpy.run_path(os.path.join(HERE, script), init_globals=settings, run_name="__main__")
